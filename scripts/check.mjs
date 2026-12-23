@@ -58,7 +58,9 @@ function lintProvenance(quill, kitNames) {
 	if (!provenance) return fail(name, 'provenance.yaml is missing');
 	if (!ORIGINS.includes(provenance.origin)) fail(name, `provenance.origin is not one of ${ORIGINS.join(', ')}`);
 	if (!['document', 'paper-form'].includes(provenance.blank)) fail(name, 'provenance.blank is not document or paper-form');
-	if (provenance.kit && !kitNames.includes(provenance.kit)) fail(name, `provenance.kit names no kit: ${provenance.kit}`);
+	for (const kit of [provenance.kit, ...(provenance.kits ?? [])]) {
+		if (kit && !kitNames.includes(kit)) fail(name, `provenance names no kit: ${kit}`);
+	}
 	if (provenance.origin !== 'original') {
 		for (const key of ['name', 'url', 'retrieved']) {
 			if (!provenance.source?.[key]) fail(name, `provenance.source.${key} is missing`);

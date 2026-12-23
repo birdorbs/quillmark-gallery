@@ -59,6 +59,7 @@ export function quills(only = []) {
 export function kits() {
 	return dirs(KITS)
 		.sort()
+		.filter((name) => existsSync(join(KITS, name, 'kit.yaml')))
 		.map((name) => ({ name, dir: join(KITS, name), ...readYaml(join(KITS, name, 'kit.yaml')) }));
 }
 

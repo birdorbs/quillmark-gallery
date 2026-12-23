@@ -86,7 +86,7 @@ Each quill carries `provenance.yaml`, which `npm run check` validates:
 
 ```yaml
 origin: original            # original | built-from-standard | ported-wording | official-form | derived
-kit: billing                # the kit it belongs to, if any
+kit: billing                # the kit it belongs to, or `kits: [letter, resume]` where it takes more than one
 blank: document             # document | paper-form
 source:                     # required unless origin is original
   name: Common Paper Mutual NDA
