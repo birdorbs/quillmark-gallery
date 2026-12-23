@@ -38,7 +38,7 @@ The schema is the quill's interface. A writer sees it as a form, a developer as 
 | A day | A `date` named for the event: `issued`, `due`, `effective`, `held_on`. A document dated when written takes `default: today` |
 | Money | `number` fields and one `currency` enum |
 | Line items | `items`, rows of `description`, `detail`, `quantity`, `rate` |
-| Paper | `paper`, an enum of `us_letter` and `a4`, default `us_letter`, declared last |
+| Paper | `paper`, an enum of `us_letter` and `a4`, default `us_letter`, declared last among the ungrouped fields, since groups follow them |
 
 Job-search quills take their keys from [JSON Resume](https://jsonresume.org/schema), so data people already keep fills them.
 
@@ -73,6 +73,7 @@ A gallery quill looks like the work of a designer who cares about the document's
 - **Align to a grid.** Left edges line up down the page. Numbers align on the right. Space between parts is larger than space within them.
 - **Print-honest.** The page works on an office laser printer in black and white, and wastes no ink on floods of colour that carry nothing.
 - **A kit shares one design.** Its quills take their palette, typefaces and components from the kit's package, and differ only where their jobs differ.
+- **Its own voice.** A quill outside a kit takes a typeface pairing no other quill or kit uses, so the gallery shows range.
 - **Original.** The layout, palette, ornament and typeface choices are made here. Nothing is traced from a vendor's template.
 
 ## Fonts
@@ -109,7 +110,7 @@ A kit's package carries its own `provenance.yaml` for the fonts and code it brin
 
 ## Kits
 
-A kit is a family of quills over one design and one vocabulary. Its shared Typst lives in `kits/<kit>/package/`, and `npm run kits` copies that package into each member's `packages/`, since a quill is self-contained and imports only what it carries. Edit the kit, never the copy; `npm run check` fails where they differ.
+A kit is a family of quills over one design and one vocabulary. A kit may also be a utility with no design of its own, which any quill or kit uses beside another. Its shared Typst lives in `kits/<kit>/package/`, and `npm run kits` copies that package into each member's `packages/`, since a quill is self-contained and imports only what it carries. Edit the kit, never the copy; `npm run check` fails where they differ.
 
 ## Verification
 
