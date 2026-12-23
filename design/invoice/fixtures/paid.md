@@ -20,12 +20,12 @@ bill_to:
   name: Harbor Light Coffee Co.
   attention: Dana Whitfield, Operations
   address: |
-    88 Commercial Street
+    88 Lanternhouse Row
     Boston, MA 02109
 from:
   name: Lumen & Pine Studio
   address: |
-    214 Wharf Street, Suite 3
+    214 Saltgrass Wharf, Suite 3
     Portland, ME 04101
   email: accounts@lumenandpine.example
 ~~~

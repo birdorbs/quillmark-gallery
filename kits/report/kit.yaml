@@ -1,0 +1,10 @@
+name: report
+title: Reports
+description: Reports and the papers around them, over one design for long reading and one set of parts.
+package: report-kit
+version: 0.1.0
+cast:
+  from: Brightwater Systems, a transit software consultancy
+  for: Lakeshore Transit Authority, its client
+members:
+  - report

@@ -1,74 +1,217 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
 quill:
   name: letter
-  version: 0.1.0
+  version: "0.1.0"
   backend: typst
-  description: A letter on cream paper under a letterhead in spaced capitals, with enclosures and numbered P.S. notes
-  license: CC0-1.0
-
-typst:
-  plate_file: plate.typ
+  description: A business letter on a letterhead, with the recipient's address placed to show through a window envelope
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
 
 schema:
   main:
     title: Letter
-    description: A letter from one person to another.
+    description: One business letter from a practice, a company or a person. Write who it is to and what you have to say; the page sets the letterhead, places the address for a window envelope, words the greeting and the sign-off, and heads any second page with the recipient, the date and the page number.
     body:
+      description: What you have to say, one paragraph to a line with a blank line between paragraphs. Leave out the greeting, the subject and the sign-off, which have their own fields.
       example: |
-        I enclose my translation of Menabrea's paper, with the **notes** you suggested. They have grown longer than the paper itself, and I hope you will forgive me that.
+        Thank you for walking the building with us on Tuesday. I have now heard from the Historical Commission's staff, and the news is good: they will support repairing the twelve original sash rather than replacing them, which is what we hoped for and what your grant requires.
 
-        > The Analytical Engine weaves algebraical patterns just as the Jacquard loom weaves flowers and leaves.
+        Two conditions come with that support. The new storm panels must sit inside the frames, where they cannot be seen from the street, and the 1880s glass in the east gallery is to stay *in place* while the frames are repaired around it. Neither changes the design. Together they add about $4,200 to the joinery allowance and ten working days to the schedule, so I now expect the scaffold to come down in the week of June 15.
 
-        # Note G
-
-        This one sets out how the Engine might compute the numbers of Bernoulli. Please look it over before it goes to Taylor.
+        If the board is content, I will file the amended drawings on Friday and ask Dunmore to hold the present price until then. Please call me if you would like to talk any of it through before your meeting.
     fields:
-      sender:
-        type: text
-        example: Ada Lovelace
-        description: Your name, as it appears in the letterhead, the signature and the foot of each page.
-      tagline:
-        type: text
-        default: ""
-        example: Countess of Lovelace
-        description: A line under your name in the letterhead. Leave blank for none.
-      recipient:
-        type: text
-        example: Mr. Babbage
-        description: Who the letter is addressed to.
       date:
         type: date
         default: today
-        example: 1843-07-02
-        description: YYYY-MM-DD, or today to date the letter when it is rendered.
+        example: 2026-03-12
+        description: The day the letter is written, as YYYY-MM-DD, or today. US Letter prints it as March 12, 2026 and A4 as 12 March 2026.
+        ui:
+          compact: true
+
+      salutation:
+        type: enum
+        values: [dear, dear_sir_or_madam, to_whom_it_may_concern]
+        default: dear
+        description: How the letter greets its reader. Choose dear to greet the recipient by name, as Dear Ms. Marchetti; the other two are for a reader you cannot name.
+        ui:
+          compact: true
+
       subject:
         type: text
-        default: ""
-        example: Notes on the Analytical Engine
-        description: One line naming what the letter is about. Leave blank for none.
+        max: 120
+        example: "Fenner Street Meeting House: window repairs"
+        description: What the letter is about, in a few words, printed in bold under the greeting. Leave blank for none.
+
       closing:
         type: enum
-        values: [sincerely, regards, thanks]
+        values: [sincerely, yours_sincerely, yours_faithfully, yours_truly, respectfully, kind_regards, best_regards, with_thanks]
         default: sincerely
-        example: regards
-        description: The word before your signature.
-      ink:
-        type: enum
-        values: [navy, oxblood, forest, graphite]
-        default: navy
-        description: The colour of the letterhead, the signature and the rules.
+        description: The words above the signature. In British usage yours_sincerely follows a greeting by name and yours_faithfully follows Dear Sir or Madam. The sign-off prints once the letter has text.
+        ui:
+          compact: true
+
       enclosures:
         type: array
-        max: 6
+        max: 8
+        description: What travels with the letter, one document to a row. The page prints the list under the signature and counts it.
         items:
           type: text
+          max: 90
         example:
-          - Sketch of the Analytical Engine, translated
-          - Notes A to G
-        description: What travels with the letter. The plate counts them.
+          - Commission staff memorandum, March 6
+          - Revised window schedule, sheet A-501
 
-  postscript:
-    title: P.S.
-    description: A short note after the signature. The second prints as P.P.S.
-    body:
-      example: |
-        The diagrams follow by the evening post.
+      cc:
+        type: array
+        title: Copies to
+        max: 6
+        description: Who else receives a copy, one person to a row, with their organization if it helps. Printed under the signature.
+        items:
+          type: text
+          max: 90
+        example:
+          - Joseph Dunmore, Dunmore Restoration Carpentry
+
+      postscript:
+        type: richtext
+        shape: lines
+        title: P.S.
+        max: 400
+        description: An afterthought of a sentence or two, printed after the signature and any enclosures under "P.S." Leave blank for none.
+
+      your_reference:
+        type: text
+        title: Your ref
+        max: 24
+        example: HPG-26-031
+        description: The reader's own reference for the matter, as they gave it, such as a file, claim or grant number. Leave blank if they gave none.
+        ui:
+          compact: true
+
+      our_reference:
+        type: text
+        title: Our ref
+        max: 24
+        example: 2417/TC
+        description: Your reference for the matter, such as a project or file number, for the reader to quote in a reply. Leave blank for none.
+        ui:
+          compact: true
+
+      notation:
+        type: text
+        max: 40
+        description: A delivery or privacy line printed in small capitals above the address, where it shows in the envelope's window, such as Private and confidential or By hand. Leave blank for none.
+
+      fold_marks:
+        type: boolean
+        default: false
+        description: Print small marks at the left edge of the first page showing where to fold the sheet so the address meets the envelope's window. A4 adds the mark for a two-hole punch.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size. US Letter places the address for a No. 10 window envelope; A4 places it for a DL or C6/5 window envelope, as DIN 5008 form B does, and prints your return address in small type above it.
+
+      to:
+        type: object
+        title: To
+        description: The recipient, as the address should read through the envelope's window. Five lines fit the window on US Letter and six on A4; a taller address draws a warning.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Ms. Ines Marchetti
+            description: The recipient's name with any courtesy title, such as Ms. Ines Marchetti, or a department's name. It also heads any second page.
+          greeted_as:
+            type: text
+            max: 60
+            example: Ms. Marchetti
+            description: The name after "Dear" in the greeting, such as Ms. Marchetti or Ines, without the comma. Leave blank to greet the recipient by the full name above.
+          title:
+            type: text
+            max: 60
+            example: Executive Director
+            description: The recipient's job title. Leave blank for none.
+          organization:
+            type: text
+            max: 60
+            example: Fenner Street Meeting House Trust
+            description: The company or body the recipient belongs to. Leave blank when writing to a private person.
+          address:
+            type: text
+            shape: lines
+            max: 160
+            description: The postal address, one line each, ending with the country when the letter goes abroad.
+            example: |
+              62 Fenner Street
+              Warren, RI 02885
+
+      signature:
+        type: object
+        title: Signature
+        description: Who signs the letter.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Thea Calder, AIA
+            description: The signer's name as it prints under the signature, with any letters after it. Leave blank to sign in the sender's name.
+          title:
+            type: text
+            max: 60
+            example: Principal
+            description: The signer's job title, printed under the name. Leave blank for none.
+          image:
+            type: image
+            description: A scan of the signature, PNG or JPEG, on a white or transparent ground, printed above the name. Leave blank to leave room to sign by hand.
+
+      from:
+        type: object
+        title: From
+        description: The sender, as the letterhead should show it on every letter.
+        properties:
+          name:
+            type: text
+            max: 48
+            example: Calder & Wynn
+            description: Your practice's, company's or own name. It is the letterhead's wordmark.
+          tagline:
+            type: text
+            max: 60
+            example: Architecture and Preservation
+            description: A few words under the name saying what you do, such as Architecture and Preservation or Solicitors. Leave blank for none.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, printed in place of the wordmark; the name then heads the contact details. Leave blank to keep the wordmark.
+          address:
+            type: text
+            shape: lines
+            max: 160
+            description: Your postal address, one line each.
+            example: |
+              118 Tannery Row, Suite 2
+              Providence, RI 02903
+          phone:
+            type: text
+            max: 32
+            example: (401) 555-0148
+            description: A telephone number. Leave blank for none.
+          email:
+            type: text
+            max: 60
+            example: studio@calderwynn.example
+            description: An email address for replies. Leave blank for none.
+          website:
+            type: text
+            max: 60
+            example: calderwynn.example
+            description: Your website, without https://. Leave blank for none.
+          registration:
+            type: text
+            max: 200
+            example: Calder & Wynn Architects LLC · Rhode Island architecture firm registration 0142
+            description: The legal line some letters must carry, such as the registered company name, number and office, printed small at the foot of the first page. Leave blank for none.
+

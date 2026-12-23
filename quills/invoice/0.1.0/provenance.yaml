@@ -1,10 +1,14 @@
-origin: original
+origin: derived
 kit: billing
 blank: document
+source:
+  name: The invoice quill of the Quillmark playground
+  url: https://github.com/birdorbs/quillmark-js/tree/main/playground/quills/invoice
+  retrieved: 2026-12-23
 licence:
   layout: Apache-2.0
   example: MIT-0
-changes: Grew from the invoice quill of the Quillmark playground (same project, Apache-2.0); its design moved into the billing kit.
+changes: Same project and licence (Apache-2.0). The typefaces, accent, cream band and small-cap labels are kept; the schema, the layout grid, the computation and the example were written anew, and the design moved into the billing kit.
 third_party_files: []
 fonts: []
 packages:

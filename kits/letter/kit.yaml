@@ -1,0 +1,15 @@
+name: letter
+title: Letter
+description: Correspondence that fits a window envelope, over one letterhead, one address block and one set of salutations and closings.
+package: letter-kit
+version: 0.1.0
+cast:
+  from: Calder & Wynn, a two-partner architecture and preservation practice in Providence, Rhode Island
+  to: Ines Marchetti, executive director of the Fenner Street Meeting House Trust, Warren
+members:
+  - letter
+  - offer_letter
+  - resignation_letter
+  - cover_letter
+  - memo
+  - press_release

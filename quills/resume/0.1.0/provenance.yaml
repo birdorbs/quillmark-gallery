@@ -1,0 +1,19 @@
+origin: derived
+kit: resume
+blank: document
+source:
+  name: ttq-classic-resume
+  url: https://typst.app/universe/package/ttq-classic-resume
+  version: "0.1.0"
+  retrieved: 2026-12-23
+  licence: MIT
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+attribution: Layout after ttq-classic-resume by Nibs (MIT). Field names after the JSON Resume schema (MIT).
+changes: The look of ttq-classic-resume, written afresh in the resume kit with no file of the package carried; the kit's provenance.yaml lists what was kept and what is new. The package's functions took Typst content; this quill takes JSON Resume's fields in snake_case, with image, meta and the type of a project left out. The example person and every word of the example are written for the gallery.
+third_party_files: []
+fonts: []
+packages:
+  - { name: resume-kit, version: 0.1.0, licence: Apache-2.0, source: kits/resume/package }
+recheck: none

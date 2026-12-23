@@ -1,0 +1,11 @@
+name: resume
+title: Job search
+description: A resume in two looks and the letter that goes with it, over JSON Resume's fields and one header.
+package: resume-kit
+version: 0.1.0
+cast:
+  applicant: Naomi Halvorsen, a staff software engineer in Minneapolis with twelve years in freight and health data
+members:
+  - resume
+  - resume_two_column
+  - cover_letter

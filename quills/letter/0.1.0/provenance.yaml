@@ -1,0 +1,17 @@
+origin: built-from-standard
+kit: letter
+blank: document
+source:
+  name: DIN 5008:2020-03 form B (address field, fold and punch marks) with the DIN 680 envelope window, for A4; the standard No. 10 window envelope of the US envelope trade, for US Letter
+  url: https://github.com/Sematre/typst-letter-pro
+  version: "DIN 5008:2020-03"
+  retrieved: 2026-12-23
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+changes: Only measurements are taken. The DIN 5008 form B positions were read from the figures the linked open implementation publishes (its code is not used); the No. 10 window position is the trade's standard size, from which the address position was worked out in design/letter/brief.md. The layout, the typography and every word are the gallery's own.
+third_party_files: []
+fonts: []
+packages:
+  - { name: letter-kit, version: 0.1.0, licence: Apache-2.0, source: kits/letter/package }
+recheck: none

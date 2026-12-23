@@ -95,7 +95,7 @@ items:
     quantity: 2
     rate: 125
   - description: "Window vinyl"
-    detail: "Commercial Street and Seaport cafés"
+    detail: "Lanternhouse Row and harbourside cafés"
     quantity: 2
     rate: 390
   - description: "Wayfinding icons"
@@ -156,7 +156,7 @@ status:
   paid_on: 2026-04-02
 payment_details: |
   Lumen & Pine Studio LLC
-  Casco Bay Savings Bank, 1 Monument Square, Portland
+  Casco Bay Savings Bank, 1 Tidemark Square, Portland
   Routing 000 000 000 · Account 0000 5550 142
   SWIFT CBSBUS00 for payments from outside the United States
   Or pay by card at **lumenandpine.example/pay**
@@ -165,14 +165,14 @@ bill_to:
   attention: Dana Whitfield, Director of Operations and Purchasing
   address: |
     Accounts Payable, Fourth Floor
-    88 Commercial Street
+    88 Lanternhouse Row
     Boston, MA 02109
     United States
 from:
   name: Lumen & Pine Design Studio Cooperative
   address: |
     The Old Sail Loft, Third Floor
-    214 Wharf Street, Suite 3
+    214 Saltgrass Wharf, Suite 3
     Portland, ME 04101
   email: accounts.receivable@lumenandpine.example
   phone: (207) 555-0142, weekdays 9 to 5
