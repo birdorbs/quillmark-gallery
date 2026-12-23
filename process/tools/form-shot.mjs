@@ -6,7 +6,7 @@ const require = createRequire('/opt/node22/lib/node_modules/');
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = require('playwright')); }
 const [root, name, out, port = String(4300 + Math.floor(Math.random() * 500))] = process.argv.slice(2);
-const bin = process.env.QUILLMARK_BIN ?? '/home/user/quillmark-js/packages/cli/dist/bin/quillmark.js';
+const bin = process.env.QUILLMARK_BIN ?? '/home/user/quillmark-gallery/node_modules/quillmark/dist/bin/quillmark.js';
 const server = spawn(process.execPath, [bin, 'serve', '--watch', root, '--port', port], { stdio: ['ignore', 'pipe', 'pipe'] });
 let log = '';
 server.stdout.on('data', (d) => (log += d));

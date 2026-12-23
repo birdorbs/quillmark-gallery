@@ -16,7 +16,7 @@
 		"serve": "quillmark serve --watch"
 	},
 	"devDependencies": {
-		"quillmark": "0.206.0",
+		"quillmark": "0.207.0",
 		"yaml": "2.9.1"
 	}
 }
