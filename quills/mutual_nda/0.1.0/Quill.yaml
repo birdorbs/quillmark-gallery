@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: mutual_nda
+  version: "0.1.0"
+  backend: typst
+  description: Common Paper's standard Mutual NDA, Version 1.0, with its cover page as a form and its terms word for word. Not legal advice, and not affiliated with or endorsed by Common Paper.
+  author: Quillmark Gallery
+  license: Apache-2.0 AND CC-BY-4.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Mutual NDA
+    description: The cover page of Common Paper's Mutual Non-Disclosure Agreement, Version 1.0. Fill in what the two parties have agreed; the standard terms print after it, word for word as Common Paper publishes them. A field left blank prints a rule to complete by hand. This form is not legal advice.
+    fields:
+      purpose:
+        type: text
+        shape: lines
+        max: 500
+        example: Evaluating whether Larkmoor Instruments will supply dissolved-oxygen sensors for Halden Buoy Works’ next lake buoy.
+        description: "How Confidential Information may be used. Each party may use what it learns for this and nothing else, so name the project. Common Paper suggests: Evaluating whether to enter into a business relationship with the other party."
+
+      effective:
+        type: date
+        title: Effective Date
+        example: 2027-01-11
+        description: The day the agreement takes effect, as YYYY-MM-DD. The fixed terms below count from it. Common Paper suggests the day of signing. Write the day itself, not today, which would change each time the page is made.
+
+      mnda_term:
+        type: enum
+        title: MNDA Term
+        values: [fixed_term, until_terminated]
+        example: fixed_term
+        description: How long the agreement lasts, and so what disclosures it covers. fixed_term ends it a number of years after the Effective Date; until_terminated keeps it running until a party ends it.
+        variants:
+          fixed_term:
+            years:
+              type: integer?
+              title: Years
+              min: 1
+              max: 99
+              example: 2
+              description: Whole years from the Effective Date until the agreement expires. Common Paper suggests 1.
+
+      term_of_confidentiality:
+        type: enum
+        values: [fixed_term, in_perpetuity]
+        title: Term of Confidentiality
+        example: fixed_term
+        description: How long Confidential Information stays protected, even after the agreement itself has ended. With fixed_term, trade secrets stay protected for as long as the law treats them as trade secrets.
+        variants:
+          fixed_term:
+            years:
+              type: integer?
+              title: Years
+              min: 1
+              max: 99
+              example: 3
+              description: Whole years from the Effective Date that Confidential Information stays protected. Common Paper suggests 1.
+
+      governing_law:
+        type: text
+        title: Governing Law
+        max: 60
+        example: Maine
+        description: The U.S. state whose law governs the agreement, by name alone, such as Delaware. Section 9 reads it as "the laws of the State of" that name.
+
+      jurisdiction:
+        type: text
+        max: 120
+        example: courts located in Portland, ME
+        description: Where a lawsuit must be brought, as a city or county and state, such as "courts located in New Castle, DE".
+
+      modifications:
+        type: richtext
+        shape: blocks
+        title: MNDA Modifications
+        max: 3000
+        example: "Section 5 (Term and Termination): a party ending this MNDA gives the other party thirty days’ written notice."
+        description: Any changes to the standard terms, each naming the section it changes. They control where they conflict with the standard terms. Write None if there are none, so no blank is left on a signed page.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the agreement is printed on.
+
+      party_1:
+        type: object
+        title: Party 1
+        description: One of the two parties, and who signs for it. The agreement is mutual, so the order carries no meaning.
+        properties:
+          name:
+            type: text
+            title: Print Name
+            max: 80
+            example: Imogen Achterberg
+            description: The full name of the person signing.
+          title:
+            type: text
+            max: 80
+            example: Chief Operating Officer
+            description: The signer's title at the company. Leave blank for a person signing for themselves.
+          company:
+            type: text
+            max: 100
+            example: Halden Buoy Works, Inc.
+            description: The company's full legal name, such as Halden Buoy Works, Inc. Leave blank for a person signing for themselves.
+          notice_address:
+            type: text
+            title: Notice Address
+            shape: lines
+            max: 200
+            example: legal@haldenbuoy.example
+            description: The email or postal address where this party receives notices under the agreement. Put a postal address on one line per part.
+          signed:
+            type: date
+            title: Date
+            description: The day this party signs, as YYYY-MM-DD. Leave blank to date it by hand beside the signature.
+
+      party_2:
+        type: object
+        title: Party 2
+        description: The other party, and who signs for it.
+        properties:
+          name:
+            type: text
+            title: Print Name
+            max: 80
+            example: Desmond Oyelaran
+            description: The full name of the person signing.
+          title:
+            type: text
+            max: 80
+            example: Managing Member
+            description: The signer's title at the company. Leave blank for a person signing for themselves.
+          company:
+            type: text
+            max: 100
+            example: Larkmoor Instruments LLC
+            description: The company's full legal name, such as Larkmoor Instruments LLC. Leave blank for a person signing for themselves.
+          notice_address:
+            type: text
+            title: Notice Address
+            shape: lines
+            max: 200
+            example: |
+              410 Tannery Lane, Suite 2
+              Burlington, VT 05401
+            description: The email or postal address where this party receives notices under the agreement. Put a postal address on one line per part.
+          signed:
+            type: date
+            title: Date
+            description: The day this party signs, as YYYY-MM-DD. Leave blank to date it by hand beside the signature.

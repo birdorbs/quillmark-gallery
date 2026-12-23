@@ -1,0 +1,37 @@
+origin: original
+licence:
+  code: Apache-2.0
+third_party_files:
+  - { path: qrypst/qrypst.typ, source: "https://packages.typst.org/preview/qrypst-0.1.1.tar.gz", licence: Unlicense }
+  - { path: qrypst/qrypst.wasm, source: "https://packages.typst.org/preview/qrypst-0.1.1.tar.gz", licence: Unlicense AND MIT }
+fonts:
+  - family: Fraunces 144pt
+    files: [fonts/Fraunces144pt-Light.ttf]
+    licence: OFL-1.1
+    licence_file: fonts/OFL-Fraunces.txt
+    copyright: Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+    source: https://github.com/undercasetype/Fraunces/tree/7ccdec31c6028118dce3e47fe864e3744460371d/fonts/ttf
+    version: "1.003"
+    reserved_name: none
+    modified: false
+  - family: Fraunces 9pt
+    files: [fonts/Fraunces9pt-Light.ttf, fonts/Fraunces9pt-LightItalic.ttf, fonts/Fraunces9pt-SemiBold.ttf]
+    licence: OFL-1.1
+    licence_file: fonts/OFL-Fraunces.txt
+    copyright: Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+    source: https://github.com/undercasetype/Fraunces/tree/7ccdec31c6028118dce3e47fe864e3744460371d/fonts/ttf
+    version: "1.003"
+    reserved_name: none
+    modified: false
+  - family: Archivo Expanded
+    files: [fonts/ArchivoExpanded-Regular.ttf, fonts/ArchivoExpanded-Medium.ttf]
+    licence: OFL-1.1
+    licence_file: fonts/OFL-Archivo.txt
+    copyright: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+    source: https://github.com/Omnibus-Type/Archivo/tree/211127690e8ff106c36c935f7e5e697114cff103/fonts/ttf
+    version: "2.001"
+    reserved_name: none
+    modified: false
+packages:
+  - { name: quillmark-helper, version: 0.2.0, licence: Apache-2.0, source: supplied by the Quillmark engine }
+  - { name: qrypst, version: 0.1.1, licence: Unlicense AND MIT, licence_files: [qrypst/LICENSE, qrypst/LICENSE-qrcodegen], source: "https://typst.app/universe/package/qrypst", modified: false }

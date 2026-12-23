@@ -1,0 +1,32 @@
+origin: ported-wording
+kit: agreements
+blank: paper-form
+source:
+  name: Common Paper Mutual NDA, Version 1.0 (cover page and standard terms)
+  url: https://github.com/CommonPaper/Mutual-NDA
+  version: "1.0"
+  retrieved: 2026-12-23
+  files:
+    - path: Mutual-NDA.md
+      carried_as: assets/standard-terms.md
+      url: https://raw.githubusercontent.com/CommonPaper/Mutual-NDA/2a3068b6c0ab6015c440f541d5b215bc3ac2f4cb/Mutual-NDA.md
+      sha256: 51accb97035821280371ff3088871e3866927ef0ce60e64ed5244883f11b6cfe
+    - path: Mutual-NDA-coverpage.md
+      carried_as: the fixed text of plate.typ
+      url: https://raw.githubusercontent.com/CommonPaper/Mutual-NDA/0669ba422880cb20e6ff370a771c00137ffb08e0/Mutual-NDA-coverpage.md
+      sha256: 5e123570a493db48321580966173d3a20a3f2f1de4080e9e5c75196370cb9fd9
+  note: The repository's newest standard terms (tag 1.1, 2026-12-16) differ from Version 1.0 in one line, the version number and link in the licence line. The only published cover page incorporates Version 1.0 by name and link, so the quill carries the Version 1.0 terms that cover page names.
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+  wording: CC-BY-4.0
+attribution: Common Paper Mutual Non-Disclosure Agreement (Version 1.0) free to use under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Not affiliated with or endorsed by Common Paper.
+changes: Set in Typst. The cover page's bracketed blanks and checkboxes became fields. The wording of the standard terms and of the cover page's fixed text is unchanged.
+third_party_files:
+  - path: assets/standard-terms.md
+    source: https://raw.githubusercontent.com/CommonPaper/Mutual-NDA/2a3068b6c0ab6015c440f541d5b215bc3ac2f4cb/Mutual-NDA.md
+    licence: CC-BY-4.0
+fonts: []
+packages:
+  - { name: agreements-kit, version: 0.1.0, licence: Apache-2.0, source: kits/agreements/package }
+recheck: quarterly

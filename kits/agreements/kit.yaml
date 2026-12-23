@@ -1,0 +1,25 @@
+name: agreements
+title: Agreements
+description: Open standard agreements with their published wording unchanged, over one cover page of key terms, one setting of the standard terms and one signature table.
+package: agreements-kit
+version: 0.1.0
+cast:
+  party_1:
+    name: Halden Buoy Works, Inc.
+    about: Builds monitoring buoys for lakes and harbors, in Rockland, Maine
+    signer: Imogen Achterberg, Chief Operating Officer
+    email: legal@haldenbuoy.example
+  party_2:
+    name: Larkmoor Instruments LLC
+    about: Makes water-quality sensors, in Burlington, Vermont
+    signer: Desmond Oyelaran, Managing Member
+    address: |
+      410 Tannery Lane, Suite 2
+      Burlington, VT 05401
+  matter: Halden is considering Larkmoor's dissolved-oxygen sensor for its next lake buoy
+  governing_law: Maine
+  jurisdiction: courts located in Portland, ME
+members:
+  - mutual_nda
+  - services_agreement
+  - contributor_agreement

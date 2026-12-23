@@ -1,0 +1,175 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: certificate
+  version: "0.1.0"
+  backend: typst
+  description: Certificates of completion for a whole class, one landscape page for each recipient on the list
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Certificate
+    description: Certificates for everyone who finished a course, from one form. List the recipients, one to a row, and say what they completed; each row prints a page of its own. Leave the list empty to print one certificate with a rule for the name, to photocopy and fill in by hand.
+    fields:
+      recipients:
+        type: array
+        description: Who receives a certificate, one person to a row, in the order the pages should print. An empty list prints one blank certificate to write names on by hand.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 80
+              description: The person's name exactly as it should read on the certificate, with its accents. A long name prints smaller to stay on one line.
+              example: Zoë Achterberg
+            number:
+              type: text
+              max: 24
+              default: ""
+              description: This certificate's own number, such as AQ-2026-0117. Leave blank if you do not number certificates.
+              example: AQ-2026-0117
+            result:
+              type: text
+              max: 40
+              default: ""
+              description: A grade or distinction this person earned, as it should read, such as With distinction or Grade A. Leave blank for none.
+              example: With distinction
+            completed:
+              type: date
+              description: The day this person finished, as YYYY-MM-DD, only where it differs from the date the class shares. Leave blank to use the shared date.
+              example: 2026-11-21
+        example:
+          - name: Zoë Achterberg
+            number: AQ-2026-0117
+          - name: Nguyễn Thị Minh Châu
+            number: AQ-2026-0118
+            result: With distinction
+          - name: Łukasz Wiśniewski
+            number: AQ-2026-0119
+            completed: 2026-11-21
+
+      course:
+        type: text
+        max: 90
+        example: Foundations of Wooden Boatbuilding
+        description: The course, programme or event the recipients completed, by its full name. Leave blank for a rule to write it on.
+
+      citation:
+        type: richtext
+        max: 260
+        example: Twelve weeks of lofting, planking and caulking at the bench, ending with the launch of the *Marsh Heron*, a sixteen-foot skiff the class built together.
+        description: A sentence or two under the course on what it covered or what the recipients did. Leave blank for none.
+
+      completed:
+        type: date
+        title: Date completed
+        example: 2026-11-14
+        description: The day the course was completed, as YYYY-MM-DD, printed on every certificate that has no date of its own. Leave blank for a rule to write the date on.
+        ui:
+          compact: true
+
+      place:
+        type: text
+        max: 48
+        example: Astoria, Oregon
+        description: Where the course was held, printed under the date. Leave blank for none.
+        ui:
+          compact: true
+
+      credit:
+        type: text
+        title: Hours or credits
+        max: 48
+        example: 120 hours of instruction
+        description: The hours or credits the course carries, with their unit, such as 120 hours of instruction or 6 CPD points. Leave blank for none.
+
+      signatories:
+        type: array
+        max: 3
+        description: Who signs, one to three people, left to right. With none, the certificate prints one rule to sign on.
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 48
+              description: The signer's name, printed under the signature.
+              example: Ingrid Solheim-Baptiste
+            title:
+              type: text
+              max: 48
+              default: ""
+              description: The signer's position, printed under the name. Leave blank for none.
+              example: Director
+            image:
+              type: image
+              description: A scan of the signature, PNG or JPEG, on a white or transparent ground. Leave blank to sign by hand.
+        example:
+          - name: Ingrid Solheim-Baptiste
+            title: Director
+          - name: Tomás Arreola
+            title: Lead Instructor
+
+      verify_at:
+        type: text
+        title: Verification address
+        max: 160
+        example: alderquay.example/verify/{number}
+        description: The web address where anyone can check a certificate, printed on the page and as a QR code in the seal. Write {number} where each certificate's own number belongs. Leave blank for none.
+
+      title:
+        type: text
+        max: 48
+        default: Certificate of Completion
+        description: What the certificate is called. For another occasion write it here, such as Certificate of Attendance, and change the wording below to match.
+
+      accent:
+        type: enum
+        values: [indigo, forest, oxblood, graphite]
+        default: indigo
+        description: The ink of the border, the seal and the title. Choose graphite for a black and white printer.
+        ui:
+          compact: true
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size, printed landscape. US Letter writes the date as November 14, 2026 and A4 as 14 November 2026.
+        ui:
+          compact: true
+
+      wording:
+        type: object
+        title: Wording
+        description: The two fixed phrases around the recipient's name.
+        properties:
+          before_name:
+            type: text
+            max: 60
+            default: This certifies that
+            description: The words above the recipient's name.
+          after_name:
+            type: text
+            max: 60
+            default: has completed
+            description: The words between the name and the course, such as has completed, attended or took part in.
+
+      from:
+        type: object
+        title: Issued by
+        description: The school, company or body that gives the certificate.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Alder Quay School of Craft
+            description: The organisation's name. Leave blank for a rule to write or stamp it on.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 300 pixels tall. A square mark stands beside the name; a wide wordmark takes its place. Leave blank to print the name alone.

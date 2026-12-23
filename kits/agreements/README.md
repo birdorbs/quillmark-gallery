@@ -1,0 +1,156 @@
+# The agreements kit
+
+One design for agreements people read before they sign: a cover page of key terms over the full standard terms, set in Literata at a readable size. Two voices run through it. The agreement's fixed wording is in the serif, in near-black ink; whatever the parties fill in is in Schibsted Grotesk, in the blue of a pen, so what was agreed stands out from what everyone signs. One grid holds every page: names in a narrow left column, wording in a wide right one.
+
+The kit is a Typst package, `agreements-kit`, under `package/`. `npm run kits` copies it into each member quill at `packages/agreements-kit/`; a quill joins by writing `kit: agreements` in its `provenance.yaml`. Edit the kit here, never the copy. The fonts travel inside the package (`package/fonts/`), so a member quill carries no `assets/fonts/` of its own.
+
+```typst
+#import "@local/quillmark-helper:0.2.0" as qm
+#import "@local/agreements-kit:0.1.0" as kit
+```
+
+Import it under a name, never with `*`. A name that opens with an underscore is the kit's own; everything else is listed on this page. The kit prints no licensed wording and no English of its own except the footer's "Page 1 of 3", which `page-label` replaces.
+
+The cast for every example is Halden Buoy Works, Inc., of Rockland, Maine, and Larkmoor Instruments LLC, of Burlington, Vermont, held in full in `kit.yaml`.
+
+## Carrying someone else's wording
+
+1. Keep the published text as a file in the quill's `assets/`, byte for byte, and record its URL, version and sha256 in `provenance.yaml`. `standard-terms` lays that file out, so the words are never retyped.
+2. Copy the cover page's labels and explanatory sentences into the plate exactly, and turn only its blanks into fields. Print a bracketed suggestion as the `hint` under a blank, never as a silent default.
+3. Print the licence line where the source prints it, with `attribution`, and say nothing that suggests its publisher made or endorses the quill.
+4. Prove it: copy `design/mutual_nda/verify.mjs`, which compares the words of the source with the words of the rendered PDF.
+
+Do not store an agreement's own defaults as schema defaults. A term nobody chose must print as a blank, not as an answer.
+
+## A complete sibling
+
+A two-page agreement with fields `services` (text), `start` (date), `renewal` (enum `ends`, `renews`), `paper`, and `customer` and `provider` (objects of `name` and `company`). It passes `quillmark check --strict` as written, and its blank is a form to complete by hand.
+
+```typst
+#import "@local/quillmark-helper:0.2.0" as qm
+#import "@local/agreements-kit:0.1.0" as kit
+
+#let d = qm.data
+#let choice(id, body) = kit.option(d.renewal == id, qm.region("renewal", body))
+
+#show: kit.sheet.with(
+  paper: d.paper,
+  title: "Services Agreement",
+  running-title: [Services Agreement],
+  running-note: qm.ink(d, "customer.company"),
+)
+
+#kit.title[Services Agreement]
+
+#kit.key-terms(
+  kit.term([Services], note: [What the Provider will do], anchor: <services>,
+    kit.value(qm.ink(d, "services"), lines: 2)),
+  kit.term([Start Date], anchor: <start-date>,
+    kit.value(qm.ink(d, "start", kit.date), lines: 1, hint: [The day work begins])),
+  kit.term([Renewal], kit.options(
+    choice("ends")[Ends one year after the Start Date.],
+    choice("renews")[Renews each year until a party ends it.],
+  )),
+)
+
+#kit.signatures(
+  ([CUSTOMER], [PROVIDER]),
+  lead: [Each party agrees to the key terms above and the standard terms that follow.],
+  kit.signature-row([Signature], height: 30pt),
+  kit.signature-row([Name], qm.ink(d, "customer.name"), qm.ink(d, "provider.name")),
+  kit.signature-row([Company], qm.ink(d, "customer.company"), qm.ink(d, "provider.company")),
+  kit.signature-row([Date]),
+)
+
+#pagebreak()
+
+#kit.standard-terms(
+  read("assets/standard-terms.md"),
+  anchors: ("Services": <services>, "Start Date": <start-date>),
+)
+```
+
+`assets/standard-terms.md`:
+
+```markdown
+# Standard Terms
+
+1. **Services**. Provider will perform the <span class="keyterms_link">Services</span> (the “**Work**”) from the <span class="keyterms_link">Start Date</span>.
+
+2. **Payment**.
+    1. **Fees**. Customer will pay each undisputed invoice within thirty days of receiving it.
+    2. **Late payment**. If an invoice is late, Provider may:
+        a. send a reminder; and
+        b. pause the Work until it is paid.
+
+Example terms written for the Quillmark Gallery, not for use.
+```
+
+## Constants
+
+| Name | Holds |
+| --- | --- |
+| `ink`, `pen`, `muted`, `hairline` | The palette: fixed wording, the parties' words, small type, hairlines |
+| `serif`, `display`, `sans` | Literata for text, its 36 pt cut for titles, Schibsted Grotesk for values and small type |
+| `size` | The type scale: `label` 6.8 pt, `small` 8, `terms` 9.7, `body` 9.8, `section` 18, `title` 25 |
+| `margins`, `aside`, `gutter` | The page margins, the left column (118 pt) and the space beside it (20 pt) |
+| `rule` | The strokes: `light` between terms, `write` for a rule to write on |
+| `papers` | The `paper` enum's ids mapped to Typst's names |
+| `date` | The pattern a date prints in, `January 11, 2027`. Pass it to `qm.ink` |
+
+## Page
+
+**`sheet(paper: "us_letter", title: none, lang: "en", running-title: none, running-note: none, page-label: (page, pages) => [Page #page of #pages], body)`** sets the page, the text and the PDF's title. Use it once, as `#show: kit.sheet.with(..)`. `title` is a `str`. From the second page the header prints `running-title` and `running-note` (the parties); long notes wrap. It sets no show rule, and neither does any other part of the kit outside its own content.
+
+**`title(body)`** is the agreement's title, the level-1 heading a PDF needs first.
+
+## The cover page
+
+**`key-terms(..terms)`** is the table of terms between hairlines, made of **`term(name, note: none, anchor: none, body)`** rows: the term's name, a level-2 heading; `note`, the sentence that explains it; and what was agreed. `anchor` is a label that `standard-terms` links back to. A long row continues on the next page.
+
+**`value(body, width: 60pt, lines: none, hint: none)`** prints what a party filled in. Everything a field holds on the cover page goes through it, except in `signatures`, which does so itself. A blank value prints a rule to write on: inline, `width` wide, inside a sentence; with `lines`, that many rules across the column, with `hint` in small type beneath. A filled value never prints its hint. Mark a value the plate composes with `qm.region`, as anywhere.
+
+**`entries(..pairs)`** holds a term of several values: `kit.entries(([Governing Law:], kit.value(..)), ([Jurisdiction:], kit.value(..)))`.
+
+**`options(..choices)`** prints every choice of **`option(checked, body)`**, each beside a drawn checkbox. Once one is checked the others print muted; with none checked, all print in full for a reader to mark. An option may hold an inline `value`.
+
+## Signatures
+
+**`signatures(parties, lead: none, ..rows)`** is the signature table, a column for each name in `parties` (one is enough), never split across pages. `lead` is the sentence the parties sign under and stays with it. **`signature-row(label, note: none, height: 20pt, ..values)`** is one row: a value for each party, in the order of `parties`, and a rule under each, filled or not. `height` is the room to write in; give a signature 30 pt.
+
+**`attribution(body)`** is a licence line in small type.
+
+## Standard terms
+
+**`standard-terms(source, anchors: (:))`** lays out a text file. It reads the Markdown Common Paper publishes its agreements in:
+
+| In the source | On the page |
+| --- | --- |
+| `# Title` | The section's title, a level-1 heading |
+| `1. **Name**. Text` | A clause: its number hanging and its name in the left column, a level-2 heading, its text in the right |
+| An item indented by four spaces, by eight | A subclause numbered 1.1, then a. |
+| `**term**` | A defined term, semibold |
+| `<span class="coverpage_link">Term</span>`, or any class ending in `_link` | A term the cover page fills, in the pen's blue, linked to `anchors.at("Term")` where there is one |
+| `<span class="header_2">Name</span>`, `header_3` | A clause's or a subclause's name |
+| `[text](https://…)` | A link |
+| Any other paragraph | An `attribution` after the clauses |
+
+Every word is printed as it stands, with its own punctuation and quotation marks. A clause of ordinary length stays on one page; a long one, or one with subclauses, may continue on the next. Text in another markup needs its clause names and links marked this way first, which is a change of markup and not of wording: record it under `changes`.
+
+A clause's parts named inside its sentence, such as "(a) …; (b) …", stay in the sentence. Breaking them onto lines can change what a closing phrase applies to.
+
+## Blank forms and clicks
+
+Every member's blank is a **paper form**. Pass `qm.ink(..)` straight in and leave the guarding to the kit: a blank value prints its rule. Never read a variant's field outside the branch that selects it.
+
+Content passed through `qm.ink` keeps its field. An option's wording belongs to no field until the plate claims it, as `choice` does above.
+
+## Fonts
+
+| Family | Files | Licence |
+| --- | --- | --- |
+| Literata 3.103 | Regular, Italic, SemiBold, SemiBold Italic | OFL 1.1, `package/fonts/OFL-Literata.txt` |
+| Literata 36pt 3.103 | Medium | OFL 1.1, `package/fonts/OFL-Literata.txt` |
+| Schibsted Grotesk 1.100 | Regular, Medium, Medium Italic, Bold, Bold Italic | OFL 1.1, `package/fonts/OFL-SchibstedGrotesk.txt` |
+
+All cover Latin with its accents.
