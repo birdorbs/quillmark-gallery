@@ -1,0 +1,44 @@
+# The catalogue: which quills the gallery shows, under which heading and in what order.
+# A name with no quill under quills/ yet is planned and is left out of the site.
+
+categories:
+  - id: billing
+    title: Billing
+    description: One business's paperwork from quote to receipt, over one set of line-item fields.
+    quills: [invoice, quote, receipt, purchase_order, packing_slip, timesheet, statement_of_account, credit_note, eu_invoice, swiss_qr_invoice]
+  - id: job_search
+    title: Job search
+    description: A resume in two looks and the letter that goes with it, on JSON Resume's field names.
+    quills: [resume, resume_two_column, cover_letter]
+  - id: reports
+    title: Meetings and reports
+    description: Long and short reports with a Markdown body, and the papers a meeting needs.
+    quills: [report, status_report, meeting_minutes, meeting_agenda, project_proposal, statement_of_work]
+  - id: letters
+    title: Letters and office
+    description: Correspondence that fits a window envelope, and the office forms around it.
+    quills: [letter, memo, offer_letter, resignation_letter, press_release, direct_deposit_form]
+  - id: engineering
+    title: Engineering
+    description: The documents engineers are asked to write, as typed forms an agent can fill.
+    quills: [security_report, incident_postmortem, design_doc]
+  - id: agreements
+    title: Agreements
+    description: Open standard agreements with their wording unchanged and the cover page as a form.
+    quills: [mutual_nda, services_agreement, contributor_agreement]
+  - id: recognition
+    title: Recognition and events
+    description: Certificates, tickets and badges, one page or one card for each name on a list.
+    quills: [certificate, award_certificate, gift_certificate, event_ticket, name_badge, business_cards]
+  - id: school
+    title: School and community
+    description: Plans and papers for a class or a club.
+    quills: [lesson_plan, syllabus, newsletter]
+  - id: home
+    title: Home and hobby
+    description: Pages for the kitchen, the wall and the game table.
+    quills: [year_calendar, recipe_card, menu, character_sheet, zine]
+  - id: official_forms
+    title: Official forms
+    description: Government PDF forms filled from typed, checked fields.
+    quills: [w9, w4, i9]

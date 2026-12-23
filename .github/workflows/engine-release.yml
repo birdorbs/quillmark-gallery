@@ -1,0 +1,27 @@
+# Tries the gallery against the newest quillmark, so a release that moves a quill is known the
+# day it ships and not when a reader finds a broken page. Runs daily and on demand; it changes
+# nothing, and a failure is the report.
+name: Newest quillmark
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  latest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save quillmark@latest
+      - run: npx quillmark --version
+      - run: npm run check
+      - run: npm run references

@@ -1,0 +1,21 @@
+{
+	"name": "quillmark-gallery",
+	"private": true,
+	"description": "Everyday documents as Quillmark quills: each a typed form over a designed page.",
+	"license": "Apache-2.0",
+	"type": "module",
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"kits": "node scripts/kits.mjs",
+		"check": "node scripts/check.mjs",
+		"references": "node scripts/references.mjs",
+		"site": "node scripts/site.mjs",
+		"serve": "quillmark serve --watch"
+	},
+	"devDependencies": {
+		"quillmark": "0.206.0",
+		"yaml": "2.9.1"
+	}
+}

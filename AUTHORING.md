@@ -1,0 +1,125 @@
+# Authoring a gallery quill
+
+The standard every quill in this gallery meets. A quill here is an exemplar: someone copies it to start their own, a developer sends it data, and a model reads its schema to fill it in. Read [Creating Quills](https://quillmark.dev/quills/creating-quills/), the [Quill.yaml reference](https://quillmark.dev/quills/quill-yaml-reference/) and [Writing a Plate](https://quillmark.dev/quills/typst-backend/) first; this page adds only what the gallery asks beyond them.
+
+## Layout
+
+| Path | Holds |
+| --- | --- |
+| `quills/<name>/<x.y.z>/` | The quill: `Quill.yaml`, `plate.typ`, `provenance.yaml`, `assets/`, `packages/` |
+| `kits/<kit>/` | A kit: `kit.yaml` and the Typst package its quills share |
+| `design/<name>/brief.md` | What the document is, who fills it, and the design decisions taken |
+| `design/<name>/fixtures/` | Stress documents: `minimal.md`, `maximal.md`, and one for each layout a choice switches |
+| `references/<name>/` | The reference renders every engine release is compared against |
+| `previews/<name>.png` | The first page of the example, for the README and the gallery page |
+
+Everything in a quill's directory ships in its `.quill` file, so briefs, fixtures and renders live outside it.
+
+## Schema
+
+The schema is the quill's interface. A writer sees it as a form, a developer as a JSON Schema, a model as the whole of what it knows.
+
+1. **Name fields in the writer's words.** `bill_to`, not `customer_entity`. A key reads well humanized, since that is its label; set `title` only where it does not.
+2. **Order fields by the writer's task.** What every document fills comes first, what most leave alone comes last. Group what belongs together under an `object`, and keep groups shallow.
+3. **Give every field a `description`** that says what to type, in one or two short sentences, and when to leave it blank. It is the help text and the instruction a model follows. Say what the plate does with the value where that is not obvious: "The due date counts from it."
+4. **Give every field an `example`**, so the example document is a finished page. A field left without one must look right at its default.
+5. **Store facts, compute the rest.** A total, a due date, a count, a page number and a day of the week are the plate's to compute. A field never holds what another field determines.
+6. **Type by meaning.** A closed set is an `enum` of stable `snake_case` ids, mapped to words in the plate. A day is a `date`. An amount is a `number` in the currency's major unit beside a `currency` enum of ISO 4217 codes. Text a writer may emphasise is `richtext`; a name, a number or a reference is `text`.
+7. **Bound what the page bounds.** An array the page holds only so many rows of takes `max`. A number that cannot be negative takes `min: 0`. A box of fixed size warns through `qm.warn` when its value does not fit.
+8. **Use `t?` where zero is an answer.** A `number` nobody answered reads `0`; where the plate must tell that from a written zero, the type is optional.
+9. **A repeated record is a row, a written part is a card.** Line items, attendees and skills are arrays of objects. An agenda item with its discussion, a finding with its write-up and an article are cards with a body.
+10. **Share vocabulary across the gallery.** The same thing carries the same key and shape in every quill, so data moves between them:
+
+| Thing | Shape |
+| --- | --- |
+| A person or organisation | An `object` with `name`, then what the page prints of `address` (`text`, `shape: lines`), `email`, `phone`, `website`, `tax_id` |
+| The sender and the receiver | `from` and `to`; in billing, `from` and `bill_to` |
+| A document's own number | `number`, a `text` |
+| A day | A `date` named for the event: `issued`, `due`, `effective`, `held_on`. A document dated when written takes `default: today` |
+| Money | `number` fields and one `currency` enum |
+| Line items | `items`, rows of `description`, `detail`, `quantity`, `rate` |
+| Paper | `paper`, an enum of `us_letter` and `a4`, default `us_letter`, declared last |
+
+Job-search quills take their keys from [JSON Resume](https://jsonresume.org/schema), so data people already keep fills them.
+
+11. **Offer `paper` on a document printed on office paper.** The design holds on both sizes. A document whose size is its format, such as a badge, a card or an official form, has none.
+12. **Settle types before release.** A published version never changes, and a type change rereads every stored value.
+
+## Example content
+
+- Every word of sample text is written for this gallery. No vendor's sample text, no lorem ipsum.
+- People and organisations are invented and plausible. Email addresses and websites end in `.example`, and telephone numbers use the 555-01xx range.
+- A kit shares one cast, so its documents read as one business's paperwork.
+- The example is the page most people judge the quill by. It is full enough to show every part, and short enough to sit well on its page.
+
+## Plate
+
+1. **Print with `qm.ink`, claim computed content with `qm.region`.** `quillmark check --regions` over the example lists no filled field a click cannot reach.
+2. **The blank is a page someone may print.** State which blank the document has in its brief. A *document* blank prints nothing the writer did not type: a label appears only with content under it. A *paper form* blank prints its labels over rules to write on by hand.
+3. **Design constants open the plate**: the palette, the typefaces and the measures, named once and used by name.
+4. **Set `document(title:, author:)` and `text(lang:)`.** The first heading is level 1, and a title is a heading rather than large text, so the PDF passes as PDF/UA-1.
+5. **Use real typography**: curly quotes, en dashes in ranges, a true minus sign and multiplication sign, lining tabular figures in columns of numbers, old-style or proportional figures in running text where the face offers them.
+6. **Nothing overlaps and nothing falls off the page**, at the minimal and the maximal fixture alike. A table that outgrows its page repeats its header on the next. A block that must stay whole is `breakable: false`.
+7. **A plate reads top to bottom as the page does.** No comment the code carries itself.
+8. **Word export loses nothing it need not.** Render `-f docx` and read the `docx::` warnings; record in the brief what Word cannot hold.
+
+## Design
+
+A gallery quill looks like the work of a designer who cares about the document's job.
+
+- **Start from the convention.** A reader recognises an invoice, a memo or a certificate before reading a word. Learn what the document always carries and where, then design within that.
+- **One idea per quill.** A typeface pairing, one accent colour, one recurring device. Restraint reads as confidence.
+- **A type scale of few sizes**, each with a job. Hierarchy comes from size, weight, colour and space, in that order of last resort.
+- **Align to a grid.** Left edges line up down the page. Numbers align on the right. Space between parts is larger than space within them.
+- **Print-honest.** The page works on an office laser printer in black and white, and wastes no ink on floods of colour that carry nothing.
+- **A kit shares one design.** Its quills take their palette, typefaces and components from the kit's package, and differ only where their jobs differ.
+- **Original.** The layout, palette, ornament and typeface choices are made here. Nothing is traced from a vendor's template.
+
+## Fonts
+
+A quill carries every face its plate names, as whole, unmodified files under `assets/fonts/` or its kit's package, each beside its licence text. Only fonts under the SIL Open Font License or a more permissive licence are carried. Static instances only: the engine reads no variable font axis.
+
+## Provenance
+
+Each quill carries `provenance.yaml`, which `npm run check` validates:
+
+```yaml
+origin: original            # original | built-from-standard | ported-wording | official-form | derived
+kit: billing                # the kit it belongs to, if any
+blank: document             # document | paper-form
+source:                     # required unless origin is original
+  name: Common Paper Mutual NDA
+  url: https://github.com/CommonPaper/Mutual-NDA
+  version: "1.0"
+  retrieved: 2026-12-23
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+  wording: CC-BY-4.0        # only where the quill carries someone else's wording
+attribution: Based on the Common Paper Mutual NDA, CC BY 4.0.
+changes: Set in Typst; blanks became fields; wording unchanged.
+third_party_files: []       # each as { path, source, licence }
+fonts:
+  - { family: Figtree, licence: OFL-1.1, licence_file: assets/fonts/OFL-Figtree.txt, reserved_name: none, modified: false }
+packages: []                # each vendored Typst package as { name, version, licence, source }
+recheck: none               # none | quarterly, for official forms and versioned standards
+```
+
+A kit's package carries its own `provenance.yaml` for the fonts and code it brings.
+
+## Kits
+
+A kit is a family of quills over one design and one vocabulary. Its shared Typst lives in `kits/<kit>/package/`, and `npm run kits` copies that package into each member's `packages/`, since a quill is self-contained and imports only what it carries. Edit the kit, never the copy; `npm run check` fails where they differ.
+
+## Verification
+
+A quill is done when all of these hold. `npm run check` runs the mechanical ones.
+
+1. `quillmark check --strict` passes: the empty document, the blank form and the example render with no warning.
+2. Every fixture renders with no error, and every page of every render has been looked at: the example, the blank form, `minimal`, `maximal`, and each layout a choice switches, on each paper size.
+3. `quillmark check --regions` reaches every filled field of the example.
+4. The Word file opens and reads as the same document.
+5. The form reads well in the app: `quillmark serve --watch <name>` shows the fields in a sensible order, with labels and help a stranger understands.
+6. A port matches its source: `compare.mjs` inside 1 pt where the source is a PDF, and a side-by-side look in every case.
+7. `provenance.yaml` is complete and true.
+8. The reference renders are committed: `npm run references -- --update <name>`.
