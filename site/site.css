@@ -1,0 +1,605 @@
+/* Ink and paper from the Quillmark mark: zinc for the text and the desk, and the teal of its one
+   coloured field for what a reader can follow. Each pole holds 4.5:1 against its paper. */
+:root {
+	color-scheme: light dark;
+	--ink: #18181b;
+	--quiet: #62626b;
+	--paper: #fafafa;
+	--panel: #ffffff;
+	--desk: #efeff1;
+	--rule: #e0e0e4;
+	--accent: #2a7570;
+	--on-accent: #ffffff;
+	--sheet-edge: rgb(24 24 27 / 0.1);
+	--sheet-shadow: 0 1px 2px rgb(24 24 27 / 0.08), 0 8px 24px -8px rgb(24 24 27 / 0.18);
+	--sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	--mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+	--measure: 72rem;
+	--gutter: clamp(1.25rem, 4vw, 2.5rem);
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--ink: #f4f4f5;
+		--quiet: #a1a1aa;
+		--paper: #18181b;
+		--panel: #1f1f23;
+		--desk: #101012;
+		--rule: #34343a;
+		--accent: #5fb8b0;
+		--on-accent: #101012;
+		--sheet-edge: rgb(255 255 255 / 0.06);
+		--sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 10px 28px -10px rgb(0 0 0 / 0.7);
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	scroll-padding-top: 1.5rem;
+}
+body {
+	margin: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font: 1rem/1.6 var(--sans);
+	-webkit-font-smoothing: antialiased;
+}
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+a {
+	color: var(--accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+}
+a:hover {
+	text-decoration-thickness: 2px;
+}
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+	border-radius: 2px;
+}
+h1,
+h2,
+h3 {
+	margin: 0;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+p {
+	margin: 0;
+}
+code,
+pre {
+	font-family: var(--mono);
+	font-size: 0.875em;
+}
+.wrap {
+	max-width: var(--measure);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+.skip {
+	position: absolute;
+	left: var(--gutter);
+	top: -4rem;
+	padding: 0.5rem 0.75rem;
+	background: var(--panel);
+	border: 1px solid var(--rule);
+	border-radius: 6px;
+	z-index: 2;
+}
+.skip:focus {
+	top: 0.75rem;
+}
+
+/* The head and the foot of every page */
+.head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-block: 1.25rem;
+}
+.mark {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	color: var(--ink);
+	text-decoration: none;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+.mark span {
+	font-weight: 400;
+	color: var(--quiet);
+}
+.head nav {
+	display: flex;
+	gap: 1.25rem;
+	font-size: 0.9375rem;
+}
+.head nav a,
+.foot a {
+	color: var(--quiet);
+	text-decoration: none;
+}
+.head nav a:hover,
+.foot a:hover {
+	color: var(--ink);
+	text-decoration: underline;
+}
+.foot {
+	margin-top: 5rem;
+	padding-block: 2rem 3rem;
+	border-top: 1px solid var(--rule);
+	color: var(--quiet);
+	font-size: 0.9375rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 2rem;
+	justify-content: space-between;
+}
+.foot a {
+	text-decoration: underline;
+}
+
+/* The opening of a page: what it is, in one heading and one sentence */
+.intro {
+	padding-block: clamp(2rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3.5rem);
+}
+.intro h1 {
+	font-size: clamp(2.25rem, 6vw, 3.75rem);
+	letter-spacing: -0.035em;
+	font-weight: 700;
+}
+.lede {
+	margin-top: 1rem;
+	max-width: 40rem;
+	font-size: clamp(1.0625rem, 2.2vw, 1.25rem);
+	line-height: 1.5;
+	color: var(--quiet);
+}
+.crumb {
+	margin-bottom: 1rem;
+	font-size: 0.9375rem;
+	color: var(--quiet);
+}
+.crumb a {
+	color: inherit;
+}
+.contents {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 1.25rem;
+	margin: 2rem 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.9375rem;
+}
+.contents a {
+	color: var(--ink);
+	text-decoration-color: var(--rule);
+}
+.contents a:hover {
+	text-decoration-color: currentColor;
+}
+
+/* The gallery: a heading for each category over its quills */
+.category {
+	padding-block: 2.5rem 1rem;
+	border-top: 1px solid var(--rule);
+}
+.category > header {
+	display: grid;
+	gap: 0.35rem;
+	margin-bottom: 1.75rem;
+}
+.category h2,
+.part h2 {
+	font-size: 1.375rem;
+}
+.category > header p {
+	color: var(--quiet);
+	max-width: 44rem;
+}
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+	gap: 2rem 1.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 0.85rem;
+}
+.well {
+	order: -1;
+	position: relative;
+	aspect-ratio: 4 / 5;
+	background: var(--desk);
+	border-radius: 10px;
+}
+.well img,
+.sheet img {
+	background: #fff;
+	box-shadow: var(--sheet-shadow);
+	outline: 1px solid var(--sheet-edge);
+	border-radius: 1px;
+}
+.well img {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	width: auto;
+	max-width: 82%;
+	max-height: 84%;
+	transition: transform 0.2s ease;
+}
+.card:hover .well img {
+	transform: translateY(-3px);
+}
+.card h3 {
+	font-size: 1.0625rem;
+	letter-spacing: -0.01em;
+}
+.card h3 a {
+	color: var(--ink);
+	text-decoration: none;
+}
+.card h3 a::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: 10px;
+}
+.card h3 a:focus-visible {
+	outline: none;
+}
+.card h3 a:focus-visible::after {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
+}
+.card:hover h3 a {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+}
+.card p {
+	margin-top: -0.55rem;
+	color: var(--quiet);
+	font-size: 0.9375rem;
+	line-height: 1.45;
+}
+
+@media (max-width: 40rem) {
+	.cards {
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+		gap: 1.5rem 1rem;
+	}
+	.card p {
+		font-size: 0.875rem;
+	}
+}
+
+/* A quill's page: its actions, its pages on the desk, then what it takes */
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 1rem;
+	margin-top: 1.75rem;
+}
+.button {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.6rem 1.1rem;
+	border: 1px solid var(--ink);
+	border-radius: 999px;
+	color: var(--ink);
+	font-weight: 600;
+	font-size: 0.9375rem;
+	text-decoration: none;
+}
+.button:hover {
+	background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.button.primary {
+	background: var(--ink);
+	color: var(--paper);
+}
+.button.primary:hover {
+	background: color-mix(in srgb, var(--ink) 86%, var(--paper));
+}
+.facts {
+	margin-top: 1.25rem;
+	font-size: 0.875rem;
+	color: var(--quiet);
+}
+.desk {
+	background: var(--desk);
+	padding-block: clamp(1.5rem, 5vw, 3.5rem);
+}
+.sheets {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: flex-start;
+	gap: clamp(1rem, 3vw, 2rem);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.sheet {
+	max-width: 100%;
+}
+.sheet a {
+	display: block;
+}
+.sheet img {
+	width: 100%;
+}
+.parts {
+	display: grid;
+	gap: 3.5rem;
+	padding-top: 3.5rem;
+}
+.part,
+.part .body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1rem;
+	align-content: start;
+}
+.part h3 {
+	margin-top: 1rem;
+	font-size: 1.0625rem;
+	letter-spacing: -0.01em;
+}
+.part h3 small {
+	margin-left: 0.35rem;
+	color: var(--quiet);
+	font-size: 0.8125rem;
+	font-weight: 400;
+	letter-spacing: 0;
+}
+.part h3 + p {
+	margin-top: -0.6rem;
+}
+.part .body > p {
+	color: var(--quiet);
+	max-width: 44rem;
+}
+@media (min-width: 62rem) {
+	.part {
+		grid-template-columns: 15rem minmax(0, 1fr);
+		column-gap: 3rem;
+		align-items: start;
+	}
+	.part > h2 {
+		position: sticky;
+		top: 1.5rem;
+	}
+}
+
+/* Commands and other text to copy */
+.steps {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.steps p {
+	margin-bottom: 0.4rem;
+	font-size: 0.9375rem;
+}
+.copy {
+	position: relative;
+}
+.copy pre {
+	margin: 0;
+	padding: 0.8rem 1rem;
+	overflow-x: auto;
+	background: var(--panel);
+	border: 1px solid var(--rule);
+	border-radius: 8px;
+	line-height: 1.55;
+	tab-size: 2;
+}
+.copy.has-button pre {
+	padding-right: 4.75rem;
+}
+.copy button {
+	position: absolute;
+	top: 0.45rem;
+	right: 0.45rem;
+	padding: 0.25rem 0.6rem;
+	background: var(--paper);
+	color: var(--quiet);
+	border: 1px solid var(--rule);
+	border-radius: 6px;
+	font: 500 0.8125rem/1.4 var(--sans);
+	cursor: pointer;
+}
+.copy button:hover {
+	color: var(--ink);
+	border-color: var(--quiet);
+}
+details {
+	border: 1px solid var(--rule);
+	border-radius: 8px;
+	background: var(--panel);
+}
+summary {
+	padding: 0.75rem 1rem;
+	cursor: pointer;
+	font-weight: 600;
+	font-size: 0.9375rem;
+}
+summary:focus-visible {
+	outline-offset: -2px;
+	border-radius: 8px;
+}
+details .copy pre {
+	max-height: 34rem;
+	border-width: 1px 0 0;
+	border-radius: 0 0 8px 8px;
+	background: transparent;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+details .copy button {
+	top: 0.6rem;
+	right: 0.6rem;
+}
+
+/* The fields a quill takes */
+table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.9375rem;
+}
+caption {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+th,
+td {
+	padding: 0.65rem 1rem 0.65rem 0;
+	border-bottom: 1px solid var(--rule);
+	text-align: left;
+	vertical-align: top;
+}
+thead th {
+	padding-block: 0 0.5rem;
+	color: var(--quiet);
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+tbody th {
+	font-weight: 400;
+	white-space: nowrap;
+}
+tbody th code {
+	font-weight: 600;
+	font-size: 0.875rem;
+}
+tbody th .in {
+	font-weight: 400;
+	color: var(--quiet);
+}
+td.type {
+	color: var(--quiet);
+	white-space: nowrap;
+}
+td:last-child {
+	padding-right: 0;
+}
+td small {
+	display: block;
+	margin-top: 0.2rem;
+	color: var(--quiet);
+	font-size: 0.875rem;
+}
+td code,
+dd code,
+p code {
+	padding: 0.08em 0.3em;
+	background: color-mix(in srgb, var(--ink) 7%, transparent);
+	border-radius: 4px;
+}
+tr.group th,
+tr.group td {
+	padding-top: 1.1rem;
+}
+@media (max-width: 40rem) {
+	thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	tbody tr {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.15rem 1rem;
+		padding-block: 0.7rem;
+		border-bottom: 1px solid var(--rule);
+	}
+	th,
+	td,
+	tr.group th,
+	tr.group td {
+		padding: 0;
+		border: 0;
+	}
+	tbody th {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+	td.type {
+		text-align: right;
+		white-space: normal;
+	}
+	td:last-child {
+		grid-column: 1 / -1;
+	}
+}
+
+/* Licence and source */
+dl {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.15rem 2rem;
+	margin: 0;
+	font-size: 0.9375rem;
+}
+dt {
+	color: var(--quiet);
+}
+dd {
+	margin: 0 0 0.75rem;
+	overflow-wrap: anywhere;
+}
+@media (min-width: 34rem) {
+	dl {
+		grid-template-columns: 9.5rem minmax(0, 1fr);
+		row-gap: 0.6rem;
+	}
+	dd {
+		margin: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.well img {
+		transition: none;
+	}
+}
+@media print {
+	.head nav,
+	.actions,
+	.copy button {
+		display: none;
+	}
+}

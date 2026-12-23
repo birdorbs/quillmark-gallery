@@ -1,0 +1,33 @@
+~~~
+$quill: invoice@0.1
+$kind: main
+number: INV-2026-009
+issued: 2026-01-12
+terms: net_15
+items:
+  - description: Holiday gift box
+    detail: Structural design and artwork
+    quantity: 1
+    rate: 2400
+  - description: Gift tag set
+    detail: Four designs
+    quantity: 4
+    rate: 85
+status:
+  value: paid
+  paid_on: 2026-01-23
+bill_to:
+  name: Harbor Light Coffee Co.
+  attention: Dana Whitfield, Operations
+  address: |
+    88 Commercial Street
+    Boston, MA 02109
+from:
+  name: Lumen & Pine Studio
+  address: |
+    214 Wharf Street, Suite 3
+    Portland, ME 04101
+  email: accounts@lumenandpine.example
+~~~
+
+Received with thanks.

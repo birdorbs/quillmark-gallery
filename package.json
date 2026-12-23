@@ -12,6 +12,7 @@
 		"check": "node scripts/check.mjs",
 		"references": "node scripts/references.mjs",
 		"site": "node scripts/site.mjs",
+		"readme": "node scripts/readme.mjs",
 		"serve": "quillmark serve --watch"
 	},
 	"devDependencies": {

@@ -10,19 +10,26 @@ import { BIN, ROOT } from './lib.mjs';
 const require = createRequire(BIN);
 const load = (specifier) => import(pathToFileURL(require.resolve(specifier)).href);
 
-let quiver;
-async function open() {
-	if (!quiver) {
-		const [{ fromDir }, wasm] = await Promise.all([load('@quillmark/quiver/node'), load('@quillmark/wasm')]);
-		await wasm.init?.();
-		quiver = await fromDir(ROOT);
+const quivers = new Map();
+function open(root) {
+	if (!quivers.has(root)) {
+		quivers.set(
+			root,
+			Promise.all([load('@quillmark/quiver/node'), load('@quillmark/wasm')]).then(async ([{ fromDir }, wasm]) => {
+				await wasm.init?.();
+				return fromDir(root);
+			})
+		);
 	}
-	return quiver;
+	return quivers.get(root);
 }
 
-/** The example document's markdown, or `null` for a quill that declares no example. */
-export async function exampleMarkdown(name) {
-	const quill = await (await open()).getQuill(name);
+/**
+ * The example document's markdown, or `null` for a quill that declares no example. `root` is
+ * the directory holding the `quills/` folder the quill is read from.
+ */
+export async function exampleMarkdown(name, root = ROOT) {
+	const quill = await (await open(root)).getQuill(name);
 	return quill.exampleDocument()?.toMarkdown() ?? null;
 }
 

@@ -1,0 +1,19 @@
+name: billing
+title: Billing
+description: One business's paperwork from quote to receipt, over one design and one set of line-item fields.
+package: billing-kit
+version: 0.1.0
+cast:
+  from: Lumen & Pine Studio, a small design studio in Portland, Maine
+  bill_to: Harbor Light Coffee Co., Boston
+members:
+  - invoice
+  - quote
+  - receipt
+  - purchase_order
+  - packing_slip
+  - timesheet
+  - statement_of_account
+  - credit_note
+  - eu_invoice
+  - swiss_qr_invoice

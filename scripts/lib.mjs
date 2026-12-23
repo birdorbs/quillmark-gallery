@@ -108,3 +108,47 @@ export function version() {
 
 /** The date every `today` field renders as in a reference, so a render repeats. */
 export const TODAY = '2026-12-23';
+
+/** Where the site is published. Only canonical links, the sitemap and llms.txt carry it. */
+export const SITE = (process.env.SITE ?? 'https://quillmark.dev/gallery/').replace(/\/*$/, '/');
+export const REPO = 'https://github.com/birdorbs/quillmark-gallery';
+
+const humanize = (key) => key.charAt(0).toUpperCase() + key.slice(1).replaceAll('_', ' ');
+
+/** The name a reader sees for a quill: its document's title, else its key humanized. */
+export const titleOf = (quill) => quill.schema.main?.title ?? humanize(quill.name);
+
+/**
+ * gallery.yaml over the quills given: its categories in order, each with the quills it names
+ * that exist. A quill no category names falls under a last category of its own, and an empty
+ * category is left out.
+ */
+export function catalogue(all = quills()) {
+	const byName = new Map(all.map((quill) => [quill.name, quill]));
+	const { categories } = readYaml(join(ROOT, 'gallery.yaml'));
+	const listed = new Set(categories.flatMap((category) => category.quills));
+	const rest = all.filter((quill) => !listed.has(quill.name));
+	return [
+		...categories,
+		{ id: 'more', title: 'More', description: 'Quills not yet filed under a heading.', quills: rest.map((q) => q.name) }
+	]
+		.map((category) => ({ ...category, quills: category.quills.flatMap((name) => byName.get(name) ?? []) }))
+		.filter((category) => category.quills.length > 0);
+}
+
+/**
+ * The commands that take a reader from a quill's page to a document of their own, each run
+ * against a packed quill before it was written here.
+ */
+export function useCommands({ name, version }, site = SITE) {
+	const file = `${name}-${version}.quill`;
+	return [
+		{ does: 'Download the quill', lines: [`curl -LO ${site}quills/${file}`] },
+		{ does: 'Fill it in on your machine, in the editor', lines: [`npx quillmark@latest serve --open ${file}`] },
+		{ does: 'Render its example to a PDF', lines: [`npx quillmark@latest render ${file} -o ${name}.pdf`] },
+		{
+			does: 'Unpack it to make it your own, with the page redrawn on every save',
+			lines: [`unzip ${file} -d ${name}`, `npx quillmark@latest serve --watch --open ${name}`]
+		}
+	];
+}
