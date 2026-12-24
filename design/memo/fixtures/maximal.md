@@ -17,9 +17,9 @@ from:
   - { name: Thea Calder, title: Principal }
   - { name: Jonah Wynn, title: Principal }
 cc:
-  - Nora Haskell, Office Manager
-  - Joseph Dunmore, Dunmore Restoration Carpentry
-  - Ines Marchetti, Executive Director, Fenner Street Meeting House Trust
+  - { name: Nora Haskell, title: Office Manager }
+  - { name: Joseph Dunmore, title: Dunmore Restoration Carpentry }
+  - { name: Ines Marchetti, title: "Executive Director, Fenner Street Meeting House Trust" }
 date: 2026-03-16
 subject: "Fenner Street Meeting House: protecting the 1880s glass in the east gallery, and who is on site each week until June"
 attachments:

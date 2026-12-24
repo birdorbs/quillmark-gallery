@@ -36,6 +36,7 @@ reviewers:
     role: "Director of Service Planning, Lakeshore Transit Authority"
     state: "changes_requested"
     reviewed: 2026-12-11
+    note: "Name the people who may start a failover outside office hours, and say who tells the dispatchers that it has happened."
   - name: "Amara Nwosu"
     role: "Bus Operations Superintendent"
     state: "pending"
@@ -201,9 +202,10 @@ A region leads while it holds a lease, a row in a small table replicated by cons
 
 ```python
 def renew(lease, region, now, length=timedelta(seconds=15)):
-    """Hold the lease, or take it once the old holder's has run out."""
+    """Hold the lease or take it once the old holder's has run out, with skew."""
     if lease.holder == region or lease.expires + SKEW < now:
-        return lease.replace(holder=region, expires=now + length, term=lease.term + (lease.holder != region))
+        term = lease.term + (lease.holder != region)
+        return lease.replace(holder=region, expires=now + length, term=term)
     raise NotLeader(lease.holder)
 ```
 
@@ -289,6 +291,7 @@ The supplier runs in three regions and has a contract to match.
 ~~~
 $kind: alternative
 title: Let the consoles decide
+why_not: "Each console would decide from an old picture of the network, which is the fault G2 is there to prevent."
 ~~~
 
 Each console could fall back to the old 90-second rule when it hears nothing.
