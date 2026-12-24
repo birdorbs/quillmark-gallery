@@ -61,11 +61,7 @@ leads:
 # full description stays on the page under "Licence and source".
 notes:
   eu_invoice: Latin alphabet only. Not a structured e-invoice such as ZUGFeRD or Factur-X.
-  statement_of_work: Not legal advice.
-  offer_letter: Not legal advice.
-  mutual_nda: Not legal advice. Not affiliated with Common Paper.
-  services_agreement: Not legal advice. Not affiliated with Common Paper, which did not write the cover page.
-  contributor_agreement: Covers every project the steward runs, not one alone. Adapted from the Apache Software Foundation's agreement, not endorsed by it. Not legal advice.
+  contributor_agreement: Covers every project the steward runs, not one alone.
   w9: Not affiliated with the IRS. PDF only.
   w4: Not affiliated with the IRS. PDF only.
   i9: Not affiliated with USCIS or DHS. PDF only.
