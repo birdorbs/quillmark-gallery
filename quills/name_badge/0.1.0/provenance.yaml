@@ -1,0 +1,29 @@
+origin: original
+kits: [cards]
+blank: paper-form
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+third_party_files: []
+fonts:
+  - family: Atkinson Hyperlegible Next
+    files: [assets/fonts/AtkinsonHyperlegibleNext-Regular.ttf, assets/fonts/AtkinsonHyperlegibleNext-Italic.ttf, assets/fonts/AtkinsonHyperlegibleNext-Bold.ttf, assets/fonts/AtkinsonHyperlegibleNext-BoldItalic.ttf]
+    licence: OFL-1.1
+    licence_file: assets/fonts/OFL-AtkinsonHyperlegibleNext.txt
+    copyright: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+    source: https://github.com/googlefonts/atkinson-hyperlegible-next/tree/7925f50f649b3813257faf2f4c0b381011f434f1/fonts/ttf
+    version: "2.001"
+    reserved_name: none
+    modified: false
+  - family: Noto Sans
+    files: [assets/fonts/NotoSans-Regular.ttf, assets/fonts/NotoSans-Bold.ttf]
+    licence: OFL-1.1
+    licence_file: assets/fonts/OFL-NotoSans.txt
+    copyright: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/)
+    source: https://github.com/notofonts/notofonts.github.io/tree/5b8d3fe826672e27798b74bb5216d58eb9cb554a/fonts/NotoSans/unhinted/ttf
+    version: "2.015"
+    reserved_name: none
+    modified: false
+packages:
+  - { name: cards-kit, version: 0.1.0, licence: Apache-2.0, source: kits/cards/package }
+recheck: none
