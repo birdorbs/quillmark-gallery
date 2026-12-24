@@ -48,6 +48,7 @@ The kit's Figtree and Instrument Serif cover the Latin of western, central and n
 - The two rules of a signature meet in one line.
 - Rows. The PDF never splits a row; through LibreOffice a long document can split one between its first line and its detail.
 - Word draws the tick box with a heavier rule.
+- Where Word breaks a page elsewhere than the PDF, the table's headings can print a second time in the middle of a page, over the last row.
 
 Everything else, the band, the table with its repeating header, the totals and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
 

@@ -7,6 +7,8 @@
 #let tick-column = 0.35in
 #let count-columns = (ordered: 0.7in, sent_earlier: 0.95in, quantity: 0.7in, following: 0.85in)
 #let measure-width = 5.4in
+// The band's first column, of a fixed width so that a blank fact moves none of the others off the grid.
+#let party-column = 100% - kit.aside - kit.widths.fact - 2 * kit.unit
 
 // A row with nothing in the parcel and no count ordered cannot say what is to follow.
 #let unknown(row) = row.ordered == none and row.quantity == 0
@@ -47,7 +49,7 @@
     details: qm.ink(d, "from.address"),
   )
   kit.facts(
-    columns: (kit.tracks.party, kit.tracks.fact, kit.tracks.fact),
+    columns: (party-column, kit.tracks.fact, 1fr),
     kit.fact[Ship to][#kit.party(d.ship_to)],
     kit.fact[Shipped on][#qm.ink(d, "shipped", kit.dates.short)],
     kit.fact[Order][#qm.region("reference", qm.ink(d, "reference"))],
@@ -80,7 +82,7 @@
     kit.claim(row, "quantity", box(width: tick, height: tick, stroke: if row.quantity > 0 { kit.rule.signature }))
   }),
   kit.column("Item", width: 1fr, (row, i) => pad(right: 2 * kit.unit, (described.cell)(row, i))),
-  if coded { kit.description-column(heading: "Code", key: "sku", detail: "", width: 0.48fr) },
+  if coded { kit.description-column(heading: "Code", key: "sku", detail: "", width: 0.58fr) },
   if counted { numbers("Ordered", "ordered", ordered) },
   if resumed { numbers("Sent earlier", "sent_earlier", row => row.sent_earlier) },
   numbers("Shipped", "quantity", row => row.quantity),
