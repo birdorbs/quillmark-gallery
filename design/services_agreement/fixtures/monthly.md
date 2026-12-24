@@ -17,13 +17,14 @@ statement_of_work:
   services: |
     Provider will review the firmware of Customer’s sensor line and advise Customer’s engineers on it.
 
-    - A written review of the code that runs on each sensor
-    - Up to four hours a week answering questions by email or call
+    - A review of the code that runs on each sensor, one sensor a month
+    - Answers to the engineers’ questions by email or call, up to four hours a week
   sow_term:
     starts: 2027-04-05
     ends: 2027-09-30
   deliverables:
-    - name: None
+    - name: Review note, one for each month
+      requirements: Names every fault found in that month’s sensor code, with a tested correction for each.
   acceptance:
     value: required
     rejection_days: 5
@@ -36,19 +37,18 @@ statement_of_work:
     value: monthly
     monthly_fee: 4250
   currency: CHF
-  invoicing: On the last day of each month, for the hours worked in it.
+  invoicing: On the last day of each month, for that month.
   payment_days: 14
   customer_obligations: None
   insurance_minimums: None
 key_terms:
-  governing_law: The laws of Ireland
-  chosen_courts: The courts of Ireland
+  governing_law: The laws of Switzerland
+  chosen_courts: The courts of the Canton of Zürich
   general_cap:
     value: multiple_of_fees
     multiple: 1.5
-  increased_claims: None
-  increased_cap:
-    value: no_increased_claims
+  increased_claims:
+    value: none
   unlimited_claims: None
   provider_covered_claims: None
   customer_covered_claims: None

@@ -198,7 +198,8 @@
 /// Sets the page, the text and the document's title. Use it as `#show: kit.sheet.with(..)`.
 /// From the second page on, a header prints `running` with the page number, which
 /// `page-label` words from the page and the count. `footer` prints at the foot of the first
-/// page, where a page number joins it when the letter has more than one page. `fold-marks`
+/// page, where a page number joins it when the letter has more than one page. `continued`
+/// prints centered under the text at the foot of every page that another follows. `fold-marks`
 /// draws the paper's fold and punch marks at the left edge of the first page. `text-font` and
 /// `label-font` replace the kit's faces.
 #let sheet(
@@ -209,6 +210,7 @@
   running: none,
   page-label: (page, pages) => [Page #page of #pages],
   footer: none,
+  continued: none,
   fold-marks: false,
   text-font: serif,
   label-font: sans,
@@ -237,8 +239,10 @@
         line(length: 100%, stroke: rule)
       })
     },
-    footer: context if here().page() == 1 {
+    footer: context {
       let pages = counter(page).final().first()
+      if not _blank(continued) and here().page() < pages { place(top + center, continued) }
+      if here().page() > 1 { return }
       if not _blank(footer) or pages > 1 {
         box(width: across, grid(
           columns: (1fr, auto),
@@ -529,11 +533,13 @@
 
 // The ledger
 
-/// One row of `ledger`: a label beside its value. `none` where the value is blank.
-#let entry(name, value) = if not _blank(value) { (name: name, value: value) }
+/// One row of `ledger`: a label beside its value. `none` where the value is blank. `breakable`
+/// lets the row run on over a page break, for a value that can be taller than a page.
+#let entry(name, value, breakable: false) = if not _blank(value) { (name: name, value: value, breakable: breakable) }
 
 /// Facts as ruled rows: each `entry`'s label in a column `names` wide, its value beside it on
-/// the same baseline, hairlines between and around. A row stays whole across a page break.
+/// the same baseline, hairlines between and around. A row stays whole across a page break unless its
+/// `entry` is `breakable`.
 /// With no rows it prints nothing.
 #let ledger(..rows, names: 72pt) = {
   let rows = rows.pos().filter(row => row != none)
@@ -545,11 +551,11 @@
     stroke: (_, y) => (top: rule, bottom: if y == rows.len() - 1 { rule }),
     ..rows.map(row => (
       grid.cell(
-        breakable: false,
+        breakable: row.breakable,
         inset: (top: inset + cap.serif * size.body - cap.sans * size.label, bottom: inset, right: 8pt),
         label(row.name),
       ),
-      grid.cell(breakable: false, inset: (y: inset), row.value),
+      grid.cell(breakable: row.breakable, inset: (y: inset), row.value),
     )).flatten(),
   ))
 }

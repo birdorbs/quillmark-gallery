@@ -8,6 +8,7 @@
 
 #let face = if two-column { columns.sans } else { resume.serif }
 #let text-size = if two-column { 10pt } else { letter.size.body }
+#let small-size = if two-column { 9.5pt } else { letter.size.note }
 #let subject-face = if two-column { columns.slab } else { resume.serif }
 
 #let page = letter.geometry(d.paper)
@@ -25,35 +26,50 @@
 )
 #set text(size: text-size)
 
-#let addressed = ("name", "title", "organization", "address").any(key => d.to.at(key) != "")
+// An address is what an envelope needs. Without one the date and the reader head the text.
+#let posted = d.to.address != ""
+#let set-small(body) = if body != none { text(size: small-size, body) }
+#let reader = ("to.name", "to.title", "to.organization", "to.address").map(path => set-small(qm.ink(d, path)))
+#let head = columns.header(d.basics, side: page.aside, gutter: page.gutter)
 
-#letter.opening(
-  field: "basics.name",
-  letterhead: if two-column {
-    columns.header(d.basics, side: page.aside, gutter: page.gutter)
-  } else {
-    resume.header(d.basics)
-  },
-  nameplate: if two-column { columns.nameplate(d.basics) },
-  address: if addressed {
-    letter.address(
-      field: "to.address",
-      qm.ink(d, "to.name"),
-      qm.ink(d, "to.title"),
-      qm.ink(d, "to.organization"),
-      qm.ink(d, "to.address"),
-    )
-  },
-  aside: if addressed { letter.aside(date) },
-)
-#if not addressed { date }
+#context {
+  let across = page.measure + page.gutter + page.aside
+  let contact = columns.reach(d.basics, across, side: page.aside, gutter: page.gutter).width
+  let nameplate = block(width: across - page.gutter - contact, columns.nameplate(d.basics))
+  let rule = line(length: calc.min(page.measure, across - page.gutter - contact), stroke: columns.rule)
+  // The resume's rule, over the address as over a section and clear of it in the window.
+  let over-address = {
+    let foot = page.head + measure(nameplate).height + letter.gap + page.window.lead
+    calc.max(page.window.top, foot) - 9pt - page.head
+  }
+  letter.opening(
+    field: "basics.name",
+    letterhead: if not two-column { resume.header(d.basics) } else if head != none {
+      if posted { place(top + left, dy: over-address, rule) }
+      head
+      if not posted { rule }
+    },
+    nameplate: if two-column { nameplate },
+    address: if posted { letter.address(field: "to.address", ..reader) },
+    // The date keeps the contact items' left edge.
+    aside: if posted and date != none {
+      let edge = if two-column { page.aside - contact } else { 0pt }
+      letter.aside(move(dx: edge, set-small(date)))
+    },
+  )
+}
+#if not posted {
+  let reader = letter.lines(..reader)
+  if date != none { block(below: 2.2em, date) }
+  if reader != none { block(below: 2.2em, reader) }
+}
 
 #let message = d.at("$body", default: "")
 #let greeting = letter.salutation(d.salutation, name: if greeted != none { greeted } else if message != "" [Hiring Manager])
 #if greeting != none { qm.region("salutation", greeting) }
 
 #{
-  show heading: set text(font: subject-face)
+  show heading: set text(font: subject-face, number-type: "lining")
   letter.subject(qm.ink(d, "subject"))
 }
 
