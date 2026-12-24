@@ -24,7 +24,7 @@ schema:
       accounts:
         type: array
         max: 3
-        description: The accounts your net pay goes to, up to three, in the order they are paid. Fixed amounts and percentages are paid first and one account takes the rest. Leave the list empty to print three empty boxes to fill in by hand.
+        description: The accounts your net pay goes to, up to three, in the order they are paid. Fixed amounts and percentages are paid first and one account takes the rest. Leave the list empty to print three empty boxes to fill in by hand; an account left empty prints as boxes too.
         items:
           type: object
           properties:
@@ -32,7 +32,7 @@ schema:
               type: text
               title: Bank or credit union
               max: 32
-              description: The name of the bank or credit union that holds the account, as on your statement.
+              description: The name of the bank or credit union that holds the account, in Latin letters, as on your statement.
               example: Thistledown Savings Bank
             routing:
               type: text
@@ -62,7 +62,7 @@ schema:
               min: 0
               max: 9999.99
               default: 0
-              description: With amount, the dollars paid to this account each payday, such as 150. With percent, the share of net pay, such as 25 for 25%. Leave at 0 for the rest.
+              description: With amount, the dollars and cents paid to this account each payday, such as 150. With percent, the share of net pay up to 100, to at most two places, such as 25 for 25%. Leave at 0 for the rest.
               example: 150
         example:
           - bank_name: Kestrel Lake Credit Union
@@ -99,7 +99,7 @@ schema:
             type: text
             title: Full name
             max: 34
-            description: Your full legal name, as on your employment records. It also prints beside your signature.
+            description: Your full legal name in Latin letters, as on your employment records. It also prints beside your signature.
             example: Jordan Ellery
           employee_id:
             type: text

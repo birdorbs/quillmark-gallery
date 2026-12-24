@@ -14,23 +14,29 @@
 #let measure-width = frame - hang
 #let gutter = 10mm
 #let space-height = 8mm
+#let signature-height = 10mm
 #let label-height = 3.6mm
 #let tick-size = 4mm
 #let cell = 5mm
 #let rule = 0.5pt
 #let comb-rule = 0.75pt
-#let gap = (section: 3mm, head: 2.1mm, inside: 2mm, panel: 2.8mm, label: 1mm)
+#let gap = (section: 3mm, head: 1.9mm, inside: 2mm, panel: 4mm, label: 1mm, signature: 3mm)
 
 #let widths = (
   employee: (75mm, 40mm, 43mm),
   panel-top: (75mm, 93mm),
   panel-bottom: (9 * cell, 17 * cell, 28mm),
-  signature: (65mm, 65mm, 28mm),
+  signature: (55mm, 65mm, 38mm),
 )
 #let header-column = 90mm
 #let answer-at = 9 * cell + gutter
+#let choice-pitch = 43mm
 #let instructions-width = 110mm
 #let logo-box = (width: 20mm, height: 12mm)
+#let logo-gutter = 4mm
+#let key-height = (edge: 6mm, labels: 5mm)
+#let key-label-room = 60mm
+#let office = (label: 24mm, gutter: 4mm, inset: (x: 1.4mm, top: 1.2mm), band: (left: hang, right: 3mm, y: 1.6mm))
 #let routing-cells = 9
 #let account-cells = 17
 
@@ -64,7 +70,10 @@
 #let account-separators = regex("[\s\-]")
 
 #let routing-problem(digits) = {
-  if digits.match(regex("^\d{9}$")) == none {
+  if digits.match(regex("^[0-9]*$")) == none {
+    return "A routing number holds only digits. Check for a letter O, l or I typed in place of 0 or 1."
+  }
+  if digits.clusters().len() != 9 {
     return "A routing number has nine digits. Copy all nine from the bottom of a check, or ask your bank."
   }
   let prefix = int(digits.slice(0, 2))
@@ -87,9 +96,17 @@
   }
 }
 
-#let warn-wider(field, body, width) = context {
-  if measure(body).width > width { qm.warn(field, "This is too long for its space on the form. Shorten it to fit.") }
+#let not-latin = regex("[\p{L}--\p{Latin}]")
+#let warn-script(field, value) = if plain(value).match(not-latin) != none {
+  qm.warn(field, "The form prints Latin letters only. Write this as payroll’s records and your bank have it.")
 }
+
+// An account row nobody has typed in prints as an empty panel and takes no part in the checks.
+#let filled(row) = (
+  (row.bank_name, row.routing, row.account_number, row.account_type).any(value => value != "")
+    or row.deposit != "rest"
+    or row.figure != 0
+)
 
 // Marks and spaces
 
@@ -99,20 +116,26 @@
   baseline: 0.75mm,
   stroke: comb-rule,
   if on {
+    place(figure(alt: "Ticked", numbering: none, outlined: false, gap: 0pt, box()))
     let stroke = (paint: black, thickness: 1.1pt, cap: "round")
     place(line(start: (0.8mm, 2.1mm), end: (1.65mm, 3.05mm), stroke: stroke))
     place(line(start: (1.65mm, 3.05mm), end: (3.25mm, 0.85mm), stroke: stroke))
   },
 )
 #let option(on, words) = box[#tick(on)#h(1.6mm)#words]
+#let choices(..options) = grid(
+  columns: (choice-pitch,) * (options.pos().len() - 1) + (auto,),
+  align: left + horizon,
+  ..options,
+)
 
 #let label(words) = block(height: label-height, text(weight: weight.label, words))
 
 // A typed value prints on one line, smaller where it must, and warns where even that is too long.
-#let write-on(width: 100%, height: space-height, fill: none, field: none, body) = block(
+#let write-on(width: 100%, height: space-height, fill: none, stroke: rule, field: none, body) = block(
   width: width,
   height: height,
-  stroke: rule,
+  stroke: stroke,
   fill: fill,
   inset: (x: 1.6mm),
   if body != none and body != [] {
@@ -152,7 +175,7 @@
   v(gap.section)
   line(length: frame, stroke: rule)
   v(gap.head)
-  let head = heading(level: 2)[#box(width: hang, text(fill: ink, str(number)))#title]
+  let head = heading(level: 2)[#box(width: hang, text(fill: ink, str(number) + " "))#title]
   if answer == none { head } else {
     grid(columns: (hang + answer-at, 1fr), align: left + horizon, head, answer)
   }
@@ -171,7 +194,17 @@
   (if d.employer.phone != "" { "employer.phone" } else { "employer.email" }, contact.join[ · ]),
 ).filter(((_, body)) => body != none)
 
-#for (field, body) in employer-lines { warn-wider(field, body, header-column) }
+// A header line keeps to one line, smaller where it must; past that it wraps inside its column and warns.
+#let header-line(field, body) = context {
+  let natural = measure(body).width
+  if natural <= header-column { block(body) } else {
+    let fit = calc.max(size.body * (header-column / natural), size.small)
+    if natural * (fit / size.body) <= header-column { block(text(size: fit, body)) } else {
+      qm.warn(field, "This is too long for its space on the form. Shorten it to fit.")
+      block(width: header-column, clip: true, text(size: size.small, top-edge: "ascender", bottom-edge: "descender", body))
+    }
+  }
+}
 
 #let logo = {
   let tall = qm.image(d.employer, "logo", decorative: true, height: logo-box.height)
@@ -187,7 +220,7 @@
   align: (left + bottom, right + bottom),
   grid(
     columns: if logo != none { (auto, 1fr) } else { (1fr,) },
-    column-gutter: 4mm,
+    column-gutter: logo-gutter,
     align: left + bottom,
     ..if logo != none { (logo,) },
     {
@@ -199,8 +232,8 @@
     },
   ),
   {
-    set block(spacing: 1.9mm)
-    employer-lines.map(((_, body)) => block(body)).join()
+    set block(spacing: gap.head)
+    employer-lines.map(((field, body)) => header-line(field, body)).join()
   },
 )
 
@@ -208,8 +241,8 @@
   v(gap.section)
   block(width: instructions-width, qm.ink(d, "employer.instructions"))
   context {
-    let lines = measure(block(width: instructions-width, qm.ink(d, "employer.instructions"))).height
-    if lines > 2.6 * size.body {
+    let tall(body) = measure(block(width: instructions-width, body)).height
+    if tall(qm.ink(d, "employer.instructions")) > tall[x \ x] + 0.5pt {
       qm.warn("employer.instructions", "These instructions run past two lines. Shorten them to fit.")
     }
   }
@@ -225,18 +258,18 @@
     space(words, value: qm.ink(d.employee, key), field: "employee." + key)
   }),
 ))
+#warn-script("employee.name", d.employee.name)
 
 // 2. What the form does
 
-#section(2, answer: qm.region("action", {
-  option(action == "start")[Start direct deposit]
-  h(1fr)
-  option(action == "change")[Change my accounts]
-  h(1fr)
-  option(stopping)[Stop direct deposit]
-}))[What you want to do]
+#section(2, answer: qm.region("action", choices(
+  option(action == "start")[Start direct deposit],
+  option(action == "change")[Change my accounts],
+  option(stopping)[Stop direct deposit],
+)))[What you want to do]
 
-#if d.accounts.len() > 0 {
+#let live = range(rows.len()).filter(i => filled(rows.at(i)))
+#if live.len() > 0 {
   if action == "" {
     qm.warn("action", "Choose whether this form starts, changes or stops direct deposit.")
   } else if stopping {
@@ -268,12 +301,12 @@
     place(dx: x, line(length: 1.2mm, angle: 90deg, stroke: rule))
     place(dx: x, dy: 1.2mm, line(length: width, stroke: rule))
     place(dx: x + width, line(length: 1.2mm, angle: 90deg, stroke: rule))
-    let room = 60mm
+    let room = key-label-room
     place(dx: if align-to == left { x } else { x + width - room }, dy: 2.2mm, box(width: room, align(align-to, text(size: size.small, words))))
   }
   let account-at = hang + 9 * cell + gutter
-  let check-at = frame - 28mm
-  block(width: frame, height: 6mm, stroke: (left: rule, right: rule, bottom: rule), radius: (bottom: 1.6mm), {
+  let check-at = frame - widths.panel-bottom.at(2)
+  pdf.artifact(block(width: frame, height: key-height.edge, stroke: (left: rule, right: rule, bottom: rule), radius: (bottom: 1.6mm), {
     let row = 1.6mm
     place(dx: 1.4mm, dy: row + 0.2mm, micr("transit"))
     place(dx: hang, dy: row - 0.6mm, digits(routing-cells))
@@ -281,48 +314,50 @@
     place(dx: account-at, dy: row - 0.6mm, digits(10))
     place(dx: account-at + 10 * cell + 0.8mm, dy: row + 0.2mm, micr("on-us"))
     place(dx: check-at, dy: row - 0.6mm, digits(4))
-  })
+  }))
   v(0.8mm)
-  block(width: frame, height: 6mm, {
+  block(width: frame, height: key-height.labels, {
     bracket(hang, 9 * cell)[Routing number (9 digits)]
     bracket(account-at, 10 * cell)[Account number]
     bracket(check-at, 4 * cell, align-to: right)[Check number: do not copy]
   })
 }
 
-#let panel(number, row) = {
+#let panel(letter, row) = {
   let path = if row == none { none } else { row.at("$path") }
+  let typed = row != none and filled(row)
   let value(key) = if row == none { none } else { qm.ink(row, key) }
-  let kind = if row == none { "" } else { row.deposit }
-  let figure(key, show-figure) = if row != none and kind == key and row.figure != 0 { show-figure(row.figure) }
+  let kind = if typed { row.deposit } else { "" }
+  let shown-figure(key, print) = if typed and kind == key and row.figure != 0 { print(row.figure) }
   let claim(key, body) = if path == none { body } else { qm.region(path + key, body) }
   let routing = if row == none { "" } else { compact(row.routing, routing-separators) }
   let account = if row == none { "" } else { compact(row.account_number, account-separators) }
-  let type = if row == none { "" } else { row.account_type }
+  let type = if typed { row.account_type } else { "" }
 
   let deposit = {
-    label[Deposit]
+    label[Deposit (tick one)]
     v(gap.label)
     claim("deposit", grid(
       columns: (auto, 1fr, auto, 1.2mm, 30mm, 1fr, auto, 18mm, 1.2mm, auto),
       rows: space-height,
       align: left + horizon,
+      stroke: (x, y) => if x in (4, 7) { rule },
       option(kind == "rest")[The rest],
       [],
       option(kind == "amount")[\$],
       [],
-      claim("figure", write-on(figure("amount", x => money-kit.money(x, symbol: false)))),
+      claim("figure", write-on(stroke: none, shown-figure("amount", x => money-kit.money(x, symbol: false)))),
       [],
       option(kind == "percent")[],
-      claim("figure", write-on(figure("percent", money-kit.quantity))),
+      claim("figure", write-on(stroke: none, shown-figure("percent", money-kit.quantity))),
       [],
-      [%],
+      claim("figure", [%]),
     ))
   }
 
   block(breakable: false, grid(
     columns: (hang, measure-width),
-    text(size: size.head, weight: weight.strong, str(number)),
+    text(size: size.head, weight: weight.strong, letter),
     {
       grid(
         columns: widths.panel-top,
@@ -357,24 +392,29 @@
 }
 
 #if not stopping {
-  section(3)[Your accounts]
+  section(3, answer: if action == "" [If you tick Stop, skip to section 5.])[Your accounts]
   indented[Up to three, paid in order: fixed amounts and percentages of net pay first, then the rest. On a check:]
-  v(gap.section)
+  v(gap.inside)
   key
   let slots = if rows.len() > 0 { rows } else { (none, none, none) }
   for (i, row) in slots.enumerate() {
     v(if i == 0 { gap.section } else { gap.panel })
-    panel(i + 1, row)
+    panel(("A", "B", "C").at(i), row)
   }
 }
 
 // What the split and the numbers say
 
 #if not stopping {
-  for (i, row) in rows.enumerate() {
+  for i in range(rows.len()).filter(i => i not in live) {
+    qm.warn("accounts." + str(i), "This account is empty, so it prints as boxes to fill in by hand. Remove it if you meant no account here.")
+  }
+  for i in live {
+    let row = rows.at(i)
     let path = "accounts." + str(i) + "."
     let routing = compact(row.routing, routing-separators)
     let account = compact(row.account_number, account-separators)
+    warn-script(path + "bank_name", row.bank_name)
     if routing != "" {
       let problem = routing-problem(routing)
       if problem != none { qm.warn(path + "routing", problem) }
@@ -390,8 +430,14 @@
       qm.warn(path + "figure", "A deposit of 0 sends nothing. Remove the account or enter a figure.")
     } else if row.deposit == "rest" and row.figure != 0 {
       qm.warn(path + "figure", "The account that takes the rest needs no figure. Set it to 0, or choose amount or percent.")
+    } else if calc.abs(row.figure - calc.round(row.figure, digits: 2)) > 0.000001 {
+      qm.warn(path + "figure", if row.deposit == "amount" {
+        "An amount is in dollars and cents, so this prints as " + money-kit.money(row.figure, symbol: false) + ". Round it to the cent."
+      } else {
+        "A percentage takes at most two decimal places. Round it, and check that the split still adds up."
+      })
     }
-    for j in range(i) {
+    for j in live.filter(j => j < i) {
       let other = rows.at(j)
       if account != "" and routing == compact(other.routing, routing-separators) and account == compact(other.account_number, account-separators) {
         qm.warn(path + "account_number", "This account is already listed above. Remove one of them, or check the numbers.")
@@ -399,10 +445,9 @@
     }
   }
 
-  let kinds = rows.map(row => row.deposit)
-  let rests = range(rows.len()).filter(i => kinds.at(i) == "rest")
-  let shares = range(rows.len()).filter(i => kinds.at(i) == "percent")
-  let amounts = range(rows.len()).filter(i => kinds.at(i) == "amount")
+  let rests = live.filter(i => rows.at(i).deposit == "rest")
+  let shares = live.filter(i => rows.at(i).deposit == "percent")
+  let amounts = live.filter(i => rows.at(i).deposit == "amount")
   let total = calc.round(shares.map(i => rows.at(i).figure).sum(default: 0), digits: 4)
   let at(i, key) = "accounts." + str(i) + "." + key
   let percent(x) = money-kit.percent(x)
@@ -419,9 +464,9 @@
     for i in amounts {
       qm.warn(at(i, "figure"), "The percentages already make 100% of net pay, so this amount cannot be paid. Lower a percentage or make one account take the rest.")
     }
-  } else if rows.len() > 0 and rests.len() == 0 {
+  } else if live.len() > 0 and rests.len() == 0 {
     if shares.len() == 0 {
-      qm.warn(at(rows.len() - 1, "deposit"), "No account takes the rest of your pay. Choose “The rest” for one account.")
+      qm.warn(at(live.last(), "deposit"), "No account takes the rest of your pay. Choose “The rest” for one account.")
     } else {
       qm.warn(at(shares.last(), "figure"), "The percentages add up to " + percent(total) + ", so the rest of your net pay has nowhere to go. Make them add up to 100%, or choose “The rest” for one account.")
     }
@@ -431,11 +476,10 @@
 // 4. Proof of the numbers
 
 #if not stopping {
-  section(4, answer: qm.region("verification", {
-    option(d.verification == "voided_check")[A voided check]
-    h(gutter)
-    option(d.verification == "bank_letter")[A letter from my bank with both numbers]
-  }))[Proof of the numbers]
+  section(4, answer: qm.region("verification", choices(
+    option(d.verification == "voided_check")[A voided check],
+    option(d.verification == "bank_letter")[A letter from my bank with both numbers],
+  )))[Proof of the numbers]
 }
 
 // 5. Authorization and signature
@@ -459,40 +503,46 @@
 
 #let employer-named = if d.employer.name != "" [#qm.ink(d, "employer.name") (“my employer”)] else [my employer]
 
+// A form whose choice is left to the pen carries both statements, each under the choice it belongs to.
+#let condition(words) = text(weight: weight.label, words)
+#let stop-words = "Please stop depositing my pay. I understand I will be paid by another method my employer offers, once payroll has had reasonable time to act on this form."
+
 #section(if stopping { 3 } else { 5 })[Your authorization]
 #indented({
-  set par(leading: 5.4pt, spacing: 5.4pt)
+  set par(leading: 5.4pt, spacing: gap.section)
   if stopping {
-    block(width: instructions-width)[Please stop depositing my pay. I understand I will be paid by another method my employer offers, once payroll has had reasonable time to act on this form.]
+    block(width: instructions-width, stop-words)
   } else {
     let words(text) = text.split(" ")
-    balanced(
-      ("I", "authorize", employer-named)
-        + words("to deposit my net pay into the account or accounts on this form, in the amounts I have set out. If a deposit is made in error, I authorize my employer to correct it by a reversing entry for no more than the amount deposited in error, and I authorize my bank to accept these entries. This replaces any earlier direct deposit instructions I have given and stays in effect until my employer receives a new form or written notice from me and has had reasonable time to act on it. I may choose any bank or credit union."),
-    )
+    let deposit-words = ("I", "authorize", employer-named) + words("to deposit my net pay into the account or accounts on this form, in the amounts I have set out. If a deposit is made in error, I authorize my employer to correct it by a reversing entry for no more than the amount deposited in error, and I authorize my bank to accept these entries. This replaces any earlier direct deposit instructions I have given and stays in effect until my employer receives a new form or written notice from me and has had reasonable time to act on it. I may choose any bank or credit union.")
+    balanced(if action == "" {
+      (condition[If you tick Start or Change:],) + deposit-words + ([#parbreak()#condition[If you tick Stop:]],) + words(stop-words)
+    } else { deposit-words })
   }
 })
 
-#v(gap.section + 1mm)
+#v(gap.signature)
+// The empty row keeps the payroll band clear of the signature row in Word, which drops the spacing after it.
 #indented(grid(
   columns: widths.signature,
+  rows: (auto, gap.section),
   column-gutter: gutter,
-  space([Signature], height: 10mm),
-  space([Print name], value: qm.ink(d, "employee.name"), height: 10mm),
-  space([Date], height: 10mm),
+  space([Signature], height: signature-height),
+  space([Print name], value: qm.ink(d, "employee.name"), height: signature-height),
+  space([Date], height: signature-height),
+  [], [], [],
 ))
 
 // For payroll
 
 #v(1fr)
-#v(gap.section)
-#let office(words) = block(width: 100%, height: 9mm, stroke: rule, fill: white, inset: (x: 1.4mm, top: 1.2mm), align(left + top, text(size: size.small, weight: weight.label, words)))
-#block(width: frame, fill: tint, inset: (left: hang, right: 3mm, y: 2mm), breakable: false, grid(
-  columns: (24mm,) + (1fr,) * 4,
-  column-gutter: 4mm,
+#let office-space(words) = block(width: 100%, height: space-height, stroke: rule, fill: white, inset: office.inset, align(left + top, text(size: size.small, weight: weight.label, words)))
+#block(width: frame, fill: tint, inset: office.band, breakable: false, grid(
+  columns: (office.label,) + (1fr,) * 4,
+  column-gutter: office.gutter,
   align: left + horizon,
   text(size: size.small, weight: weight.label, tracking: 0.08em, fill: ink, stack(spacing: 1.4mm, [FOR PAYROLL], [USE ONLY])),
-  ..([Received], [Entered by], [Prenote sent], [Effective]).map(office),
+  ..([Received], [Entered by], [Prenote sent], [Effective]).map(office-space),
 ))
 
 #context if here().page() > 1 {
