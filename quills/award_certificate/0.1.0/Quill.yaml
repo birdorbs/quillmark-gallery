@@ -1,0 +1,142 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: award_certificate
+  version: "0.1.0"
+  backend: typst
+  description: Awards and prizes for one winner or a whole list, one landscape page each with its own result and citation
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Award
+    description: One award and everyone who receives it. List the winners, one to a row, with the result each took and why; each row prints a page of its own. Leave the list empty to print one award with rules to fill in by hand.
+    fields:
+      title:
+        type: text
+        title: Name of the award
+        max: 60
+        example: The Founders’ Prize for Joinery
+        description: What the award is called, such as The Founders’ Prize, Volunteer of the Year or Best in Show. Leave blank for a rule to write it on.
+
+      recipients:
+        type: array
+        description: Who receives the award, one person or team to a row, in the order the pages should print. An empty list prints one blank award.
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 80
+              description: The name exactly as it should read on the award, in Latin letters with their accents. A long name prints on two lines. The typefaces have no Greek, Cyrillic, Arabic, Hebrew, Chinese or Japanese letters.
+              example: Kwabena Osei-Tutu
+            result:
+              type: text
+              max: 40
+              default: ""
+              description: What this winner took, as it should read, such as First place, Runner-up or Highly commended. It prints large, as what the page confers. Leave blank where the award has one winner or no places.
+              example: First place
+            citation:
+              type: richtext
+              max: 220
+              default: ""
+              description: Why this winner receives it, in up to three lines, often opening with For. Leave blank to print the citation everyone shares.
+              example: For a tool chest in white oak whose forty-four dovetails close without glue, and for staying late to show *everyone else* how they were cut.
+        example:
+          - name: Kwabena Osei-Tutu
+            result: First place
+            citation: For a tool chest in white oak whose forty-four dovetails close without glue, and for staying late to show *everyone else* how they were cut.
+          - name: Róisín Ní Dhálaigh
+            result: Second place
+            citation: For a wall cabinet that hangs from a single hidden cleat.
+          - name: Tavita Leilua
+            result: Highly commended
+
+      citation:
+        type: richtext
+        title: Shared citation
+        max: 220
+        example: For work of the first quality in the evening joinery classes.
+        description: What the award honours, printed for every winner whose row has no citation of its own. Leave blank for none; an award with no winner's name then has rules to write the reason on.
+
+      awarded:
+        type: date
+        title: Date awarded
+        example: 2026-12-05
+        description: The day the award is given, as YYYY-MM-DD. Its year stands in the medallion. Leave blank for a rule to write the date on and an open medallion.
+        ui:
+          compact: true
+
+      location:
+        type: text
+        max: 48
+        example: Astoria, Oregon
+        description: The town or venue where the award is given, printed beside the date. A winner’s place, such as First place, goes in their result. Leave blank for none.
+        ui:
+          compact: true
+
+      signatories:
+        type: array
+        max: 3
+        description: Who signs, one to three people, left to right. With none, the award prints one rule to sign on.
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 48
+              description: The signer's name, printed under the signature.
+              example: Ingrid Solheim-Baptiste
+            title:
+              type: text
+              max: 48
+              default: ""
+              description: The signer's position, printed under the name. Leave blank for none.
+              example: Director
+            image:
+              type: image
+              description: A scan of the signature, PNG or JPEG, on a white or transparent ground. Leave blank to sign by hand.
+        example:
+          - name: Ingrid Solheim-Baptiste
+            title: Director
+          - name: Tomás Arreola
+            title: Lead Instructor
+
+      before_name:
+        type: text
+        title: Words before the name
+        max: 60
+        default: presented to
+        description: The words over the winner's name, such as presented to or with the thanks of the whole school, to. They follow the result where a row has one, so choose words that are true of a runner-up too. Leave blank for none.
+
+      accent:
+        type: enum
+        values: [bronze, indigo, forest, oxblood, graphite]
+        default: bronze
+        description: The ink of the border, the medallion and the award's name. Choose graphite for a black and white printer.
+        ui:
+          compact: true
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size, printed landscape. US Letter writes the date as December 5, 2026 and A4 as 5 December 2026.
+        ui:
+          compact: true
+
+      from:
+        type: object
+        title: Given by
+        description: The school, club, company or body that gives the award.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Alder Quay School of Craft
+            description: The organisation's name. Leave blank for a rule to write or stamp it on.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 300 pixels tall. A square mark stands beside the name; a wide wordmark takes its place. Leave blank to print the name alone.

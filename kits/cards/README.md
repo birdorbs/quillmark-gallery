@@ -80,7 +80,7 @@ A row need not be a table's: `each-card(range(101, 109), draw)` draws tickets 10
 
 **`each-page(rows, draw)`** prints one page for each row. `draw(row)` fills the page inside its margins, which are the plate's own.
 
-**`each-card(rows, draw, back: none, width: 3.5in, height: 2in, paper: "us_letter", landscape: false, bleed: 0pt, copies: 1)`** prints one card for each row, each exactly `width` by `height`.
+**`each-card(rows, draw, back: none, width: 3.5in, height: 2in, paper: "us_letter", landscape: false, bleed: 0pt, copies: 1, inner-ticks: 0pt)`** prints one card for each row, each exactly `width` by `height`.
 
 | Argument | Is |
 | --- | --- |
@@ -90,6 +90,7 @@ A row need not be a table's: `each-card(range(101, 109), draw)` draws tickets 10
 | `landscape` | Turns the paper on its side. |
 | `bleed` | With `paper: none`, how far the page runs past the card on every side. The PDF's trim box marks the card. Draw a ground past the edge with a negative `place(dx: -9pt, ..)`; what runs past a card on a sheet is cut off at its edge. |
 | `copies` | How many cards each row prints. `auto` fills a sheet with each row, for a person's business cards. |
+| `inner-ticks` | The length of a second set of ticks, from the edge of the block of cards in over their clear margin, on the fronts only. Give it, at 10 or 12 pt, where the sheet's margin is under 6 mm, which holds no ticks of its own, or under what an office printer can reach. |
 
 Cards lie edge to edge in the middle of the sheet, as many as it holds, left to right and down. Hairline ticks mark every line to cut along in each margin of 6 mm or more, on the fronts only. They end 1 mm short of the cards.
 

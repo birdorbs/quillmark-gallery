@@ -73,7 +73,7 @@ schema:
         ui:
           compact: true
 
-      place:
+      location:
         type: text
         max: 48
         example: Astoria, Oregon

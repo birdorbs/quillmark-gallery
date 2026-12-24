@@ -68,13 +68,13 @@
 
 #let foot(row) = {
   let date = date-of(row)
-  let place = qm.ink(d, "place")
+  let location = qm.ink(d, "location")
   let signers = if d.signatories.len() == 0 { (none,) } else { d.signatories }
   let line = if signers.len() == 1 { 210pt } else { 1fr }
   block(width: 100% - 106pt, kit.sign-row(
     columns: (margin,) + (line,) * signers.len(),
     gutter: gutter,
-    (value: date, caption: [Date], ..if date != none { (name: place) } else { (note: place) }),
+    (value: date, caption: [Date], ..if date != none { (name: location) } else { (note: location) }),
     ..signers.map(signer => kit.signature(
       name: kit.cell(signer, "name"),
       title: kit.cell(signer, "title"),
@@ -86,7 +86,7 @@
 #for (field, value) in (
   ("title", d.title),
   ("course", d.course),
-  ("place", d.place),
+  ("location", d.location),
   ("credit", d.credit),
   ("wording.before_name", d.wording.before_name),
   ("wording.after_name", d.wording.after_name),

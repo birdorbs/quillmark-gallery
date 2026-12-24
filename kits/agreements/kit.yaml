@@ -1,6 +1,6 @@
 name: agreements
 title: Agreements
-description: Open standard agreements with their published wording unchanged, over one cover page of key terms, one setting of the standard terms and one signature table.
+description: Open standard agreements, with their published wording unchanged or every change listed, over one cover page of key terms, one setting of the standard terms and one signature table.
 package: agreements-kit
 version: 0.1.0
 cast:

@@ -11,7 +11,7 @@
   sheet, title-block, cover, byline, people,
   label, fact, facts, lines, pill,
   sections, section, timed-section, time-width, summary, contents, plain-heading, labelled, appendices, callout,
-  column, field-column, data-table,
+  column, field-column, data-table, kept,
   timeline,
   signatures,
 )

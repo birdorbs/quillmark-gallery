@@ -1,0 +1,40 @@
+origin: official-form
+blank: paper-form
+source:
+  name: Form I-9, Employment Eligibility Verification
+  issuer: United States Department of Homeland Security, U.S. Citizenship and Immigration Services
+  url: https://www.uscis.gov/sites/default/files/document/forms/i-9.pdf
+  version: Edition 01/20/25, expires 05/31/2027
+  retrieved: 2026-12-24
+  sha256: 780f348c34df694bb0b4dbbfaf9f22b99b9757b80d16a37ba89aadf069597281
+  newest_at: https://www.uscis.gov/i-9
+reuse:
+  basis: A work of the United States Government, which copyright does not protect in the United States (17 U.S.C. 105). The PDF carries no copyright notice. The statute's text was not reachable when this was written; it is cited from general knowledge.
+  stated_by_issuer:
+    - from: https://www.uscis.gov/website-policies
+      quote: Information presented on this WWW site is considered public information and may be distributed or copied. Use of appropriate byline/photo/image credit is requested.
+    - from: Instructions for Form I-9 (01/20/25), page 6, https://www.uscis.gov/sites/default/files/document/forms/i-9instr.pdf
+      quote: Employers may photocopy or print blank Forms I-9. To ensure you are using the latest version of this form and corresponding instructions, visit the USCIS website at www.uscis.gov/i-9.
+  restrictions:
+    - from: Instructions for Form I-9 (01/20/25), page 6
+      quote: Form I-9 may be generated, signed, and retained electronically, in compliance with Department of Homeland Security regulations at 8 CFR section 274a.2.
+      met_by: The quill fills a form to be printed and signed by hand. It makes no electronic signature and keeps no record, and does not claim to meet those regulations, which were not reachable to read.
+    - from: https://www.uscis.gov/i-9
+      quote: Employers using an electronic version of Form I-9 must update their systems with the version that has the expiration date of 05/31/2027 by 07/31/2026.
+      met_by: This is that version.
+  seal: Page 1 bears the seal of the Department of Homeland Security, as part of the form and unchanged. It is used nowhere else and implies no endorsement.
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+attribution: Form I-9 is published by U.S. Citizenship and Immigration Services. This quill is not affiliated with or endorsed by USCIS or the Department of Homeland Security.
+changes: >-
+  form.pdf is USCIS's file as `quillmark adopt` of quillmark 0.207.0 writes it, because the engine refuses a PDF that still has fields. Taken off are the form fields, their JavaScript, the document metadata and the accessibility tags. The page content and the links are kept. The black frames of the four boxes for an alternative procedure belonged to the fields, so they are drawn onto the page.
+  At 150 ppi pages 2 and 3 picture identically to USCIS's file; page 1 differs in 19 pixels and page 4 in 20, all along the left edge of one such frame and by at most 89 of 255 levels, which the eye does not see (`node scripts/form-mapping.mjs i9`).
+  The quill puts its own fields where USCIS's were. The digit box of the social security number is narrower, taller boxes are trimmed so that text is one size, and the nine signature lines have no box.
+third_party_files:
+  - path: form.pdf
+    source: https://www.uscis.gov/sites/default/files/document/forms/i-9.pdf
+    licence: public domain in the United States (17 U.S.C. 105)
+fonts: []
+packages: []
+recheck: quarterly

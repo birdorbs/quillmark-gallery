@@ -241,102 +241,102 @@ metrics:
   previous: 1284500.5
   current: 1301877
   unit: $
-  better: higher
+  better_when: higher
 - name: Measure 2
   previous: -12
   current: 8
   unit: °
-  better: lower
+  better_when: lower
 - name: Measure 3
   previous: 0.00125
   current: 0.0011
   unit: s per rider
-  better: higher
+  better_when: higher
 - name: Measure 4
   previous: 99.9
   current: 99.95
   unit: '%'
-  better: lower
+  better_when: lower
 - name: Measure 5
   previous: 1284500.5
   current: 1301877
   unit: $
-  better: higher
+  better_when: higher
 - name: Share of journeys completed without staff help at any of the interchanges
   previous: -12
   current: 8
   unit: °
-  better: lower
+  better_when: lower
 - name: Measure 7
   previous: 0.00125
   current: 0.0011
   unit: s per rider
-  better: higher
+  better_when: higher
 - name: Measure 8
   previous: 99.9
   current: 99.95
   unit: '%'
-  better: lower
+  better_when: lower
 - name: Measure 9
   previous: 1284500.5
   current: 1301877
   unit: $
-  better: higher
+  better_when: higher
 - name: Measure 10
   previous: -12
   current: 8
   unit: °
-  better: lower
+  better_when: lower
 - name: Share of journeys completed without staff help at any of the interchanges
   previous: 0.00125
   current: 0.0011
   unit: s per rider
-  better: higher
+  better_when: higher
 - name: Measure 12
   previous: 99.9
   current: 99.95
   unit: '%'
-  better: lower
+  better_when: lower
 - name: Measure 13
   previous: 1284500.5
   current: 1301877
   unit: $
-  better: higher
+  better_when: higher
 - name: Measure 14
   previous: -12
   current: 8
   unit: °
-  better: lower
+  better_when: lower
 - name: Measure 15
   previous: 0.00125
   current: 0.0011
   unit: s per rider
-  better: higher
+  better_when: higher
 - name: Share of journeys completed without staff help at any of the interchanges
   previous: 99.9
   current: 99.95
   unit: '%'
-  better: lower
+  better_when: lower
 - name: Measure 17
   previous: 1284500.5
   current: 1301877
   unit: $
-  better: higher
+  better_when: higher
 - name: Measure 18
   previous: -12
   current: 8
   unit: °
-  better: lower
+  better_when: lower
 - name: Measure 19
   previous: 0.00125
   current: 0.0011
   unit: s per rider
-  better: higher
+  better_when: higher
 - name: Measure 20
   previous: 99.9
   current: 99.95
   unit: '%'
-  better: lower
+  better_when: lower
 authors:
 - name: Dimitra Papadopoulou-Christodoulou
   role: Deputy Director of Passenger Information and Accessibility Programmes
