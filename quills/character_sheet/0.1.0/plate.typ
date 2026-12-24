@@ -101,9 +101,10 @@
 #set par(leading: pitch - 1em, spacing: pitch - 1em)
 #set page(paper: if a4 { "a4" } else { "us-letter" }, margin: margin)
 
+// Capital labels take lining figures, which stand at cap height beside the letters.
 #let label(body) = {
   set par(leading: 1.5pt)
-  text(size: size.label, weight: "medium", tracking: 0.08em, upper(body))
+  text(size: size.label, weight: "medium", tracking: 0.08em, number-type: "lining", upper(body))
 }
 #show heading.where(level: 2): set text(weight: "medium")
 #show heading.where(level: 2): it => block(above: 0pt, below: 1.6mm, sticky: true, label(it.body))
@@ -122,12 +123,27 @@
 }
 
 // Text of fixed room: set as large as fits between two sizes, warning only past the least.
-#let fitted(body, width, from, least, field, message) = context {
+// Past the least it stays on its one line, so it never climbs into the row above: given its
+// typed string (plain) and how it is styled, it is cut at the last character that fits, with an
+// ellipsis; without them it is clipped at the room's edge.
+#let fitted(body, width, from, least, field, message, plain: none, style: it => it) = context {
   let sizes = range(int(from.pt() * 2), int(least.pt() * 2) - 1, step: -1).map(s => s * 0.5pt)
   let fits = sizes.filter(s => measure(text(size: s, body)).width <= width)
   if fits.len() == 0 {
     qm.warn(field, message)
-    text(size: least, body)
+    if plain != none and plain != "" {
+      let parts = plain.clusters()
+      let cut(n) = if n == 0 { "…" } else { parts.slice(0, n).join().trim(regex("[\\s,;:\\-–]+"), at: end) + "…" }
+      let (low, high) = (0, parts.len())
+      while low < high {
+        let mid = calc.ceil((low + high) / 2)
+        if measure(text(size: least, style(cut(mid)))).width <= width { low = mid } else { high = mid - 1 }
+      }
+      qm.region(field, text(size: least, style(cut(low))))
+    } else {
+      let natural = measure(text(size: least, body)).width
+      box(width: width, clip: true, box(width: natural, text(size: least, body)))
+    }
   } else {
     text(size: fits.first(), body)
   }
@@ -140,7 +156,9 @@
     spacing: 1.8mm,
     label(caption),
     box(height: 0.7 * value-size, width: 100%, text(top-edge: "cap-height", bottom-edge: "baseline", if value != none {
-      figures(fitted(value, width, value-size, 7.5pt, field, "This is too long for its box on the sheet. Shorten it."))
+      let raw = d.at(field)
+      let plain = if type(raw) == content or type(raw) == str { qm.str(raw) }
+      figures(fitted(value, width, value-size, 7.5pt, field, "This is too long for its box on the sheet. Shorten it.", plain: plain))
     })),
   ))
 }
@@ -202,8 +220,13 @@
   words
 }).join(h(3mm)))
 
-// A row's cell: one line, set smaller where it must be, warning past the least size.
-#let cell(body, field, base: size.text) = layout(region => fitted(body, region.width, base, 7pt, field, "This is too long for its column on the sheet. Shorten it."))
+// A row's cell: one line of lining figures, set smaller where it must be, then cut with an
+// ellipsis past the least size, with a warning.
+#let cell(row, key, base: size.text, weight: "regular") = {
+  let style(it) = figures(text(weight: weight, it))
+  let field = row.at("$path") + key
+  layout(region => fitted(style(qm.ink(row, key)), region.width, base, 7pt, field, "This is too long for its column on the sheet. Shorten it.", plain: qm.str(row.at(key)), style: style))
+}
 
 #let ledger-row(cells, columns, height: row-h) = block(
   width: 100%,
@@ -251,12 +274,11 @@
   heading(level: 2)[Weapons and attacks]
   head-row([Name], [Attack], [Damage], [Notes], columns: columns)
   for row in rows {
-    let path = row.at("$path")
     ledger-row((
-      cell(text(weight: "bold", qm.ink(row, "name")), path + "name"),
-      cell(figures(qm.ink(row, "attack_bonus")), path + "attack_bonus"),
-      cell(qm.ink(row, "damage"), path + "damage"),
-      cell(qm.ink(row, "notes"), path + "notes", base: 8.5pt),
+      cell(row, "name", weight: "bold"),
+      cell(row, "attack_bonus"),
+      cell(row, "damage"),
+      cell(row, "notes", base: 8.5pt),
     ), columns)
   }
   for _ in range(rows-cap.attacks - rows.len()) { ledger-row((), columns) }
@@ -271,13 +293,20 @@
 
 #let card-inset = (x: 2.2mm, top: 2mm, bottom: 2.2mm)
 
-#let feature-card(c, width) = block(width: width, breakable: false, stroke: hair + rule, inset: card-inset, above: 0pt, below: 0pt, {
+#let feature-card(c, width, height: auto) = block(width: width, height: height, breakable: false, stroke: hair + rule, inset: card-inset, above: 0pt, below: 0pt, {
   let body = c.at("$body", default: "")
   grid(
     columns: (1fr, auto),
     column-gutter: 2mm,
     align: (left + bottom, right + bottom),
-    text(weight: "bold", qm.ink(c, "name")),
+    // A name wraps between its words; a word too long for the card is set smaller, then cut.
+    layout(region => {
+      let bold(it) = text(weight: "bold", it)
+      let widest = calc.max(0pt, ..qm.str(c.name).split(" ").map(w => measure(bold(w)).width))
+      if widest <= region.width { bold(qm.ink(c, "name")) } else {
+        fitted(bold(qm.ink(c, "name")), region.width, size.text, 7pt, c.at("$path") + "name", "A word of this name is too long for the card. Shorten it, or break it with a space.", plain: qm.str(c.name), style: bold)
+      }
+    }),
     if c.recharge != "" { text(size: size.label, tracking: 0.08em, fill: quiet, upper(qm.ink(c, "recharge"))) },
   )
   if c.uses != none {
@@ -306,8 +335,10 @@
   for _ in range(lines) { block(width: 100%, height: write-h, stroke: (bottom: hair + rule), above: 0pt, below: 0pt) }
 })
 
+// The least empty card: its name line and a little room to write under it.
+#let least-card = 15mm
 #let pad-cards(width, room) = {
-  let least = 20mm
+  let least = least-card
   let count = calc.floor((room + card-gap) / (least + card-gap))
   if count > 0 {
     let height = (room - (count - 1) * card-gap) / count
@@ -347,10 +378,20 @@
     column-gutter: 6mm,
     ..range(2).map(i => {
       let placed = laid.columns.at(i)
-      stack(spacing: card-gap, ..placed.map(c => feature-card(c, width)))
       let room = height - laid.used.at(i) - (if placed.len() > 0 { card-gap } else { 0pt }) - (if continued and i == 1 { continued-h } else { 0pt })
-      v(if placed.len() > 0 { card-gap } else { 0pt }, weak: true)
-      pad-cards(width, room)
+      // Too little room for an empty card: the column's last card takes it, so no hole is left.
+      let stretch = placed.len() > 0 and room < least-card
+      stack(spacing: card-gap, ..placed.enumerate().map(((n, c)) => {
+        if stretch and n == placed.len() - 1 {
+          feature-card(c, width, height: measure(feature-card(c, width)).height + calc.max(0pt, room + card-gap))
+        } else {
+          feature-card(c, width)
+        }
+      }))
+      if not stretch {
+        v(if placed.len() > 0 { card-gap } else { 0pt }, weak: true)
+        pad-cards(width, room)
+      }
     }),
   )
   if continued {
@@ -596,10 +637,11 @@
   for row in rows {
     let path = row.at("$path")
     ledger-row((
-      qm.region(path + "prepared", tick(filled: row.prepared, side: mark-size)),
+      // A cantrip is always ready, so its row has no box to tick, and nothing there to click.
+      if row.level != 0 { qm.region(path + "prepared", tick(filled: row.prepared, side: mark-size)) },
       qm.region(path + "level", figures(if row.level == 0 [C] else if row.level != none [#row.level])),
-      cell(text(weight: "bold", qm.ink(row, "name")), path + "name"),
-      cell(qm.ink(row, "notes"), path + "notes", base: 8.5pt),
+      cell(row, "name", weight: "bold"),
+      cell(row, "notes", base: 8.5pt),
     ), columns)
   }
   for _ in range(rows-cap.spells - rows.len()) { ledger-row((tick(side: mark-size),), columns) }
@@ -623,10 +665,12 @@
   for row in rows {
     let quantity = row.quantity
     ledger-row((
-      cell(qm.ink(row, "item"), row.at("$path") + "item"),
-      align(right, qm.region(row.at("$path") + "quantity", figures(if quantity != none {
-        if type(quantity) == float and quantity == calc.round(quantity) { str(int(quantity)) } else { str(quantity) }
-      }))),
+      cell(row, "item"),
+      if quantity != none {
+        let count = if type(quantity) == float and quantity == calc.round(quantity) { str(int(quantity)) } else { str(quantity) }
+        let field = row.at("$path") + "quantity"
+        align(right, qm.region(field, layout(region => fitted(figures(count), region.width, size.text, 7pt, field, "This number is too large for its column on the sheet. The column holds four figures."))))
+      },
     ), columns)
   }
   for _ in range(rows-cap.equipment - rows.len()) { ledger-row((), columns) }
@@ -738,7 +782,16 @@
   let notes = if notes-body == "" {
     write-lines(width, region, bottom: portrait != none)
   } else {
-    let (here-part, rest) = split-notes(notes-body, column, 2 * (room - 6mm) - pitch)
+    // Two full columns hold the notes, or each column stops short of the "continued" line and
+    // fills to it, so both columns end level and the rest runs on to page 3.
+    let fill-two(body, height) = {
+      let (first, after) = split-notes(body, column, height)
+      let (second, rest) = if after == none { (none, none) } else { split-notes(after, column, height) }
+      (first, second, rest)
+    }
+    let (_, _, rest) = fill-two(notes-body, room)
+    let (first, second, rest) = if rest == none { (none, none, none) } else { fill-two(notes-body, room - continued-h) }
+    let here-part = notes-body
     overflow.update(rest)
     if rest == none {
       let (typed, tall) = balanced(here-part, width, notes-gutter)
@@ -748,7 +801,12 @@
       })
     } else {
       block(width: width, height: room, {
-        if here-part != none { qm.region("$body", columns(2, gutter: notes-gutter, notes-style(here-part))) }
+        qm.region("$body", grid(
+          columns: (column, column),
+          column-gutter: notes-gutter,
+          if first != none { notes-style(first) },
+          if second != none { notes-style(second) },
+        ))
         place(bottom + right, text(style: "italic", [Continued on page 3]))
       })
     }

@@ -300,7 +300,7 @@ schema:
               type: integer?
               min: 0
               max: 9
-              description: The spell's level, 1 to 9, or 0 for a cantrip, which prints as C.
+              description: The spell's level, 1 to 9, or 0 for a cantrip, which prints as C. Leave blank only if unsure; it sorts last, so on a long list it is the first to miss the page.
             prepared:
               type: boolean
               default: false
@@ -335,7 +335,8 @@ schema:
             quantity:
               type: number?
               min: 0
-              description: How many. Leave blank for a single item.
+              max: 9999
+              description: How many, up to 9999. Leave blank for a single item.
 
       training_and_languages:
         type: richtext

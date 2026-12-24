@@ -20,6 +20,6 @@ skills:
   perception: true
 armor_class: 16
 speed: 30
-hit_point_maximum: 12
+hit_point_maximum: 13
 hit_point_dice: 1d10
 ~~~
