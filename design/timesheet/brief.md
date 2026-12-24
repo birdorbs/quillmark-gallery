@@ -1,0 +1,55 @@
+# Timesheet
+
+## The document's job
+
+A timesheet says who worked how long on what in one week. The person who worked fills it in; the client or a manager checks it and signs; whoever bills or pays works from the total. It is approved more often than it is read, so the totals and the two signatures matter most.
+
+## Convention
+
+The weekly grid: a row for each job, a column for each day, totals along both edges, and a signature each for the worker and the approver. Many are still filled in by hand.
+
+## Fields
+
+Shared with the invoice, key for key: `number`, `reference`, `currency`, `paper`, `bill_to` (titled "Client"), `from`, and in each row `description` and `detail`. `from` is a name, a logo and an address, which is what the page prints: questions about hours go to the person who signed.
+
+| Field | Type | Why |
+| --- | --- | --- |
+| `week_starting` | date, no default | The first day of the week. The columns start on it, so weeks from Sunday or Saturday need no setting; a form with no date runs from Monday. No default, because `today` is seldom the first day of the week being written up. |
+| `jobs` | rows of `description`, `detail`, `mon` to `sun` | The grid as it looks. The day keys are names and not positions, so Friday's hours stay Friday's whatever day the week starts. Each is optional: blank prints nothing and a written 0 prints. At most 24 hours a cell; a day adding up to more warns, and so do hours in no week. |
+| `rate` | number? | An hourly price, for a timesheet that goes out with an invoice. Blank prints hours alone. |
+| `worker`, `approval` | objects: `name`, `title` | The two who sign. `approval` is the same key and shape as on the purchase order. |
+
+Left out on purpose: totals (computed); start and end times (a time clock's record, a different document); overtime (what counts as overtime differs by state, contract and day; a second row, "Press checks, overtime", says it plainly); a rate for each job (two rates are two timesheets, or lines on the invoice); tax (the invoice's).
+
+## What the plate computes
+
+The date of each column, the hours of each job, each day and the week, and the week's price.
+
+## Design
+
+**The week is the page.** The seven days stand in equal narrow columns with their dates under their names, so a gap or a long day shows as a shape. The width holds a quarter hour past ten (11.75); only a longer decimal widens its own day. Totals close both edges in the kit's summary row. The large figure is the week's hours.
+
+The blank is a **paper form**, the one member of the kit whose blank is. While no hours are typed, the page prints ten rows and a total with a cell for every day, rules under "Worked by", "Client", "Week of" and "Reference", lines for notes, and two lines to sign, the approver's with a second line for a printed name. Whatever is filled in the band prints in place of its rule, so a business can fill in its own name, the week's jobs and a manager's title once and print a stack; an hourly rate waits until there are hours. The rows share the height the page has left, so a long address makes them shorter; the lines for notes give way first. A list of jobs that would press them under a quarter inch runs on to a second page instead, the heading repeated. A little of the page is left free, so that Word, which sets a line slightly taller, keeps the signatures on it. The grid is drawn in the muted grey at 0.5 pt, darker than the kit's hairline, since here the lines are the content.
+
+Capacity: about ten jobs with a detail line on one Letter page. A timesheet with no number carries the worker and the week in its running title.
+
+## Fonts and scripts
+
+The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and Japanese draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
+
+## What Word cannot hold
+
+- `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its short accent rule sits close under the line above.
+- `docx::font_weight_flattened`: medium weight becomes regular.
+- The two rules of a signature meet in one line.
+- Rows. The PDF never splits a row; through LibreOffice a long document can split one between its first line and its detail.
+
+Everything else, the band, the table with its repeating header, the totals and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
+
+## Fields no click reaches
+
+In the example, `paper` (it sets the page).
+
+## Fixtures
+
+`minimal` (no business, no client); `maximal` (30 jobs, three pages); `a4` (GBP); `sunday` (a week from Sunday, a written 0); `by_hand` (a business's own blank form); `by_hand_full` (the same with the longest addresses and two jobs named); `by_hand_long` (twenty jobs named, two pages); `unbroken` (long tokens, long decimals, a day of 26 hours, which warns on purpose).

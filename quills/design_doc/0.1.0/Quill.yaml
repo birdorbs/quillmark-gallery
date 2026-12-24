@@ -25,9 +25,19 @@ schema:
         not here. Anything else, such as security or data retention, is a heading here. Code goes between backtick
         fences and math is $inline$ or $$display$$ in TeX. Caption a table, a code block or an image with a paragraph
         starting ": " right after it, label it at the end of the caption, as in {#tbl:id}, {#lst:id} or {#fig:id}, and
-        refer to it as @tbl:id. Headings take {#sec:id} and display equations {#eq:id}.
+        refer to it as @tbl:id. Headings take {#sec:id} and display equations {#eq:id}. Mermaid is not drawn: a
+        diagram is an image file, or text drawn with characters such as ─ │ ► in a ```text fence. Keep code and
+        diagrams to 70 characters a line; up to 84 fit in smaller type, and longer lines of code wrap. Name a goal as
+        G1 or N1 and it links to its place in the list.
       example: |
-        Every hold is charged to a budget that starts at zero with each trip, and the charge follows the delay from bus to bus. The prediction service keeps the charges, and the hold light comes on only if the service grants the hold.
+        Every trip starts with a budget for holds, and every hold is charged to it. The hold light comes on only if the prediction service grants the hold:
+
+        ```text
+        ┌─────────┐  may I hold?   ┌────────────┐  add the hold  ┌────────┐
+        │ Console │ ─────────────► │ Prediction │ ─────────────► │ Ledger │
+        │         │ ◄───────────── │  service   │ ◄───────────── │        │
+        └─────────┘ yes, for 90 s  └────────────┘ within budget  └────────┘
+        ```
 
         # The budget {#sec:budget}
 
@@ -35,9 +45,9 @@ schema:
 
         $$c_o' = \max(c_o,\, c_i) + h \le B$$ {#eq:charge}
 
-        So $c_o'$ is the total hold along the longest chain that ends at the outbound bus, and capping that one number caps every chain. A bus that makes up time gets its budget back: at each stop its charge falls to its current delay, if that is smaller.
+        So $c_o'$ is the total hold along the longest chain that ends at the outbound bus, and capping that one number caps every chain. A bus that makes up time gets its budget back, since its charge is never more than its current delay.
 
-        We set $B$ to 120 seconds, the longest hold the authority's service standards allow. @tbl:replay compares that with today's rule and with a tighter budget, using October's vehicle locations and the spring timetable.
+        We set $B$ to 120 seconds, the longest hold the authority's service standards allow. @tbl:replay compares it with today's rule and with a tighter budget.
 
         | Rule | Missed connections | Longest chain | Trips over 2 min late |
         | :--- | ---: | ---: | ---: |
@@ -45,7 +55,7 @@ schema:
         | **Budget of 120 seconds** | **6.6%** | **120 s** | **0** |
         | Budget of 90 seconds | 8.1% | 90 s | 0 |
 
-        : Three rules replayed over 22 weekdays and ten transfer points. {#tbl:replay}
+        : Three rules replayed on October's 22 weekdays with the spring timetable. {#tbl:replay}
 
         # The ledger {#sec:ledger}
 
@@ -83,7 +93,7 @@ schema:
       authors:
         type: array
         max: 8
-        description: Who wrote the document and answers for it, one row each. Leave empty for none.
+        description: Who wrote the document and answers for it, one row each. More than three are named in a line under the title, with their roles and addresses at the end. Leave empty for none.
         ui:
           layout: table
         items:
@@ -154,7 +164,7 @@ schema:
               type: text
               max: 60
               example: Priya Raman
-              description: The reviewer's full name.
+              description: The reviewer's full name. Where a team reviews and nobody is named yet, leave this blank and give the team as the role.
             role:
               type: text
               max: 80
@@ -171,9 +181,14 @@ schema:
               type: date
               example: 2026-12-14
               description: The day they gave that answer, as YYYY-MM-DD. Leave blank while pending.
+            note:
+              type: richtext
+              max: 200
+              example: "Before approving: say how long `hold_decision` is kept."
+              description: What they need changed before they approve, or a condition on their approval, in one short sentence. Printed under their role. Leave blank for none.
         example:
           - { name: Priya Raman, role: Director of Engineering, state: approved, reviewed: 2026-12-14 }
-          - { name: Wen Castellane, role: Security Engineer, state: changes_requested, reviewed: 2026-12-15 }
+          - { name: Wen Castellane, role: Security Engineer, state: changes_requested, reviewed: 2026-12-15, note: "Settle how long `hold_decision` is kept, the first open question." }
           - { name: Amara Nwosu, role: Lakeshore Transit Authority, state: approved, reviewed: 2026-12-15 }
           - { name: Devon Pryce, role: Lakeshore Transit Authority, state: pending }
 
@@ -219,7 +234,7 @@ schema:
         type: richtext
         shape: blocks
         max: 1500
-        description: The problem, the proposal and what is being asked of the reader, in a paragraph or two that a busy reviewer can stop after. Printed under the reviewers. Leave blank for none.
+        description: The problem, the proposal and what is being asked of the reader, in a paragraph or two that a busy reviewer can stop after. Printed first, above the reviewers. Leave blank for none.
         example: |
           Transfer protection asks a bus to wait up to 90 seconds for a late connection. When it grows from four transfer points to ten in March, a bus that has been held will itself be the late connection for another, and delays can pass from route to route. We propose that holds draw on a budget of 120 seconds that travels with the delay, so that no chain of holds adds more than that to any trip.
 
@@ -351,7 +366,7 @@ schema:
               max: 60
               default: ""
               example: Amara Nwosu
-              description: Who will get it answered. Leave blank if nobody has it yet.
+              description: Who will get it answered. Leave blank if nobody has it yet, which prints as Unassigned.
             due:
               type: date
               example: 2027-01-08

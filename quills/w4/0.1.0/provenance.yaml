@@ -1,0 +1,33 @@
+origin: official-form
+blank: paper-form
+source:
+  name: Form W-4, Employee's Withholding Certificate
+  issuer: United States Department of the Treasury, Internal Revenue Service
+  url: https://www.irs.gov/pub/irs-pdf/fw4.pdf
+  version: "2027 (created 12/17/26)"
+  retrieved: 2026-12-24
+  sha256: 46313fcddfb5c3f0d842c79f9a511e1aa61f5c561f02f7f29ed8e55aa43c269f
+  newest_at: https://www.irs.gov/FormW4
+reuse:
+  basis: A work of the United States Government, which copyright does not protect in the United States (17 U.S.C. 105). The PDF carries no copyright notice. The statute's text was not reachable when this was written; it is cited from general knowledge.
+  restrictions:
+    - from: Publication 15-T (2027), "Paper Substitute to Form W-4", https://www.irs.gov/pub/irs-pdf/p15t.pdf
+      quote: Employers are prohibited from accepting a substitute form developed by an employee, and an employee furnishing such form must be treated as failing to furnish a Form W-4.
+      met_by: The quill makes no substitute form. It fills the official one, all eight pages of it with its instructions and worksheets, with no word changed.
+    - from: Publication 15-T (2027), "Electronic Substitute to Form W-4"
+      quote: The allowance of an electronic substitute for Form W-4 doesn't permit employers to simplify or modify Form W-4.
+      met_by: Not met, and not meant to be. The quill's form on screen fills a paper form to be signed by hand. It is not an electronic system for receiving Forms W-4, whose further rules (exact text on screen, a field for nonresident alien status, electronic signature) it does not follow.
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+attribution: Form W-4 is published by the Internal Revenue Service. This quill is not affiliated with or endorsed by the IRS.
+changes: >-
+  form.pdf is the IRS's file as `quillmark adopt` of quillmark 0.207.0 writes it, because the engine refuses a PDF that still has fields. Taken off are the form fields, the XFA copy of the form, its JavaScript, its usage-rights signature, its document metadata and its accessibility tags. The page content is kept, and all eight pages picture identically to the IRS's file at 150 ppi (`node scripts/form-mapping.mjs w4`).
+  The quill puts its own fields where the IRS's were, in the same boxes, the worksheets' included.
+third_party_files:
+  - path: form.pdf
+    source: https://www.irs.gov/pub/irs-pdf/fw4.pdf
+    licence: public domain in the United States (17 U.S.C. 105)
+fonts: []
+packages: []
+recheck: quarterly

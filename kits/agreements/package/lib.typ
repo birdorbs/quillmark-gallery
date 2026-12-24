@@ -149,8 +149,10 @@
 /// Inline, the rule is `width` wide, with `unit`, the word that measures it, after it; with
 /// `lines`, the value is a block and its blank is that many rules across the column. `hint`
 /// prints under a blank block value. In a choice the parties did not take, a blank value has no
-/// rule: it prints its hint, or a dash.
-#let value(body, width: 60pt, unit: none, lines: none, hint: none) = {
+/// rule: it prints its hint, or a dash. `over`, for a blank with `lines`, lays something on each
+/// rule, such as a PDF form field: a function of the rule's index and the width and height of the
+/// room above it.
+#let value(body, width: 60pt, unit: none, lines: none, hint: none, over: none) = {
   if not _blank(body) {
     show heading: set text(size: size.body, weight: "bold")
     set table(stroke: rule.light)
@@ -163,7 +165,9 @@
     if unit != none [ #unit]
   } else {
     for i in range(lines) {
-      block(width: 100%, height: if i == 0 { 11pt } else { 19pt }, above: 0pt, below: 0pt, stroke: (bottom: rule.write))
+      block(width: 100%, height: if i == 0 { 11pt } else { 19pt }, above: 0pt, below: 0pt, stroke: (bottom: rule.write), if over != none {
+        place(bottom + left, layout(region => over(i, region.width, 15pt)))
+      })
     }
     if not _blank(hint) { block(above: 4pt, below: 0pt, _small(hint)) }
   } }

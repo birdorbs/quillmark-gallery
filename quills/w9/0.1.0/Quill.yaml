@@ -1,0 +1,154 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: w9
+  version: "0.1.0"
+  backend: acroform
+  description: The official IRS Form W-9 (Rev. March 2024), Request for Taxpayer Identification Number and Certification, filled from typed fields. Not affiliated with or endorsed by the IRS.
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Form W-9
+    description: >-
+      Gives your correct taxpayer identification number to a person or business that must report what it pays you.
+      This is the IRS's own form, Rev. March 2024; look for a newer one at www.irs.gov/FormW9 before you use it.
+      Print it, then sign and date Part II by hand. If the IRS has told you that you are subject to backup withholding for unreported interest or dividends, also cross out item 2 there.
+      Give the form to the requester, not to the IRS.
+      The finished file holds a taxpayer identification number, so keep it private.
+      Not affiliated with or endorsed by the IRS.
+    fields:
+      name:
+        type: text
+        example: Bramble & Rook LLC
+        description: "Line 1. Name of entity or individual, as shown on your tax return. An entry is required. A sole proprietor or disregarded entity enters the owner's name here and the business or disregarded entity's name on line 2."
+
+      business_name:
+        type: text
+        title: Business name
+        example: Bramble & Rook Bindery
+        description: Line 2. Business name, trade name, DBA name or disregarded entity name, if different from line 1. Leave blank for none.
+
+      tax_classification:
+        type: enum
+        title: Federal tax classification
+        values: [individual_or_sole_proprietor, c_corporation, s_corporation, partnership, trust_or_estate, limited_liability_company, other]
+        example: limited_liability_company
+        description: Line 3a. The federal tax classification of the entity or individual named on line 1; it checks one of the seven boxes. An LLC that is a disregarded entity takes the classification of its owner instead of LLC.
+        variants:
+          partnership:
+            foreign_owners: &foreign_owners
+              type: boolean
+              title: Foreign partners, owners or beneficiaries
+              description: Line 3b. Check only if you have foreign partners, owners or beneficiaries and you are giving this form to a partnership, trust or estate in which you have an ownership interest. An LLC checks it only with tax code P.
+          trust_or_estate:
+            foreign_owners: *foreign_owners
+          limited_liability_company:
+            llc_tax_code:
+              type: enum
+              title: LLC tax classification code
+              values: [C, S, P]
+              example: C
+              description: "How the LLC is taxed: C = C corporation, S = S corporation, P = Partnership."
+            foreign_owners: *foreign_owners
+          other:
+            other_classification:
+              type: text
+              title: Other classification
+              description: The classification to write on the Other line.
+
+      exempt_payee_code:
+        type: enum
+        title: Exempt payee code
+        values: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"]
+        example: "5"
+        ui: { blank_title: Not exempt }
+        description: >-
+          Line 4. The code that exempts certain entities from backup withholding. Leave blank for an individual, a sole proprietor or an S corporation.
+          1 = tax-exempt organization or IRA; 2 = United States or its agency; 3 = state, D.C., commonwealth, territory or their subdivision; 4 = foreign government; 5 = corporation; 6 = registered securities or commodities dealer; 7 = futures commission merchant; 8 = real estate investment trust; 9 = entity registered under the Investment Company Act of 1940; 10 = common trust fund; 11 = financial institution; 12 = nominee or custodian; 13 = trust exempt under section 664 or described in section 4947.
+
+      fatca_code:
+        type: enum
+        title: FATCA exemption code
+        values: [A, B, C, D, E, F, G, H, I, J, K, L, M]
+        ui: { blank_title: None }
+        description: >-
+          Line 4. The code that exempts you from Foreign Account Tax Compliance Act (FATCA) reporting. It applies only to accounts maintained outside the United States; leave it blank for an account held in the United States.
+          A = tax-exempt organization or IRA; B = United States or its agency; C = state, D.C., commonwealth, territory or their subdivision; D = publicly traded corporation; E = affiliate of a publicly traded corporation; F = registered dealer; G = real estate investment trust; H = regulated investment company or registered entity; I = common trust fund; J = bank; K = broker; L = trust exempt under section 664 or described in section 4947(a)(1); M = trust under a section 403(b) or 457(g) plan.
+
+      street_address:
+        type: text
+        title: Address
+        example: 41 Tannery Lane, Suite 3
+        description: Line 5. Number, street, and apartment or suite number. The requester mails your information returns here.
+
+      city_state_zip:
+        type: text
+        title: City, state, and ZIP code
+        example: Burlington, VT 05401
+        description: Line 6. City, state and ZIP code, on one line.
+
+      requester:
+        type: text
+        shape: lines
+        title: Requester's name and address
+        description: Optional. The person or business asking for this form, one line each for name, street and city.
+        example: |
+          Harbor Light Coffee Co.
+          88 Lanternhouse Row
+          Boston, MA 02109
+
+      account_numbers:
+        type: text
+        title: Account numbers
+        example: Vendor 20418
+        description: Line 7. Optional. The account number or numbers this form is for, on one line separated by commas.
+
+      taxpayer_number:
+        type: enum
+        title: Taxpayer identification number
+        values: [social_security_number, employer_identification_number, applied_for]
+        example: employer_identification_number
+        description: >-
+          Part I. Which number you give; it must match the name on line 1. An individual generally gives a social security number (SSN), and a resident alien who cannot get one gives an ITIN in its place.
+          Other entities give an employer identification number (EIN). Choose applied for if you have applied for a number or will soon.
+        variants:
+          social_security_number:
+            ssn_first_3:
+              type: text
+              title: SSN, first 3 digits
+              max: 3
+              example: "000"
+              description: The first three digits of the SSN or ITIN, digits only.
+            ssn_middle_2:
+              type: text
+              title: SSN, middle 2 digits
+              max: 2
+              example: "12"
+              description: The fourth and fifth digits.
+            ssn_last_4:
+              type: text
+              title: SSN, last 4 digits
+              max: 4
+              example: "3456"
+              description: The last four digits.
+          employer_identification_number:
+            ein_first_2:
+              type: text
+              title: EIN, first 2 digits
+              max: 2
+              example: "00"
+              description: The two digits before the hyphen of the EIN, digits only.
+            ein_last_7:
+              type: text
+              title: EIN, last 7 digits
+              max: 7
+              example: "1234567"
+              description: The seven digits after the hyphen.
+          applied_for:
+            wording:
+              type: text
+              default: Applied For
+              description: The words the IRS asks for in place of a number. Leave as it is.

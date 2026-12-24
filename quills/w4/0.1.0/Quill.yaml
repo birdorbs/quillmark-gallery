@@ -1,0 +1,139 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: w4
+  version: "0.1.0"
+  backend: acroform
+  description: The official IRS Form W-4 for 2027, Employee's Withholding Certificate, filled from typed fields. Not affiliated with or endorsed by the IRS.
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Form W-4
+    description: >-
+      Tells an employer how much federal income tax to withhold from an employee's pay.
+      This is the IRS's own form for 2027 (created 12/17/26); look for a newer one at www.irs.gov/FormW4, and use the form for the year the pay falls in.
+      The employee fills Steps 1 to 4, prints the form, signs and dates Step 5 by hand and gives it to the employer, not to the IRS. It is not valid unsigned.
+      The amounts are not added up here: do the arithmetic each field describes. The worksheets on pages 4 to 7 can be filled in the finished PDF and are kept for the employee's own records.
+      The finished file holds a social security number, so keep it private.
+      Not affiliated with or endorsed by the IRS.
+    fields:
+      first_name:
+        type: text
+        title: First name and middle initial
+        example: Tomasz R.
+        description: Step 1(a). The employee's first name and middle initial, as on the social security card.
+
+      last_name:
+        type: text
+        example: Wierzbicki
+        description: Step 1(a). The employee's last name, as on the social security card.
+
+      social_security_number:
+        type: text
+        max: 11
+        example: 000-12-3456
+        description: Step 1(b). Nine digits with hyphens, as in 000-00-0000.
+
+      street_address:
+        type: text
+        title: Address
+        example: 118 Wharf Street, Apt. 4B
+        description: Step 1(a). Number, street and apartment number.
+
+      city_state_zip:
+        type: text
+        title: City or town, state, and ZIP code
+        example: Duluth, MN 55802
+        description: Step 1(a). City or town, state and ZIP code, on one line.
+
+      withholding:
+        type: enum
+        values: [withhold_tax, claim_exemption]
+        default: withhold_tax
+        example: withhold_tax
+        description: >-
+          Choose claim exemption only if you meet both conditions: you had no federal income tax liability in 2026, and you expect none in 2027. It checks the box under "Exempt from withholding", and Steps 1(c) to 4 then stay empty, as the IRS asks. An exemption ends unless you submit a new Form W-4 by February 15, 2028.
+        variants:
+          withhold_tax:
+            filing_status:
+              type: enum
+              values: [single_or_married_filing_separately, married_filing_jointly_or_surviving_spouse, head_of_household]
+              example: married_filing_jointly_or_surviving_spouse
+              description: Step 1(c). The filing status you expect for the year. Choose head of household only if you are unmarried and pay more than half the costs of keeping up a home for yourself and a qualifying individual.
+
+            two_jobs_total:
+              type: boolean
+              title: Two jobs in total
+              example: true
+              description: Step 2(c). Check if you, or you and your spouse filing jointly, hold exactly two jobs in total, and check it on the Form W-4 for the other job too. Leave it unchecked if you use the IRS estimator or the Multiple Jobs Worksheet instead, since only one of the three applies.
+
+            credits:
+              type: object
+              title: "Step 3: Credits"
+              description: For a total income of $200,000 or less ($400,000 or less if married filing jointly). With more than one job, fill Steps 3 to 4(b) on only one Form W-4, best the highest paying job's.
+              properties:
+                qualifying_children:
+                  type: integer?
+                  title: Qualifying children amount
+                  min: 0
+                  example: 4600
+                  description: "Step 3(a). The number of qualifying children under age 17 times $2,300, in whole dollars: 2300 for one child, 4600 for two, 6900 for three."
+                other_dependents:
+                  type: integer?
+                  title: Other dependents amount
+                  min: 0
+                  example: 500
+                  description: "Step 3(b). The number of other dependents times $500, in whole dollars: 500 for one, 1000 for two."
+                total:
+                  type: integer?
+                  title: Total credits
+                  min: 0
+                  example: 5100
+                  description: Step 3. The amounts of Steps 3(a) and 3(b) added together. If you expect other credits too, enter line 16 of the Credits Worksheet instead.
+
+            other_adjustments:
+              type: object
+              title: "Step 4: Other adjustments"
+              description: All optional.
+              properties:
+                other_income:
+                  type: integer?
+                  min: 0
+                  example: 1200
+                  description: Step 4(a). Income you expect this year that has no withholding and is not from jobs, such as interest, dividends and retirement income, in whole dollars. Leave blank for none, or if you do not want tax withheld for it.
+                deductions:
+                  type: integer?
+                  min: 0
+                  description: Step 4(b). Line 15 of the Deductions Worksheet, in whole dollars. Leave blank if you will take only the basic standard deduction.
+                extra_withholding:
+                  type: integer?
+                  min: 0
+                  example: 25
+                  description: Step 4(c). Additional tax to withhold from each paycheck, in whole dollars. Include line 4 of the Multiple Jobs Worksheet if you used it.
+
+      employer:
+        type: object
+        title: Employer's part
+        description: The employer fills this part after receiving the signed form. The employee leaves it blank.
+        properties:
+          name_and_address:
+            type: text
+            shape: lines
+            title: Employer's name and address
+            description: The employer's name, then its address.
+            example: |
+              Fennimore Tool Library
+              640 Canal Park Drive, Duluth, MN 55802
+          first_date_of_employment:
+            type: date
+            example: 2027-01-04
+            description: The employee's first day of work. Prints as year-month-day.
+          employer_identification_number:
+            type: text
+            title: Employer identification number (EIN)
+            max: 10
+            example: 00-1234567
+            description: Nine digits with a hyphen, as in 00-0000000.

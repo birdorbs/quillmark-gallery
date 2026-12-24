@@ -14,9 +14,9 @@ schema:
     title: Memo
     description: One memorandum to people inside your organization. Say who it is for, who it is from and what it is about, then write the text; the page sets the heading, numbers the attachments, and heads any later page with the subject, the date and the page number.
     body:
-      description: What you have to say, as Markdown. Open with the point and what you need from the reader. Use "# Heading" for the parts of a long memo, and lists and tables where they help. Leave out the To, From, Date and Subject lines, which have their own fields.
+      description: What you have to say, as Markdown. Open with the point and what you need from the reader. Use "# Heading" for the parts of a long memo and "## Heading" within one; two levels are enough. Use lists and tables where they help. Leave out the To, From, Date and Subject lines, which have their own fields.
       example: |
-        The Commission will let us repair all twelve sash at the meeting house, on condition that the 1880s glass in the east gallery stays *in place* while we work around it. **From Monday, March 23, the three rules below apply to everyone on site**, visitors included.
+        The Commission will let us repair all twelve sash at the meeting house. Its one condition is that the 1880s glass in the east gallery stays *in place* throughout. **From Monday, March 23, the three rules below apply to everyone on site**, visitors included.
 
         # On site
 
@@ -39,7 +39,7 @@ schema:
       to:
         type: array
         max: 40
-        description: Who the memo is for, one person, team or group to a row. The page lists up to six under each other and sets a longer list in two columns.
+        description: Who the memo is for, one person, team or group to a row. The page lists up to six under each other. It sets seven or more in two columns that read across, so put them in order of rank or alphabet.
         ui:
           layout: table
         items:
@@ -52,7 +52,7 @@ schema:
             title:
               type: text
               max: 60
-              description: Their job title or department, printed after the name. Leave blank for none.
+              description: Their job title, department or organization, printed after the name. Leave blank for none.
         example:
           - { name: Marguerite Osei, title: Project Architect }
           - { name: Daniel Levesque, title: Job Captain }
@@ -73,20 +73,30 @@ schema:
             title:
               type: text
               max: 60
-              description: Their job title or department, printed after the name. Leave blank for none.
+              description: Their job title, department or organization, printed after the name. Leave blank for none.
         example:
           - { name: Thea Calder, title: Principal }
 
       cc:
         type: array
         max: 40
-        description: Who else receives a copy, one person to a row, with their title if it helps. Leave empty for none.
+        description: Who else receives a copy, one person, team or group to a row. Leave empty for none.
+        ui:
+          layout: table
         items:
-          type: text
-          max: 90
+          type: object
+          properties:
+            name:
+              type: text
+              max: 60
+              description: The person's name, or a team or group.
+            title:
+              type: text
+              max: 60
+              description: Their job title, department or organization, printed after the name. Leave blank for none.
         example:
-          - Jonah Wynn, Principal
-          - Nora Haskell, Office Manager
+          - { name: Jonah Wynn, title: Principal }
+          - { name: Nora Haskell, title: Office Manager }
 
       date:
         type: date
@@ -114,7 +124,7 @@ schema:
       marking:
         type: text
         title: Classification
-        max: 48
+        max: 60
         description: Who may read the memo, in your organization's own words, such as Internal use only or Confidential. It prints in small capitals under the title and at the head of every later page. Leave blank for none.
         example: Internal use only
 

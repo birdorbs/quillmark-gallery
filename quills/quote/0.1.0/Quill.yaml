@@ -1,0 +1,302 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: quote
+  version: "0.1.0"
+  backend: typst
+  description: A quote with optional extras to tick, a deposit, an expiry date and a line to accept it on
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Quote
+    description: One quote for a job at a fixed price, from a freelancer or small business. Write what you would do and at what price; the page computes each line's amount, the discount, the tax, the total, the balance after the deposit and the day the offer ends.
+    body:
+      description: The offer in a few sentences, printed under the project's name and above the prices. Say what the client gets, or leave it blank.
+      example: |
+        A new identity for Harbor Light, from the name on the door to the bag on the shelf, with **two rounds of changes** at each stage. We would start the week after you accept.
+    fields:
+      number:
+        type: text
+        title: Quote number
+        max: 24
+        example: QUO-2026-009
+        description: Your own number for this quote, such as QUO-2026-009. Printed under the title and at the foot of every page.
+        ui:
+          compact: true
+
+      issued:
+        type: date
+        default: today
+        example: 2026-01-19
+        description: The day the quote is issued, as YYYY-MM-DD, or today. The day the offer ends counts from it.
+        ui:
+          compact: true
+
+      valid_for:
+        type: integer
+        title: Valid for (days)
+        min: 0
+        max: 365
+        default: 30
+        description: How many days the prices hold, counted from the issue date. The page prints the last day. Set to 0 to print none.
+        ui:
+          compact: true
+
+      reference:
+        type: text
+        max: 32
+        example: RFQ HL-118
+        description: The client's own reference for the request, as they gave it, such as RFQ HL-118. Leave blank if they gave none.
+        ui:
+          compact: true
+
+      project:
+        type: text
+        max: 80
+        example: The Harbor Light rebrand
+        description: What the job is called, in a few words. Printed as the heading over the offer. Leave blank for none.
+
+      items:
+        type: array
+        title: Line items
+        description: What the price covers, one row each. A row's amount is its quantity times its rate, so type neither amounts nor totals. A fixed discount is a row with a negative rate. Leave empty for a quote of options alone.
+        max: 40
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            description:
+              type: text
+              max: 120
+              description: What is offered, in a few words.
+              example: Brand identity system
+            detail:
+              type: text
+              max: 160
+              default: ""
+              description: A second, smaller line under the description, such as the scope, the dates or the unit. Leave blank for none.
+              example: Strategy, naming and visual language
+            quantity:
+              type: number
+              default: 1
+              min: -1000000000
+              max: 1000000000
+              description: How many units, hours or days. Decimals are fine, and up to six places print.
+              example: 1
+            rate:
+              type: number
+              min: -1000000000
+              max: 1000000000
+              description: The price of one unit, before tax, in the quote's currency. Negative for a reduction. Up to six decimal places print.
+              example: 8400
+        example:
+          - description: Brand identity system
+            detail: Strategy, naming and visual language
+            quantity: 1
+            rate: 8400
+          - description: Logo suite
+            detail: Primary and secondary marks, favicon set
+            quantity: 1
+            rate: 3200
+          - description: Packaging design
+            detail: Six roasts, per bag design
+            quantity: 6
+            rate: 450
+          - description: Art direction
+            detail: Two photography days, per hour
+            quantity: 14.5
+            rate: 160
+
+      options:
+        type: array
+        title: Optional extras
+        description: What the client may add, one row each. Each prints with its own price and a box to tick, is never counted in the total and takes no discount. Leave empty for none.
+        max: 12
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            description:
+              type: text
+              max: 120
+              description: What could be added, in a few words.
+              example: Menu boards
+            detail:
+              type: text
+              max: 160
+              default: ""
+              description: A second, smaller line under the description. Leave blank for none.
+              example: Three cafés, per board
+            quantity:
+              type: number
+              default: 1
+              min: 0
+              max: 1000000000
+              description: How many units, hours or days.
+              example: 9
+            rate:
+              type: number?
+              min: 0
+              max: 1000000000
+              description: The price of one unit, before tax and with any discount already taken off, in the quote's currency. Leave blank to print On request.
+              example: 180
+        example:
+          - description: Menu boards
+            detail: Three cafés, per board
+            quantity: 9
+            rate: 180
+          - description: Loyalty card
+            detail: Design and print-ready files
+            quantity: 1
+            rate: 320
+
+      currency:
+        type: enum
+        values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+        default: USD
+        description: The ISO 4217 code of the currency every amount is in. The page prints its symbol, and its code beside the total.
+        ui:
+          compact: true
+
+      discount_rate:
+        type: number
+        title: Discount (%)
+        min: 0
+        max: 100
+        default: 0
+        description: A percentage taken off the subtotal before tax, such as 10. Leave at 0 for no discount line.
+        ui:
+          compact: true
+
+      tax_label:
+        type: text
+        max: 24
+        default: Tax
+        example: Sales tax
+        description: What the tax is called where you are, such as Sales tax, VAT or GST. Printed beside the rate.
+        ui:
+          compact: true
+
+      tax_rate:
+        type: number
+        title: Tax rate (%)
+        min: 0
+        max: 100
+        default: 0
+        example: 5.5
+        description: A percentage added to the subtotal after any discount, such as 5.5. Leave at 0 for no tax line.
+        ui:
+          compact: true
+
+      deposit:
+        type: number
+        min: 0
+        default: 0
+        example: 5000
+        description: What the client pays on accepting, before work starts, as an amount and not a percentage. The page prints it and the balance under the total. Leave at 0 for none.
+        ui:
+          compact: true
+
+      terms:
+        type: enum
+        title: Payment terms
+        values: [due_on_receipt, net_7, net_10, net_14, net_15, net_30, net_45, net_60, net_90, other]
+        default: net_30
+        description: How many days the client has to pay each invoice that follows, once the work is agreed. Choose other to type a number of days of your own.
+        ui:
+          compact: true
+        variants:
+          other:
+            days:
+              type: integer?
+              min: 0
+              max: 365
+              example: 21
+              description: The number of days the client has to pay, such as 21. Printed as Net 21.
+
+      conditions:
+        type: richtext
+        shape: blocks
+        max: 900
+        description: What the price rests on, printed beside the total, such as what is left out and what would change it. A short list reads best. Leave blank to print none.
+        example: |
+          - Printing, photography and font licenses are not included.
+          - Extra rounds of changes are $160 an hour.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the quote is printed on.
+
+      bill_to:
+        type: object
+        title: Prepared for
+        description: The client the quote is for, and who would be billed.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Harbor Light Coffee Co.
+            description: The client's business or personal name.
+          attention:
+            type: text
+            max: 80
+            example: Dana Whitfield, Operations
+            description: The person or department the quote is for. Leave blank for none.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: The client's billing address, one line each.
+            example: |
+              88 Lanternhouse Row
+              Boston, MA 02109
+
+      from:
+        type: object
+        title: From
+        description: Your business, as it should appear on every quote.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Lumen & Pine Studio
+            description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 200 pixels tall, printed in place of the monogram. A square mark sits beside your name; a wide wordmark replaces the name at the head of the page. Leave blank to keep the monogram.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: Your address, one line each.
+            example: |
+              214 Saltgrass Wharf, Suite 3
+              Portland, ME 04101
+          email:
+            type: text
+            max: 80
+            example: accounts@lumenandpine.example
+            description: Where the client sends questions and the signed quote.
+          phone:
+            type: text
+            max: 40
+            example: (207) 555-0142
+            description: A telephone number for questions. Leave blank for none.
+          website:
+            type: text
+            max: 80
+            example: lumenandpine.example
+            description: Your website, without https://. Leave blank for none.
+          tax_id:
+            type: text
+            title: Tax ID
+            max: 40
+            example: EIN 01-5550142
+            description: Your tax registration with its own label, such as EIN 01-5550142 or VAT GB 123 4567 89. Leave blank if you have none.
