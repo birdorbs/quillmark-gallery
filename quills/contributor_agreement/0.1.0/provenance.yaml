@@ -1,4 +1,4 @@
-origin: ported-wording
+origin: derived
 kit: agreements
 blank: paper-form
 source:
@@ -8,7 +8,7 @@ source:
   retrieved: 2026-12-24
   files:
     - path: content/licenses/icla.pdf
-      carried_as: assets/terms.md, and the fixed text of plate.typ
+      carried_as: assets/terms.md and the fixed text of plate.typ, both adapted
       url: https://raw.githubusercontent.com/apache/www-site/cd666053897765bd3fd27f440618f54d2309fac0/content/licenses/icla.pdf
       sha256: 1cf26a8de386d4051db481d394e1543118c6bf03c543af529ab58781052bebc4
   permission:
@@ -28,13 +28,13 @@ source:
       organisation do not appear in your version of the agreements (except to
       note that your version is derived and differs from the original provided by
       the ASF).
-    note: The quill re-uses the agreement unmodified, as an agreement with the ASF, so the ASF's name stays. Whoever changes the wording must take the name out, as the second paragraph asks.
+    note: The quill is an adapted version, so the second paragraph applies. The ASF is named on the page once, in the note that the version is derived and differs.
 licence:
   layout: Apache-2.0
   example: MIT-0
   wording: LicenseRef-ASF-CLA-reuse
-attribution: Individual Contributor License Agreement V2.2, The Apache Software Foundation, re-used with the permission its CLA FAQ gives (https://www.apache.org/licenses/cla-faq.html#CLA-Usage). Not affiliated with, provided by or endorsed by The Apache Software Foundation.
-changes: The words were read out of the ASF's PDF and set in Typst, unchanged and in the source's order. Its blanks and its checkbox became fields. In assets/terms.md the lines of each paragraph are joined, the three clause names are marked bold and the definitions are indented under their clause. The ASF's logo is left out.
+attribution: Derived from, and different from, the Individual Contributor License Agreement V2.2 provided by The Apache Software Foundation, adapted with the permission its CLA FAQ gives (https://www.apache.org/licenses/cla-faq.html#CLA-Usage). Not affiliated with, provided by or endorsed by The Apache Software Foundation.
+changes: "The project, its steward and the address for signed forms are fields and stand where the ASF did, with \"the Steward\" as the defined term for \"the Foundation\". Left out are the version number, the ASF's logo, the marks and sentences about publishing names and a public profile, and the notify project blank; the preferred Apache id blank asks for account ids, with a note saying which. The nonprofit promise prints only where the steward includes it, and the privacy sentence only where a policy is given. A note says the version is derived and differs. All other words are the source's, in its order. design/contributor_agreement/brief.md lists every change and verify.mjs beside it proves the list complete. In assets/terms.md the lines of each paragraph are joined, the three clause names are marked bold and the definitions are indented under their clause."
 third_party_files:
   - path: assets/terms.md
     source: https://raw.githubusercontent.com/apache/www-site/cd666053897765bd3fd27f440618f54d2309fac0/content/licenses/icla.pdf

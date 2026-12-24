@@ -14,13 +14,19 @@
 }
 
 #let roll(people) = {
-  let listed(people) = people.map(it => block(above: kit.leading.body, below: 0pt, par(hanging-indent: 1em, it))).join()
-  if people.len() < columns-from { return listed(people) }
-  let half = calc.ceil(people.len() / 2)
-  grid(columns: (1fr, 1fr), column-gutter: 18pt, listed(people.slice(0, half)), listed(people.slice(half)))
+  let columns = if people.len() < columns-from { 1 } else { 2 }
+  grid(
+    columns: (1fr,) * columns,
+    column-gutter: 18pt,
+    row-gutter: kit.leading.body,
+    ..people.map(it => grid.cell(breakable: false, par(hanging-indent: 1em, it))),
+  )
 }
 
-#let people(rows) = roll(rows.filter(row => row.name != "" or row.title != "").map(person))
+#let people-entry(name, rows) = {
+  let people = rows.filter(row => row.name != "" or row.title != "").map(person)
+  if people.len() > 0 { kit.entry(name, roll(people), breakable: people.len() >= columns-from) }
+}
 
 #show: kit.sheet.with(
   paper: d.paper,
@@ -30,7 +36,9 @@
     if marking != none { text(fill: kit.ink, weight: "medium", marking) },
     qm.ink(d, "subject"),
     date,
-  ).filter(part => part != none).join[#h(0.5em)·#h(0.5em)],
+  ).filter(part => part != none).join[ ·~],
+  // The space before the words is room for Word, which sets the line a little wider.
+  page-label: (page, pages) => [#h(8pt)Page~#page~of~#pages],
 )
 
 #kit.opening(letterhead: kit.letterhead(
@@ -42,32 +50,41 @@
     block(above: 7pt, width: 100%, align(right, text(fill: kit.ink, weight: "medium", qm.ink(d, "organization"))))
   } else {
     show "&": text.with(style: "italic", fill: kit.accent)
-    set text(font: kit.display, size: 12pt, weight: "medium", fill: kit.ink)
+    set text(font: kit.display, size: 12pt, weight: "medium", fill: kit.ink, overhang: false)
     block(width: 100%, align(right, qm.ink(d, "organization")))
   },
 ))
 
+// Word hangs the letterhead on the paragraph after it. Without this one that is the first
+// paragraph of the text, which a long list of names puts on the second page.
+#v(-2 * kit.pitch.body)
+#par(text(size: 1pt)[~])
 #kit.across(kit.ledger(
   names: hang,
-  kit.entry([To], people(d.to)),
-  kit.entry([From], people(d.from)),
-  kit.entry([Cc], roll(qm.ink(d, "cc").filter(it => it != none))),
+  people-entry([To], d.to),
+  people-entry([From], d.from),
+  people-entry([Cc], d.cc),
   kit.entry([Date], date),
   kit.entry([Subject], if d.subject != "" { heading(level: 1, qm.ink(d, "subject")) }),
 ))
 
 #let attachments = qm.ink(d, "attachments").filter(it => it != none)
 
-#v(kit.gap)
+#let written = d.at("$body", default: "") != ""
+
+#if written { v(kit.gap) }
 #pad(left: hang, right: -hang, {
   set heading(offset: 1)
-  show heading.where(level: 3): set text(weight: "regular", style: "italic")
+  show selector.or(..range(3, 8).map(level => heading.where(level: level))): set text(weight: "regular", style: "italic")
   kit.body(
     d.at("$body", default: ""),
     none,
     if attachments.len() > 0 {
-      v(kit.gap)
-      pad(left: -hang, kit.across(kit.ledger(names: hang, kit.entry([Attachments], enum(..attachments)))))
+      if written { v(kit.gap) }
+      pad(left: -hang, kit.across(kit.ledger(
+        names: hang,
+        kit.entry([Attachments], enum(number-align: left, ..attachments)),
+      )))
     },
   )
 })

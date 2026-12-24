@@ -80,7 +80,7 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
 
 **`band(body)`** is the cream field that opens the first page. It bleeds to the top and side edges by the page's own margins, so it follows a `margin` override.
 
-**`masthead(word, number: none, name: none, initials: "", mark: none, details: none)`** prints a mark and the sender's name on the left, the document's word (the page's one level-1 heading) and its number on the right, and `details` beneath on the left margin. The monogram is drawn from `initials`. `mark` replaces it with a logo: pass a function that takes `image`'s size arguments, and the masthead holds the logo inside 30 pt by 120 pt. A logo wider than two and a half times its height is a wordmark, which already says the name, so the name is not printed beside it.
+**`masthead(word, number: none, name: none, initials: "", mark: none, details: none)`** prints a mark and the sender's name on the left, the document's word (the page's one level-1 heading) and its number on the right, and `details` beneath on the left margin. The monogram is drawn from `initials`. `mark` replaces it with a logo: pass a function that takes `image`'s size arguments, and the masthead holds the logo inside 30 pt by 120 pt. A logo wider than two and a half times its height is a wordmark, which already says the name, so the name is not printed beside it. A name with a word too long for its place prints smaller, down to `size.body`, and breaks where even that is too wide; `details` breaks a long run in the same way. Neither reaches the document's word.
 
 ```typst
 #kit.masthead("Receipt", number: qm.ink(d, "number"), name: qm.ink(d, "from.name"),
@@ -115,7 +115,7 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
 
 **`caps(body)`** is the tracked small-cap label.
 
-**`fact(name, body)`** is a label over its value. It is `none` when the value is blank. A run of characters too long for its cell, such as an order number with no space in it, breaks across lines, here and in `description-column`.
+**`fact(name, body)`** is a label over its value. It is `none` when the value is blank. A run of characters too long for its cell, such as an order number with no space in it, breaks across lines, here and in `description-column`. It still opens its field on a click and copies out as typed: the break is offered by an empty box, never by an added character.
 
 **`stacked(..cells)`** sets facts one under another in a single cell.
 
@@ -132,7 +132,7 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
 )
 ```
 
-**`party(record, keys: ("attention", "address", "tax_id"), tone: palette.muted)`** prints a `bill_to`, `ship_to` or `from` record: the name in semibold, then each of `keys` the record has and that is filled, the address in `tone`. In a window, pass `tone: kit.palette.text`, so a sorting machine reads it in full black. `none` when all are blank.
+**`party(record, keys: ("attention", "address", "tax_id"), tone: palette.muted)`** prints a `bill_to`, `ship_to` or `from` record: the name in semibold, then each of `keys` the record has and that is filled, the address in `tone`. In a window, pass `tone: kit.palette.text`, so a sorting machine reads it in full black. A closing newline in the address leaves no gap before what follows it. `none` when all are blank.
 
 **`headline(name, body, note: none)`** is the page's one large figure: a label over an amount in the serif, scaled down where its cell is narrower, with a line of small type beneath. **`amount-due(balance, format, currency: none, settled: false, labels: (:), claims: (:))`** is the headline for what is owed: a balance below zero prints as "Credit balance" without its sign, and `settled: true` adds "Paid in full" under a balance of exactly zero. `labels` replaces `due`, `credit` or `settled`. `claims` names the fields a click opens, `amount` (default `"items"`) and `currency` (default `"currency"`); pass `none` for one your schema lacks.
 
@@ -158,6 +158,8 @@ Bind the document's currency and style once: `#let money = kit.money.with(curren
 
 **`sums(amounts, currency: "USD", discount-rate: 0, tax-rate: 0, paid: 0, settled: false)`** computes what a document comes to and returns a dictionary: `subtotal`, `discount-rate`, `discount`, `tax-rate`, `tax`, `total`, `paid`, `settlement`, `balance`. The discount is taken off the subtotal, the tax is on what remains, and each figure is rounded as it prints, so the block adds up. `settled: true` says the rest was paid: `settlement` is that final payment and `balance` is zero. `balance` is below zero where more was paid than charged.
 
+**`sums-by-rate(amounts, rates, currency: "USD", discount-rate: 0, paid: 0)`** is `sums` for a document whose lines are taxed at several rates. `rates` names each line's rate in the order of `amounts`: a percentage, or a string of the plate's own, such as `"exempt"`, for a supply no tax is added to. The discount comes off each rate's amounts, and each rate's tax is computed once, on that rate's sum, and rounded. It returns `groups`, one record for each rate in the order they first occur (`rate`, `gross`, `discount`, `base`, `tax`), with `subtotal`, `discount-rate`, `discount`, `base`, `tax`, `total`, `paid` and `balance` for the whole document. Print it with [`taxed-totals`](#totals-and-the-closing).
+
 ### Signs
 
 The writer types what the document is about as positive figures, and the document's word says which way the money goes. A credit note for two of six bags is two bags at $450.00, a credit of $900.00: positive rows, a positive total and a positive headline, with the wording carried by labels. A minus sign means "less" within one document, on every member alike: a discount, a payment already made, a row that takes something back.
@@ -169,6 +171,12 @@ kit.totals(..kit.sum-rows(sums, money, labels: (total: "Total credit", paid: "Re
 ```
 
 Say so in the field's description ("The price credited for one unit, as a positive number"), and give the credit note's `rate` a `min: 0`. A statement of account subtracts a credit note's total; it never expects the note to hold a negative one. On an invoice a balance below zero prints unsigned as "Credit balance".
+
+## Account numbers
+
+**`iban(value)`** reads an IBAN from a string (`kit.iban(qm.str(d.payment.iban))`), typed with or without spaces: `text` without them, `printed` in groups of four, `country`, and `valid`, whether its shape and check digits are right. It is `none` where nothing was typed. It knows no country's length; a plate that takes a few countries checks that itself.
+
+**`mod-97(value)`** is the remainder behind that check, for a string of digits and capital letters, and `none` where the string holds anything else. An ISO 11649 creditor reference is right where `kit.mod-97(ref.slice(4) + ref.slice(0, 4)) == 1`.
 
 ## Terms and the due date
 
@@ -221,7 +229,14 @@ kit.column("Charge", align: right, width: kit.widths.rate,
 )
 ```
 
-**`closing(note: none, totals: none, note-title: "Notes", room: none)`** is what follows the last row: a note on the left under its label, the totals on the right. Pass it to `items-table` as `closing`. A blank note prints no label. `room` is a second `totals`, never printed, whose height the block keeps free: pass the tallest the totals could become, as the invoice passes its paid totals, and a change of status moves no page break.
+**`taxed-totals(sums, format, ..rows, style: "en", label: auto, none-taxed: "–", headings: (:), labels: (:), claims: (:))`** draws the totals for what `sums-by-rate` returned: the subtotal and the discount where there is one, a small table of each rate with its taxable amount and its tax, summed where there are several, then the total and what was paid. `label` is a function of a group that prints its rate, for a plate that names an untaxed supply; `none-taxed` stands in that supply's tax column. `headings` words the three columns (`rate`, `base`, `tax`), and `labels` and `claims` are those of `sum-rows`. Any `total-row`s passed as `..rows` follow the rest.
+
+```typst
+#let owed = kit.sums-by-rate(amounts, d.items.map(row => row.vat_rate), currency: "CHF")
+#kit.taxed-totals(owed, money, headings: (rate: "VAT rate", tax: "VAT"))
+```
+
+**`closing(note: none, totals: none, note-title: "Notes", room: none)`** is what follows the last row: a note on the left under its label, the totals on the right. Pass it to `items-table` as `closing`. A blank note prints no label. `room` is a second `totals`, never printed, whose height the block keeps free: pass the tallest the totals could become, as the invoice passes its paid totals, and a change of status moves no page break. A note taller than the room makes the block taller, and one longer than a page runs on to the next, so it never prints over the foot.
 
 **`foot(..cells, columns: auto)`** is the row of facts under a short accent rule that closes the last page. Blank cells are left out, each with its column, and with no cell there is no foot. Two cells sit on the grid, the second on the `aside` line. Three share the width; where the third is a QR code, pass `columns: (1fr, 1fr, auto)` to set it on the right margin.
 
@@ -460,4 +475,4 @@ Word keeps the band, the table with its repeating header, the totals and the pag
 | Figtree 2.001 | Regular, Italic, Medium, SemiBold, Bold | OFL 1.1, `package/fonts/OFL-Figtree.txt` |
 | Instrument Serif 1.000 | Regular, Italic | OFL 1.1, `package/fonts/OFL-InstrumentSerif.txt` |
 
-Both carry `$`, `€`, `£` and `¥`, and the Latin of western, central and northern Europe (German, French, Polish, Czech and the Nordic languages render whole). Neither carries Greek, Cyrillic or CJK: a name in one of those draws empty boxes and the engine's `typst::missing_glyph` warning.
+Both carry `$`, `€`, `£` and `¥`, and the Latin of western, central and northern Europe (German, French, Polish, Czech and the Nordic languages render whole). Neither carries Greek, Cyrillic or CJK. Cyrillic and CJK draw empty boxes. Greek prints from the engine's fallback face, Noto Sans Math, which looks foreign beside Figtree and has no semibold, except that a word opening with an accented letter (Άννα, Έλλη) draws empty boxes. The engine warns of every empty box with `typst::missing_glyph`, naming the characters; Greek that prints in the fallback face raises no warning, so look at the page.

@@ -1,0 +1,30 @@
+origin: official-form
+blank: paper-form
+source:
+  name: Form W-9, Request for Taxpayer Identification Number and Certification
+  issuer: United States Department of the Treasury, Internal Revenue Service
+  url: https://www.irs.gov/pub/irs-pdf/fw9.pdf
+  version: Rev. March 2024
+  retrieved: 2026-12-24
+  sha256: 2d420cbb4123dcf1fb82595b2359cfbb5d81f00b9df9d359fcc7af361d093f53
+  newest_at: https://www.irs.gov/FormW9
+reuse:
+  basis: A work of the United States Government, which copyright does not protect in the United States (17 U.S.C. 105). The PDF carries no copyright notice. The statute's text was not reachable when this was written; it is cited from general knowledge.
+  restrictions:
+    - from: Instructions for the Requester of Form W-9 (Rev. 3-2024), https://www.irs.gov/pub/irs-pdf/iw9.pdf
+      quote: You may develop and use your own Form W-9 (a substitute Form W-9) if its content is substantially similar to the official IRS Form W-9 and it satisfies certain certification requirements.
+      met_by: The quill makes no substitute form. It fills the official one, all six pages of it, with no word changed.
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+attribution: Form W-9 is published by the Internal Revenue Service. This quill is not affiliated with or endorsed by the IRS.
+changes: >-
+  form.pdf is the IRS's file as `quillmark adopt` of quillmark 0.207.0 writes it, because the engine refuses a PDF that still has fields. Taken off are the form fields, the XFA copy of the form, its JavaScript, its usage-rights signature, its document metadata and its accessibility tags. The page content is kept, and all six pages picture identically to the IRS's file at 150 ppi (`node scripts/form-mapping.mjs w9`).
+  The quill puts its own fields where the IRS's were. The digit boxes of Part I are narrower than the IRS's, and one box is added between the two numbers for the words "Applied For".
+third_party_files:
+  - path: form.pdf
+    source: https://www.irs.gov/pub/irs-pdf/fw9.pdf
+    licence: public domain in the United States (17 U.S.C. 105)
+fonts: []
+packages: []
+recheck: quarterly

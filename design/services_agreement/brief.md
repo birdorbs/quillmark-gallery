@@ -35,7 +35,7 @@ The rows are found from the text, not from habit. The source links 27 words and 
 | Deliverables, with their requirements | 1.4, 2.1, 6.3 |
 | Acceptance*, with the Rejection Period and Resubmission Period | 1.4: "If according to the SOW Deliverables are subject to this section" |
 | Time of Assignment | 2.1 |
-| Third-Party Materials* | 2.4(a): "only if allowed in the SOW" |
+| Use of Third-Party Materials* | 2.4(a): "only if allowed in the SOW" |
 | Fees, and their currency | 4.1, 4.2 |
 | Invoices* | 4.1: "will send invoices for Fees as described in the SOW" |
 | Payment Period | 4.2, 4.4 |
@@ -59,20 +59,25 @@ SOW Term and Insurance Minimums carry the source's key-terms class, but the text
 | --- | --- | --- |
 | `services` | richtext, blocks | The one part people write at length. |
 | `deliverables` | rows of `name`, `requirements`, `due` | Section 6.3 warrants each against its requirements, so they are a field and not an afterthought. |
-| `acceptance`, `time_of_assignment`, `fees`, `general_cap`, `increased_cap` | enum with variants | Each choice prints as a checkbox and carries only its own blanks. |
+| `acceptance`, `time_of_assignment`, `fees`, `general_cap` | enum with variants | Each choice prints as a checkbox and carries only its own blanks. |
+| `increased_claims` | enum with variants: `none`, or claims under a multiple or an amount | One answer fills two rows, Increased Claims and Increased Cap Amount, so a page cannot list claims and say there are none. |
 | `rejection_days`, `resubmission_days`, `payment_days` | integer?, 1 to 365 | Optional, so an unanswered count prints a rule and not "0 days". |
-| amounts | number?, through `kits/money` | Whole amounts print without cents, as in a contract; an hourly rate of 92.5 prints €92.50. |
-| `currency` | the gallery's enum, default USD | Section 4.1 itself makes U.S. dollars the default, so this default adds nothing. It is the only key term with one. |
+| amounts | number?, through `kits/money` | Whole amounts print without cents, as in a contract; an hourly rate of 92.5 prints €92.50. A cap starts above zero, since a cap of nothing is a slip. |
+| `currency` | the gallery's enum, no default | A currency nobody chose prints a rule, with Section 4.1's own default beside it: "U.S. dollars if left blank". Amounts then print without a symbol. |
 | The "if any" terms | text, lines | Their help says to write None, so a signed page leaves nothing open. |
 
 ## Decisions
 
-- **Ours, and worth a lawyer's eye.** The Payment Period counts from the date of the invoice, since that is written on it. The Rejection Period counts from delivery and the Resubmission Period from the customer's notice. A cap by multiple is of the Fees "paid or owed under this Agreement for the 12 months before the claim arose". No value for any of them is suggested on the page or stored as a default.
+- **Ours, and worth a lawyer's eye.** The Payment Period counts from the date of the invoice, since that is written on it. The Rejection Period counts from each delivery, so a corrected Deliverable is not approved by silence, and the Resubmission Period from the customer's notice. No value for any of them is suggested on the page or stored as a default.
+- **Time of Assignment, on payment, is when "Customer has paid all Fees under this SOW".** Every way of charging has an answer to that; fees "due for the Deliverable" exist only where each has its own price. It is late for the customer, so the help says so and Another time is there.
+- **A cap by multiple is of "the total Fees for the whole SOW Term, paid or unpaid".** One figure for all claims, whenever they arise, so a claim in the first weeks does not meet a cap near zero, as it would under the common "fees in the 12 months before". It holds for each SOW alone, as Section 1.1 makes each SOW an agreement of its own. Its weak spot is hourly work with no limit, where the figure is known only at the end; the help points to a fixed amount.
+- **An end date is always asked for**, retainers included, because Section 5.1 counts the agreement's length from it. A Change Order moves it.
 - **The first SOW is on the cover page.** Section 13.6 lets a Cover Page hold a SOW, Key Terms or both, and a first engagement needs both. A later SOW is a separate paper.
 - **Notes under each name** say what the term is for and where the standard terms use it. A reader who meets "Resubmission Period" can go to Section 1.4; from the PDF's terms, the blue words link back to the rows.
 - **A choice not taken** prints muted and short, with nothing left to fill in.
 - **An hourly rate with no limit** prints none. On the blank form both blanks print.
-- **Two mistakes are caught**: an SOW that ends before it starts, and an Increased Cap Amount no higher than the general one. Both warn at the field and still render.
+- **Contradictions warn at the field and still render**: an SOW that ends before it starts, or starts before the Effective Date; a Deliverable due outside the SOW Term; acceptance required where Deliverables is None; a cap on Increased Claims that read "None"; an Increased Cap Amount no higher than the general one, a multiple being compared with an amount where the fee is fixed.
+- **A claim listed as both Increased and Unlimited does not warn.** Section 8.3 settles it, no cap applies, and listing both is how the parties lift the cap and the damages waiver together.
 - **A row stays whole** unless what it holds is taller than a third of a page. Services and Deliverables always may continue, with their names repeated.
 
 The blank is a **paper form**: three pages of rules and boxes, then the terms.

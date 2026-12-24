@@ -16,10 +16,10 @@ provider:
   signed: 2027-04-01
 statement_of_work:
   services: |
-    Provider will review the firmware of Customer’s sensor line and advise Customer’s engineers on it.
+    Provider will advise Customer’s engineers while they rewrite the firmware of Customer’s sensor line.
 
-    - A written review of the code that runs on each sensor
-    - Up to four hours a week answering questions by email or call
+    - One call a week with the engineers
+    - Answers to their questions by email, up to three hours a week
   sow_term:
     starts: 2027-04-05
     ends: 2027-09-30
@@ -44,9 +44,8 @@ key_terms:
   general_cap:
     value: fixed_amount
     amount: 25000
-  increased_claims: None
-  increased_cap:
-    value: no_increased_claims
+  increased_claims:
+    value: none
   unlimited_claims: None
   provider_covered_claims: None
   customer_covered_claims: None

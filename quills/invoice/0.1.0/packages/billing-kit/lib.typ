@@ -127,6 +127,62 @@
   )
 }
 
+/// What amounts under several tax rates come to. `rates` names the rate of each amount in order: a
+/// percentage, or any string that names a supply no tax is added to. The discount is taken off each
+/// rate's amounts, the tax is computed on what remains of them, and every figure is rounded as it
+/// prints. `groups` holds one record for each rate, in the order they first occur: `rate`, `base`
+/// (the taxable amount) and `tax`. The rest are the figures `sums` returns, with `base` and `tax`
+/// for all the rates together and no `tax-rate`. For `taxed-totals`.
+#let sums-by-rate(amounts, rates, currency: "USD", discount-rate: 0, paid: 0) = {
+  let round = round-money.with(currency: currency)
+  let groups = rates.dedup().map(rate => {
+    let gross = round(amounts.zip(rates).filter(pair => pair.last() == rate and pair.first() != none).map(pair => pair.first()).sum(default: 0))
+    let discount = round(gross * discount-rate / 100)
+    let base = round(gross - discount)
+    let tax = if type(rate) in (int, float) { round(base * rate / 100) } else { 0 }
+    (rate: rate, gross: gross, discount: discount, base: base, tax: tax)
+  })
+  let over(key) = round(groups.map(group => group.at(key)).sum(default: 0))
+  let total = round(over("base") + over("tax"))
+  (
+    groups: groups,
+    subtotal: over("gross"),
+    discount-rate: discount-rate,
+    discount: over("discount"),
+    base: over("base"),
+    tax: over("tax"),
+    total: total,
+    paid: round(paid),
+    balance: round(total - round(paid)),
+  )
+}
+
+// Account numbers
+
+/// The remainder by 97 of a string of digits and capital letters, each letter counted as the
+/// number 10 to 35 it stands for: the check of ISO 7064 behind an IBAN and a creditor reference.
+/// `none` where the string holds anything else.
+#let mod-97(value) = {
+  if value.find(regex("[^0-9A-Z]")) != none { return }
+  let digit(it) = if it.find(regex("[0-9]")) != none { it } else { str(it.to-unicode() - 55) }
+  value.clusters().map(digit).join(default: "").clusters().fold(0, (rest, it) => calc.rem(rest * 10 + int(it), 97))
+}
+
+/// Reads an IBAN from a `str`, typed with or without spaces: `text` as a bank's file holds it,
+/// `printed` in groups of four, `country`, and whether it is `valid`, its shape and its two check
+/// digits right. `none` where nothing was typed.
+#let iban(value) = {
+  let text = upper(value.replace(regex("\s"), ""))
+  if text == "" { return }
+  let shaped = text.find(regex("^[A-Z]{2}[0-9]{2}[0-9A-Z]{11,30}$")) != none
+  (
+    text: text,
+    printed: text.clusters().chunks(4).map(chunk => chunk.join()).join(" "),
+    country: text.clusters().slice(0, calc.min(2, text.clusters().len())).join(),
+    valid: shaped and mod-97(text.slice(4) + text.slice(0, 4)) == 1,
+  )
+}
+
 // Text
 
 // Whether content prints nothing: a blank field, only the breaks around one, or a `qm.region`
@@ -163,11 +219,13 @@
 )
 
 // Lets a run of characters too long for its line break anywhere, such as an order number or a
-// link with no space in it. A run that fits its line is left whole.
+// link with no space in it. A run that fits its line is left whole. The run itself is printed, never
+// a copy of its characters, since a click follows the run back to its field.
 #let _breaking(body) = layout(cell => {
   show regex("\S{10,}"): run => context {
     if measure(run).width > cell.width {
-      run.text.matches(regex(".\p{M}*[/.,:;-]*")).map(part => part.text).join(box())
+      show regex(".\p{M}*[/.,:;-]*"): part => part + box()
+      run
     } else { run }
   }
   body
@@ -210,7 +268,7 @@
     if record.at("name", default: "") != "" { text(weight: "semibold", qm.ink(record, "name")) },
     ..keys
       .filter(key => record.at(key, default: "") != "")
-      .map(key => if key == "address" { text(fill: tone, qm.ink(record, key)) } else { qm.ink(record, key) }),
+      .map(key => if key == "address" { text(fill: tone, _trimmed(qm.ink(record, key))) } else { qm.ink(record, key) }),
   )
 }
 
@@ -338,6 +396,25 @@
 /// The cream field that opens the first page, bleeding to the top and side edges.
 #let band(body) = _band(body)
 
+// The sender's name at the head of the page. A word wider than its cell brings the whole name down
+// to a size that holds it, no smaller than `size.body`, and breaks where even that is too wide.
+#let _named(name) = layout(cell => {
+  let name = text(font: font.serif, size: size.name, name)
+  let widest(body) = measure({
+    show " ": linebreak()
+    body
+  }).width
+  // Also over a size the plate set inside the name.
+  let forced(size, body) = {
+    show text: set text(size: size)
+    body
+  }
+  _breaking(if widest(name) <= cell.width { name } else {
+    let share = cell.width / widest(forced(size.name, name))
+    forced(calc.max(size.body, calc.floor(size.name.pt() * share * 2) / 2 * 1pt), name)
+  })
+})
+
 /// The head of the first page: a mark and the sender on the left, the document's word and
 /// number on the right, the sender's `details` beneath on the left margin.
 /// The monogram is drawn from `initials`. `mark` replaces it with a logo: a function that
@@ -375,7 +452,7 @@
     show heading: set block(above: 0pt, below: 0pt)
     heading(level: 1, word)
   }
-  let name = if not wordmark and not _blank(name) { text(font: font.serif, size: size.name, name) }
+  let name = if not wordmark and not _blank(name) { _named(name) }
   let number = text(weight: "medium", tracking: 0.04em, number)
   grid(
     columns: (auto, 1fr, calc.max(measure(title).width, measure(number).width) + unit),
@@ -390,7 +467,7 @@
     block(height: seat, align(bottom, title)),
     ..if not _blank(details) or not _blank(number) {
       (
-        grid.cell(colspan: 2, align: left + top, text(size: size.small, fill: palette.muted, details)),
+        grid.cell(colspan: 2, align: left + top, text(size: size.small, fill: palette.muted, if not _blank(details) { _breaking(details) })),
         number,
       )
     },
@@ -770,14 +847,56 @@
   )
 }
 
+/// The totals under several tax rates, for what `sums-by-rate` returned: the subtotal and the
+/// discount where there is one, a line for each rate with its taxable amount and its tax, then the
+/// total and what was paid. `label` prints a group's rate. `none-taxed` stands in the tax column
+/// for a group no tax is added to. `headings` words the three columns (`rate`, `base`, `tax`),
+/// `labels` and `claims` are those of `sum-rows`, and `..rows` are further `total-row`s after them.
+#let taxed-totals(sums, format, ..rows, style: "en", label: auto, none-taxed: "–", headings: (:), labels: (:), claims: (:)) = {
+  let headings = (rate: "Tax rate", base: "Taxable amount", tax: "Tax") + headings
+  let label = if label == auto { group => percent(group.rate, style: style) } else { label }
+  let opens = (amounts: "items") + claims
+  let printed = sum-rows(sums + (tax-rate: 0, settlement: 0), format, style: style, labels: labels, claims: claims).filter(row => row != none)
+  let split = printed.position(row => row.kind == "total")
+  let taxed(group, value) = if type(group.rate) in (int, float) { _region(opens.amounts, value) } else { none-taxed }
+  if split > 0 {
+    totals(..printed.slice(0, split))
+    v(2 * unit, weak: true)
+  }
+  if sums.groups.len() > 0 {
+    context block(width: _aside.get(), above: 0pt, below: 1.5 * unit, {
+      set text(number-width: "tabular")
+      grid(
+        columns: (1fr, auto, auto),
+        column-gutter: _gutter,
+        row-gutter: 1.25 * unit,
+        align: (x, y) => (if x == 0 { left } else { right }) + bottom,
+        caps(headings.rate), caps(headings.base), caps(headings.tax),
+        grid.cell(colspan: 3, line(length: 100%, stroke: rule.light)),
+        ..sums.groups.map(group => (label(group), _region(opens.amounts, format(group.base)), taxed(group, format(group.tax)))).flatten(),
+        ..if sums.groups.len() > 1 {
+          (
+            grid.cell(colspan: 3, line(length: 100%, stroke: rule.light)),
+            none,
+            _region(opens.amounts, format(sums.base)),
+            _region(opens.amounts, format(sums.tax)),
+          )
+        },
+      )
+    })
+  }
+  totals(..printed.slice(split), ..rows)
+}
+
 /// What follows the last row of a table: a note on the left under `note-title`, the `totals`
 /// on the right. Either may be blank. `room` is another `totals` whose height the block keeps
 /// free, never printed: the tallest it could become, so that a change of status moves no page
 /// break.
 #let closing(note: none, totals: none, note-title: "Notes", room: none) = context grid(
   columns: (1fr, auto),
-  rows: if room == none { auto } else { calc.max(measure(room).height, measure(totals).height) },
   column-gutter: 4 * unit,
   fact(note-title, note),
-  totals,
+  if room == none { totals } else {
+    block(height: calc.max(measure(room).height, measure(totals).height), breakable: false, totals)
+  },
 )

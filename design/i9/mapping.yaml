@@ -1,0 +1,223 @@
+# What scripts/form-mapping.mjs proves of this quill. Labels are the form's own printed words.
+# On pages 1 and 4 the boxes for an alternative procedure are framed by the source's form fields, not by
+# its page. adopt draws those frames onto the page, and the left edge of one on each page rounds to
+# other greys, which is the whole of the difference allowed here.
+background: { source: i-9.pdf, pages: 4, differing_pixels: { 1: 19, 4: 20 } }
+cases:
+  - set: { section_1: { last_name: "Featherstonehaugh-Papadimitriou" } }
+    places: [{ page: 1, label: "Last Name (Family", at: "below" }, { page: 3, label: "Last Name (Family Name) from", at: "below" }, { page: 4, label: "Last Name (Family Name) from", at: "below" }]
+  - set: { section_1: { first_name: "Maximiliana-Josephine" } }
+    places: [{ page: 1, label: "First Name (Given", at: "below" }, { page: 3, label: "First Name (Given Name) from", at: "below" }, { page: 4, label: "First Name (Given Name) from", at: "below" }]
+  - set: { section_1: { middle_initial: "W" } }
+    places: [{ page: 1, label: "Middle Initial", at: "below" }, { page: 3, label: "Middle initial (if any)", at: "below" }, { page: 4, label: "Middle initial (if any)", at: "below" }]
+  - set: { section_1: { other_last_names: "Papadimitriou, Oyelaran-Whitcombe" } }
+    places: [{ page: 1, label: "Other Last Names", at: "below" }]
+  - set: { section_1: { street_address: "12480 Martin Luther King Junior Boulevard NW" } }
+    places: [{ page: 1, label: "Address (Street", at: "below" }]
+  - set: { section_1: { apartment: "2100-C" } }
+    places: [{ page: 1, label: "Apt. Number", at: "below" }]
+  - set: { section_1: { city: "Rancho Santa Margarita" } }
+    places: [{ page: 1, label: "City or Town", at: "below" }]
+  - set: { section_1: { state: "CAN" } }
+    places: [{ page: 1, label: "State", at: "below" }]
+  - set: { section_1: { zip_code: "K1A0B1" } }
+    places: [{ page: 1, label: "ZIP Code", at: "below" }]
+  - set: { section_1: { date_of_birth: "12/28/1968" } }
+    places: [{ page: 1, label: "Date of Birth", at: "below" }]
+  - set: { section_1: { social_security_number: "000123456" } }
+    places: [{ page: 1, label: "U.S. Social Security", at: "below" }]
+  - set: { section_1: { email: "maximiliana.featherstonehaugh@mail.example" } }
+    places: [{ page: 1, label: "Employee's Email", at: "below" }]
+  - set: { section_1: { phone: "907-555-0143 ext. 20418" } }
+    places: [{ page: 1, label: "Employee's Telephone", at: "below" }]
+  - set: { section_1: { status: { value: "us_citizen" } } }
+    places: [{ page: 1, label: "1. A citizen", at: "left" }]
+  - set: { section_1: { status: { value: "noncitizen_national" } } }
+    places: [{ page: 1, label: "2. A noncitizen", at: "left" }]
+  - set: { section_1: { status: { value: "lawful_permanent_resident" } } }
+    places: [{ page: 1, label: "3. A lawful", at: "left" }]
+  - set: { section_1: { status: { value: "authorized_to_work" } } }
+    places: [{ page: 1, label: "4. An alien", at: "left" }]
+  - set: { section_1: { status: { value: "lawful_permanent_resident", resident_a_number: "A000000000" } } }
+    over: { section_1: { status: { value: "lawful_permanent_resident" } } }
+    places: [{ page: 1, label: "(Enter USCIS or A-Number.)", at: "right" }]
+  - set: { section_1: { status: { value: "authorized_to_work", authorized_until: "12/28/2028" } } }
+    over: { section_1: { status: { value: "authorized_to_work" } } }
+    places: [{ page: 1, label: "(exp. date, if any)", at: "right" }]
+  - set: { section_1: { status: { value: "authorized_to_work", uscis_a_number: "A000000000" } } }
+    over: { section_1: { status: { value: "authorized_to_work" } } }
+    places: [{ page: 1, label: "USCIS A-Number", at: "below" }]
+  - set: { section_1: { status: { value: "authorized_to_work", i94_admission_number: "00000000000" } } }
+    over: { section_1: { status: { value: "authorized_to_work" } } }
+    places: [{ page: 1, label: "Form I-94 Admission", at: "below" }]
+  - set: { section_1: { status: { value: "authorized_to_work", foreign_passport: "XX0000000, Trinidad and Tobago" } } }
+    over: { section_1: { status: { value: "authorized_to_work" } } }
+    places: [{ page: 1, label: "Foreign Passport Number", at: "below" }]
+  - set: { section_2: { documents: { value: "list_a", document_1: { title: "Employment Authorization Document" } } } }
+    places: [{ page: 1, label: "Document Title 1", at: "right", reach: 62 }]
+  - set: { section_2: { documents: { value: "list_a", document_1: { issuing_authority: "U.S. Citizenship and Immigration Services" } } } }
+    places: [{ page: 1, label: "Issuing Authority", at: "right", reach: 75 }]
+  - set: { section_2: { documents: { value: "list_a", document_1: { number: "XXX0000000000" } } } }
+    places: [{ page: 1, label: "Document Number (if any)", at: "right", reach: 75 }]
+  - set: { section_2: { documents: { value: "list_a", document_1: { expires: "12/28/2029" } } } }
+    places: [{ page: 1, label: "Expiration Date (if any)", at: "right", reach: 75 }]
+  - set: { section_2: { documents: { value: "list_a", document_2: { title: "Employment Authorization Document" } } } }
+    places: [{ page: 1, label: "Document Title 2", at: "right", reach: 62 }]
+  - set: { section_2: { documents: { value: "list_a", document_2: { issuing_authority: "U.S. Citizenship and Immigration Services" } } } }
+    places: [{ page: 1, label: "Issuing Authority", at: "right", nth: 2, reach: 75 }]
+  - set: { section_2: { documents: { value: "list_a", document_2: { number: "XXX0000000000" } } } }
+    places: [{ page: 1, label: "Document Number (if any)", at: "right", nth: 2, reach: 75 }]
+  - set: { section_2: { documents: { value: "list_a", document_2: { expires: "12/28/2029" } } } }
+    places: [{ page: 1, label: "Expiration Date (if any)", at: "right", nth: 2, reach: 75 }]
+  - set: { section_2: { documents: { value: "list_a", document_3: { title: "Employment Authorization Document" } } } }
+    places: [{ page: 1, label: "Document Title 3", at: "right", reach: 62 }]
+  - set: { section_2: { documents: { value: "list_a", document_3: { issuing_authority: "U.S. Citizenship and Immigration Services" } } } }
+    places: [{ page: 1, label: "Issuing Authority", at: "right", nth: 3, reach: 75 }]
+  - set: { section_2: { documents: { value: "list_a", document_3: { number: "XXX0000000000" } } } }
+    places: [{ page: 1, label: "Document Number (if any)", at: "right", nth: 3, reach: 75 }]
+  - set: { section_2: { documents: { value: "list_a", document_3: { expires: "12/28/2029" } } } }
+    places: [{ page: 1, label: "Expiration Date (if any)", at: "right", nth: 3, reach: 75 }]
+  - set: { section_2: { documents: { value: "list_b_and_c", list_b: { title: "Employment Authorization Document" } } } }
+    places: [{ page: 1, label: "Document Title 1", at: "right", gap: 155, reach: 220 }]
+  - set: { section_2: { documents: { value: "list_b_and_c", list_b: { issuing_authority: "U.S. Citizenship and Immigration Services" } } } }
+    places: [{ page: 1, label: "Issuing Authority", at: "right", gap: 155, reach: 220 }]
+  - set: { section_2: { documents: { value: "list_b_and_c", list_b: { number: "XXX0000000000" } } } }
+    places: [{ page: 1, label: "Document Number (if any)", at: "right", gap: 155, reach: 220 }]
+  - set: { section_2: { documents: { value: "list_b_and_c", list_b: { expires: "12/28/2029" } } } }
+    places: [{ page: 1, label: "Expiration Date (if any)", at: "right", gap: 155, reach: 220 }]
+  - set: { section_2: { documents: { value: "list_b_and_c", list_c: { title: "Employment Authorization Document" } } } }
+    places: [{ page: 1, label: "Document Title 1", at: "right", gap: 300, reach: 365 }]
+  - set: { section_2: { documents: { value: "list_b_and_c", list_c: { issuing_authority: "U.S. Citizenship and Immigration Services" } } } }
+    places: [{ page: 1, label: "Issuing Authority", at: "right", gap: 300, reach: 365 }]
+  - set: { section_2: { documents: { value: "list_b_and_c", list_c: { number: "XXX0000000000" } } } }
+    places: [{ page: 1, label: "Document Number (if any)", at: "right", gap: 300, reach: 365 }]
+  - set: { section_2: { documents: { value: "list_b_and_c", list_c: { expires: "12/28/2029" } } } }
+    places: [{ page: 1, label: "Expiration Date (if any)", at: "right", gap: 300, reach: 365 }]
+  - set: { section_2: { additional_information: "Receipt for a replacement card presented 01/04/2027; card presented 02/12/2027.\nE-Verify case number 0000000000000AA." } }
+    places: [{ page: 1, label: "Additional Information", at: "below", nth: 2 }]
+  - set: { section_2: { alternative_procedure: true } }
+    places: [{ page: 1, label: "Check here", at: "left" }]
+  - set: { section_2: { first_day_of_employment: "12/28/2027" } }
+    places: [{ page: 1, label: "(mm/dd/yyyy):", at: "below" }]
+  - set: { section_2: { representative: "Featherstonehaugh-Papadimitriou, Maximiliana, Human Resources Manager" } }
+    places: [{ page: 1, label: "Last Name, First Name and", at: "below" }]
+  - set: { section_2: { business_name: "Upper Peninsula Bookbinders Cooperative Association" } }
+    places: [{ page: 1, label: "Employer's Business or Organization Name", at: "below" }]
+  - set: { section_2: { business_address: "12480 Martin Luther King Jr. Boulevard NW, Suite 2100, Escanaba, MI 49829-2110" } }
+    places: [{ page: 1, label: "Employer's Business or Organization Address,", at: "below" }]
+  - set: { supplement_a: { preparers: [{ last_name: "Featherstonehaugh-Papadimitriou" }] } }
+    places: [{ page: 3, label: "Last Name (Family Name)", at: "below", nth: 2 }]
+  - set: { supplement_a: { preparers: [{ first_name: "Maximiliana-Josephine" }] } }
+    places: [{ page: 3, label: "First Name (Given Name)", at: "below", nth: 2 }]
+  - set: { supplement_a: { preparers: [{ middle_initial: "W" }] } }
+    places: [{ page: 3, label: "Middle Initial (if any)", at: "below" }]
+  - set: { supplement_a: { preparers: [{ street_address: "12480 Martin Luther King Junior Boulevard NW" }] } }
+    places: [{ page: 3, label: "Address (Street", at: "below" }]
+  - set: { supplement_a: { preparers: [{ city: "Rancho Santa Margarita" }] } }
+    places: [{ page: 3, label: "City or Town", at: "below" }]
+  - set: { supplement_a: { preparers: [{ state: "CAN" }] } }
+    places: [{ page: 3, label: "State", at: "below" }]
+  - set: { supplement_a: { preparers: [{ zip_code: "K1A0B1" }] } }
+    places: [{ page: 3, label: "ZIP Code", at: "below" }]
+  - set: { supplement_a: { preparers: [{  }, { last_name: "Featherstonehaugh-Papadimitriou" }] } }
+    places: [{ page: 3, label: "Last Name (Family Name)", at: "below", nth: 3 }]
+  - set: { supplement_a: { preparers: [{  }, { first_name: "Maximiliana-Josephine" }] } }
+    places: [{ page: 3, label: "First Name (Given Name)", at: "below", nth: 3 }]
+  - set: { supplement_a: { preparers: [{  }, { middle_initial: "W" }] } }
+    places: [{ page: 3, label: "Middle Initial (if any)", at: "below", nth: 2 }]
+  - set: { supplement_a: { preparers: [{  }, { street_address: "12480 Martin Luther King Junior Boulevard NW" }] } }
+    places: [{ page: 3, label: "Address (Street", at: "below", nth: 2 }]
+  - set: { supplement_a: { preparers: [{  }, { city: "Rancho Santa Margarita" }] } }
+    places: [{ page: 3, label: "City or Town", at: "below", nth: 2 }]
+  - set: { supplement_a: { preparers: [{  }, { state: "CAN" }] } }
+    places: [{ page: 3, label: "State", at: "below", nth: 2 }]
+  - set: { supplement_a: { preparers: [{  }, { zip_code: "K1A0B1" }] } }
+    places: [{ page: 3, label: "ZIP Code", at: "below", nth: 2 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, { last_name: "Featherstonehaugh-Papadimitriou" }] } }
+    places: [{ page: 3, label: "Last Name (Family Name)", at: "below", nth: 4 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, { first_name: "Maximiliana-Josephine" }] } }
+    places: [{ page: 3, label: "First Name (Given Name)", at: "below", nth: 4 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, { middle_initial: "W" }] } }
+    places: [{ page: 3, label: "Middle Initial (if any)", at: "below", nth: 3 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, { street_address: "12480 Martin Luther King Junior Boulevard NW" }] } }
+    places: [{ page: 3, label: "Address (Street", at: "below", nth: 3 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, { city: "Rancho Santa Margarita" }] } }
+    places: [{ page: 3, label: "City or Town", at: "below", nth: 3 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, { state: "CAN" }] } }
+    places: [{ page: 3, label: "State", at: "below", nth: 3 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, { zip_code: "K1A0B1" }] } }
+    places: [{ page: 3, label: "ZIP Code", at: "below", nth: 3 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, {  }, { last_name: "Featherstonehaugh-Papadimitriou" }] } }
+    places: [{ page: 3, label: "Last Name (Family Name)", at: "below", nth: 5 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, {  }, { first_name: "Maximiliana-Josephine" }] } }
+    places: [{ page: 3, label: "First Name (Given Name)", at: "below", nth: 5 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, {  }, { middle_initial: "W" }] } }
+    places: [{ page: 3, label: "Middle Initial (if any)", at: "below", nth: 4 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, {  }, { street_address: "12480 Martin Luther King Junior Boulevard NW" }] } }
+    places: [{ page: 3, label: "Address (Street", at: "below", nth: 4 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, {  }, { city: "Rancho Santa Margarita" }] } }
+    places: [{ page: 3, label: "City or Town", at: "below", nth: 4 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, {  }, { state: "CAN" }] } }
+    places: [{ page: 3, label: "State", at: "below", nth: 4 }]
+  - set: { supplement_a: { preparers: [{  }, {  }, {  }, { zip_code: "K1A0B1" }] } }
+    places: [{ page: 3, label: "ZIP Code", at: "below", nth: 4 }]
+  - set: { supplement_b: { reverifications: [{ rehired: "12/28/2029" }] } }
+    places: [{ page: 4, label: "Date of Rehire (if", at: "below" }]
+  - set: { supplement_b: { reverifications: [{ new_last_name: "Featherstonehaugh-Papadimitriou" }] } }
+    places: [{ page: 4, label: "Last Name (Family Name)", at: "below", nth: 2 }]
+  - set: { supplement_b: { reverifications: [{ new_first_name: "Maximiliana-Josephine" }] } }
+    places: [{ page: 4, label: "First Name (Given Name)", at: "below", nth: 2 }]
+  - set: { supplement_b: { reverifications: [{ new_middle_initial: "W" }] } }
+    places: [{ page: 4, label: "Middle Initial", at: "below" }]
+  - set: { supplement_b: { reverifications: [{ document_title: "Employment Authorization Document" }] } }
+    places: [{ page: 4, label: "Document Title", at: "below" }]
+  - set: { supplement_b: { reverifications: [{ document_number: "XXX0000000000" }] } }
+    places: [{ page: 4, label: "Document Number", at: "below" }]
+  - set: { supplement_b: { reverifications: [{ document_expires: "12/28/2029" }] } }
+    places: [{ page: 4, label: "Expiration Date", at: "below" }]
+  - set: { supplement_b: { reverifications: [{ representative: "Featherstonehaugh-Papadimitriou, Maximiliana" }] } }
+    places: [{ page: 4, label: "Name of Employer or", at: "below" }]
+  - set: { supplement_b: { reverifications: [{ additional_information: "Employee presented a renewed document before the earlier one expired; copy kept with this form." }] } }
+    places: [{ page: 4, label: "Additional Information (Initial", at: "below" }]
+  - set: { supplement_b: { reverifications: [{ alternative_procedure: true }] } }
+    places: [{ page: 4, label: "alternative procedure", at: "left" }]
+  - set: { supplement_b: { reverifications: [{  }, { rehired: "12/28/2029" }] } }
+    places: [{ page: 4, label: "Date of Rehire (if", at: "below", nth: 2 }]
+  - set: { supplement_b: { reverifications: [{  }, { new_last_name: "Featherstonehaugh-Papadimitriou" }] } }
+    places: [{ page: 4, label: "Last Name (Family Name)", at: "below", nth: 3 }]
+  - set: { supplement_b: { reverifications: [{  }, { new_first_name: "Maximiliana-Josephine" }] } }
+    places: [{ page: 4, label: "First Name (Given Name)", at: "below", nth: 3 }]
+  - set: { supplement_b: { reverifications: [{  }, { new_middle_initial: "W" }] } }
+    places: [{ page: 4, label: "Middle Initial", at: "below", nth: 2 }]
+  - set: { supplement_b: { reverifications: [{  }, { document_title: "Employment Authorization Document" }] } }
+    places: [{ page: 4, label: "Document Title", at: "below", nth: 2 }]
+  - set: { supplement_b: { reverifications: [{  }, { document_number: "XXX0000000000" }] } }
+    places: [{ page: 4, label: "Document Number", at: "below", nth: 2 }]
+  - set: { supplement_b: { reverifications: [{  }, { document_expires: "12/28/2029" }] } }
+    places: [{ page: 4, label: "Expiration Date", at: "below", nth: 2 }]
+  - set: { supplement_b: { reverifications: [{  }, { representative: "Featherstonehaugh-Papadimitriou, Maximiliana" }] } }
+    places: [{ page: 4, label: "Name of Employer or", at: "below", nth: 2 }]
+  - set: { supplement_b: { reverifications: [{  }, { additional_information: "Employee presented a renewed document before the earlier one expired; copy kept with this form." }] } }
+    places: [{ page: 4, label: "Additional Information (Initial", at: "below", nth: 2 }]
+  - set: { supplement_b: { reverifications: [{  }, { alternative_procedure: true }] } }
+    places: [{ page: 4, label: "alternative procedure", at: "left", nth: 2 }]
+  - set: { supplement_b: { reverifications: [{  }, {  }, { rehired: "12/28/2029" }] } }
+    places: [{ page: 4, label: "Date of Rehire (if", at: "below", nth: 3 }]
+  - set: { supplement_b: { reverifications: [{  }, {  }, { new_last_name: "Featherstonehaugh-Papadimitriou" }] } }
+    places: [{ page: 4, label: "Last Name (Family Name)", at: "below", nth: 4 }]
+  - set: { supplement_b: { reverifications: [{  }, {  }, { new_first_name: "Maximiliana-Josephine" }] } }
+    places: [{ page: 4, label: "First Name (Given Name)", at: "below", nth: 4 }]
+  - set: { supplement_b: { reverifications: [{  }, {  }, { new_middle_initial: "W" }] } }
+    places: [{ page: 4, label: "Middle Initial", at: "below", nth: 3 }]
+  - set: { supplement_b: { reverifications: [{  }, {  }, { document_title: "Employment Authorization Document" }] } }
+    places: [{ page: 4, label: "Document Title", at: "below", nth: 3 }]
+  - set: { supplement_b: { reverifications: [{  }, {  }, { document_number: "XXX0000000000" }] } }
+    places: [{ page: 4, label: "Document Number", at: "below", nth: 3 }]
+  - set: { supplement_b: { reverifications: [{  }, {  }, { document_expires: "12/28/2029" }] } }
+    places: [{ page: 4, label: "Expiration Date", at: "below", nth: 3 }]
+  - set: { supplement_b: { reverifications: [{  }, {  }, { representative: "Featherstonehaugh-Papadimitriou, Maximiliana" }] } }
+    places: [{ page: 4, label: "Name of Employer or", at: "below", nth: 3 }]
+  - set: { supplement_b: { reverifications: [{  }, {  }, { additional_information: "Employee presented a renewed document before the earlier one expired; copy kept with this form." }] } }
+    places: [{ page: 4, label: "Additional Information (Initial", at: "below", nth: 3 }]
+  - set: { supplement_b: { reverifications: [{  }, {  }, { alternative_procedure: true }] } }
+    places: [{ page: 4, label: "alternative procedure", at: "left", nth: 3 }]
