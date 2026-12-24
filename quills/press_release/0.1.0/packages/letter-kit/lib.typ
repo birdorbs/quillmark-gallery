@@ -200,8 +200,9 @@
 /// `page-label` words from the page and the count. `footer` prints at the foot of the first
 /// page, where a page number joins it when the letter has more than one page. `continued`
 /// prints centered under the text at the foot of every page that another follows. `fold-marks`
-/// draws the paper's fold and punch marks at the left edge of the first page. `text-font` and
-/// `label-font` replace the kit's faces.
+/// draws the paper's fold and punch marks at the left edge of the first page. `banner` prints
+/// over `running` across the whole head of those later pages, in place of the hairline under
+/// it. `text-font` and `label-font` replace the kit's faces.
 #let sheet(
   paper: "us_letter",
   title: none,
@@ -212,6 +213,7 @@
   footer: none,
   continued: none,
   fold-marks: false,
+  banner: none,
   text-font: serif,
   label-font: sans,
   body,
@@ -229,14 +231,17 @@
     footer-descent: 13pt,
     header: context if here().page() > 1 {
       box(width: across, {
+        if not _blank(banner) { block(above: 0pt, below: 8pt, banner) }
         grid(
           columns: (1fr, auto),
           column-gutter: 2em,
           align: (left + bottom, right + bottom),
           small(running), numbered,
         )
-        v(-5pt)
-        line(length: 100%, stroke: rule)
+        if _blank(banner) {
+          v(-5pt)
+          line(length: 100%, stroke: rule)
+        }
       })
     },
     footer: context {

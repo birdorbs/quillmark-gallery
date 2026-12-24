@@ -14,7 +14,7 @@ schema:
     title: Press release
     description: One piece of news from an organization to reporters and editors. Write the headline, say when the news may be used and where it comes from, then tell it in the text. The page sets the release line, builds the dateline, closes with "About" and ###, and marks each page that runs on with "more".
     body:
-      description: The news, in 200 to 400 words, one paragraph to a line with a blank line between paragraphs. Put who, what, when and where in the first paragraph, which starts right after the dateline. Give each quotation a paragraph of its own with the speaker's full name and title, as in "It held," said Thea Calder, principal of Calder & Wynn. Leave out the dateline, the About paragraph, the contacts and ###, which the page prints.
+      description: The news, in 200 to 400 words, one paragraph to a line with a blank line between paragraphs. Put who, what, when and where in the first paragraph, which starts right after the dateline, so begin with a sentence and not a heading or a list. Give each quotation a paragraph of its own with the speaker's full name and title, as in "It held," said Thea Calder, principal of Calder & Wynn. Leave out the dateline, the About paragraph, the contacts and ###, which the page prints.
       example: |
         The Fenner Street Meeting House reopened Tuesday with all 12 of its original windows repaired and back in their frames. The 1880s glass in its east gallery never left the wall.
 
@@ -56,7 +56,7 @@ schema:
             time_zone:
               type: text
               max: 40
-              description: Whose clock the time is on, such as Eastern Time or BST. An embargo without one can be broken by accident.
+              description: Whose clock the time is on, such as Eastern Time or BST. For news that crosses an ocean add the other clock, as in Eastern Time (2 p.m. GMT). An embargo without one can be broken by accident.
 
       city:
         type: text
@@ -79,7 +79,7 @@ schema:
         type: date
         default: today
         example: 2026-06-23
-        description: The day the news is out, as YYYY-MM-DD, or today. It ends the dateline. Under an embargo, give the day the embargo lifts.
+        description: The day the news is out, as YYYY-MM-DD, or today. It ends the dateline, with the month spelled out in full, where AP style shortens some of them. Under an embargo, give the day the embargo lifts.
 
       contacts:
         type: array
@@ -114,8 +114,8 @@ schema:
         type: text
         shape: lines
         max: 160
-        example: calderwynn.example/press/fenner-street
-        description: Where to download photographs, video or a logo, as a web address, or a line saying how to ask for them. Printed under the contacts. Leave blank for none.
+        example: calderwynn.example/press
+        description: Where to download photographs, video or a logo, as a web address, or a line saying how to ask for them. A web address becomes a link. Printed under the contacts. Leave blank for none.
 
       paper:
         type: enum
@@ -135,7 +135,12 @@ schema:
             description: Your organization's name, printed at the top and over the About paragraph.
           logo:
             type: image
-            description: A logo, PNG or JPEG, printed at the top left, up to 2 1/2 inches wide and 1/2 inch tall; the name then prints small at the right. Leave blank to print the name large.
+            description: A logo, PNG or JPEG, printed at the top left with the name beside it, up to 2 1/2 inches wide and 1/2 inch tall. Leave blank to print the name alone.
+          logo_has_name:
+            type: boolean
+            title: Logo contains the name
+            default: false
+            description: Turn on where the logo already spells out your organization's name, so the page does not print it twice.
           about:
             type: richtext
             shape: lines
