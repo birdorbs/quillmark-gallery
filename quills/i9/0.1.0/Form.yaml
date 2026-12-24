@@ -1,0 +1,135 @@
+schema: quillmark/form@0.3.0
+
+# The digit box of the social security number is narrower and higher than the printed one: a box cannot
+# space its digits over the cells, and at 10.5 pt two digits fill a cell, so no divider strikes one.
+# Every other one-line box is 13.8 pt high at most, so that all are set at 9 pt.
+fields:
+  - { name: employee_last_name, schema_field: section_1.last_name, page: 0, rect: { x: 42.72, y: 172.72, w: 155.68, h: 13.8 } }
+  - { name: employee_first_name, schema_field: section_1.first_name, page: 0, rect: { x: 204.16, y: 172.72, w: 137.68, h: 13.8 } }
+  - { name: employee_middle_initial, schema_field: section_1.middle_initial, page: 0, rect: { x: 348.44, y: 172.72, w: 65.4, h: 13.8 } }
+  - { name: employee_other_last_names, schema_field: section_1.other_last_names, page: 0, rect: { x: 420.44, y: 172.72, w: 155.68, h: 13.8 } }
+  - { name: employee_street_address, schema_field: section_1.street_address, page: 0, rect: { x: 41.88, y: 198.52, w: 186.24, h: 13.55 } }
+  - { name: employee_apartment, schema_field: section_1.apartment, page: 0, rect: { x: 233.6, y: 198.53, w: 65.68, h: 13.55 } }
+  - { name: employee_city, schema_field: section_1.city, page: 0, rect: { x: 305.88, y: 198.53, w: 149.4, h: 13.55 } }
+  - { name: employee_state, schema_field: section_1.state, page: 0, rect: { x: 461.25, y: 198.53, w: 41.18, h: 13.55 } }
+  - { name: employee_zip_code, schema_field: section_1.zip_code, page: 0, rect: { x: 509.88, y: 198.53, w: 65.4, h: 13.55 } }
+  - { name: employee_date_of_birth, schema_field: section_1.date_of_birth, page: 0, rect: { x: 41.78, y: 224.52, w: 99.09, h: 13.84 } }
+  - { name: employee_social_security_number, schema_field: section_1.social_security_number, page: 0, rect: { x: 171.3, y: 223.6, w: 56.8, h: 16.2 } }
+  - { name: employee_email, schema_field: section_1.email, page: 0, rect: { x: 264.16, y: 224.52, w: 185.96, h: 13.84 } }
+  - { name: employee_phone, schema_field: section_1.phone, page: 0, rect: { x: 456.15, y: 224.56, w: 119.2, h: 13.8 } }
+  - { name: employee_status, schema_field: section_1.status.value, option: us_citizen, tooltip: "1. A citizen of the United States", page: 0, rect: { x: 181.68, y: 259.2, w: 9.48, h: 9.48 } }
+  - { name: noncitizen_national, schema_field: section_1.status.value, option: noncitizen_national, tooltip: "2. A noncitizen national of the United States", page: 0, rect: { x: 181.68, y: 271.2, w: 9.48, h: 9.48 } }
+  - { name: lawful_permanent_resident, schema_field: section_1.status.value, option: lawful_permanent_resident, tooltip: "3. A lawful permanent resident", page: 0, rect: { x: 181.68, y: 283.2, w: 9.48, h: 9.48 } }
+  - { name: resident_a_number, schema_field: section_1.status.resident_a_number, page: 0, rect: { x: 390.6, y: 282.6, w: 184.92, h: 11.16 } }
+  - { name: authorized_to_work, schema_field: section_1.status.value, option: authorized_to_work, tooltip: "4. An alien authorized to work", page: 0, rect: { x: 181.96, y: 295.64, w: 9.2, h: 9.04 } }
+  - { name: authorized_until, schema_field: section_1.status.authorized_until, page: 0, rect: { x: 390.19, y: 294.97, w: 59.33, h: 12.92 } }
+  - { name: uscis_a_number, schema_field: section_1.status.uscis_a_number, page: 0, rect: { x: 180.6, y: 336.6, w: 82.8, h: 11.16 } }
+  - { name: i94_admission_number, schema_field: section_1.status.i94_admission_number, page: 0, rect: { x: 276.6, y: 336.6, w: 106.8, h: 11.16 } }
+  - { name: foreign_passport, schema_field: section_1.status.foreign_passport, page: 0, rect: { x: 396.6, y: 336.6, w: 178.8, h: 11.16 } }
+
+  - { name: list_a_1_title, schema_field: section_2.documents.document_1.title, page: 0, rect: { x: 126.84, y: 434.34, w: 136.44, h: 13.8 } }
+  - { name: list_a_1_issuing_authority, schema_field: section_2.documents.document_1.issuing_authority, page: 0, rect: { x: 126.84, y: 452.34, w: 136.44, h: 13.8 } }
+  - { name: list_a_1_number, schema_field: section_2.documents.document_1.number, page: 0, rect: { x: 126.84, y: 470.4, w: 136.44, h: 13.8 } }
+  - { name: list_a_1_expires, schema_field: section_2.documents.document_1.expires, page: 0, rect: { x: 126.84, y: 488.16, w: 136.44, h: 13.8 } }
+  - { name: list_a_2_title, schema_field: section_2.documents.document_2.title, page: 0, rect: { x: 126.84, y: 506.52, w: 136.44, h: 13.8 } }
+  - { name: list_a_2_issuing_authority, schema_field: section_2.documents.document_2.issuing_authority, page: 0, rect: { x: 126.84, y: 524.4, w: 136.44, h: 13.8 } }
+  - { name: list_a_2_number, schema_field: section_2.documents.document_2.number, page: 0, rect: { x: 126.84, y: 542.4, w: 136.44, h: 13.8 } }
+  - { name: list_a_2_expires, schema_field: section_2.documents.document_2.expires, page: 0, rect: { x: 127.28, y: 560.28, w: 136.44, h: 13.8 } }
+  - { name: list_a_3_title, schema_field: section_2.documents.document_3.title, page: 0, rect: { x: 126.84, y: 578.52, w: 136.44, h: 13.8 } }
+  - { name: list_a_3_issuing_authority, schema_field: section_2.documents.document_3.issuing_authority, page: 0, rect: { x: 126.84, y: 596.4, w: 136.44, h: 13.8 } }
+  - { name: list_a_3_number, schema_field: section_2.documents.document_3.number, page: 0, rect: { x: 127.28, y: 615.05, w: 136.44, h: 13.8 } }
+  - { name: list_a_3_expires, schema_field: section_2.documents.document_3.expires, page: 0, rect: { x: 126.84, y: 632.4, w: 136.44, h: 13.8 } }
+  - { name: list_b_title, schema_field: section_2.documents.list_b.title, page: 0, rect: { x: 276.84, y: 434.03, w: 142.36, h: 13.8 } }
+  - { name: list_b_issuing_authority, schema_field: section_2.documents.list_b.issuing_authority, page: 0, rect: { x: 277.49, y: 451.85, w: 142.25, h: 13.8 } }
+  - { name: list_b_number, schema_field: section_2.documents.list_b.number, page: 0, rect: { x: 276.84, y: 469.76, w: 142.22, h: 13.8 } }
+  - { name: list_b_expires, schema_field: section_2.documents.list_b.expires, page: 0, rect: { x: 276.84, y: 487.69, w: 142.22, h: 13.8 } }
+  - { name: list_c_title, schema_field: section_2.documents.list_c.title, page: 0, rect: { x: 420.77, y: 434.17, w: 154.65, h: 13.8 } }
+  - { name: list_c_issuing_authority, schema_field: section_2.documents.list_c.issuing_authority, page: 0, rect: { x: 420.77, y: 451.83, w: 154.65, h: 13.8 } }
+  - { name: list_c_number, schema_field: section_2.documents.list_c.number, page: 0, rect: { x: 420.77, y: 469.76, w: 154.65, h: 13.8 } }
+  - { name: list_c_expires, schema_field: section_2.documents.list_c.expires, page: 0, rect: { x: 420.77, y: 487.69, w: 154.65, h: 13.8 } }
+  - { name: additional_information, schema_field: section_2.additional_information, page: 0, rect: { x: 266.73, y: 517.32, w: 309, h: 116.26 } }
+  - { name: alternative_procedure, schema_field: section_2.alternative_procedure, page: 0, rect: { x: 267.51, y: 635.32, w: 9.48, h: 9.48 } }
+  - { name: first_day_of_employment, schema_field: section_2.first_day_of_employment, page: 0, rect: { x: 462.6, y: 666.13, w: 85.1, h: 13.8 } }
+  - { name: representative, schema_field: section_2.representative, page: 0, rect: { x: 36.61, y: 695.66, w: 251.27, h: 13.8 } }
+  - { name: business_name, schema_field: section_2.business_name, page: 0, rect: { x: 36.69, y: 725.26, w: 202.18, h: 13.71 } }
+  - { name: business_address, schema_field: section_2.business_address, page: 0, rect: { x: 245.82, y: 725.26, w: 329.16, h: 13.71 } }
+
+  # The employee's name heads both supplements.
+  - { name: supplement_a_last_name, schema_field: section_1.last_name, page: 2, rect: { x: 36.96, y: 115.16, w: 220.08, h: 13.8 } }
+  - { name: supplement_a_first_name, schema_field: section_1.first_name, page: 2, rect: { x: 258.96, y: 115.16, w: 178.08, h: 13.8 } }
+  - { name: supplement_a_middle_initial, schema_field: section_1.middle_initial, page: 2, rect: { x: 438.96, y: 115.16, w: 136.08, h: 13.8 } }
+  - { name: supplement_b_last_name, schema_field: section_1.last_name, page: 3, rect: { x: 41.42, y: 116.7, w: 216.07, h: 13.8 } }
+  - { name: supplement_b_first_name, schema_field: section_1.first_name, page: 3, rect: { x: 264.08, y: 116.72, w: 173.08, h: 13.8 } }
+  - { name: supplement_b_middle_initial, schema_field: section_1.middle_initial, page: 3, rect: { x: 444.08, y: 116.72, w: 131.08, h: 13.8 } }
+
+  - { name: preparer_1_last_name, schema_field: supplement_a.preparers.0.last_name, page: 2, rect: { x: 39.64, y: 266.3, w: 229.52, h: 13.8 } }
+  - { name: preparer_1_first_name, schema_field: supplement_a.preparers.0.first_name, page: 2, rect: { x: 273.08, y: 266.3, w: 218.08, h: 13.8 } }
+  - { name: preparer_1_middle_initial, schema_field: supplement_a.preparers.0.middle_initial, page: 2, rect: { x: 495.08, y: 266.3, w: 80.08, h: 13.8 } }
+  - { name: preparer_1_street_address, schema_field: supplement_a.preparers.0.street_address, page: 2, rect: { x: 38.96, y: 294.86, w: 254.32, h: 13.8 } }
+  - { name: preparer_1_city, schema_field: supplement_a.preparers.0.city, page: 2, rect: { x: 297.24, y: 294.86, w: 152.04, h: 13.8 } }
+  - { name: preparer_1_state, schema_field: supplement_a.preparers.0.state, page: 2, rect: { x: 453.12, y: 294.86, w: 38.37, h: 13.8 } }
+  - { name: preparer_1_zip_code, schema_field: supplement_a.preparers.0.zip_code, page: 2, rect: { x: 496.64, y: 294.86, w: 78.64, h: 13.8 } }
+  - { name: preparer_2_last_name, schema_field: supplement_a.preparers.1.last_name, page: 2, rect: { x: 39.64, y: 392.26, w: 229.51, h: 13.8 } }
+  - { name: preparer_2_first_name, schema_field: supplement_a.preparers.1.first_name, page: 2, rect: { x: 273.08, y: 392.26, w: 218.08, h: 13.8 } }
+  - { name: preparer_2_middle_initial, schema_field: supplement_a.preparers.1.middle_initial, page: 2, rect: { x: 495.08, y: 392.26, w: 80.08, h: 13.8 } }
+  - { name: preparer_2_street_address, schema_field: supplement_a.preparers.1.street_address, page: 2, rect: { x: 38.96, y: 420.86, w: 253.36, h: 13.8 } }
+  - { name: preparer_2_city, schema_field: supplement_a.preparers.1.city, page: 2, rect: { x: 297.25, y: 420.86, w: 152.03, h: 13.8 } }
+  - { name: preparer_2_state, schema_field: supplement_a.preparers.1.state, page: 2, rect: { x: 453.12, y: 420.86, w: 38.38, h: 13.8 } }
+  - { name: preparer_2_zip_code, schema_field: supplement_a.preparers.1.zip_code, page: 2, rect: { x: 496.64, y: 420.86, w: 78.64, h: 13.8 } }
+  - { name: preparer_3_last_name, schema_field: supplement_a.preparers.2.last_name, page: 2, rect: { x: 39.36, y: 518.42, w: 229.52, h: 13.8 } }
+  - { name: preparer_3_first_name, schema_field: supplement_a.preparers.2.first_name, page: 2, rect: { x: 273.08, y: 518.42, w: 217.8, h: 13.8 } }
+  - { name: preparer_3_middle_initial, schema_field: supplement_a.preparers.2.middle_initial, page: 2, rect: { x: 494.8, y: 518.42, w: 80.08, h: 13.8 } }
+  - { name: preparer_3_street_address, schema_field: supplement_a.preparers.2.street_address, page: 2, rect: { x: 38.68, y: 546.98, w: 253.36, h: 13.8 } }
+  - { name: preparer_3_city, schema_field: supplement_a.preparers.2.city, page: 2, rect: { x: 296.96, y: 546.98, w: 154.68, h: 13.8 } }
+  - { name: preparer_3_state, schema_field: supplement_a.preparers.2.state, page: 2, rect: { x: 453.4, y: 546.82, w: 38.38, h: 13.8 } }
+  - { name: preparer_3_zip_code, schema_field: supplement_a.preparers.2.zip_code, page: 2, rect: { x: 496.36, y: 546.98, w: 78.64, h: 13.8 } }
+  - { name: preparer_4_last_name, schema_field: supplement_a.preparers.3.last_name, page: 2, rect: { x: 39.36, y: 644.42, w: 229.8, h: 13.8 } }
+  - { name: preparer_4_first_name, schema_field: supplement_a.preparers.3.first_name, page: 2, rect: { x: 273.08, y: 644.42, w: 218.08, h: 13.8 } }
+  - { name: preparer_4_middle_initial, schema_field: supplement_a.preparers.3.middle_initial, page: 2, rect: { x: 494.8, y: 644.42, w: 80.36, h: 13.8 } }
+  - { name: preparer_4_street_address, schema_field: supplement_a.preparers.3.street_address, page: 2, rect: { x: 38.96, y: 673.1, w: 254.32, h: 13.8 } }
+  - { name: preparer_4_city, schema_field: supplement_a.preparers.3.city, page: 2, rect: { x: 297.25, y: 672.86, w: 152.03, h: 13.8 } }
+  - { name: preparer_4_state, schema_field: supplement_a.preparers.3.state, page: 2, rect: { x: 453.15, y: 672.67, w: 38.1, h: 13.8 } }
+  - { name: preparer_4_zip_code, schema_field: supplement_a.preparers.3.zip_code, page: 2, rect: { x: 496.21, y: 672.86, w: 78.64, h: 13.8 } }
+
+  - { name: reverification_1_rehired, schema_field: supplement_b.reverifications.0.rehired, page: 3, rect: { x: 42.2, y: 219.04, w: 87.11, h: 13.8 } }
+  - { name: reverification_1_new_last_name, schema_field: supplement_b.reverifications.0.new_last_name, page: 3, rect: { x: 143.75, y: 219.04, w: 191.41, h: 13.8 } }
+  - { name: reverification_1_new_first_name, schema_field: supplement_b.reverifications.0.new_first_name, page: 3, rect: { x: 342.08, y: 219.04, w: 173.08, h: 13.8 } }
+  - { name: reverification_1_new_middle_initial, schema_field: supplement_b.reverifications.0.new_middle_initial, page: 3, rect: { x: 521.75, y: 219.04, w: 53.41, h: 13.8 } }
+  - { name: reverification_1_document_title, schema_field: supplement_b.reverifications.0.document_title, page: 3, rect: { x: 41.75, y: 269.51, w: 197.53, h: 13.43 } }
+  - { name: reverification_1_document_number, schema_field: supplement_b.reverifications.0.document_number, page: 3, rect: { x: 245.96, y: 269.51, w: 197.32, h: 13.43 } }
+  - { name: reverification_1_document_expires, schema_field: supplement_b.reverifications.0.document_expires, page: 3, rect: { x: 450.28, y: 269.51, w: 125, h: 13.43 } }
+  - { name: reverification_1_representative, schema_field: supplement_b.reverifications.0.representative, page: 3, rect: { x: 41.54, y: 324.88, w: 197.62, h: 13.8 } }
+  - { name: reverification_1_additional_information, schema_field: supplement_b.reverifications.0.additional_information, page: 3, rect: { x: 41.01, y: 353.4, w: 409.67, h: 22.87 } }
+  - { name: reverification_1_alternative_procedure, schema_field: supplement_b.reverifications.0.alternative_procedure, page: 3, rect: { x: 455.26, y: 356.08, w: 9.48, h: 9.48 } }
+  - { name: reverification_2_rehired, schema_field: supplement_b.reverifications.1.rehired, page: 3, rect: { x: 42.2, y: 405.04, w: 87.11, h: 13.8 } }
+  - { name: reverification_2_new_last_name, schema_field: supplement_b.reverifications.1.new_last_name, page: 3, rect: { x: 143.75, y: 405.04, w: 191.41, h: 13.8 } }
+  - { name: reverification_2_new_first_name, schema_field: supplement_b.reverifications.1.new_first_name, page: 3, rect: { x: 342.08, y: 405.04, w: 173.08, h: 13.8 } }
+  - { name: reverification_2_new_middle_initial, schema_field: supplement_b.reverifications.1.new_middle_initial, page: 3, rect: { x: 522.73, y: 405.04, w: 52.43, h: 13.8 } }
+  - { name: reverification_2_document_title, schema_field: supplement_b.reverifications.1.document_title, page: 3, rect: { x: 41.75, y: 455.84, w: 197.53, h: 13.43 } }
+  - { name: reverification_2_document_number, schema_field: supplement_b.reverifications.1.document_number, page: 3, rect: { x: 245.63, y: 455.84, w: 197.65, h: 13.43 } }
+  - { name: reverification_2_document_expires, schema_field: supplement_b.reverifications.1.document_expires, page: 3, rect: { x: 449.96, y: 455.84, w: 125.32, h: 13.43 } }
+  - { name: reverification_2_representative, schema_field: supplement_b.reverifications.1.representative, page: 3, rect: { x: 41.87, y: 510.23, w: 199.45, h: 13.8 } }
+  - { name: reverification_2_additional_information, schema_field: supplement_b.reverifications.1.additional_information, page: 3, rect: { x: 41.13, y: 538.93, w: 409.67, h: 24.17 } }
+  - { name: reverification_2_alternative_procedure, schema_field: supplement_b.reverifications.1.alternative_procedure, page: 3, rect: { x: 455.58, y: 541.2, w: 9.15, h: 9.48 } }
+  - { name: reverification_3_rehired, schema_field: supplement_b.reverifications.2.rehired, page: 3, rect: { x: 42.2, y: 590.71, w: 87.11, h: 13.8 } }
+  - { name: reverification_3_new_last_name, schema_field: supplement_b.reverifications.2.new_last_name, page: 3, rect: { x: 144.08, y: 590.71, w: 191.08, h: 13.8 } }
+  - { name: reverification_3_new_first_name, schema_field: supplement_b.reverifications.2.new_first_name, page: 3, rect: { x: 342.08, y: 590.71, w: 173.08, h: 13.8 } }
+  - { name: reverification_3_new_middle_initial, schema_field: supplement_b.reverifications.2.new_middle_initial, page: 3, rect: { x: 522.73, y: 590.71, w: 52.43, h: 13.8 } }
+  - { name: reverification_3_document_title, schema_field: supplement_b.reverifications.2.document_title, page: 3, rect: { x: 41.18, y: 641.93, w: 197.53, h: 13.43 } }
+  - { name: reverification_3_document_number, schema_field: supplement_b.reverifications.2.document_number, page: 3, rect: { x: 245.06, y: 641.93, w: 197.65, h: 13.43 } }
+  - { name: reverification_3_document_expires, schema_field: supplement_b.reverifications.2.document_expires, page: 3, rect: { x: 449.39, y: 641.93, w: 125.8, h: 13.43 } }
+  - { name: reverification_3_representative, schema_field: supplement_b.reverifications.2.representative, page: 3, rect: { x: 41.87, y: 696.53, w: 197.29, h: 13.8 } }
+  - { name: reverification_3_additional_information, schema_field: supplement_b.reverifications.2.additional_information, page: 3, rect: { x: 41.45, y: 724.58, w: 409.67, h: 24.18 } }
+  - { name: reverification_3_alternative_procedure, schema_field: supplement_b.reverifications.2.alternative_procedure, page: 3, rect: { x: 456.26, y: 728.64, w: 9.48, h: 9.48 } }
+
+# Dates of signature, for whoever signs to fill as they sign. A signature line has no box.
+widgets:
+  - { name: employee_signed_on, type: text, tooltip: "Section 1. Today's date (mm/dd/yyyy), entered by the employee when signing", page: 0, rect: { x: 372.44, y: 358.28, w: 101.68, h: 12.92 } }
+  - { name: employer_signed_on, type: text, tooltip: "Section 2. Today's date (mm/dd/yyyy), entered by the employer when signing", page: 0, rect: { x: 489.85, y: 695.66, w: 78.01, h: 13.8 } }
+  - { name: preparer_1_signed_on, type: text, tooltip: "Date (mm/dd/yyyy), entered by the preparer or translator when signing", page: 2, rect: { x: 417.56, y: 228.28, w: 150.38, h: 22.92 } }
+  - { name: preparer_2_signed_on, type: text, tooltip: "Date (mm/dd/yyyy), entered by the preparer or translator when signing", page: 2, rect: { x: 417.4, y: 354, w: 150.38, h: 22.92 } }
+  - { name: preparer_3_signed_on, type: text, tooltip: "Date (mm/dd/yyyy), entered by the preparer or translator when signing", page: 2, rect: { x: 417.56, y: 480.28, w: 150.38, h: 22.92 } }
+  - { name: preparer_4_signed_on, type: text, tooltip: "Date (mm/dd/yyyy), entered by the preparer or translator when signing", page: 2, rect: { x: 418.21, y: 606.28, w: 150.38, h: 22.92 } }
+  - { name: reverification_1_signed_on, type: text, tooltip: "Today's date (mm/dd/yyyy), entered by the employer when signing", page: 3, rect: { x: 473.75, y: 324.88, w: 94.43, h: 13.8 } }
+  - { name: reverification_2_signed_on, type: text, tooltip: "Today's date (mm/dd/yyyy), entered by the employer when signing", page: 3, rect: { x: 474.08, y: 510.22, w: 94.43, h: 13.8 } }
+  - { name: reverification_3_signed_on, type: text, tooltip: "Today's date (mm/dd/yyyy), entered by the employer when signing", page: 3, rect: { x: 474.08, y: 696.53, w: 94.43, h: 13.8 } }

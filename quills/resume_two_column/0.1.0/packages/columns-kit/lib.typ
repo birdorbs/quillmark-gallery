@@ -10,10 +10,10 @@
 
 #let sans = "Fira Sans"
 #let slab = ("Zilla Slab", sans)
-#let size = (small: 8.6pt, body: 9.5pt, summary: 10.6pt, title: 10.8pt, heading: 12.5pt, narrow: 9.9pt, label: 14pt, name-least: 26pt, contact-least: 7.4pt, name: 33pt)
+#let size = (small: 8.6pt, body: 9.5pt, summary: 10.6pt, title: 10.8pt, heading: 12.5pt, narrow: 9.9pt, label: 14pt, name-least: 26pt, contact-least: 8pt, address-least: 6pt, name: 33pt)
 
 #let leading = 0.56em
-#let gap = (head: 22pt, section: 18pt, heading: 9pt, entry: 13pt, role: 11pt, part: 6.2pt, item: 6.2pt, term: 7.5pt, narrow: 7.5pt)
+#let gap = (head: 22pt, section: 18pt, heading: 11pt, entry: 13pt, role: 11pt, part: 6.2pt, item: 6.2pt, term: 7.5pt, narrow: 7.5pt)
 #let rule = 1pt + accent
 #let margins = (x: 0.7in, top: 0.7in, bottom: 0.65in)
 #let side = 142pt
@@ -44,22 +44,37 @@
     },
   )
   set text(font: sans, size: size.body, fill: ink, lang: lang, hyphenate: false)
-  set par(leading: leading, spacing: gap.entry)
+  // Optimized breaks leave no short word alone on a last line.
+  set par(leading: leading, spacing: gap.entry, linebreaks: "optimized")
+  set text(costs: (runt: 1000%))
   set strong(delta: 200)
   show raw: set text(font: sans, size: 1.25em)
   chopping(body)
 }
 
-// An address has no space to break at. It may break after its punctuation and never at a hyphen,
-// which an extractor would drop. Boxes leave nothing in the text a reader copies.
-#let breaking(body) = {
-  show regex("[^\\s/._@?&=]+[/._@?&=]*"): it => box(it)
+// An address has no space to break at. It may break after its punctuation, and at a hyphen, which
+// an extractor would drop, only in a part longer than `width`. An empty box offers a break and
+// hidden text refuses one, and neither is in the text a reader copies.
+#let breaking(body, width) = {
+  show regex("[^\\s/._@?&=]+[/._@?&=]*"): it => context {
+    let whole = measure(it).width <= width
+    show "-": hyphen => hyphen + if whole { hide(sym.wj) }
+    it + box()
+  }
   chopping(body)
 }
 
 #let edged = text.with(top-edge: "cap-height", bottom-edge: "baseline")
 
-#let set-name = edged.with(font: slab, weight: "semibold", tracking: -0.01em)
+// Text in the slab with lining figures. A line holding a letter the slab lacks, such as the ễ of
+// Nguyễn, is set whole in the sans.
+#let unslabbed = "[[\\p{L}\\p{M}]--[A-Za-zªµºÀ-ÖØ-öø-ķĹ-žƒȘ-țẀ-ẅṢṣẼẽỲỳ]]"
+#let slabbed(body, ..style) = text(font: slab, number-type: "lining", ..style, {
+  show regex(".*" + unslabbed + ".*"): set text(font: sans)
+  body
+})
+
+#let set-name = slabbed.with(size: size.name, weight: "semibold", tracking: -0.01em, top-edge: "cap-height", bottom-edge: "baseline")
 
 // The size at which the name stays on one line of `width`, down to `name-least`.
 #let name-size(name, width) = {
@@ -71,32 +86,51 @@
   if basics.name != "" {
     layout(area => {
       let name = qm.ink(basics, "name")
-      let at = set-name.with(size: name-size(name, area.width))
+      let at = set-name.with(
+        size: name-size(name, area.width),
+        ..if qm.str(basics.name).contains(regex(unslabbed)) { (font: sans) },
+      )
       let whole = qm.str(basics.name).split(" ").all(word => measure(at(word)).width <= area.width)
       show heading: it => block(above: 0pt, below: 0pt, {
-        set par(leading: 0.34em)
+        set par(leading: 0.34em, linebreaks: "simple")
         at(if whole { it.body } else { chopping(it.body, every: 12) })
       })
       heading(level: 1, name)
     })
   }
   if basics.label != "" {
-    block(above: 13pt, below: 0pt, edged(font: slab, size: size.label, weight: "medium", fill: accent, qm.ink(basics, "label")))
+    block(above: 13pt, below: 0pt, slabbed(size: size.label, weight: "medium", fill: accent, top-edge: "cap-height", bottom-edge: "baseline", qm.ink(basics, "label")))
   }
   if summary not in (none, "") { block(above: 14pt, below: 0pt, text(size: size.summary, summary)) }
 }
 
-// The contact items, one to a line, all a little smaller where that keeps the longest whole.
-#let reached(basics) = layout(area => {
+#let contact-widths(basics) = contact(basics).map(item => measure(text(size: size.small, item)).width)
+
+// The column the contact items need in a head `width` wide, and their scale. They keep to `side`
+// where 8 pt type fits there. Past that the column grows leftward into the room beside the name,
+// by a gutter at least, first beside the name at its full size, then beside the longest word of
+// the name at its least, or over half the head where that word leaves too little.
+#let reach(basics, width, side: side, gutter: gutter) = {
+  let least(floor) = floor / size.small
+  let words = qm.str(basics.name).split(" ")
+  let beside(name) = calc.max(side, width - gutter - if name > 0.58 * width { 0.5 * width } else { calc.max(0.4 * width, name) })
+  let room = beside(calc.max(..words.map(word => measure(set-name(size: size.name-least, word)).width)))
+  let longest = calc.max(0pt, ..contact-widths(basics).filter(item => item * least(size.address-least) <= room)) / 0.995
+  if longest <= side { return (width: side, scale: 1) }
+  if longest * least(size.contact-least) <= side { return (width: side, scale: side / longest) }
+  let free = calc.max(0pt, width - gutter - measure(set-name(qm.str(basics.name))).width)
+  let column = calc.min(calc.max(side + gutter, longest * least(size.contact-least), calc.min(longest, free)), room)
+  (width: column, scale: calc.clamp(column / calc.max(longest, 1pt), least(size.contact-least), 1))
+}
+
+// The contact items, one to a line. One still too wide shrinks by itself before it may break.
+#let reached(basics, scale) = layout(area => {
   set par(leading: 3.4pt)
-  let wide(item) = measure(text(size: size.small, item)).width
-  let items = contact(basics)
-  let least = size.contact-least / size.small
-  let longest = calc.max(0pt, ..items.map(wide).filter(width => width * least <= area.width))
-  let scale = if longest > area.width { 0.995 * area.width / longest } else { 1 }
-  set text(size: size.small * scale)
-  for item in items {
-    block(above: gap.item, below: gap.item, if wide(item) * scale > area.width { breaking(item) } else { item })
+  for (item, natural) in contact(basics).zip(contact-widths(basics)) {
+    let alone = calc.min(scale, 0.995 * area.width / natural)
+    let breaks = alone * size.small < size.address-least
+    set text(size: size.small * if breaks { scale } else { alone })
+    block(above: gap.item, below: gap.item, if breaks { breaking(item, area.width) } else { item })
   }
 })
 
@@ -104,12 +138,18 @@
   let named = basics.name != ""
   if not named and basics.label == "" and summary in (none, "") and contact(basics).len() == 0 { return }
   block(above: 0pt, below: gap.head, layout(area => {
+    let contacts = reach(basics, area.width, side: side, gutter: gutter)
     // The first contact item stands on the name's baseline.
     let drop = if named {
-      let at = name-size(qm.ink(basics, "name"), area.width - side - gutter)
+      let at = name-size(qm.ink(basics, "name"), area.width - contacts.width - gutter)
       measure(set-name(size: at)[N]).height - measure(edged(size: size.small)[N]).height
     } else { 0pt }
-    pair(nameplate(basics, summary: summary), pad(top: drop, reached(basics)), side: side, gutter: gutter)
+    pair(
+      nameplate(basics, summary: summary),
+      pad(top: drop, reached(basics, contacts.scale)),
+      side: contacts.width,
+      gutter: gutter,
+    )
   }))
 }
 
@@ -121,13 +161,20 @@
     width: 100%,
     stroke: (top: rule),
     inset: (top: 7pt),
-    text(font: slab, size: if narrow { size.narrow } else { size.heading }, weight: "semibold", fill: accent, it.body),
+    slabbed(size: if narrow { size.narrow } else { size.heading }, weight: "semibold", fill: accent, it.body),
   )
   heading(level: 2, title)
 }
 
-// The parts on as few lines as hold them whole, a mark between those that share a line.
-#let packed(parts) = layout(area => {
+// The parts on as few lines as hold them whole, a mark between those that share a line. A web
+// address stays on one line while it can be set at 6 pt or larger.
+#let packed(parts, address: none) = layout(area => {
+  let parts = if address == none { parts } else {
+    let natural = measure(address).width
+    (..parts, if natural <= area.width { address } else {
+      text(size: calc.max(size.address-least, size.body * 0.995 * area.width / natural), address)
+    })
+  }
   let between = text(fill: muted)[#h(0.55em)·#h(0.55em)]
   let lines = ((),)
   for part in parts {
@@ -141,7 +188,15 @@
   lines.map(line => line.join(between)).join(linebreak())
 })
 
-#let named(title, narrow: false) = text(font: slab, size: if narrow { size.body } else { size.title }, weight: "semibold", fill: ink, title)
+#let named(title, narrow: false) = slabbed(
+  size: if narrow { size.body } else { size.title },
+  weight: if narrow { "semibold" } else { "medium" },
+  fill: ink,
+  title,
+)
+
+// Sections whose rows say who gave or printed a thing beside when, and no role.
+#let dated-sections = ("certificates", "awards", "publications")
 
 #let head(e, narrow) = {
   let role = (
@@ -149,33 +204,39 @@
     e.detail,
   ).filter(part => part != none)
   let role = if role.len() > 0 { role.join(if narrow { linebreak() } else { [, ] }) }
-  let where = if e.place != none and not e.continues { e.place } else { e.site }
-  let facts = (e.dates, where).filter(part => part != none).map(text.with(fill: muted))
+  let grey = text.with(fill: muted)
+  let note = if e.note != none { grey(if e.section == "publications" { emph(e.note) } else { e.note }) }
+  let dated = e.section in dated-sections
+  let where = if e.place != none and not e.continues { grey(e.place) } 
   let title = (
     if e.title != none { named(e.title, narrow: narrow) },
-    if e.note != none { text(fill: muted, if e.section == "publications" { emph(e.note) } else { e.note }) },
+    if not dated { note },
   ).filter(part => part != none)
   if not e.continues and title.len() > 0 { block(title.join(if narrow { linebreak() } else [, ])) }
-  let parts = (role, ..facts).filter(part => part != none)
-  if parts.len() > 0 { block(if narrow { parts.join(linebreak()) } else { packed(parts) }) }
+  let parts = (role, if dated { note }, e.dates, where).filter(part => part != none)
+  let site = if where == none and e.site != none { grey(e.site) }
+  if parts.len() > 0 or site != none {
+    block(if narrow and not dated { (..parts, site).filter(part => part != none).join(linebreak()) } else { packed(parts, address: site) })
+  }
 }
 
 #let entry-list(entries, narrow: false, words: english) = {
   let body(e) = (
     e.summary,
     if e.points.len() > 0 { list(marker: text(fill: accent)[•], indent: 0pt, body-indent: 0.6em, spacing: gap.item, ..e.points) },
-    if e.tail != none { text(size: size.small, fill: muted, e.tail) },
+    if e.tail != none { text(fill: muted, e.tail) },
   ).filter(part => part != none)
 
   for (i, e) in entries.enumerate() {
     let above = if i == 0 { if narrow { gap.narrow } else { gap.heading } } else if e.continues { gap.role } else { gap.entry }
     let headed = (e.title, e.note, e.place, e.site, e.role, e.detail, e.dates).any(part => part != none)
+    let parts = body(e)
     if headed { block(
       above: above,
       below: gap.part,
       width: 100%,
       breakable: false,
-      sticky: body(e).len() > 0,
+      sticky: parts.len() > 0,
       {
         set block(above: leading, below: leading)
         context {
@@ -188,7 +249,6 @@
         head(e, narrow)
       },
     ) }
-    let parts = body(e)
     for (j, part) in parts.enumerate() {
       block(
         above: if j == 0 and not headed { above } else { gap.part },
@@ -201,6 +261,7 @@
   }
 }
 
+// The label runs in before its keywords: alone on its line, "Languages" extracts as a heading.
 #let term-list(terms) = {
   let bare = terms.all(term => term.detail == none)
   for (i, term) in terms.enumerate() {
@@ -208,12 +269,17 @@
       if term.label != none { if bare { term.label } else { text(weight: "semibold", term.label) } },
       if term.qualifier != none { text(fill: muted, term.qualifier) },
     ).filter(part => part != none)
+    let label = if label.len() > 0 { label.join(", ") }
     block(
       above: if i == 0 { gap.narrow } else if bare { gap.item } else { gap.term },
       below: gap.part,
       breakable: false,
       sticky: i + 1 < terms.len() and (bare or i in (0, terms.len() - 2)),
-      (if label.len() > 0 { label.join(", ") }, term.detail).filter(part => part != none).join(linebreak()),
+      {
+        label
+        if label != none and term.detail != none { text(weight: "semibold")[: ] }
+        term.detail
+      },
     )
   }
 }
@@ -221,10 +287,8 @@
 // Sections in the narrow column: what a reader looks up. The rest is what a reader reads.
 #let side-sections = ("education", "skills", "certificates", "awards", "languages", "interests")
 
+// Without work, a degree and what was earned are the main matter, and stand in the wide column.
 #let split(sections) = {
-  let (main, side) = (sections.filter(id => id not in side-sections), sections.filter(id => id in side-sections))
-  if main.len() == 0 {
-    (main, side) = (side.filter(id => id not in term-sections), side.filter(id => id in term-sections))
-  }
-  (main, side)
+  let narrow = if "work" in sections { side-sections } else { term-sections }
+  (sections.filter(id => id not in narrow), sections.filter(id => id in narrow))
 }

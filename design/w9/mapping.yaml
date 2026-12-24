@@ -1,0 +1,64 @@
+# What scripts/form-mapping.mjs proves of this quill. Labels are the form's own printed words.
+background: { source: fw9.pdf, pages: 6 }
+cases:
+  - set: { name: "Consolidated Upper Peninsula Bookbinders, Papermakers and Letterpress Printers Cooperative Association, Inc." }
+    places: [{ page: 1, label: Name of entity/individual., at: below, nth: 1 }]
+  - set: { business_name: "Consolidated Upper Peninsula Bookbinders, Papermakers and Letterpress Printers Cooperative Association, Inc." }
+    places: [{ page: 1, label: Business name/disregarded, at: below }]
+
+  - set: { tax_classification: { value: individual_or_sole_proprietor } }
+    places: [{ page: 1, label: Individual/sole proprietor, at: left }]
+  - set: { tax_classification: { value: c_corporation } }
+    places: [{ page: 1, label: C corporation, at: left }]
+  - set: { tax_classification: { value: s_corporation } }
+    places: [{ page: 1, label: S corporation, at: left }]
+  - set: { tax_classification: { value: partnership } }
+    places: [{ page: 1, label: Partnership, at: left }]
+  - set: { tax_classification: { value: trust_or_estate } }
+    places: [{ page: 1, label: Trust/estate, at: left }]
+  - set: { tax_classification: { value: limited_liability_company } }
+    places: [{ page: 1, label: LLC. Enter, at: left }]
+  - set: { tax_classification: { value: other } }
+    places: [{ page: 1, label: Other (see instructions), at: left }]
+  - set: { tax_classification: { value: limited_liability_company, llc_tax_code: P } }
+    over: { tax_classification: { value: limited_liability_company } }
+    places: [{ page: 1, label: P = Partnership), at: right, reach: 65 }]
+  - set: { tax_classification: { value: other, other_classification: "Religious organization with an election under section 501(d) in effect" } }
+    over: { tax_classification: { value: other } }
+    places: [{ page: 1, label: Other (see instructions), at: right }]
+  - set: { tax_classification: { value: limited_liability_company, foreign_owners: true } }
+    over: { tax_classification: { value: limited_liability_company } }
+    places: [{ page: 1, label: beneficiaries. See instructions, at: right, reach: 115 }]
+  - set: { tax_classification: { value: partnership, foreign_owners: true } }
+    over: { tax_classification: { value: partnership } }
+    places: [{ page: 1, label: beneficiaries. See instructions, at: right, reach: 115 }]
+  - set: { tax_classification: { value: trust_or_estate, foreign_owners: true } }
+    over: { tax_classification: { value: trust_or_estate } }
+    places: [{ page: 1, label: beneficiaries. See instructions, at: right, reach: 115 }]
+
+  - set: { exempt_payee_code: "13" }
+    places: [{ page: 1, label: Exempt payee code (if any), at: right }]
+  - set: { fatca_code: M }
+    places: [{ page: 1, label: code (if any), nth: 2, at: right }]
+
+  - set: { street_address: "12480 Martin Luther King Junior Boulevard Northwest, Building C, Suite 2100" }
+    places: [{ page: 1, label: "Address (number,", at: below }]
+  - set: { city_state_zip: "Rancho Santa Margarita-Las Flores Junction, CA 92688-2110" }
+    places: [{ page: 1, label: "City, state,", at: below }]
+  - set: { requester: "Consolidated Upper Peninsula Papermakers\nAccounts Payable, Building C, Suite 2100\n12480 Martin Luther King Jr. Boulevard NW\nRancho Santa Margarita, CA 92688-2110" }
+    places: [{ page: 1, label: Requester’s name, at: below }]
+  - set: { account_numbers: "Vendor 20418-A, Vendor 20418-B, Vendor 20418-C, Contract 2027-00981, Contract 2027-00982" }
+    places: [{ page: 1, label: List account, at: below }]
+
+  - set: { taxpayer_number: { value: social_security_number, ssn_first_3: "000" } }
+    places: [{ page: 1, label: Social security number, at: below }]
+  - set: { taxpayer_number: { value: social_security_number, ssn_middle_2: "12" } }
+    places: [{ page: 1, label: –, nth: 1, at: right }]
+  - set: { taxpayer_number: { value: social_security_number, ssn_last_4: "3456" } }
+    places: [{ page: 1, label: –, nth: 2, at: right }]
+  - set: { taxpayer_number: { value: employer_identification_number, ein_first_2: "00" } }
+    places: [{ page: 1, label: Employer identification number, at: below }]
+  - set: { taxpayer_number: { value: employer_identification_number, ein_last_7: "1234567" } }
+    places: [{ page: 1, label: –, nth: 3, at: right }]
+  - set: { taxpayer_number: { value: applied_for, wording: Applied For } }
+    places: [{ page: 1, label: or, nth: 10, at: right }]

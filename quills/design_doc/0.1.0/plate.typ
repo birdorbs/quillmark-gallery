@@ -29,7 +29,13 @@
 // A column no row fills in is left out.
 #let field-column(rows, heading, key, ..options) = if rows.any(row => row.at(key) not in ("", none)) { kit.field-column(heading, key, ..options) }
 
-#let reviewers = d.reviewers.filter(reviewer => reviewer.name != "")
+#let unnamed(words) = text(fill: kit.muted, words)
+
+// A row that says anything is a review, so that the count never leaves an answer out.
+#let reviewers = d.reviewers.filter(reviewer => reviewer.name != "" or reviewer.role != "" or reviewer.note != "" or reviewer.state != "pending")
+#for reviewer in reviewers {
+  if reviewer.name == "" { qm.warn(reviewer.at("$path") + "name", "This review has no name on it. Say who gives it, so that readers know whom to ask.") }
+}
 #let approved = reviewers.filter(reviewer => reviewer.state == "approved")
 #let risks = (..severities.keys(), "").map(id => d.risks.filter(risk => risk.severity == id)).join()
 #let alternatives = d.at("$cards", default: ()).filter(card => card.at("$kind") == "alternative" and (card.title, card.why_not, card.at("$body", default: "")).any(part => part != ""))
@@ -46,6 +52,11 @@
 )
 
 #let tally = if reviewers.len() > 0 { qm.region("reviewers")[#approved.len() of #reviewers.len() approved] }
+#let authors = kit.byline(..d.authors.map(author => (name: qm.ink(author, "name"), detail: (qm.ink(author, "role"), qm.ink(author, "email")))))
+// More authors than this are named in a line under the title and listed at the end, so that the
+// summary stays on the first page.
+#let most-authors = 3
+#let author-names = kit.byline((name: d.authors.filter(author => author.name != "").map(author => qm.ink(author, "name")).join[, ]))
 #let deadline = if d.review_by != none and d.status in ("draft", "in_review") [Answer by #qm.ink(d, "review_by", kit.dates.row)]
 #let revised = if d.version != "" [Version #qm.ink(d, "version")]
 #let changed = if d.updated != none [Updated #qm.ink(d, "updated", kit.dates.short)]
@@ -54,7 +65,7 @@
   if d.title != "" { qm.ink(d, "title") } else [Design document],
   kicker: (qm.ink(d, "organization"), if d.title != "" [Design document]).filter(part => part != none).join[ #sym.dot.c ],
   subtitle: qm.ink(d, "subtitle"),
-  byline: kit.byline(..d.authors.map(author => (name: qm.ink(author, "name"), detail: (qm.ink(author, "role"), qm.ink(author, "email"))))),
+  byline: if d.authors.len() > most-authors { author-names } else { authors },
   facts: kit.facts(
     kit.fact[Status][#mark(d, "status", statuses)],
     kit.fact[Review][#kit.lines(tally, deadline)],
@@ -76,15 +87,24 @@
   ]
 }
 
-#kit.data-table(
-  reviewers,
-  kit.field-column([Reviewer], "name", width: 0.45fr),
-  field-column(reviewers, [Role], "role", width: 1fr),
-  kit.column([Review], (reviewer, i) => mark(reviewer, "state", review-states)),
-  field-column(reviewers, [Date], "reviewed", format: kit.dates.row, align: right),
-)
+#if d.updated != none and d.issued != none and d.updated < d.issued {
+  qm.warn("updated", "This is before the day the document was created. Check both dates.")
+}
 
 #kit.summary(qm.ink(d, "summary"))
+
+#kit.kept(kit.data-table(
+  reviewers,
+  kit.column([Reviewer], width: 0.45fr, (reviewer, i) => if reviewer.name != "" { qm.ink(reviewer, "name") } else if reviewer.role != "" { qm.ink(reviewer, "role") } else { unnamed[Not named] }),
+  if reviewers.any(reviewer => reviewer.role != "" or reviewer.note != "") {
+    kit.column([Role], width: 1fr, (reviewer, i) => kit.lines(
+      if reviewer.name != "" { qm.ink(reviewer, "role") },
+      if reviewer.note != "" { unnamed(qm.ink(reviewer, "note")) },
+    ))
+  },
+  kit.column([Review], (reviewer, i) => mark(reviewer, "state", review-states)),
+  field-column(reviewers, [Date], "reviewed", format: kit.dates.row),
+))
 
 #if d.table_of_contents { kit.contents() }
 
@@ -92,7 +112,7 @@
 
 #let numbered(key, letter) = if d.at(key).len() > 0 {
   set par(justify: false)
-  block(breakable: d.at(key).len() > 5, enum(number-align: left + top, numbering: n => text(font: kit.sans, size: kit.size.fact, weight: "semibold", number-type: "lining", fill: accent, letter + str(n)), ..qm.ink(d, key)))
+  block(breakable: d.at(key).len() > 5, enum(number-align: left + top, numbering: n => text(font: kit.sans, size: kit.size.fact, weight: "semibold", number-type: "lining", fill: accent, letter + str(n)), ..qm.ink(d, key).enumerate().map(((i, goal)) => [#metadata(none)#label(letter + str(i + 1))#goal])))
 }
 #let goals = numbered("goals", "G")
 #let non-goals = numbered("non_goals", "N")
@@ -104,10 +124,44 @@
   non-goals
 } else if goals != none { kit.section([Goals], goals) } else if non-goals != none { kit.section([Non-goals], non-goals) }
 
+// "G4" or "N1" in the text from here on links to the goal it names. Code is left alone.
+#show regex("\\b[GN][1-9][0-9]?\\b"): it => context {
+  let (letter, n) = (it.text.first(), int(it.text.slice(1)))
+  let named = n <= d.at(if letter == "G" { "goals" } else { "non_goals" }).len()
+  if named and "jetbrains mono" not in (text.font,).flatten() { link(label(it.text), text(number-type: "lining", it)) } else { it }
+}
+#show raw.where(block: true, lang: "mermaid"): it => {
+  qm.warn("$body", "Mermaid is not drawn, so its source prints instead. Draw the diagram in text between backtick fences, or put an image file in its place.")
+  it
+}
+
+// The headings the page prints itself, and where the text under one in the body belongs.
+#let taken = (
+  "design": none,
+  "summary": "the summary field",
+  "context": "the context field",
+  "background": "the context field",
+  "goals": "the goals field",
+  "non-goals": "the non_goals field",
+  "goals and non-goals": "the goals and non_goals fields",
+  "alternatives": "a card for each alternative",
+  "alternatives considered": "a card for each alternative",
+  "risks": "the risks field",
+  "rollout": "the rollout field",
+  "rollout plan": "the rollout field",
+  "rollback": "the rollback field",
+  "open questions": "the open_questions field",
+)
 #let body = d.at("$body", default: "")
 #if body != "" {
-  if body.has("children") and body.children.any(child => child.func() == heading and child.body == [Design]) {
-    qm.warn("$body", "The page prints the heading \"Design\" itself, so it appears twice. Take it out of the text.")
+  let headings = if body.has("children") { body.children.filter(child => child.func() == heading) } else { () }
+  let top = calc.min(9, ..headings.map(child => child.depth))
+  for child in headings.filter(child => child.depth == top) {
+    let words = qm.str(child.body).trim()
+    let home = taken.at(lower(words), default: "")
+    if home == none { qm.warn("$body", "The page prints the heading \"Design\" itself, so it appears twice. Take it out of the text.") } else if home != "" {
+      qm.warn("$body", "The design holds the heading \"" + words + "\", which the page prints as a section of its own. Move the text under it to " + home + ".")
+    }
   }
   kit.section([Design], d)
 }
@@ -115,31 +169,36 @@
 #if alternatives.len() > 0 { kit.section([Alternatives considered], none) }
 #for alternative in alternatives {
   kit.section(qm.ink(alternative, "title"), if alternative.at("$body", default: "") != "" { alternative }, under: 2)
+  if alternative.why_not == "" { qm.warn(alternative.at("$path") + "why_not", "Say why this was not chosen. It is what readers look for later.") }
   kit.callout(title: [Why not], qm.ink(alternative, "why_not"))
 }
 
 #if risks.len() > 0 { kit.section([Risks], none) }
-#kit.data-table(
+#kit.kept(kit.data-table(
   risks,
   kit.field-column([Risk], "risk", width: 1fr),
-  kit.column([Severity], (risk, i) => mark(risk, "severity", severities)),
-  kit.field-column([Mitigation], "mitigation", width: 1fr),
-)
+  if risks.any(risk => risk.severity != "") { kit.column([Severity], (risk, i) => mark(risk, "severity", severities)) },
+  field-column(risks, [Mitigation], "mitigation", width: 1fr),
+))
 
 #if d.rollout.len() > 0 or d.rollback != "" { kit.section([Rollout], none) }
-#kit.data-table(
-  d.rollout,
-  kit.column([], (stage, i) => [#(i + 1)]),
-  kit.field-column([Stage], "stage", width: 1fr),
-  field-column(d.rollout, [Starts], "starts", format: kit.dates.short),
-  field-column(d.rollout, [Done when], "done_when", width: 1fr),
-)
-#kit.callout(title: [To roll back], tone: "neutral", qm.ink(d, "rollback"))
+#kit.kept({
+  kit.data-table(
+    d.rollout,
+    kit.column([], (stage, i) => [#(i + 1)]),
+    kit.field-column([Stage], "stage", width: 1fr),
+    field-column(d.rollout, [Starts], "starts", format: kit.dates.short),
+    field-column(d.rollout, [Done when], "done_when", width: 1fr),
+  )
+  kit.callout(title: [To roll back], tone: "neutral", qm.ink(d, "rollback"))
+})
 
 #if d.open_questions.len() > 0 { kit.section([Open questions], none) }
-#kit.data-table(
+#kit.kept(kit.data-table(
   d.open_questions,
   kit.field-column([Question], "question", width: 1fr),
-  field-column(d.open_questions, [Owner], "owner", width: 0.35fr),
-  field-column(d.open_questions, [Due], "due", format: kit.dates.short, align: right),
-)
+  kit.column([Owner], width: 0.35fr, (question, i) => if question.owner != "" { qm.ink(question, "owner") } else { unnamed[Unassigned] }),
+  field-column(d.open_questions, [Due], "due", format: kit.dates.short),
+))
+
+#if d.authors.len() > most-authors { kit.labelled([Authors], authors) }

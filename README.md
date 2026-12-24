@@ -48,7 +48,25 @@ One business's paperwork from quote to receipt, over one set of line-item fields
 
 | Preview | Quill | What it is |
 | --- | --- | --- |
-|  | [Invoice](https://quillmark.dev/gallery/invoice/)<br>[`invoice`](quills/invoice/0.1.0) | An invoice that computes its amounts, tax, total, due date and balance from typed line items |
+| <img src="previews/invoice.png" width="140" alt="The first page of the example Invoice"> | [Invoice](https://quillmark.dev/gallery/invoice/)<br>[`invoice`](quills/invoice/0.1.0) | An invoice that computes its amounts, tax, total, due date and balance from typed line items |
+| <img src="previews/quote.png" width="140" alt="The first page of the example Quote"> | [Quote](https://quillmark.dev/gallery/quote/)<br>[`quote`](quills/quote/0.1.0) | A quote with optional extras to tick, a deposit, an expiry date and a line to accept it on |
+| <img src="previews/receipt.png" width="140" alt="The first page of the example Receipt"> | [Receipt](https://quillmark.dev/gallery/receipt/)<br>[`receipt`](quills/receipt/0.1.0) | A receipt for a payment, itemized, that says how it was paid, what it settles and what is still owed |
+| <img src="previews/purchase_order.png" width="140" alt="The first page of the example Purchase order"> | [Purchase order](https://quillmark.dev/gallery/purchase_order/)<br>[`purchase_order`](quills/purchase_order/0.1.0) | A purchase order with numbered lines, a delivery address and date, and an authorized signature |
+| <img src="previews/packing_slip.png" width="140" alt="The first page of the example Packing slip"> | [Packing slip](https://quillmark.dev/gallery/packing_slip/)<br>[`packing_slip`](quills/packing_slip/0.1.0) | A packing slip that counts what is in the shipment and what is still to follow, with no prices |
+| <img src="previews/timesheet.png" width="140" alt="The first page of the example Timesheet"> | [Timesheet](https://quillmark.dev/gallery/timesheet/)<br>[`timesheet`](quills/timesheet/0.1.0) | A weekly timesheet of hours by job and day, with totals, an optional price and two lines to sign |
+| <img src="previews/statement_of_account.png" width="140" alt="The first page of the example Statement of account"> | [Statement of account](https://quillmark.dev/gallery/statement_of_account/)<br>[`statement_of_account`](quills/statement_of_account/0.1.0) | A statement of account with a running balance, and what is owed sorted by how late it is |
+| <img src="previews/credit_note.png" width="140" alt="The first page of the example Credit note"> | [Credit note](https://quillmark.dev/gallery/credit_note/)<br>[`credit_note`](quills/credit_note/0.1.0) | A credit note against an invoice, typed in positive amounts, that says why and how the credit is given |
+| <img src="previews/eu_invoice.png" width="140" alt="The first page of the example EU invoice"> | [EU invoice](https://quillmark.dev/gallery/eu_invoice/)<br>[`eu_invoice`](quills/eu_invoice/0.1.0) | A printed VAT invoice for a seller in the European Union, in English, German or French, with several VAT rates, a window-envelope address and a SEPA payment QR code. It is a page, not a structured e-invoice (EN 16931, ZUGFeRD, Factur-X), which some member states require between businesses |
+
+### Job search
+
+A resume in two looks and the letter that goes with it, on JSON Resume's field names.
+
+| Preview | Quill | What it is |
+| --- | --- | --- |
+| <img src="previews/resume.png" width="140" alt="The first page of the example Resume"> | [Resume](https://quillmark.dev/gallery/resume/)<br>[`resume`](quills/resume/0.1.0) | A classic one-column resume on JSON Resume's fields, set as plain text under the section names applicant tracking systems look for |
+| <img src="previews/resume_two_column.png" width="140" alt="The first page of the example Resume"> | [Resume](https://quillmark.dev/gallery/resume_two_column/)<br>[`resume_two_column`](quills/resume_two_column/0.1.0) | A two-column resume on the same fields as resume, with your work in the wide column and your skills and education beside it. A long history with few skills or credentials looks better in resume |
+| <img src="previews/cover_letter.png" width="140" alt="The first page of the example Cover letter"> | [Cover letter](https://quillmark.dev/gallery/cover_letter/)<br>[`cover_letter`](quills/cover_letter/0.1.0) | The one-page letter that goes with a resume, under the same header as either resume in the gallery, with the reader's address placed for a window envelope |
 
 ### Meetings and reports
 
@@ -56,7 +74,12 @@ Long and short reports with a Markdown body, and the papers a meeting needs.
 
 | Preview | Quill | What it is |
 | --- | --- | --- |
-|  | [Status report](https://quillmark.dev/gallery/status_report/)<br>[`status_report`](quills/status_report/0.2.0) | A one-page project status report, with its state and one entry per milestone |
+| <img src="previews/report.png" width="140" alt="The first page of the example Report"> | [Report](https://quillmark.dev/gallery/report/)<br>[`report`](quills/report/0.1.0) | A report with a Markdown body of numbered sections, figures, tables, equations, code, footnotes and citations |
+| <img src="previews/status_report.png" width="140" alt="The first page of the example Status report"> | [Status report](https://quillmark.dev/gallery/status_report/)<br>[`status_report`](quills/status_report/0.1.0) | A one-page status report for a project or a team, with its health, workstreams, risks, measures and the decisions it needs |
+| <img src="previews/meeting_minutes.png" width="140" alt="The first page of the example Minutes"> | [Minutes](https://quillmark.dev/gallery/meeting_minutes/)<br>[`meeting_minutes`](quills/meeting_minutes/0.1.0) | Meeting minutes that gather every decision and action onto the first page, for whoever was not there |
+| <img src="previews/meeting_agenda.png" width="140" alt="The first page of the example Agenda"> | [Agenda](https://quillmark.dev/gallery/meeting_agenda/)<br>[`meeting_agenda`](quills/meeting_agenda/0.1.0) | A meeting agenda that works out the clock time of every item, with the people attending and what to prepare |
+| <img src="previews/project_proposal.png" width="140" alt="The first page of the example Project proposal"> | [Project proposal](https://quillmark.dev/gallery/project_proposal/)<br>[`project_proposal`](quills/project_proposal/0.1.0) | A priced proposal a client accepts by signing, with its price, dates and deliverables on the first page |
+| <img src="previews/statement_of_work.png" width="140" alt="The first page of the example Statement of work"> | [Statement of work](https://quillmark.dev/gallery/statement_of_work/)<br>[`statement_of_work`](quills/statement_of_work/0.1.0) | A statement of work with its scope, exclusions, acceptance criteria and milestone payments checked against the fee, under a master agreement or on its own. Not legal advice. |
 
 ### Letters and office
 
@@ -64,7 +87,49 @@ Correspondence that fits a window envelope, and the office forms around it.
 
 | Preview | Quill | What it is |
 | --- | --- | --- |
-|  | [Letter](https://quillmark.dev/gallery/letter/)<br>[`letter`](quills/letter/0.1.0) | A letter on cream paper under a letterhead in spaced capitals, with enclosures and numbered P.S. notes |
+| <img src="previews/letter.png" width="140" alt="The first page of the example Letter"> | [Letter](https://quillmark.dev/gallery/letter/)<br>[`letter`](quills/letter/0.1.0) | A business letter on a letterhead, with the recipient's address placed to show through a window envelope |
+| <img src="previews/memo.png" width="140" alt="The first page of the example Memo"> | [Memo](https://quillmark.dev/gallery/memo/)<br>[`memo`](quills/memo/0.1.0) | An office memorandum with its To, From, Cc, Date and Subject set out in a ruled heading, and room for several pages of text |
+| <img src="previews/offer_letter.png" width="140" alt="The first page of the example Offer letter"> | [Offer letter](https://quillmark.dev/gallery/offer_letter/)<br>[`offer_letter`](quills/offer_letter/0.1.0) | A job offer as a letter, with the terms in one table and a block for the candidate to sign. A layout, not legal advice |
+
+### Engineering
+
+The documents engineers are asked to write, as typed forms an agent can fill.
+
+| Preview | Quill | What it is |
+| --- | --- | --- |
+| <img src="previews/security_report.png" width="140" alt="The first page of the example Security report"> | [Security report](https://quillmark.dev/gallery/security_report/)<br>[`security_report`](quills/security_report/0.1.0) | A penetration test or security assessment report that counts, orders and numbers its findings by severity |
+| <img src="previews/incident_postmortem.png" width="140" alt="The first page of the example Incident postmortem"> | [Incident postmortem](https://quillmark.dev/gallery/incident_postmortem/)<br>[`incident_postmortem`](quills/incident_postmortem/0.1.0) | A blameless incident postmortem that works out how long users were affected and draws the incident as a timeline |
+| <img src="previews/design_doc.png" width="140" alt="The first page of the example Design document"> | [Design document](https://quillmark.dev/gallery/design_doc/)<br>[`design_doc`](quills/design_doc/0.1.0) | A software design document or RFC, with its review at the head, numbered goals, alternatives, risks, a rollout and open questions |
+
+### Agreements
+
+Open standard agreements, their wording unchanged or every change listed, with the cover page as a form.
+
+| Preview | Quill | What it is |
+| --- | --- | --- |
+| <img src="previews/mutual_nda.png" width="140" alt="The first page of the example Mutual NDA"> | [Mutual NDA](https://quillmark.dev/gallery/mutual_nda/)<br>[`mutual_nda`](quills/mutual_nda/0.1.0) | Common Paper's standard Mutual NDA, Version 1.0, with its cover page as a form and its terms word for word. Not legal advice, and not affiliated with or endorsed by Common Paper. |
+| <img src="previews/services_agreement.png" width="140" alt="The first page of the example Services Agreement"> | [Services Agreement](https://quillmark.dev/gallery/services_agreement/)<br>[`services_agreement`](quills/services_agreement/0.1.0) | A professional services agreement on Common Paper's standard terms, Version 1.1, printed word for word behind a cover page that sets the first statement of work and the key terms. The cover page is this gallery's own. Not legal advice, and not affiliated with or endorsed by Common Paper. |
+| <img src="previews/contributor_agreement.png" width="140" alt="The first page of the example Contributor Agreement"> | [Contributor Agreement](https://quillmark.dev/gallery/contributor_agreement/)<br>[`contributor_agreement`](quills/contributor_agreement/0.1.0) | An individual contributor license agreement for any open-source project, to post with the project's details filled in and the contributor's left blank. An adaptation of The Apache Software Foundation's agreement, V2.2, whose text differs from the original. Not legal advice, and not affiliated with or endorsed by the ASF. |
+
+### Recognition and events
+
+Certificates, tickets and badges, one page or one card for each name on a list.
+
+| Preview | Quill | What it is |
+| --- | --- | --- |
+| <img src="previews/certificate.png" width="140" alt="The first page of the example Certificate"> | [Certificate](https://quillmark.dev/gallery/certificate/)<br>[`certificate`](quills/certificate/0.1.0) | Certificates of completion for a whole class, one landscape page for each recipient on the list |
+| <img src="previews/award_certificate.png" width="140" alt="The first page of the example Award"> | [Award](https://quillmark.dev/gallery/award_certificate/)<br>[`award_certificate`](quills/award_certificate/0.1.0) | Awards and prizes for one winner or a whole list, one landscape page each with its own place and citation |
+| <img src="previews/gift_certificate.png" width="140" alt="The first page of the example Gift certificates"> | [Gift certificates](https://quillmark.dev/gallery/gift_certificate/)<br>[`gift_certificate`](quills/gift_certificate/0.1.0) | Gift certificates for an amount or a service, three to a sheet with lines to cut by |
+
+### Official forms
+
+Government PDF forms filled from typed, checked fields.
+
+| Preview | Quill | What it is |
+| --- | --- | --- |
+| <img src="previews/w9.png" width="140" alt="The first page of the example Form W-9"> | [Form W-9](https://quillmark.dev/gallery/w9/)<br>[`w9`](quills/w9/0.1.0) | The official IRS Form W-9 (Rev. March 2024), Request for Taxpayer Identification Number and Certification, filled from typed fields. Not affiliated with or endorsed by the IRS. |
+| <img src="previews/w4.png" width="140" alt="The first page of the example Form W-4"> | [Form W-4](https://quillmark.dev/gallery/w4/)<br>[`w4`](quills/w4/0.1.0) | The official IRS Form W-4 for 2027, Employee's Withholding Certificate, filled from typed fields. Not affiliated with or endorsed by the IRS. |
+| <img src="previews/i9.png" width="140" alt="The first page of the example Form I-9"> | [Form I-9](https://quillmark.dev/gallery/i9/)<br>[`i9`](quills/i9/0.1.0) | The official USCIS Form I-9 (edition 01/20/25), Employment Eligibility Verification, filled from typed fields. Not affiliated with or endorsed by USCIS or DHS. |
 <!-- catalogue:end -->
 
 ## Layout
