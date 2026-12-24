@@ -8,7 +8,6 @@
 #let blank-rows = 10
 #let blank-row = 0.42in
 #let least-row = 0.25in
-#let note-lines = 3
 #let blank-line = 0.5pt + kit.palette.muted
 
 #let week = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
@@ -136,26 +135,30 @@
 #let note = d.at("$body", default: "")
 
 #if by-hand {
-  let heading(body) = table.cell(inset: (x: 0pt, top: 0pt, bottom: 1.5 * kit.unit), kit.caps(body))
-  // The rows share what the page has left, so a long address shortens them and adds no page.
   let lines = calc.max(blank-rows, d.jobs.len())
-  block(height: 1fr, above: 0pt, below: 3 * kit.unit, layout(room => {
-    let row = calc.min(blank-row, (room.height - 5 * kit.unit) / (lines + 1))
-    if row < least-row { qm.warn("$body", "The rows are too low to write in. Shorten this note or the addresses, or name fewer jobs.") }
-    // A job's name in the largest type that keeps it inside its row.
-    let width = room.width - 7 * day-column - hours-column - kit.unit
-    let job(i) = if i < d.jobs.len() {
-      let set-in(size) = block(width: width, {
-        set text(size: size, weight: "medium")
-        set par(leading: 0.4em)
-        qm.ink(d.jobs.at(i), "description")
-      })
-      let size = (kit.size.body, kit.size.small, kit.size.label).find(size => measure(set-in(size)).height < row - kit.unit / 2)
-      set-in(if size == none { kit.size.label } else { size })
+  // What follows the grid. A typed note keeps lines to write on under it, where there is room.
+  let after(ruled) = {
+    let written = if note != "" { note }
+    let blanks = for _ in range(ruled) {
+      block(above: 0pt, below: 0pt, height: 3 * kit.unit, width: 100%, stroke: (bottom: blank-line))
     }
+    if written != none or ruled > 0 { block(above: 0pt, below: 4 * kit.unit, kit.fact("Notes", { written; blanks })) }
+    signatures
+    // Room for Word, which sets a line a little taller, so the signatures stay on the page.
+    v(2 * kit.unit)
+  }
+  // A named job, its detail after it, in type of one size.
+  let named(row, size) = {
+    set text(size: size)
+    set par(leading: 0.4em)
+    text(weight: "medium", qm.ink(row, "description"))
+    if row.detail != "" { text(fill: kit.palette.muted)[#if row.description != "" [ · ]#qm.ink(row, "detail")] }
+  }
+  let grid-of(height, job) = {
+    let heading(body) = table.cell(inset: (x: 0pt, top: 0pt, bottom: 1.5 * kit.unit), kit.caps(body))
     table(
       columns: (1fr,) + (day-column,) * 7 + (hours-column,),
-      rows: (auto,) + (row,) * (lines + 1),
+      rows: (auto,) + range(lines).map(height) + (height(lines),),
       align: (x, y) => (if x == 0 { left } else { center }) + (if y == 0 { top } else { horizon }),
       inset: 0pt,
       stroke: (x, y) => (
@@ -166,15 +169,37 @@
       ..range(lines).map(i => (job(i),) + ([],) * 8).flatten(),
       text(weight: "semibold")[Total], ..([],) * 8,
     )
-  }))
-  block(above: 0pt, below: 4 * kit.unit, kit.fact("Notes", if note != "" { note } else {
-    for _ in range(note-lines) {
-      block(above: 0pt, below: 0pt, height: 3 * kit.unit, width: 100%, stroke: (bottom: blank-line))
+  }
+
+  context {
+    let width = page.width - (page.margin.left + page.margin.right).length
+    let job-width = width - 7 * day-column - hours-column - kit.unit
+    let left = page.height - page.margin.bottom.length - here().position().y
+    let tall(i, size) = if i < d.jobs.len() { measure(width: job-width, named(d.jobs.at(i), size)).height } else { 0pt }
+    let job-in(size) = i => if i < d.jobs.len() { block(width: job-width, named(d.jobs.at(i), size)) }
+    // On one page: the lines for notes give way before the rows do, and the type before both.
+    let row-with(ruled) = (left - measure(width: width, after(ruled)).height - 11 * kit.unit) / (lines + 1)
+    let ruled = (if note != "" { (2, 1, 0) } else { (3, 2, 1, 0) }).find(ruled => row-with(ruled) >= least-row)
+    let size = if ruled != none {
+      let row = calc.min(blank-row, row-with(ruled))
+      (kit.size.body, kit.size.small, kit.size.label).find(size => range(lines).all(i => tall(i, size) < row - kit.unit / 2))
     }
-  }))
-  signatures
-  // Room for Word, which sets a line a little taller, so the signatures stay on the page.
-  v(2 * kit.unit)
+    if size != none {
+      block(height: 1fr, above: 0pt, below: 3 * kit.unit, layout(room => {
+        let row = calc.min(blank-row, (room.height - 5 * kit.unit) / (lines + 1))
+        grid-of(_ => row, job-in(size))
+      }))
+      after(ruled)
+    } else {
+      // Too much for even rows: each takes the height its job needs, and the grid runs on to a
+      // second page where it must, repeating its heading.
+      let height(i) = calc.max(least-row, tall(i, kit.size.small) + kit.unit)
+      let grid-height = range(lines + 1).map(height).sum() + 12 * kit.unit
+      let fitting = (2, 1, 0).find(ruled => grid-height + measure(width: width, after(ruled)).height <= left)
+      block(above: 0pt, below: 4 * kit.unit, grid-of(height, job-in(kit.size.small)))
+      block(above: 0pt, below: 0pt, width: 100%, breakable: false, after(if fitting != none { fitting } else { 2 }))
+    }
+  }
 } else {
   // One width for all seven days, enough for 11.75. A longer number widens its own day alone.
   let widest = calc.min(5, calc.max(..(d.jobs.map(row => days.map(key => row.at(key))).flatten() + days.map(worked)).map(value => {

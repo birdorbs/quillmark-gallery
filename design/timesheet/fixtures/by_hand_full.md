@@ -5,11 +5,11 @@ week_starting: 2026-04-06
 reference: PO HL-2304
 jobs:
   - description: Café signage
+    detail: Surveys and drawings
   - description: Menu boards and table cards for all twelve cafés and the roastery
 worker:
   title: Brand designer
 approval:
-  name: Dana Whitfield
   title: Director of Operations and Purchasing
 bill_to:
   name: Harbor Light Coffee Company of New England, Inc.
@@ -26,5 +26,3 @@ from:
     214 Saltgrass Wharf, Suite 3
     Portland, ME 04101
 ~~~
-
-Write overtime on a row of its own. Hand the sheet in by noon on Monday; a sheet without a signature waits a week.
