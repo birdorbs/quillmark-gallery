@@ -42,6 +42,7 @@ why_not: The consoles of 2025 had no data connection on Routes 4 and 11.
 ~~~
 $kind: alternative
 title: Leave it to the dispatcher
+why_not: Two calls take longer than most holds are worth.
 ~~~
 
 Nothing changes, and the dispatcher keeps both ends of every call.

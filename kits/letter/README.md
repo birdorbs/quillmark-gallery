@@ -199,7 +199,7 @@ Another language supplies its own words: `kit.salutation(d.salutation, name: ..,
 
 ## The ledger
 
-**`ledger(..rows, names: 72pt)`** sets facts as ruled rows from **`entry(name, value)`** rows: each label in a column `names` wide, its value beside it on the same baseline, hairlines between and around. A row stays whole across a page break. A blank value takes its row and its label with it, and a ledger with no rows prints nothing. It is as wide as what holds it: the text column by itself, the whole page inside `across`. The memo's heading and the offer letter's terms are ledgers.
+**`ledger(..rows, names: 72pt)`** sets facts as ruled rows from **`entry(name, value, breakable: false)`** rows: each label in a column `names` wide, its value beside it on the same baseline, hairlines between and around. A row stays whole across a page break, and one taller than a page runs off the foot of it: pass `breakable: true` for a value with no such bound, such as a long list of names, and give it as blocks or grid rows that may part. A blank value takes its row and its label with it, and a ledger with no rows prints nothing. It is as wide as what holds it: the text column by itself, the whole page inside `across`. The memo's heading and the offer letter's terms are ledgers.
 
 ```typst
 #kit.ledger(

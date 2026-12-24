@@ -3,7 +3,7 @@ quill:
   name: resume_two_column
   version: "0.1.0"
   backend: typst
-  description: A two-column resume on the same fields as resume, with your work in the wide column and your skills and education beside it, set so that extracted text keeps each column whole
+  description: A two-column resume on the same fields as resume, with your work in the wide column and your skills and education beside it. A long history with few skills or credentials looks better in resume
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
@@ -12,7 +12,7 @@ quill:
 schema:
   main:
     title: Resume
-    description: One person's resume. The fields are JSON Resume's, with each key in snake_case, so start_date stands for startDate. Fill the sections you need. A section with no rows prints nothing. Work, projects, publications, volunteering and references print in the wide column and the rest in the narrow one beside it; section_order sorts the sections within each column.
+    description: One person's resume. The fields are JSON Resume's, with each key in snake_case, so start_date stands for startDate. Fill the sections you need; one with no rows prints nothing. Work, projects, publications, volunteering and references print in the wide column, and the rest in the narrow one beside it. With no work, education, certificates and awards join the wide column. For a long history with few skills or credentials choose the resume quill, which takes the same document.
     fields:
       work:
         type: array
@@ -147,7 +147,7 @@ schema:
               description: Your grade or honors as they should print, such as GPA 3.9/4.0 or First-class honours. A number alone, such as 3.9, prints with GPA before it. Leave blank to print none.
             courses:
               type: array
-              description: Notable courses, printed on one line after "Coursework:". Leave empty to print none.
+              description: Notable courses, printed together after "Coursework:". Leave empty to print none.
               items: { type: text }
               example: [Distributed Systems, Statistical Learning]
             url:
@@ -170,7 +170,7 @@ schema:
 
       skills:
         type: array
-        description: Your skills in groups, one line each, such as Languages with the languages you write. Rows with a name and no keywords run together on one line.
+        description: Your skills in groups, such as Languages with the languages you write. A row may also be a single skill, with no keywords.
         items:
           type: object
           properties:
@@ -182,7 +182,7 @@ schema:
             level:
               type: text
               example: Advanced
-              description: Your level, printed in brackets after the name. Leave blank to print none.
+              description: Your level in it, printed after the name. Leave blank to print none.
               ui: { compact: true }
             keywords:
               type: array
@@ -225,7 +225,7 @@ schema:
               type: text
               title: Organization
               example: Lakehead Freight Systems
-              description: The company or body the project belongs to, printed after its name. Leave blank for a project of your own.
+              description: The company or body the project belongs to. Leave blank for a project of your own.
               ui: { compact: true }
             start_date:
               type: text
@@ -252,7 +252,7 @@ schema:
                 - Runs in production at some thirty carriers and brokers.
             keywords:
               type: array
-              description: The technologies or topics involved, printed on a closing line. Leave empty to print none.
+              description: The technologies or topics involved, printed after everything else about the project. Leave empty to print none.
               items: { type: text }
               example: [Rust, EDI X12]
         example:
@@ -277,7 +277,7 @@ schema:
             issuer:
               type: text
               example: Midwest Systems Guild
-              description: Who issued it, printed after the name.
+              description: Who issued it. Leave blank to print none.
               ui: { compact: true }
             date:
               type: text
@@ -305,7 +305,7 @@ schema:
             awarder:
               type: text
               example: Lakehead Freight Systems
-              description: Who gave it, printed after the name.
+              description: Who gave it. Leave blank to print none.
               ui: { compact: true }
             date:
               type: text
@@ -333,7 +333,7 @@ schema:
             publisher:
               type: text
               example: Midwest Systems Conference
-              description: The journal, conference or site that published it, printed in italic after the title.
+              description: The journal, conference or site that published it. Leave blank to print none.
               ui: { compact: true }
             release_date:
               type: text
@@ -404,7 +404,7 @@ schema:
 
       languages:
         type: array
-        description: The languages you speak, printed on one line.
+        description: The languages you speak.
         example: []
         ui: { layout: table }
         items:
@@ -417,11 +417,11 @@ schema:
             fluency:
               type: text
               example: conversational
-              description: How well you speak it, such as native, fluent or conversational. It prints in brackets.
+              description: How well you speak it, such as native, fluent or conversational. Leave blank to print none.
 
       interests:
         type: array
-        description: What you do outside work. Rows with a name and no keywords run together on one line.
+        description: What you do outside work. A row may be a name alone.
         example: []
         items:
           type: object
@@ -455,7 +455,7 @@ schema:
 
       section_order:
         type: array
-        description: The sections in the order they print, each named by its field. Work prints as Experience, certificates as Certifications and volunteer as Volunteering. Sections you leave out follow in the standard order, which is work, education, skills, projects, certificates, awards, publications, volunteer, languages, interests, references. Leave empty for the standard order.
+        description: The sections in the order you want them, each named by its field. On a page with two columns the order holds within each column, and a section does not change columns. Work prints as Experience, certificates as Certifications and volunteer as Volunteering. Sections you leave out follow in the standard order, which is work, education, skills, projects, certificates, awards, publications, volunteer, languages, interests, references. Leave empty for the standard order.
         items:
           type: enum
           values: [work, education, skills, projects, certificates, awards, publications, volunteer, languages, interests, references]
@@ -480,7 +480,7 @@ schema:
             type: text
             title: Headline
             example: Staff Software Engineer
-            description: Your professional title or the role you are after, printed beside your name. Leave blank to print none.
+            description: Your professional title or the role you are after. Leave blank to print none.
           email:
             type: text
             example: naomi@halvorsen.example
@@ -526,7 +526,7 @@ schema:
                 description: Your street address, one line each. It is kept for data that holds it, and is not printed.
           profiles:
             type: array
-            description: Your profiles elsewhere, such as LinkedIn or GitHub. Each prints its address in the contact line.
+            description: Your profiles elsewhere, such as LinkedIn or GitHub. Each prints its address.
             ui: { layout: table }
             items:
               type: object
@@ -555,4 +555,4 @@ schema:
             type: richtext
             shape: lines
             example: Backend engineer with twelve years in logistics and health data, most of them spent making slow, batch-shaped systems fast and incremental. I lead by writing the design down first and staying on call for what I ship.
-            description: Two or three sentences on who you are and what you do best, printed under your contact line. Leave blank to print none.
+            description: Two or three sentences on who you are and what you do best. Leave blank to print none.
