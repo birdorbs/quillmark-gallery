@@ -8,7 +8,7 @@ invoice_issued: 2026-02-16
 reason: Order canceled by agreement after the first phase, with every item not yet started credited in full at its price
 items:
   - description: "Brand identity system"
-    detail: "Strategy, naming and visual language"
+    detail: "Visual language and applications"
     quantity: 1
     rate: 8400
   - description: "Logo suite"

@@ -4,7 +4,7 @@
 #let d = qm.data
 
 // Kept under the credit, so the stamp clears the table where the band is short.
-#let stamp-room = 5 * kit.unit
+#let stamp-room = 6 * kit.unit
 
 #let currency = if d.currency != "" { d.currency } else { "USD" }
 #let money = kit.money.with(currency: currency)
@@ -32,8 +32,8 @@
 
 #let credited = {
   qm.region("invoice_number", qm.ink(d, "invoice_number"))
-  if d.invoice_number != "" and d.invoice_issued != none [ of ]
-  qm.ink(d, "invoice_issued", kit.dates.short)
+  let day = qm.ink(d, "invoice_issued", kit.dates.short)
+  if d.invoice_number != "" and d.invoice_issued != none [ #box[of #day]] else { day }
 }
 
 #kit.band({
@@ -56,7 +56,7 @@
       kit.headline(
         [Total credit · #qm.region("currency", currency)],
         qm.region("items", money(credit.total)),
-        note: qm.region("settlement", if d.settlement.value == "on_account" [Held on your account]),
+        note: qm.region("settlement", if d.settlement.value == "on_account" [Held on your account] else if d.settlement.value == "off_invoice" [Taken off the invoice]),
       )
       if refunded { v(stamp-room) }
     },

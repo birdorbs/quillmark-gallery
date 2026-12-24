@@ -29,13 +29,13 @@ Each line's credit, the discount, the tax and the total credit. A refund adds "R
 
 ## Design
 
-The kit's page, led by **the reason**: one line in the serif over the table, where the quote has the project's name. The amount column is headed "Credit", the large figure is the total credit, with "Held on your account" under it where that is so, and the foot says in a sentence what happens to it. The invoice's number and date print together, "INV-2026-014 of Feb 16, 2026", in a cell twice a fact's width, so a number of the full 24 characters keeps to one line. A refunded note wears the kit's stamp, with its date; the band keeps room for it.
+The kit's page, led by **the reason**: one line in the serif over the table, where the quote has the project's name. The amount column is headed "Credit", the large figure is the total credit, with "Held on your account" or "Taken off the invoice" under it where that is so, and the foot says in a sentence what happens to it. The invoice's number and date print together, "INV-2026-014 of Feb 16, 2026", in a cell twice a fact's width, so a number of the full 24 characters keeps to one line. A refunded note wears the kit's stamp, with its date; the band keeps room for it.
 
 The blank is a **document**: the word and today's date.
 
 ## Fonts and scripts
 
-The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints, but in the Noto Sans Math the engine falls back to, so it looks foreign beside Figtree and takes no semibold. Cyrillic and Japanese draw empty boxes, and the render warns with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
+The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and Japanese draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
 
 ## What Word cannot hold
 
@@ -52,4 +52,4 @@ In the example, `discount_rate` (0 prints no line) and `paper` (it sets the page
 
 ## Fixtures
 
-`minimal`; `maximal` (35 rows, three pages, refunded); `a4` (GBP, off the invoice); `refunded`; `long_note` (nine rows and a note taller than the totals); `unbroken` (long tokens, a refund with no date or method).
+`minimal`; `maximal` (32 rows, three pages, refunded); `a4` (GBP, off the invoice); `refunded`; `long_note` (nine rows and a note taller than the totals); `unbroken` (long tokens, a refund with no date or method).
