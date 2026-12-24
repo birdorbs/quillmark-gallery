@@ -11,11 +11,6 @@
 #let block-width = kit.time-width + kit.text-width
 #let side-margin = (kit.papers.at(d.paper, default: kit.papers.us_letter).width - block-width) / 2
 
-// A run with no space in it, such as a web address, breaks where a line cannot hold it.
-#let breaking(body) = {
-  show regex("\\S{30,}"): run => run.text.clusters().chunks(3).map(chunk => chunk.join()).join(box())
-  body
-}
 #let filled(row) = row.pairs().any(((key, value)) => not key.starts-with("$") and value not in ("", none, ()))
 #let small(body) = text(font: kit.sans, size: kit.size.small, fill: kit.muted, number-type: "lining", body)
 
@@ -38,7 +33,9 @@
 #for item in items.filter(item => item.title == "" and item.number != none) {
   qm.warn(item.at("$path") + "title", "This item has no name. Give it one, since the lists at the top point to it.")
 }
-#let decided = items.filter(item => item.decision != "")
+// An item that was up for decision and got none is listed with the decisions.
+#let decided = items.filter(item => item.decision != "" or item.purpose == "decide")
+#let undecided(item) = qm.region(item.at("$path") + "decision", text(fill: kit.muted)[None recorded.])
 #let name-of(action) = lower(qm.str(action.owner)).trim()
 // By owner, each one's soonest first, with what nobody owns or has dated at the end.
 #let actions = items.map(item => item.actions.map(action => (..action, item: item))).flatten().sorted(key: action => (
@@ -47,10 +44,26 @@
   action.due == none,
   if action.due != none { action.due.display(kit.dates.iso) } else { "" },
 ))
+#let dated = actions.any(action => action.due != none)
+#let undated = text(fill: kit.muted)[no date]
 #let due-format = if actions.any(action => action.due != none and (d.held_on == none or action.due.year() != d.held_on.year())) { kit.dates.short } else { kit.dates.row }
 // The same with spaces that do not break, so a date keeps to one line beside a long name.
 #let unbroken-due = due-format.replace("] [", "]\u{a0}[").replace(", ", ",\u{a0}")
-#let owner(action) = if action.owner != "" { qm.ink(action, "owner") } else { text(weight: "regular", fill: kit.muted)[Unassigned] }
+#let owner(action) = if action.owner != "" { qm.region(action.at("$path") + "owner", qm.ink(action, "owner")) } else { text(weight: "regular", fill: kit.muted)[Unassigned] }
+// An owner's name again, on one line of the column: whole where it fits, else its first words.
+#let owner-width = kit.time-width - 2 * kit.unit
+#let owner-again(action) = {
+  let small = text.with(weight: "regular", fill: kit.muted)
+  let name = qm.str(action.owner).trim()
+  context {
+    let fits(words) = measure(small(words)).width <= owner-width.to-absolute()
+    if name == "" or fits(name) { small(owner(action)) } else {
+      let words = name.split()
+      let count = range(1, words.len()).rev().find(count => fits(words.slice(0, count).join(" ") + "…"))
+      small(qm.region(action.at("$path") + "owner", if count != none { words.slice(0, count).join(" ") + "…" } else { kit.breaking(name) }))
+    }
+  }
+}
 #let anchor(item) = label(item.at("$path"))
 #let to-item(item, body) = link(anchor(item), body)
 
@@ -60,10 +73,19 @@
   if ends.len() == 0 { return }
   let (start, end, twelve-hour) = kit.read-span(record.at(from), if to != none { record.at(to) } else { "" })
   let prefix = record.at("$path", default: "")
-  for key in ends {
-    if kit.read-time(record.at(key)) == none {
+  for (key, time) in ((from, start), (to, end)).filter(((key, time)) => key in ends and time == none) {
+    let read = kit.read-time(record.at(key))
+    if read == none {
       qm.warn(prefix + key, "This does not read as a time, so it prints as typed. Write it as 9:30 AM or 14:30, and a time zone in its own field.")
+    } else if not read.certain {
+      let afternoon = read.minutes + 720
+      qm.warn(prefix + key, "This reads as " + kit.clock(read.minutes) + ", early in the morning, so it prints as typed. Write " + kit.clock(afternoon) + " or " + kit.clock(afternoon, twelve-hour: false) + " for the afternoon, or " + kit.clock(read.minutes) + ".")
+    } else if key == to and start != none {
+      qm.warn(prefix + key, "The meeting ends at the time it starts. Check the two, and write AM or PM after both.")
     }
+  }
+  if start != none and end != none and end - start > 12 * 60 {
+    qm.warn(prefix + to, "From " + kit.clock(start, twelve-hour: twelve-hour) + " to " + kit.clock(end, twelve-hour: twelve-hour) + " is more than twelve hours. Check the two times, and write AM or PM after both, or use the 24-hour clock.")
   }
   if ends.len() == 2 and start != none and end != none {
     kit.clock-span(start, end, twelve-hour: twelve-hour).split("–").zip(ends).map(((time, key)) => qm.region(prefix + key, time)).join[–]
@@ -77,7 +99,7 @@
 #let address(record, key) = if record.at(key) != "" {
   let typed = qm.str(record.at(key)).trim()
   if typed.contains(".") and not typed.contains(" ") {
-    link(if typed.contains("://") { typed } else { "https://" + typed }, qm.ink(record, key))
+    link(if typed.contains("://") { typed } else { "https://" + typed }, qm.region(record.at("$path", default: "") + key, qm.ink(record, key)))
   } else { qm.ink(record, key) }
 }
 
@@ -93,6 +115,9 @@
 #if d.approved_on != none and not approved {
   qm.warn("status", "There is a day of approval, but the status is not approved, so the day is not printed.")
 }
+#if d.next_meeting.held_on != none and d.held_on != none and d.next_meeting.held_on < d.held_on {
+  qm.warn("next_meeting.held_on", "The next meeting is before this one. Check the two dates, and the year first.")
+}
 
 #show: kit.sheet.with(
   paper: d.paper,
@@ -103,10 +128,12 @@
   marking: (if d.status == "draft" { kind }, qm.ink(d, "marking")).filter(part => part != none).join[ #sym.dot.c ],
 )
 
+#show par: kit.breaking
+
 #kit.title-block(
   if d.title != "" { qm.ink(d, "title") } else { kind },
   kicker: qm.ink(d, "organization"),
-  subtitle: (if d.title != "" { kind }, qm.ink(d, "held_on", kit.dates.weekday)).filter(part => part != none).join[, ],
+  subtitle: (if d.title != "" { kind }, qm.ink(d, "held_on", kit.dates.weekday)).filter(part => part != none).join[ of ],
   facts: kit.facts(
     kit.fact[Time][#kit.lines(hours(d, "starts_at", to: "ends_at"), qm.ink(d, "time_zone"))],
     kit.fact(if d.location != "" [Place] else [Online], kit.lines(qm.ink(d, "location"), address(d, "link"))),
@@ -126,22 +153,26 @@
     inset: (y: 1.25 * kit.unit),
     ..decided.map(item => (
       pad(top: 2pt, to-item(item, text(font: kit.sans, size: kit.size.small, number-type: "lining", if item.number != none [Item #item.number] else [Break]))),
-      grid.cell(breakable: false, breaking(qm.ink(item, "decision"))),
+      grid.cell(breakable: false, if item.decision != "" { kit.breaking(qm.ink(item, "decision")) } else {
+        if item.title != "" { to-item(item, text(fill: kit.muted, kit.breaking(qm.str(item.title).trim(regex("[.:]"), at: end) + ". "))) }
+        undecided(item)
+      }),
     )).flatten(),
   )]
+} else if items.len() > 0 and d.status in kinds {
+  kit.labelled[Decisions][#text(fill: kit.muted)[None recorded.]]
 }
 
 #kit.labelled(
   [Actions],
   kit.data-table(
     actions,
-    kit.column([Owner], width: kit.time-width - 2 * kit.unit, (action, i) => {
-      let repeated = i > 0 and name-of(actions.at(i - 1)) == name-of(action)
-      text(weight: if repeated { "regular" } else { "semibold" }, fill: if repeated { kit.muted } else { kit.ink }, owner(action))
+    kit.column([Owner], width: owner-width, breaks: true, (action, i) => {
+      if i > 0 and name-of(actions.at(i - 1)) == name-of(action) { owner-again(action) } else { text(weight: "semibold", owner(action)) }
     }),
-    kit.field-column([Action], "action", width: 1fr),
+    kit.field-column([Action], "action", width: 1fr, breaks: true),
     kit.column([Item], (action, i) => to-item(action.item, if action.item.number != none [#action.item.number] else [Break])),
-    if actions.any(action => action.due != none) { kit.field-column([Due], "due", format: due-format) },
+    if dated { kit.column([Due], (action, i) => if action.due != none { qm.ink(action, "due", due-format) } else { undated }) },
   ),
 )
 
@@ -189,22 +220,29 @@
 #let outcome-actions(item) = if item.actions.len() > 0 {
   set text(font: kit.sans, size: kit.size.fact, number-type: "lining")
   set par(justify: false, leading: 0.5em)
-  grid(
-    columns: (1fr, 1.9in),
-    column-gutter: 2 * kit.unit,
-    row-gutter: 1.5 * kit.unit,
-    ..item.actions.map(action => (
-      breaking(qm.ink(action, "action")),
-      align(right, (owner(action), qm.ink(action, "due", unbroken-due)).filter(part => part != none).join[, ]),
-    )).flatten(),
-  )
+  let whose(action) = {
+    let when = if action.due != none { qm.ink(action, "due", unbroken-due) } else if dated { undated }
+    set text(fill: kit.muted) if action.owner == ""
+    kit.breaking((owner(action), when).filter(part => part != none).join[, ])
+  }
+  context {
+    // Word measures the same words a little wider.
+    let widest = calc.max(..item.actions.map(action => measure(whose(action)).width)) * 1.04
+    grid(
+      columns: (1fr, calc.min(widest, 1.9in.to-absolute())),
+      column-gutter: 2 * kit.unit,
+      row-gutter: 1.5 * kit.unit,
+      ..item.actions.map(action => (kit.breaking(qm.ink(action, "action")), align(right, whose(action)))).flatten(),
+    )
+  }
 }
 
+#let closes = d.status in kinds or d.signature_lines
 #v(3 * kit.unit, weak: true)
 #for item in items {
   let path = item.at("$path")
   let is-break = item.number == none
-  let title = if item.title != "" { qm.ink(item, "title") } else if is-break { qm.region(path + "purpose")[Break] } else { qm.region(path + "title", text(fill: kit.muted)[Untitled item]) }
+  let title = if item.title != "" { kit.breaking(qm.ink(item, "title")) } else if is-break { qm.region(path + "purpose")[Break] } else { qm.region(path + "title", text(fill: kit.muted)[Untitled item]) }
   let presenter = qm.ink(item, "presenter")
   let background = kit.sections(qm.ink(item, "background"), under: 2, field: path + "background")
   kit.timed-section(
@@ -217,13 +255,14 @@
       block(above: 0.75 * kit.unit, below: 0pt, background)
     },
     outcomes: (
-      if item.decision != "" { (name: [Decision], fill: kit.accent, body: block(breakable: false, strong(breaking(qm.ink(item, "decision"))))) } else if item.purpose == "decide" {
-        (name: [Decision], body: qm.region(path + "decision", text(fill: kit.muted)[None recorded.]))
+      if item.decision != "" { (name: [Decision], fill: kit.accent, body: block(breakable: false, strong(kit.breaking(qm.ink(item, "decision"))))) } else if item.purpose == "decide" {
+        (name: [Decision], body: undecided(item))
       },
       (name: if item.actions.len() == 1 [Action] else [Actions], size: kit.size.fact, body: outcome-actions(item)),
     ),
     numbered: not is-break,
-    sticky: item == items.last() and (d.status != "" or d.signature_lines),
+    continued-line: true,
+    sticky: item == items.last() and closes,
   )
 }
 
@@ -231,9 +270,9 @@
 
 #let corrections = {
   let writer = d.attendees.find(person => d.note_taker != "" and qm.str(person.name) == qm.str(d.note_taker))
-  if d.note_taker != "" [Send corrections to #(qm.ink(d, "note_taker"), if writer != none { qm.ink(writer, "email") }).filter(part => part != none).join[, ].]
+  if d.note_taker != "" [Send corrections to #(qm.ink(d, "note_taker"), if writer != none and writer.email != "" { link("mailto:" + qm.str(writer.email).trim(), qm.ink(writer, "email")) }).filter(part => part != none).join[, ].]
 }
-#kit.kept({
+#if closes { kit.kept({
   set text(hyphenate: false)
   set par(justify: false)
   if d.status == "draft" { kit.labelled[Approval][#qm.region("status")[These minutes are a draft until the group approves them.] #corrections] }
@@ -243,4 +282,4 @@
       ..(("chair", [Chair]), ("note_taker", [Note taker])).map(((key, role)) => (organization: role, name: qm.ink(d, key), title: qm.region("signature_lines", role))),
     )
   }
-})
+}) }

@@ -1,22 +1,22 @@
 ~~~
 $quill: w9@0.1
 $kind: main
-name: Consolidated Upper Peninsula Bookbinders, Papermakers and Letterpress Printers Partnership LLP
-business_name: Upper Peninsula Bookbinders & Papermakers, doing business as The Superior Shore Press and Bindery
+name: Consolidated Upper Peninsula Securities Nominees, Custodians and Brokers Holding Company LLC
+business_name: Upper Peninsula Nominees & Custodians, doing business as The Superior Shore Custody and Clearing Office
 tax_classification:
   value: limited_liability_company
   llc_tax_code: P
   foreign_owners: true
-exempt_payee_code: "13"
-fatca_code: M
+exempt_payee_code: "12"
+fatca_code: K
 street_address: 12480 Martin Luther King Junior Boulevard Northwest, Building C, Suite 2100
 city_state_zip: Rancho Santa Margarita-Las Flores Junction, CA 92688-2110
 requester: |
-  Consolidated Great Lakes Paper and Fiber Exchange
-  Accounts Payable, Building C, Suite 2100
-  12480 Martin Luther King Jr. Boulevard NW
-  Rancho Santa Margarita, CA 92688-2110
-account_numbers: Vendor 20418-A, Vendor 20418-B, Vendor 20418-C, Contract 2027-00981, Contract 2027-00982
+  Lakehead Paper and Fibre Investment Fund, Limited Partnership
+  Investor Accounts, Building C, Suite 2100
+  12480 Queen Street West
+  Toronto ON  M5H 2N2, Canada
+account_numbers: Investor 20418-A, Investor 20418-B, Investor 20418-C, Subscription 2027-00981, Subscription 2027-00982
 taxpayer_number:
   value: employer_identification_number
   ein_first_2: "00"

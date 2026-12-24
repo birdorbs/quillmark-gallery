@@ -22,17 +22,43 @@ The order is the form's, line 1 to Part I, and every description names its line.
 | `street_address`, `city_state_zip` | 5, 6 | The form's two lines. The gallery's `address` of free lines would not fit two separate boxes. |
 | `requester` | beside 5 and 6 | `text` of lines, optional as on the form. |
 | `account_numbers` | 7 | One line, optional. |
-| `taxpayer_number` | Part I | An enum of social security number, employer identification number and applied for, so a document gives one number, in the box it belongs to. The digits are split as the form splits them, because a box can show only a whole field. |
+| `taxpayer_number` | Part I | An enum of social security number, employer identification number and applied for, so a document gives one number, in the box it belongs to. The digits are split as the form splits them, two or three short fields, because a box can show only a whole field. A field for each digit would fill the cells exactly and ruin the form for a person. |
 
 `applied_for` prints the words "Applied For", which the instructions ask for "in the space for the TIN". The IRS's file has no box for them, so the quill adds one between the two numbers.
 
-Not fields: the signature and its date, which the signer writes by hand and for which the IRS's file has no box; and the crossing out of item 2 of the certification, which is a pen stroke. The form's description says both.
+Not fields: the signature and its date, which the signer writes by hand and for which the IRS's file has no box; and the crossing out of item 2 of the certification, which is a pen stroke. The form's description says both. Nor are the words "Not Applicable", which a requester may write on the FATCA line, and "NEW" at the top for a changed address, which an ordinary filer never needs or writes by hand.
 
-The engine cannot warn across fields, so three rules stand in descriptions alone: an LLC checks 3b only with tax code P; individuals and S corporations enter no exempt payee code; the name must match the number.
+`applied_for.wording` is a field to be left alone. It exists because a box prints only a field, and its default is the IRS's own two words.
+
+The engine has no required field, no pattern and no rule across fields, so all of this prints without a warning, and descriptions alone speak of it:
+
+- a blank line 1, though an entry is required;
+- an LLC with no tax code, or with line 3b checked under a code other than P;
+- an exempt payee code for an individual or an S corporation;
+- a number with a digit missing or a letter in it, or one that does not match the name.
 
 ## The digit boxes
 
-The IRS's boxes spread one digit into each printed cell. The engine has no such setting and sets a value as plain text, so digits at its usual size are struck through by the cells' dividers. Each digit box is sized instead to set its digits at 8.6 pt, a third of a cell each, and starts where the dividers fall between digits.
+The IRS's boxes spread one digit into each printed cell, 14.4 pt wide. The engine sets a value as plain text, 12 pt at most, from the left of its box. What was tried, looked at in the engine's picture, pdfium and poppler:
+
+| Attempt | Result |
+| --- | --- |
+| Binding a part of a value (`ein_last_7.0`, `[0]`, `0..3`) | Refused: `acroform::dangling_binding`. |
+| `comb`, `align`, `font_size` on a box | Ignored without a word. |
+| One field for the whole number in one box | The run is 58 pt wide over cells that span 158 pt: it covers the middle group and strikes the printed dashes. |
+| Digits at 8 or 8.6 pt, centred, three to a cell | Clear in the engine's picture, small, and struck in pdfium, which picks 9 pt. |
+| Digits at 12 pt, centred | Dividers run through the first and last digit of the groups of three and seven. |
+| A space or two typed between digits | One digit per cell, and a number no payer's software can read back. |
+| Seven boxes over an array of seven digits | One digit per cell, and a list of seven rows to type a number into. |
+| Digits at 12 pt, started where the dividers fall between digits | Taken. |
+
+At 12 pt two digits are 13.3 pt wide and all but fill a cell. Groups of two and four sit centred. A group of three or seven has a divider through its middle digit when centred, so it starts 3 pt to the left of centre, and every divider falls between digits or grazes the edge of one. The schema's description says that the digits stand side by side. The cure is a comb field, which would also allow one field for a whole number; the request is in the feedback on Quillmark.
+
+A social security number has three shapes in this family: three parts here, `000-12-3456` in `w4`, whose box is open, and `000123456` in `i9`, whose nine cells hold no hyphen. They settle on one when the engine has combs.
+
+## Letters outside Windows-1252
+
+The engine draws a value in Helvetica with Windows-1252's letters and puts `?` for any other, with a warning; viewers that redraw the field drop such a letter or take it from another face. `Łukasz Nguyễn` prints as `?ukasz Nguy?n` in the engine's picture, and other viewers lose one or both letters. The name must match the tax return, so the name fields tell the writer to check the page. The field itself keeps the full text.
 
 ## Numbers in the example
 
@@ -40,7 +66,7 @@ No real number is used. The Social Security Administration never assigns the are
 
 ## Checks
 
-`node scripts/form-mapping.mjs w9` proves `mapping.yaml`: the six pages picture identically to the IRS's at 150 ppi, and each box, filled alone with the longest value it should take, draws beside the printed words of its line and nowhere else. It paints with Quillmark's own renderer. Viewers draw form fields themselves: Chrome's was looked at through pdfium and poppler's through pdftoppm, and both keep the digits in their boxes.
+`node scripts/form-mapping.mjs w9` proves `mapping.yaml`: the six pages picture identically to the IRS's at 150 ppi, and each box, filled alone with the longest value it should take, draws beside the printed words of its line and nowhere else. It paints with Quillmark's own renderer. Viewers draw form fields themselves: Chrome's was looked at through pdfium and poppler's through pdftoppm, and both keep the digits in their cells.
 
 ## Word
 
@@ -52,4 +78,4 @@ None: every field has a box.
 
 ## Fixtures
 
-`minimal` (an individual), `maximal` (every box long, line 3b checked), `applied-for` (a trust with no number yet), `other` (the Other line and both exemption codes).
+`minimal` (an individual), `maximal` (a brokerage LLC taxed as a partnership, giving the form to a foreign investment partnership it owns a share of, so that both exemption codes and line 3b can all be true), `applied-for` (a trust with no number yet), `other` (the Other line and both exemption codes).

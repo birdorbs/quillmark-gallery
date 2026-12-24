@@ -189,9 +189,7 @@ schema:
         max: 6000
         description: How the testing was done, as Markdown, naming any standard it followed, what decided the severities and anything that limited the work, such as time or missing access. Use "# Heading" to divide a long one. Leave blank for none.
         example: |
-          Testing followed the *OWASP Web Security Testing Guide*, by hand and with an intercepting proxy. The testers held one ordinary console account and no source code. The severity of a finding is a judgement of the harm to the bus service, and the CVSS score beside it describes the flaw alone.
-
-          Nothing was tested against live buses. Load and denial of service were left out, since the test system is much smaller than the real one.
+          Testing followed the *OWASP Web Security Testing Guide*, by hand and with an intercepting proxy, from one ordinary console account and without the source code. The severity of a finding is a judgement of the harm to the bus service. The CVSS score describes the flaw alone. No live bus was touched.
 
       strengths:
         type: array
@@ -208,7 +206,7 @@ schema:
       cover_page:
         type: boolean
         default: false
-        description: Whether to set the title on a cover page of its own.
+        description: Whether to set the title on a cover page of its own. The counts and the summary then move to page 2, so leave it off where a reader may be handed the first page alone.
         ui:
           compact: true
 
@@ -228,7 +226,7 @@ schema:
         What is wrong, how it can be used and what harm that would do, as Markdown. Put the proof in evidence and the fix
         in remediation. Use "# Heading" for a part of a long description.
       example: |
-        The server checks that a request comes from a paired console, but not that the console belongs to the bus named in the address. Bus numbers are painted on the buses, so there is nothing to guess.
+        The server checks that a request comes from a paired console, but not that it names the console's own bus. Bus numbers are painted on the buses.
 
         Whoever holds one console, or its certificate, can clear the hold on any bus, or set one that keeps a bus waiting for the full 90 seconds at every stop.
     fields:
@@ -251,7 +249,7 @@ schema:
         values: [open, partly_fixed, fixed, risk_accepted]
         default: open
         example: open
-        description: Where the finding stands when the report is issued. fixed is for a fix the testers have checked; risk_accepted is for one the owner has decided to live with.
+        description: Where the finding stands when the report is issued. fixed is for a fix the testers have checked, on the day given below; risk_accepted is for one the owner has decided to live with.
         ui:
           compact: true
 
@@ -275,8 +273,7 @@ schema:
         title: CVSS score
         min: 0
         max: 10
-        example: 7.1
-        description: The score that the CVSS calculator gives for the vector below, from 0.0 to 10.0. The page prints it as typed and does not work it out. Leave blank for none.
+        description: Leave blank with a version 3.0 or 3.1 vector, since the page works the score out from it. Type the calculator's score, from 0.0 to 10.0 with one decimal, for a version 4.0 vector, which the page cannot score, or where there is no vector. A score that disagrees with its version 3 vector prints as typed, with a warning.
         ui:
           compact: true
 
@@ -285,7 +282,7 @@ schema:
         title: CVSS vector
         max: 240
         example: CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:L
-        description: The CVSS vector string, version 3.0, 3.1 or 4.0, starting with its version, such as CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:L. The page checks that it is complete and well formed. Leave blank for none.
+        description: The CVSS vector string, version 3.0, 3.1 or 4.0, starting with its version, such as CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:L. The page checks that it is complete and well formed. It works out the score of a version 3 vector, which is the base score, or the temporal or environmental one where the vector holds those metrics. Leave blank for none.
 
       cwe:
         type: text
@@ -311,12 +308,12 @@ schema:
         shape: blocks
         max: 12000
         description: >-
-          What shows that it is real, as Markdown, such as a request and its answer, a log or a screenshot. Give enough to
+          What shows that it is real, as Markdown, such as a request and its answer, a log or a screenshot. What is wrong goes in the box at the end of the card. Give enough to
           repeat it and replace every password, token and personal detail with "[removed]". Code goes between backtick
           fences. Up to 70 characters fit on a line at full size and 84 in smaller type, and a longer line wraps. Leave
           blank for none.
         example: |
-          The console paired as bus 114 clears a hold on bus 207:
+          The console of bus 114 clears a hold on bus 207, and `PUT` sets one:
 
           ```http
           DELETE /v2/buses/207/hold HTTP/1.1

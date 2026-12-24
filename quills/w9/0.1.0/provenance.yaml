@@ -20,7 +20,7 @@ licence:
 attribution: Form W-9 is published by the Internal Revenue Service. This quill is not affiliated with or endorsed by the IRS.
 changes: >-
   form.pdf is the IRS's file as `quillmark adopt` of quillmark 0.207.0 writes it, because the engine refuses a PDF that still has fields. Taken off are the form fields, the XFA copy of the form, its JavaScript, its usage-rights signature, its document metadata and its accessibility tags. The page content is kept, and all six pages picture identically to the IRS's file at 150 ppi (`node scripts/form-mapping.mjs w9`).
-  The quill puts its own fields where the IRS's were. The digit boxes of Part I are narrower than the IRS's, and one box is added between the two numbers for the words "Applied For".
+  The quill puts its own fields where the IRS's were. The digit boxes of Part I are narrower and less tall than the IRS's, and one box is added between the two numbers for the words "Applied For".
 third_party_files:
   - path: form.pdf
     source: https://www.irs.gov/pub/irs-pdf/fw9.pdf

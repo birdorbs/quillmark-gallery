@@ -1,6 +1,18 @@
 origin: original
 kit: report
 blank: document
+# The standards the quill computes with. No file or text of any is carried.
+standards:
+  - name: Common Vulnerability Scoring System 3.0 and 3.1, equations and weights, by FIRST
+    url: https://www.first.org/cvss/v3.1/specification-document
+    checked_against: test vectors of https://github.com/RedHatProductSecurity/cvss, tag v3.6, LGPL-3.0-or-later, by design/security_report/verify.mjs; the specification itself was not reachable
+    retrieved: 2026-12-24
+  - name: Common Vulnerability Scoring System 4.0, metrics and their order, by FIRST
+    url: https://github.com/FIRSTdotorg/cvss-v4-calculator/blob/main/metrics.js
+    licence: BSD-2-Clause
+    retrieved: 2026-12-24
+  - name: Common Weakness Enumeration, the address of an entry, by MITRE
+    url: https://cwe.mitre.org/
 licence:
   layout: Apache-2.0
   example: MIT-0
@@ -8,4 +20,4 @@ third_party_files: []
 fonts: []
 packages:
   - { name: report-kit, version: 0.1.0, licence: Apache-2.0, source: kits/report/package }
-recheck: none
+recheck: quarterly

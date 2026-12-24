@@ -14,6 +14,23 @@
 // 6.2: a code has at most this many modules on a side.
 #let _modules = 117
 
+// ISO 3166-1's two-letter codes, and the ones people type for a country whose code is another.
+#let _countries = (
+  "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR",
+  "BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ",
+  "EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW",
+  "GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY",
+  "KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV",
+  "MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY",
+  "QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG",
+  "TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM",
+  "ZW",
+).join(" ").split(" ")
+#let _mistaken = (UK: "GB", EL: "GR", FL: "LI")
+
+// The letters people set before a postal code, where they are not the country's own code.
+#let _before-code = (D: "DE", A: "AT", F: "FR", I: "IT", L: "LU", B: "BE", FL: "LI")
+
 // 4.1.1: the characters a code may hold.
 #let _foreign = regex("[^\u{20}-\u{7E}\u{A0}-\u{17F}\u{218}-\u{21B}\u{20AC}]")
 
@@ -28,8 +45,20 @@
 #let plain(value) = {
   let text = qm.str(value)
   if text == none or text == "" { return "" }
+  // An accent typed or pasted as a character of its own joins its letter.
+  // Marks nobody sees, such as a zero-width space, come with a paste too.
+  text = text.normalize(form: "nfc").replace(regex("[\u{AD}\u{200B}-\u{200F}\u{2060}\u{FEFF}]"), "")
   for (typed, kept) in _plain { text = text.replace(typed, kept) }
   text.replace(regex("\s+"), " ").trim()
+}
+
+// 4.2.2: a postal code goes without the country, which many people write before it, as in CH-1003.
+#let _postal-code(value, country) = {
+  let code = plain(value)
+  let typed = code.match(regex("^([A-Za-z]{1,3})[ -]+([0-9].*)$"))
+  if typed == none { return code }
+  let (letters, rest) = typed.captures
+  if country in (upper(letters), _before-code.at(upper(letters), default: none)) { rest } else { code }
 }
 
 #let _country(record) = upper(plain(record.country))
@@ -39,7 +68,7 @@
   name: if name != none { name } else { plain(record.name) },
   street: plain(record.street),
   building_number: plain(record.building_number),
-  postal_code: plain(record.postal_code),
+  postal_code: _postal-code(record.postal_code, _country(record)),
   town: plain(record.town),
   country: _country(record),
 )
@@ -64,11 +93,29 @@
     } else { _foreign-character(text) }
     if fault != none { faults.insert(key, fault) }
   }
-  if party.country.find(regex("^[A-Z]{2}$")) == none {
-    faults.insert("country", "Type the country's two-letter code, such as CH, LI or DE.")
+  if "postal_code" not in faults {
+    if party.postal_code.find(regex("^[A-Za-z]{1,3}-[0-9]")) != none {
+      faults.insert("postal_code", "Type the postal code alone, and the country in its own field.")
+    } else if party.country in ("CH", "LI") and party.postal_code.find(regex("^[0-9]{4}$")) == none {
+      faults.insert("postal_code", "A postal code in Switzerland or Liechtenstein has four digits. For another country, change the country's code.")
+    }
+  }
+  if party.country in _mistaken {
+    faults.insert("country", "Type " + _mistaken.at(party.country) + ", which is this country's ISO code.")
+  } else if party.country not in _countries {
+    faults.insert("country", "Type the country's two-letter ISO code, such as CH, LI or DE.")
   }
   faults
 }
+
+/// Whether an address has its house number in the street, which 4.3.1 advises against. A post
+/// office box ends in a number too.
+#let house-number-in-street(party) = {
+  party.building_number == "" and party.street.find(regex("[ .][0-9]+ ?[A-Za-z]?$")) != none and party.street.find(regex("(?i)postfach|case postale|casella postale|box|^cp ")) == none
+}
+
+/// The account a writer typed, for `kit.iban`: hyphens and points between its groups fall away.
+#let account-text(value) = plain(value).replace(regex("[-.]"), "")
 
 // 2.8: the bank numbers that make an IBAN a QR-IBAN.
 #let _is-qr-iban(account) = {
