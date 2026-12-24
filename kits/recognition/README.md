@@ -11,6 +11,10 @@ The kit is a Typst package, `recognition-kit`, under `package/`. `npm run kits` 
 
 Import it under a name, never with `*`. A name that opens with an underscore is the kit's own and may change; everything else is on this page. The cast for every example is Birdorbs Elementary School, in `kit.yaml`.
 
+<p>
+<img src="https://raw.githubusercontent.com/birdorbs/quillmark/main/crates/fixtures/resources/birdorbs/elementary.svg" height="64" alt="Birdorbs Elementary School">
+</p>
+
 ## Two siblings, whole
 
 Both pass `quillmark check --strict` as they stand. Each is a start and not a finished design.

@@ -13,6 +13,11 @@ Import it under a name, never with `*`. A name that opens with an underscore is 
 
 The cast for every example is Birdorbs Paper Company, of Serifton, Pennsylvania, and Birdorbs Systems, of Port Calloway, Washington, held in full in `kit.yaml`.
 
+<p>
+<img src="https://raw.githubusercontent.com/birdorbs/quillmark/main/crates/fixtures/resources/birdorbs/paper-company.svg" height="64" alt="Birdorbs Paper Company">
+<img src="https://raw.githubusercontent.com/birdorbs/quillmark/main/crates/fixtures/resources/birdorbs/systems.svg" height="64" alt="Birdorbs Systems">
+</p>
+
 ## Carrying someone else's wording
 
 1. Keep the published text as a file in the quill's `assets/`, byte for byte, and record its URL, version and sha256 in `provenance.yaml`. `standard-terms` lays that file out, so the words are never retyped.
