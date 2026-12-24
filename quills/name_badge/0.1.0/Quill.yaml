@@ -32,7 +32,7 @@ schema:
             name:
               type: text
               max: 42
-              description: The person's full name as it should read, with its accents, such as Beatriz Okafor-Lindqvist. Printed under the large name. Put a title such as Dr. in Known as, not here.
+              description: The person's full name as it should read, with its accents, such as Beatriz Okafor-Lindqvist. Printed under the large name. A title such as Dr. may lead; the large name skips it.
               example: Priya Raman
             known_as:
               type: text
@@ -85,7 +85,7 @@ schema:
           - name: Priya Raman
             pronouns: they/them
             organization: Riverbend Community College
-            role: volunteer
+            role_label: First-timer
           - name: Wendell Achterberg
             organization: Northfork Pumps & Filters
             role: sponsor
@@ -98,7 +98,7 @@ schema:
 
       logo:
         type: image
-        description: The event's logo, PNG or JPEG, printed small before the event's name on every badge, at most 14 points tall and half an inch wide. Leave blank for none.
+        description: The event's logo, PNG or JPEG, printed small before the event's name on every badge, at most 14 points tall and a third of the badge's width. Leave blank for none.
 
       size:
         type: enum
