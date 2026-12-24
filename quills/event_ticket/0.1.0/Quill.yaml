@@ -83,13 +83,13 @@ schema:
             seat:
               type: text
               max: 4
-              description: The seat number, such as 12.
+              description: The seat number, such as 12. Leave blank for none, as at a table or in a box.
               example: "12"
             price:
               type: number?
               min: 0
               max: 100000
-              description: This seat's price, where it differs from the event's. Leave blank to print the event's price.
+              description: This seat's price, where it differs from the event's. Type 0 for a free seat, which prints Free. Leave blank to print the event's price.
               example: 12
 
       first_number:

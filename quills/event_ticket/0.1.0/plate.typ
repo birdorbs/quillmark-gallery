@@ -130,8 +130,12 @@
 
 // Measures
 
-// One line cut off at `width`, whatever it holds, with room for its ascenders and descenders.
-#let held(width, body) = box(width: width, clip: true, outset: (y: 0.3em), box(width: 4 * width, body))
+// One line that fits `width` as it is; one that does not, and has warned, is cut off there. Only
+// the cut line is a `box`, whose spaces and hyphens Word would make non-breaking; Word draws a
+// cut box as a picture.
+#let held(width, body) = context if measure(body).width <= width { body } else {
+  box(width: width, clip: true, outset: (y: 0.3em), box(width: 4 * width, body))
+}
 
 // Whether a word of `value`, set by `style`, is wider than `width`, where no line can break it.
 #let unbroken(value, style, width) = qm.str(value).split(" ").any(word => measure(style(word)).width > width)
@@ -158,7 +162,9 @@
 
 // What every ticket of the run shares
 
-#let caps(body, spacing: tracking) = text(size: size.small, weight: "medium", tracking: spacing, upper(body))
+// Tracked capitals set unkerned: Barlow kerns R before A open, which with the tracking a PDF
+// reader takes for a space ("DR AMA").
+#let caps(body, spacing: tracking) = text(size: size.small, weight: "medium", tracking: spacing, kerning: false, upper(body))
 
 // The organiser on the number's line, its tracking let out only where the line has room. Where
 // the name is too long for one line, it takes two beside the number, the first on its baseline.
@@ -201,10 +207,10 @@
   moment.minute() == 0 and moment.hour() == 12
 ) { "noon" } else { moment.display(patterns.time) }
 
-// A start at midnight closes the day before, as a Midnight Mass closes Christmas Eve.
-#let start-day = if d.starts != none {
-  if clock(d.starts) == "midnight" { day-of(d.starts - duration(days: 1)) } else { day-of(d.starts) }
-}
+// Midnight closes the day before, as a Midnight Mass closes Christmas Eve: so a start or a door
+// time at midnight is dated the day before.
+#let day-named(moment) = if clock(moment) == "midnight" { day-of(moment - duration(days: 1)) } else { day-of(moment) }
+#let start-day = if d.starts != none { day-named(d.starts) }
 #let doors-at = if d.starts != none and d.doors_open != none { d.starts - duration(minutes: d.doors_open) }
 
 // The door time takes its weekday where the doors open on an earlier day than the ticket's.
@@ -212,7 +218,7 @@
   qm.region("starts", start-day.display(patterns.at(day)) + " · " + clock(d.starts))
   if doors and doors-at != none {
     let time = clock(doors-at)
-    let weekday = if day-of(doors-at) != start-day { doors-at.display("[weekday repr:short] ") } else { "" }
+    let weekday = if day-named(doors-at) != start-day { day-named(doors-at).display("[weekday repr:short] ") } else { "" }
     let said = if d.doors_open == 0 { "doors at the start" } else if time in ("midnight", "noon") {
       "doors " + weekday + "at " + time
     } else { "doors " + weekday + time }
@@ -261,18 +267,43 @@
 
 // The event at the largest size, a point at a time from 18 down to 15 pt, at which it takes two
 // lines at most, on the body and on the stub.
-#let event-at(s) = {
-  set par(linebreaks: "optimized")
-  text(stretch: 75%, size: s, weight: "semibold", qm.ink(d, "event"))
+#let event-face(s, body) = text(stretch: 75%, size: s, weight: "semibold", body)
+#let stub-face(body) = text(size: size.small, weight: "medium", body)
+
+// A name of a title and a subtitle has its two lines break between them, after its first ": " or
+// before its first " – " or " — ", where each fits a line; the typed space stays at the line's end.
+#let event-halves = {
+  let found = qm.str(d.event).match(regex("^(.+?)(: | [–—] )(.+)$"))
+  if found != none {
+    let (head, between, tail) = found.captures
+    if between == ": " { (head + ":", tail) } else { (head, between.trim() + " " + tail) }
+  }
 }
-#let stub-event = {
+#let halves-fit(face, width) = (
+  event-halves != none
+    and measure(face(qm.str(d.event))).width > width
+    and event-halves.all(half => measure(face(half)).width <= width)
+)
+#let in-halves(body) = {
+  show regex("^.+?(: | [–—] )"): it => {
+    let dash = it.text.match(regex("^(.+) ([–—]) $"))
+    if dash == none { it; linebreak() } else { dash.captures.first() + " "; linebreak(); dash.captures.last() + " " }
+  }
+  body
+}
+
+#let event-at(s, halves: false) = {
   set par(linebreaks: "optimized")
-  text(size: size.small, weight: "medium", qm.ink(d, "event"))
+  event-face(s, if halves { in-halves(qm.ink(d, "event")) } else { qm.ink(d, "event") })
+}
+#let stub-event(halves: false) = {
+  set par(linebreaks: "optimized")
+  stub-face(if halves { in-halves(qm.ink(d, "event")) } else { qm.ink(d, "event") })
 }
 #let event-name(first, layout) = if d.event != "" {
   show heading: it => {
     set par(leading: leading.event)
-    block(width: layout.event.width, event-at(layout.event.size))
+    block(width: layout.event.width, event-at(layout.event.size, halves: layout.event.halves))
   }
   heading(level: 1, outlined: false, bookmarked: first, qm.str(d.event))
 }
@@ -282,7 +313,7 @@
     if d.organizer.website != "" { qm.ink(d, "organizer.website") },
     if d.organizer.phone != "" { qm.ink(d, "organizer.phone") },
   ).filter(part => part != none)
-  if parts.len() > 0 { box(parts.join(dot)) }
+  if parts.len() > 0 { parts.join(dot) }
 }
 
 // The small print: the terms, then how to reach the organiser, on one line where they share one.
@@ -295,6 +326,9 @@
       let print = if measure(together).width <= body-width { together } else { parts.join(linebreak()) }
       if lines-of(print, body-width, size.small, leading.text) > 2 or unbroken(d.terms, text, body-width) {
         qm.warn("terms", "The terms and the contacts take more than two lines on the ticket. Shorten the terms.")
+      }
+      if contact != none and measure(contact).width > body-width {
+        qm.warn("organizer.website", "The website and phone are too long for one line of the ticket, so the line breaks between them. Shorten the website.")
       }
       block(width: body-width, print)
     }
@@ -397,18 +431,22 @@
 // measure on both halves, the seats' form, and the venue's form.
 #let layout = state("layout", none)
 #context {
-  let event = (size: size.event-least, width: body-width)
-  let stub = stub-width
+  let event = (size: size.event-least, width: body-width, halves: false)
+  let stub = (width: stub-width, halves: false)
   if d.event != "" {
     let sizes = range(int(size.event.pt()), int(size.event-least.pt()) - 1, step: -1).map(n => n * 1pt)
     let fits = sizes.find(s => lines-of(event-at(s), body-width, s, leading.event) <= 2)
     let too-wide = unbroken(d.event, word => text(stretch: 75%, size: size.event-least, weight: "semibold", word), body-width)
-    if fits == none or too-wide or lines-of(stub-event, stub-width, size.small, leading.text) > 2 {
+    if fits == none or too-wide or lines-of(stub-event(), stub-width, size.small, leading.text) > 2 {
       qm.warn("event", "This name is too long for two lines on the ticket. Shorten it.")
     }
     let at = if fits == none { size.event-least } else { fits }
-    event = (size: at, width: balanced(event-at(at), body-width, at, leading.event))
-    stub = balanced(stub-event, stub-width, size.small, leading.text)
+    event = if halves-fit(body => event-face(at, body), body-width) {
+      (size: at, width: body-width, halves: true)
+    } else { (size: at, width: balanced(event-at(at), body-width, at, leading.event), halves: false) }
+    stub = if halves-fit(stub-face, stub-width) { (width: stub-width, halves: true) } else {
+      (width: balanced(stub-event(), stub-width, size.small, leading.text), halves: false)
+    }
   }
 
   let rows = tickets.map(((i, seat)) => seat)
@@ -430,7 +468,12 @@
   let venue = venue-forms.find(form => venue-fits(form) and (form.lines == 1 or tall(form) + least-gap <= body-height))
   if venue == none and venue-forms.len() > 0 {
     venue = venue-forms.last()
-    qm.warn("venue.name", "The venue's name and address are too long for the ticket. Shorten them.")
+    let name-fits = d.venue.name != "" and measure(text(size: size.small, venue-parts.first())).width <= body-width
+    if d.venue.name == "" or name-fits {
+      qm.warn("venue.address", "The venue's address is too long for the ticket. Shorten the address.")
+    } else {
+      qm.warn("venue.name", "The venue's name and address are too long for the ticket. Shorten them.")
+    }
   }
   let stacked = not rows.all(stub-fits)
   layout.update((event: event, stub: stub, venue: venue, seat: seat, stacked: stacked))
@@ -453,7 +496,7 @@
     rows: (auto, 1fr, auto),
     {
       block(width: stub-width, { number(i); h(1fr); qm.region("tickets.value", caps[Admit one]) })
-      if d.event != "" { v(7pt); block(width: layout.stub, stub-event) }
+      if d.event != "" { v(7pt); block(width: layout.stub.width, stub-event(halves: layout.stub.halves)) }
       if d.starts != none { v(4pt); text(size: size.small, when("short", doors: false)) }
       let seat-block = stub-admits(seat, layout.stacked)
       if seat-block != none { v(6pt); seat-block }
