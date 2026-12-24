@@ -29,13 +29,13 @@ The date of each column, the hours of each job, each day and the week, and the w
 
 **The week is the page.** The seven days stand in equal narrow columns with their dates under their names, so a gap or a long day shows as a shape. The width holds a quarter hour past ten (11.75); only a longer decimal widens its own day. Totals close both edges in the kit's summary row. The large figure is the week's hours.
 
-The blank is a **paper form**, the one member of the kit whose blank is. With no jobs typed, the page prints ten rows and a total with a cell for every day, rules under "Worked by", "Client", "Week of" and "Reference", and two lines to sign. Whatever is filled in the band prints in place of its rule, so a business can fill in its own name once and print a stack; an hourly rate waits until there are hours. The rows share the height the page has left, so a long address makes them shorter and never adds a page. The grid is drawn in the muted grey at 0.5 pt, darker than the kit's hairline, since here the lines are the content.
+The blank is a **paper form**, the one member of the kit whose blank is. While no hours are typed, the page prints ten rows and a total with a cell for every day, rules under "Worked by", "Client", "Week of" and "Reference", three lines for notes, and two lines to sign, the approver's with a second line for a printed name. Whatever is filled in the band prints in place of its rule, so a business can fill in its own name, the week's jobs and a manager's title once and print a stack; an hourly rate waits until there are hours. The rows share the height the page has left, so a long address makes them shorter and never adds a page; under a quarter inch they are too low to write in, and the page warns. A little of the page is left free, so that Word, which sets a line slightly taller, keeps the signatures on it. The grid is drawn in the muted grey at 0.5 pt, darker than the kit's hairline, since here the lines are the content.
 
 Capacity: about ten jobs with a detail line on one Letter page. A timesheet with no number carries the worker and the week in its running title.
 
 ## Fonts and scripts
 
-The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints, but in the Noto Sans Math the engine falls back to, so it looks foreign beside Figtree and takes no semibold. Cyrillic and Japanese draw empty boxes, and the render warns with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
+The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and Japanese draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
 
 ## What Word cannot hold
 
@@ -52,4 +52,4 @@ In the example, `paper` (it sets the page).
 
 ## Fixtures
 
-`minimal` (no business, no client); `maximal` (30 jobs, three pages); `a4` (GBP); `sunday` (a week from Sunday, a written 0); `by_hand` (a business's own blank form); `by_hand_full` (the same with everything above the grid at its longest); `unbroken` (long tokens, long decimals, a day of 26 hours, which warns on purpose).
+`minimal` (no business, no client); `maximal` (30 jobs, three pages); `a4` (GBP); `sunday` (a week from Sunday, a written 0); `by_hand` (a business's own blank form); `by_hand_full` (the same with everything above the grid at its longest and two jobs named); `unbroken` (long tokens, long decimals, a day of 26 hours, which warns on purpose).
