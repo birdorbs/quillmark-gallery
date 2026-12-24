@@ -1,0 +1,15 @@
+origin: original
+kits: [cards, money]
+blank: document
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+third_party_files: []
+fonts:
+  - { family: Barlow, licence: OFL-1.1, licence_file: assets/fonts/OFL-Barlow.txt, reserved_name: none, modified: false, source: "https://github.com/google/fonts/tree/main/ofl/barlow" }
+  - { family: Barlow Condensed, licence: OFL-1.1, licence_file: assets/fonts/OFL-Barlow.txt, reserved_name: none, modified: false, source: "https://github.com/google/fonts/tree/main/ofl/barlowcondensed" }
+  - { family: IBM Plex Mono, licence: OFL-1.1, licence_file: assets/fonts/OFL-IBMPlexMono.txt, reserved_name: Plex, modified: false, source: "https://github.com/google/fonts/tree/main/ofl/ibmplexmono" }
+packages:
+  - { name: cards-kit, version: 0.1.0, licence: Apache-2.0, source: kits/cards/package }
+  - { name: money-kit, version: 0.1.0, licence: Apache-2.0, source: kits/money/package }
+recheck: none
