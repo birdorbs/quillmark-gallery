@@ -9,7 +9,7 @@ terms: due_on_receipt
 opening_balance: 5540
 opening_invoices:
   - date: 2026-05-20
-    amount: 600
+    amount: 1100
   - date: 2026-06-15
     amount: 1500
   - date: 2026-07-10

@@ -2,7 +2,7 @@
 
 ## The document's job
 
-A statement lists everything that moved a client's account over a period and says what is owed now. The seller's accounts desk writes it, monthly or quarterly; the client's checks it against their own books and pays from it. They look for the balance, how much of it is late, and any line they do not recognise.
+A statement lists everything that moved a client's account over a period and says what is owed now. The seller's accounts desk writes it, monthly or quarterly; the client's checks it against their own books and pays from it. They look for the balance, how much of it is late, and any line they do not recognize.
 
 ## Convention
 
@@ -26,13 +26,13 @@ Left out on purpose: balances and totals (computed); a due date for each invoice
 
 - The order. Entries print by date whatever order they were typed in; same-day entries keep the writer's order, and undated ones go last.
 - The running balance after each entry, and the four figures of the summary.
-- How late the balance is. Payments and credits clear the oldest amount first, which is how a running account is ordinarily settled, and the page says so beside the figures. Each amount left is due its date plus the terms, and is late by the days from then to the statement date. The opening balance is aged by its `opening_invoices`. Whatever part of it they do not explain has no known age, so while unpaid it prints in a column of its own, "Brought forward", and is never called late or not yet due; the line under the balance then says "or more is past due". An undated entry prints under "No date" and warns.
+- How late the balance is. Payments and credits clear the oldest amount first, which is how a running account is ordinarily settled, and the page says so beside the figures. Each amount left is due its date plus the terms, and is late by the days from then to the statement date. The opening balance is aged by its `opening_invoices`. Whatever part of it they do not explain has no known age, so while unpaid it prints in a column of its own, "Brought forward", and is never called late or not yet due; the line under the balance then says "or more is past due". Where the opening invoices come to more than the opening balance, the difference was credit already on the account, and it clears the oldest amounts like any other, so the ages always add up to the balance; the field warns, since it may also be a forgotten opening balance. An undated entry prints under "No date" and warns. So do an entry dated after the statement and an opening invoice dated within the period.
 
 A balance below zero prints as "Credit balance", unsigned. The ages print only while something is owed. Dates carry their year only where the entries cross one.
 
 ## Design
 
-**A ledger, then an answer.** The three money columns stand on the kit's `aside`, so the summary sits under them, and so do the last three ages. Credits are the one column in the accent, the kit's colour for money coming in, and a scan down the page tells invoices from payments. The large figure is the balance, with what is past due in small type under it, and the ages close the page between two hairlines, empty ones muted.
+**A ledger, then an answer.** The three money columns stand on the kit's `aside`, so the summary sits under them, and so do the last three ages. Credits are the one column in the accent, the kit's color for money coming in, and a scan down the page tells invoices from payments. The large figure is the balance, with what is past due in small type under it, and the ages close the page between two hairlines, empty ones muted. In the rare case of seven ages they share the whole width evenly.
 
 The word at the head is "Statement"; the full name is the PDF's title.
 
@@ -40,7 +40,7 @@ The blank is a **document**: the word, today's date and the default terms.
 
 ## Fonts and scripts
 
-The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints, but in the Noto Sans Math the engine falls back to, so it looks foreign beside Figtree and takes no semibold. Cyrillic and Japanese draw empty boxes, and the render warns with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
+The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and Japanese draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
 
 ## What Word cannot hold
 
@@ -56,4 +56,4 @@ In the example, `paper` (it sets the page).
 
 ## Fixtures
 
-`minimal` (one entry, no period); `maximal` (49 entries over a year, four pages); `a4` (GBP, all late); `credit` (opens and closes in credit, EUR); `late` (every age, entries typed out of order, an opening balance of unknown age); `carried` (the month after `late`, its opening balance aged by its invoices); `unbroken` (long tokens, an undated entry, terms not answered).
+`minimal` (one entry, no period); `maximal` (49 entries over a year, four pages); `a4` (GBP, all late); `credit` (opens and closes in credit, EUR); `late` (every age, entries typed out of order, an opening balance of unknown age); `carried` (the month after `late`, its opening balance aged by its invoices); `held` (opening invoices that come to more than the opening balance, which warns on purpose); `unbroken` (long tokens, an undated entry, terms not answered).

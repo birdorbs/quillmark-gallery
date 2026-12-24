@@ -43,7 +43,8 @@
   for row in entries.filter(adds) { ((if row.date == none { undated }, row.date, signed(row)),) }
 }
 #let ageing = {
-  let cleared = credited - calc.min(0, opening)
+  // What the opening invoices exceed the opening balance by was already on the account as credit.
+  let cleared = credited + calc.max(0, explained - opening)
   let sorted = (brought, ..ages.map(age => age.last()), undated).map(name => (name, 0)).to-dict()
   for (name, date, amount) in owed {
     let left = calc.max(0, round(amount - cleared))
@@ -72,9 +73,17 @@
     ),
     "This date falls outside the period the statement covers.",
   )
+  checked(row, row.date != none and d.issued != none and row.date > d.issued, "This date is after the statement date.")
+}
+#for row in d.opening_invoices {
+  checked(
+    row,
+    row.date != none and d.period_start != none and row.date >= d.period_start,
+    "This date is not before the period. An invoice from the period belongs in the entries alone.",
+  )
 }
 #if explained > calc.max(0, opening) {
-  qm.warn("opening_invoices", "These come to more than the opening balance they are part of.")
+  qm.warn("opening_invoices", "These come to more than the opening balance. The difference is taken as credit already on the account.")
 }
 
 #let sender = qm.str(d.from.name)
@@ -144,7 +153,8 @@
     )
   }
   block(above: 4 * kit.unit, below: 0pt, breakable: false, grid(
-    columns: (1fr,) * (shown.len() - 3) + (kit.aside / 3,) * 3,
+    // The last three stand under the money columns, until seven ages need the whole width.
+    columns: if shown.len() > 6 { (1fr,) * shown.len() } else { (1fr,) * (shown.len() - 3) + (kit.aside / 3,) * 3 },
     row-gutter: 1.25 * kit.unit,
     grid.cell(colspan: shown.len() - 3, kit.caps[How late it is]),
     grid.cell(colspan: 3, text(size: kit.size.small, fill: kit.palette.muted)[Payments and credits clear the oldest first.]),

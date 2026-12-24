@@ -84,6 +84,7 @@ schema:
         title: Unpaid from before
         description: The unpaid invoices that make up the opening balance, one row each, so the page can say how late each one is. They are already in the opening balance and are not added to it. Leave empty if there are none, or if the client has paid them since.
         max: 40
+        example: []
         ui:
           layout: table
         items:
@@ -92,11 +93,13 @@ schema:
             date:
               type: date
               description: The date on the invoice, as YYYY-MM-DD.
+              example: 2025-12-08
             amount:
               type: number
               min: 0
               max: 1000000000
               description: What was still owed on it when the period began.
+              example: 1240
 
       entries:
         type: array
