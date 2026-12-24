@@ -1,0 +1,34 @@
+origin: original
+licence:
+  code: Apache-2.0
+third_party_files: []
+fonts:
+  - family: Newsreader 16pt
+    files: [fonts/Newsreader16pt-Regular.ttf, fonts/Newsreader16pt-Italic.ttf, fonts/Newsreader16pt-SemiBold.ttf, fonts/Newsreader16pt-SemiBoldItalic.ttf]
+    licence: OFL-1.1
+    licence_file: fonts/OFL-Newsreader.txt
+    copyright: Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
+    source: https://github.com/googlefonts/Newsreader/tree/master/fonts/static/ttf
+    version: "1.003"
+    reserved_name: none
+    modified: false
+  - family: Newsreader 72pt
+    files: [fonts/Newsreader72pt-Medium.ttf, fonts/Newsreader72pt-MediumItalic.ttf]
+    licence: OFL-1.1
+    licence_file: fonts/OFL-Newsreader.txt
+    copyright: Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
+    source: https://github.com/googlefonts/Newsreader/tree/master/fonts/static/ttf
+    version: "1.003"
+    reserved_name: none
+    modified: false
+  - family: Hanken Grotesk
+    files: [fonts/HankenGrotesk-Regular.ttf, fonts/HankenGrotesk-Medium.ttf]
+    licence: OFL-1.1
+    licence_file: fonts/OFL-HankenGrotesk.txt
+    copyright: Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
+    source: https://github.com/googlefonts/hanken-grotesk/tree/master/fonts/ttf
+    version: "3.014"
+    reserved_name: none
+    modified: false
+packages:
+  - { name: quillmark-helper, version: 0.2.0, licence: Apache-2.0, source: supplied by the Quillmark engine }

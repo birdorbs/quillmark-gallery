@@ -1,0 +1,402 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: design_doc
+  version: "0.1.0"
+  backend: typst
+  description: A software design document or RFC, with its review at the head, numbered goals, alternatives, risks, a rollout and open questions
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Design document
+    description: >-
+      A proposal for how to build something, written so that its reviewers can say yes or no. The page prints in this
+      order: summary, context, goals and non-goals, the design (the Markdown body), alternatives considered (one card
+      each), risks, rollout, open questions. It writes and numbers those section headings itself and leaves out any
+      section you leave blank.
+    body:
+      description: >-
+        The design itself, as Markdown: what will be built and how it works. It prints under the page's own heading
+        "Design", so do not write that heading; divide a long design with "# Heading", which the page numbers as
+        subsections. Put context, goals, alternatives, risks, rollout and open questions in their own fields and cards,
+        not here. Anything else, such as security or data retention, is a heading here. Code goes between backtick
+        fences and math is $inline$ or $$display$$ in TeX. Caption a table, a code block or an image with a paragraph
+        starting ": " right after it, label it at the end of the caption, as in {#tbl:id}, {#lst:id} or {#fig:id}, and
+        refer to it as @tbl:id. Headings take {#sec:id} and display equations {#eq:id}.
+      example: |
+        Every hold is charged to a budget that starts at zero with each trip, and the charge follows the delay from bus to bus. The prediction service keeps the charges, and the hold light comes on only if the service grants the hold.
+
+        # The budget {#sec:budget}
+
+        When an outbound bus holds for $h$ seconds, it takes on the larger of its own charge $c_o$ and the inbound bus's charge $c_i$, plus the hold itself. The service grants the hold only if the result stays within the budget $B$:
+
+        $$c_o' = \max(c_o,\, c_i) + h \le B$$ {#eq:charge}
+
+        So $c_o'$ is the total hold along the longest chain that ends at the outbound bus, and capping that one number caps every chain. A bus that makes up time gets its budget back: at each stop its charge falls to its current delay, if that is smaller.
+
+        We set $B$ to 120 seconds, the longest hold the authority's service standards allow. @tbl:replay compares that with today's rule and with a tighter budget, using October's vehicle locations and the spring timetable.
+
+        | Rule | Missed connections | Longest chain | Trips over 2 min late |
+        | :--- | ---: | ---: | ---: |
+        | Fixed 90 seconds | 6.2% | 214 s | 37 a day |
+        | **Budget of 120 seconds** | **6.6%** | **120 s** | **0** |
+        | Budget of 90 seconds | 8.1% | 90 s | 0 |
+
+        : Three rules replayed over 22 weekdays and ten transfer points. {#tbl:replay}
+
+        # The ledger {#sec:ledger}
+
+        Charges live in one table, `hold_ledger`, with a row for each trip and service day. Two inbound buses can ask the same outbound bus to wait at the same moment, so a grant is a compare-and-set on the row's revision (@lst:grant). If no row changes, another grant got there first; the service reads the new charge and tries once more, then refuses.
+
+        ```sql
+        UPDATE hold_ledger
+           SET charge_s = :new_charge,
+               revision = revision + 1
+         WHERE service_day = :day
+           AND trip_id     = :outbound
+           AND revision    = :seen;
+        ```
+
+        : Granting a hold. The service has already checked `:new_charge` against the budget. {#lst:grant}
+
+        Each request is also written to `hold_decision` with its inputs and its answer, granted or refused. That is the record G4 asks for.
+
+        # The console
+
+        A grant is a lease. The light goes out when the inbound bus opens its doors or when the lease ends, after 90 seconds at most, so a lost message cannot strand a bus. A console that hears nothing within two seconds of asking shows no light, and the operator leaves on time.
+    fields:
+      title:
+        type: richtext
+        max: 160
+        example: A Budget for Holds
+        description: What is being designed, in a few words and without a full stop. It is the page's main heading and the PDF's title.
+
+      subtitle:
+        type: richtext
+        max: 200
+        example: Keeping one held bus from delaying the next
+        description: A second line under the title that says what the design does or for what. Leave blank for none.
+
+      authors:
+        type: array
+        max: 8
+        description: Who wrote the document and answers for it, one row each. Leave empty for none.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 60
+              example: Tomás Okafor
+              description: The author's full name.
+            role:
+              type: text
+              max: 80
+              default: ""
+              example: Staff Engineer
+              description: Their role or team, printed in small type beside the name. Leave blank for none.
+            email:
+              type: text
+              max: 80
+              default: ""
+              example: tomas.okafor@brightwater.example
+              description: An address reviewers can write to, printed after the role. Leave blank for none.
+        example:
+          - name: Tomás Okafor
+            role: Staff Engineer
+            email: tomas.okafor@brightwater.example
+
+      organization:
+        type: text
+        max: 80
+        example: Brightwater Systems
+        description: The company or team that publishes the document, printed as a label above the title. Leave blank for none.
+
+      status:
+        type: enum
+        values: [draft, in_review, accepted, rejected, superseded]
+        example: in_review
+        description: >-
+          Where the document stands. draft is still being written; in_review is waiting on its reviewers; accepted may be
+          built; rejected was turned down; superseded was replaced by a later document, which superseded_by names. Leave
+          blank to print none.
+        ui:
+          compact: true
+          blank_title: "(none)"
+
+      review_by:
+        type: date
+        example: 2026-12-18
+        description: The day reviewers should answer by, as YYYY-MM-DD. Printed under the status while it is draft or in_review. Leave blank for none.
+        ui:
+          compact: true
+
+      superseded_by:
+        type: text
+        max: 120
+        description: The number and title of the document that replaced this one, such as "BW-DD-2027-004, Network-Wide Holds". Printed in a notice under the title. Fill it only when the status is superseded.
+
+      reviewers:
+        type: array
+        max: 12
+        description: Who has been asked to review, one row each, with the state of each review. The page counts the approvals. Leave empty for none.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 60
+              example: Priya Raman
+              description: The reviewer's full name.
+            role:
+              type: text
+              max: 80
+              default: ""
+              example: Director of Engineering
+              description: Their role, team or organisation. Leave blank for none.
+            state:
+              type: enum
+              values: [pending, approved, changes_requested]
+              default: pending
+              example: approved
+              description: Where their review stands. pending has not answered; changes_requested needs something changed before approving.
+            reviewed:
+              type: date
+              example: 2026-12-14
+              description: The day they gave that answer, as YYYY-MM-DD. Leave blank while pending.
+        example:
+          - { name: Priya Raman, role: Director of Engineering, state: approved, reviewed: 2026-12-14 }
+          - { name: Wen Castellane, role: Security Engineer, state: changes_requested, reviewed: 2026-12-15 }
+          - { name: Amara Nwosu, role: Lakeshore Transit Authority, state: approved, reviewed: 2026-12-15 }
+          - { name: Devon Pryce, role: Lakeshore Transit Authority, state: pending }
+
+      issued:
+        type: date
+        title: Created
+        default: today
+        example: 2026-12-07
+        description: The day the document was first shared, as YYYY-MM-DD, or today. It does not change when the document does.
+        ui:
+          compact: true
+
+      updated:
+        type: date
+        example: 2026-12-15
+        description: The day of the latest change to the text, as YYYY-MM-DD. Leave blank if it has not changed since it was created.
+        ui:
+          compact: true
+
+      number:
+        type: text
+        title: Document number
+        max: 32
+        example: BW-DD-2026-011
+        description: The document's number in your series, such as BW-DD-2026-011 or RFC 42. Printed on the first page and at the foot of every page. Leave blank for none.
+        ui:
+          compact: true
+
+      version:
+        type: text
+        max: 16
+        example: "0.3"
+        description: The version or revision of this document, such as "0.3" or "Draft 2". Quote it in YAML, or 1.10 is read as 1.1. Leave blank for none.
+        ui:
+          compact: true
+
+      marking:
+        type: text
+        max: 60
+        description: A confidentiality or distribution marking in your organisation's own words, such as Confidential or Internal use only. Printed at the foot of every page. Leave blank for none.
+
+      summary:
+        type: richtext
+        shape: blocks
+        max: 1500
+        description: The problem, the proposal and what is being asked of the reader, in a paragraph or two that a busy reviewer can stop after. Printed under the reviewers. Leave blank for none.
+        example: |
+          Transfer protection asks a bus to wait up to 90 seconds for a late connection. When it grows from four transfer points to ten in March, a bus that has been held will itself be the late connection for another, and delays can pass from route to route. We propose that holds draw on a budget of 120 seconds that travels with the delay, so that no chain of holds adds more than that to any trip.
+
+          We ask reviewers to accept the budget and the ledger behind it before work starts on January 11.
+
+      context:
+        type: richtext
+        shape: blocks
+        max: 6000
+        description: What a reviewer must know first, as Markdown, such as how things work today, what is wrong with that and why it matters now. State facts here and keep the proposal for the design. Printed as the first section. Leave blank for none.
+        example: |
+          In the autumn pilot each bus decided for itself. If a connecting bus would arrive late, but by no more than 90 seconds, a light on the operator's console asked them to wait. The rule worked: missed connections fell from 14.3% to 6.0%, and no trip lost more than two minutes to holds over its whole run.
+
+          It worked partly because no pilot route connects with another. The six transfer points added on March 14 end that. Route 4 will meet Route 14 at Canal Street, and Route 14 meets Routes 11 and 27 at Eastgate Mall eleven minutes later. A bus held at the first can arrive late at the second and cause a hold there, and nothing in the rule stops the third.
+
+      goals:
+        type: array
+        max: 12
+        description: What the design must achieve, one row each, most important first. Write each so that a reader can tell whether it was met. The page numbers them G1, G2 and so on in this order, so the text can name them.
+        items:
+          type: richtext
+          max: 240
+        example:
+          - No chain of holds delays any trip by more than 120 seconds.
+          - Missed connections stay under 7% across the ten transfer points.
+          - A console that loses its connection never asks a bus to wait.
+          - Every decision can be explained afterwards from stored data.
+
+      non_goals:
+        type: array
+        title: Non-goals
+        max: 12
+        description: What the design deliberately leaves alone though a reader might expect it, one row each. The page numbers them N1, N2 and so on. Leave empty for none.
+        items:
+          type: richtext
+          max: 240
+        example:
+          - Choosing between two connections that compete for one bus.
+          - Changing the 90-second limit on a single hold.
+
+      risks:
+        type: array
+        max: 20
+        description: What could go wrong with the design or its rollout, one row each, printed as a table with the highest severity first. Leave empty for none.
+        items:
+          type: object
+          properties:
+            risk:
+              type: richtext
+              max: 300
+              example: The ledger is unreachable in the evening peak, and no bus is asked to wait.
+              description: What could go wrong, as a short sentence.
+            severity:
+              type: enum
+              values: [high, medium, low]
+              example: medium
+              description: How much it matters, weighing the harm with how likely it is.
+              ui:
+                compact: true
+            mitigation:
+              type: richtext
+              max: 400
+              example: Buses run to the timetable, as they did before the pilot. An alert fires after 60 seconds.
+              description: What prevents it or limits the harm, or "Accepted" and why.
+        example:
+          - risk: The ledger is unreachable in the evening peak, and no bus is asked to wait.
+            severity: medium
+            mitigation: Buses run to the timetable, as they did before the pilot. An alert fires after 60 seconds, and the database fails over within two minutes.
+          - risk: Operators see fewer lights than in the pilot and stop trusting the console.
+            severity: medium
+            mitigation: The console shows "No hold" when it refuses one, and the eight training sessions cover why.
+          - risk: A clock that drifts on one bus makes its delay look longer than it is.
+            severity: low
+            mitigation: The service uses the time it received a location, never the time the bus reports.
+
+      rollout:
+        type: array
+        max: 12
+        description: The stages the design goes live in, one row each, in order. The page numbers them. Leave empty for none.
+        items:
+          type: object
+          properties:
+            stage:
+              type: richtext
+              max: 200
+              example: Live on Routes 4, 11 and 27.
+              description: What is switched on, and for whom.
+            starts:
+              type: date
+              example: 2027-02-08
+              description: The day it starts, as YYYY-MM-DD. Leave blank if it is not set.
+            done_when:
+              type: richtext
+              max: 240
+              example: Missed connections stay under 7% for two weeks.
+              description: What must be true before the next stage starts.
+        example:
+          - stage: Shadow mode at the four pilot points. Decisions are logged, and the lights still follow the old rule.
+            starts: 2027-01-18
+            done_when: Ten weekdays pass with no charge above 120 seconds.
+          - stage: Live on Routes 4, 11 and 27.
+            starts: 2027-02-08
+            done_when: Missed connections stay under 7% for two weeks.
+          - stage: Live at the six new transfer points, with the spring service change.
+            starts: 2027-03-14
+            done_when: The steering group has reviewed the first 30 days.
+
+      rollback:
+        type: richtext
+        shape: lines
+        max: 600
+        example: The setting `hold_policy` goes back to `fixed`, at one transfer point or at all of them. Consoles follow within a minute, and no data has to be changed.
+        description: How to undo the design once it is live, and how long that takes. Printed after the rollout stages. Leave blank for none.
+
+      open_questions:
+        type: array
+        max: 20
+        description: What is still undecided, one row each. Take a question out when it is answered and put the answer in the design. Leave empty for none.
+        items:
+          type: object
+          properties:
+            question:
+              type: richtext
+              max: 300
+              example: Should the dispatcher see refused holds as they happen, or only in the monthly report?
+              description: The question, with the options if they are known.
+            owner:
+              type: text
+              max: 60
+              default: ""
+              example: Amara Nwosu
+              description: Who will get it answered. Leave blank if nobody has it yet.
+            due:
+              type: date
+              example: 2027-01-08
+              description: When an answer is needed by, as YYYY-MM-DD. Leave blank for none.
+        example:
+          - question: How long do we keep `hold_decision`? The authority deletes location data after 90 days, and a year would let us compare winters.
+            owner: Wen Castellane
+            due: 2026-12-18
+          - question: Should the dispatcher see refused holds as they happen, or only in the monthly report?
+            owner: Amara Nwosu
+            due: 2027-01-08
+
+      table_of_contents:
+        type: boolean
+        default: false
+        description: Whether a table of contents follows the summary. Worth having from about ten pages.
+        ui:
+          compact: true
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the document is printed on.
+        ui:
+          compact: true
+
+  alternative:
+    title: Alternative considered
+    description: >-
+      One other way to solve the problem that was seriously considered and not chosen, including doing nothing where that
+      was an option. Alternatives print together after the design, in the order written.
+    body:
+      description: What the alternative was and what speaks for it, as Markdown, in a paragraph or two. Be fair to it. The reason it lost goes in why_not.
+      example: |
+        A central optimizer could weigh every hold in the network against every other, 30 seconds ahead, and pick the set that saves riders the most time. In the replay it did best of all, with 5.8% of connections missed and no chain over 120 seconds.
+    fields:
+      title:
+        type: richtext
+        max: 120
+        example: Solve for the whole network at once
+        description: The alternative, named in a few words.
+      why_not:
+        type: richtext
+        shape: lines
+        max: 500
+        example: It needs a solver on call every 30 seconds in service hours, and nobody could tell an operator why their light came on (G4). The gain over the budget is 0.8 points, and it can replace the budget later behind the same ledger.
+        description: Why it was not chosen, in one to three sentences that name the goal it fails or the cost it brings.
