@@ -120,7 +120,7 @@ Wilhelmina learned the river from her grandmother, who piloted grain barges down
 ~~~
 $kind: feature
 name: Rivercraft
-uses: 4
+uses: 20
 recharge: Short Rest
 ~~~
 

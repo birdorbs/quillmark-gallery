@@ -45,31 +45,55 @@ attacks:
 spells:
   - name: Fire Bolt
     level: 0
-    notes: 2d10 fire, 120 ft
+    notes: "2d10 fire, 120 ft"
   - name: Light
     level: 0
   - name: Mage Hand
     level: 0
   - name: Mending
     level: 0
+  - name: Detect Magic
+    level: 1
+    notes: "Ritual, concentration"
+  - name: Feather Fall
+    level: 1
+    prepared: true
+    notes: "Reaction, 60 ft"
+  - name: Identify
+    level: 1
+    notes: Ritual
+  - name: Mage Armor
+    level: 1
+    prepared: true
+    notes: "AC 13 + Dex, 8 hours"
   - name: Magic Missile
     level: 1
     prepared: true
-    notes: 3 darts, 1d4 + 1 force
+    notes: "3 darts, 1d4 + 1 force"
   - name: Shield
     level: 1
     prepared: true
     notes: Reaction
-  - name: Detect Magic
+  - name: Thunderwave
     level: 1
-    notes: Ritual, concentration
+    prepared: true
+    notes: "2d8 thunder, Con save"
   - name: Misty Step
     level: 2
     prepared: true
-    notes: Bonus action, 30 ft
+    notes: "Bonus action, 30 ft"
+  - name: Scorching Ray
+    level: 2
+    prepared: true
+    notes: "3 rays, 2d6 fire each"
+  - name: Counterspell
+    level: 3
+    prepared: true
+    notes: "Reaction, 60 ft"
   - name: Fireball
     level: 3
     prepared: true
+    notes: "8d6 fire, Dex save"
 equipment:
   - item: Spellbook (Master Reyl’s)
     quantity: 1

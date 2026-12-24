@@ -6,9 +6,10 @@
 #let face = "Alegreya Sans"
 #let ink = black
 #let rule = luma(115)
+#let quiet = luma(70)
 #let accent = rgb("#7A2E2A")
 #let hair = 0.5pt
-#let size = (label: 7.5pt, text: 9.5pt, figure: 18pt, name: 22pt, least-name: 16pt)
+#let size = (label: 7.5pt, text: 9.5pt, score: 11pt, figure: 18pt, name: 22pt, least-name: 18pt)
 #let pitch = 12.5pt
 #let margin = 12.7mm
 #let foot = 9mm
@@ -20,6 +21,9 @@
 #let gap = 4mm
 #let side = 62mm
 #let stat = (width: 29mm, height: 15mm)
+#let score-tab = (width: 10mm, height: 6.5mm)
+#let head-h = 5.5mm
+#let continued-h = 5mm
 #let card-gap = 3mm
 #let card-lines = 5
 #let notes-gutter = 6mm
@@ -29,6 +33,8 @@
   spells: if a4 { 21 } else { 18 },
   equipment: if a4 { 15 } else { 12 },
 )
+// The schema's own maximums, past which the validator warns instead of the plate.
+#let rows-max = (attacks: 5, spells: 21, equipment: 15)
 #let middle-h = if a4 { 136mm } else { 118mm }
 
 #let abilities = (
@@ -64,7 +70,7 @@
 }
 #let proficiency = if d.level == none { none } else { 2 + calc.floor((d.level - 1) / 4) }
 #let with-proficiency(base, times) = {
-  if base == none or (times > 0 and proficiency == none) { none } else { base + times * proficiency }
+  if base == none or (times > 0 and proficiency == none) { none } else if times == 0 { base } else { base + times * proficiency }
 }
 #let save-rows = qm.roster(d, "saving_throws")
 #let skill-rows = qm.roster(d, "skills")
@@ -134,7 +140,7 @@
     spacing: 1.8mm,
     label(caption),
     box(height: 0.7 * value-size, width: 100%, text(top-edge: "cap-height", bottom-edge: "baseline", if value != none {
-      fitted(value, width, value-size, 7.5pt, field, "This is too long for its box on the sheet. Shorten it.")
+      figures(fitted(value, width, value-size, 7.5pt, field, "This is too long for its box on the sheet. Shorten it."))
     })),
   ))
 }
@@ -164,12 +170,12 @@
       grid.cell(colspan: 2, label(ability-name.at(a.id))),
       qm.region(a.id, figures(text(size: size.figure, weight: "bold", top-edge: "cap-height", bottom-edge: "baseline", signed(shown(modifier(a.id)))))),
       box(
-        width: 10mm,
-        height: 6.5mm,
+        width: score-tab.width,
+        height: score-tab.height,
         radius: 1mm,
         fill: if score != none { accent } else { none },
         stroke: if score != none { none } else { hair + rule },
-        align(center + horizon, figures(text(fill: white, weight: "bold", size: 11pt, qm.ink(d, a.id)))),
+        align(center + horizon, figures(text(fill: white, weight: "bold", size: size.score, qm.ink(d, a.id)))),
       ),
     ))
     qm.region(save.path, block(
@@ -190,7 +196,7 @@
 }
 
 // A key to the marks: each entry is its words and how many filled marks show it.
-#let legend(..entries) = text(size: size.label, fill: luma(70), entries.pos().map(((words, count)) => {
+#let legend(..entries) = text(size: size.label, fill: quiet, entries.pos().map(((words, count)) => {
   box(stack(dir: ltr, spacing: 0.6mm, ..range(count).map(_ => box(baseline: 0.2mm, tick(filled: true, side: 2.2mm)))))
   h(1mm)
   words
@@ -213,7 +219,7 @@
     tick(filled: row.held, side: mark-size),
     tick(filled: row.held and row.value.expertise, side: mark-size),
     h(0.5mm) + row.title,
-    text(size: size.label, tracking: 0.08em, fill: luma(70), upper(short-of.at(skill-ability.at(row.id)))),
+    text(size: size.label, tracking: 0.08em, fill: quiet, upper(short-of.at(skill-ability.at(row.id)))),
     align(right, figures(text(weight: "bold", signed(shown(skill-total(row)))))),
   ),
   (mark-size, mark-size, 1fr, 7mm, 8mm),
@@ -229,15 +235,18 @@
   )
 }
 
-#let over(field, rows, cap, noun) = if rows.len() > cap {
-  qm.warn(field, "The sheet has " + str(cap) + " lines for " + noun + "; only the first " + str(cap) + " print.")
+// Past the schema's maximum the validator already warns, so the plate warns only for a paper
+// that holds fewer rows than the schema allows.
+#let over(field, rows, noun, order: "") = if rows.len() > rows-cap.at(field) and rows.len() <= rows-max.at(field) {
+  let cap = str(rows-cap.at(field))
+  qm.warn(field, "Letter paper has " + cap + " lines for " + noun + ", so only the first " + cap + order + " print. Shorten the list, or print on A4, which has " + str(rows-max.at(field)) + ".")
 }
 
 #let head-row(..cells, columns: none) = ledger-row(cells.pos().map(c => label(c)), columns, height: 4.5mm)
 
 #let attacks = {
   let columns = (1fr, 11mm, 38mm, 26mm)
-  over("attacks", d.attacks, rows-cap.attacks, "attacks")
+  over("attacks", d.attacks, "attacks")
   let rows = d.attacks.slice(0, calc.min(d.attacks.len(), rows-cap.attacks))
   heading(level: 2)[Weapons and attacks]
   head-row([Name], [Attack], [Damage], [Notes], columns: columns)
@@ -269,7 +278,7 @@
     column-gutter: 2mm,
     align: (left + bottom, right + bottom),
     text(weight: "bold", qm.ink(c, "name")),
-    if c.recharge != "" { text(size: size.label, tracking: 0.08em, fill: luma(70), upper(qm.ink(c, "recharge"))) },
+    if c.recharge != "" { text(size: size.label, tracking: 0.08em, fill: quiet, upper(qm.ink(c, "recharge"))) },
   )
   if c.uses != none {
     v(1.5mm)
@@ -329,21 +338,22 @@
 #let feature-area = layout(region => block(height: region.height, {
   heading(level: 2)[Features and traits]
   let width = (region.width - 6mm) / 2
-  let height = region.height - 5.5mm
-  let laid = place-features(width, height - 5mm)
+  let height = region.height - head-h
+  let laid = place-features(width, height - continued-h)
   let laid = if laid.rest.len() == 0 { place-features(width, height) } else { laid }
+  let continued = laid.rest.len() > 0
   grid(
     columns: (width, width),
     column-gutter: 6mm,
     ..range(2).map(i => {
       let placed = laid.columns.at(i)
       stack(spacing: card-gap, ..placed.map(c => feature-card(c, width)))
-      let room = height - laid.used.at(i) - (if placed.len() > 0 { card-gap } else { 0pt }) - (if laid.rest.len() > 0 { 5mm } else { 0pt })
-      if laid.rest.len() == 0 or i == 0 { v(if placed.len() > 0 { card-gap } else { 0pt }, weak: true) }
-      if laid.rest.len() == 0 { pad-cards(width, room) }
+      let room = height - laid.used.at(i) - (if placed.len() > 0 { card-gap } else { 0pt }) - (if continued and i == 1 { continued-h } else { 0pt })
+      v(if placed.len() > 0 { card-gap } else { 0pt }, weak: true)
+      pad-cards(width, room)
     }),
   )
-  if laid.rest.len() > 0 {
+  if continued {
     place(bottom + right, text(style: "italic", [Continued on page 3]))
   }
   for c in features { warn-long(c, width) }
@@ -377,7 +387,7 @@
     columns: (1fr, auto),
     align: (left + bottom, right + bottom),
     heading(level: 2)[Hit point dice],
-    move(dy: 1.3mm, figures(text(weight: "bold", qm.ink(d, "hit_point_dice")))),
+    figures(text(weight: "bold", qm.ink(d, "hit_point_dice"))),
   )
   if d.level != none {
     qm.region("level", ticks(d.level))
@@ -412,7 +422,7 @@
 
 #let training = layout(region => {
   heading(level: 2)[Training and languages]
-  let height = region.height - 5.5mm
+  let height = region.height - head-h
   let body = d.training_and_languages
   if body == "" {
     for _ in range(calc.floor(height / write-h)) {
@@ -442,7 +452,7 @@
 })
 
 // Page 1: who the character is, what they can do, and how they hold up.
-#page(footer: context align(right, text(size: size.label, fill: luma(70), figures[Page 1 of #counter(page).final().first()])))[
+#page(footer: context align(right, text(size: size.label, fill: quiet, figures[Page 1 of #counter(page).final().first()])))[
   #block(height: 100%, spacing: 0pt, grid(
     rows: (auto, auto, auto, 1fr),
     row-gutter: gap,
@@ -460,7 +470,11 @@
           )
           let widest = calc.max(..qm.str(d.name).split(" ").map(w => measure(text(size: size.least-name, weight: "extrabold", w)).width))
           let wrapped = if widest > region.width { size.least-name * (region.width / widest) } else { size.least-name }
-          if fits.len() == 0 { qm.warn("name", "This name is too long to print at full size, so it wraps. Shorten it to keep it on one line.") }
+          if fits.len() == 0 and widest > region.width {
+            qm.warn("name", "One word of this name is too long for the line, so the name prints smaller. Shorten it, or break it with a space or hyphen.")
+          } else if fits.len() == 0 {
+            qm.warn("name", "This name is too long for one line at full size, so it wraps to a second line. Shorten it to keep it on one.")
+          }
           place(bottom + left, block(width: region.width, {
             set par(leading: 0.2em)
             heading(level: 1, text(size: fits.at(0, default: wrapped), weight: "extrabold", name))
@@ -512,7 +526,7 @@
   footer: context {
     let at = here().page()
     let total = counter(page).final().first()
-    set text(size: size.label, fill: luma(70))
+    set text(size: size.label, fill: quiet)
     if at == 2 {
       par(leading: 2.2pt, {
         attribution.split(" ").map(w => if w.starts-with("http") { box(w) } else { w }).join(" ")
@@ -541,7 +555,7 @@
       columns: (auto, 1fr),
       align: (left + bottom, right + bottom),
       heading(level: 2)[Spell slots],
-      text(size: size.label, fill: luma(70), style: "italic")[Tick one for each slot you spend],
+      text(size: size.label, fill: quiet, style: "italic")[Tick one for each slot you spend],
     )),
   )
 }
@@ -574,7 +588,7 @@
 #let spell-list = {
   let columns = (mark-size, 6mm, 1fr, 46mm)
   let ordered = d.spells.sorted(key: s => if s.level == none { 10 } else { s.level })
-  over("spells", ordered, rows-cap.spells, "spells")
+  over("spells", ordered, "spells", order: " by level")
   let rows = ordered.slice(0, calc.min(ordered.len(), rows-cap.spells))
   heading(level: 2)[Spells]
   place(top + right, dy: -0.2mm, legend(([prepared], 1)))
@@ -603,7 +617,7 @@
 
 #let equipment = {
   let columns = (1fr, 10mm)
-  over("equipment", d.equipment, rows-cap.equipment, "equipment")
+  over("equipment", d.equipment, "equipment")
   let rows = d.equipment.slice(0, calc.min(d.equipment.len(), rows-cap.equipment))
   grid(columns: (1fr, auto), heading(level: 2)[Equipment], label[Qty])
   for row in rows {
@@ -639,9 +653,10 @@
 ))
 #v(gap)
 // Notes split where page 2 ends, between paragraphs or, failing that, between words, so each
-// page sets its own columns: beside the portrait on page 2, the full width after it.
+// page sets its own columns: beside the portrait on page 2, the full width after it. The same
+// split makes the two columns, so the height of each column is known.
 #let notes-style(body) = {
-  set par(justify: true, linebreaks: "optimized", spacing: pitch - 1em + 4pt)
+  set par(justify: false, spacing: pitch - 1em + 4pt)
   body
 }
 #let paragraphs(body) = {
@@ -654,12 +669,13 @@
 }
 #let words(pieces) = (
   pieces
-    .map(kid => if kid.func() == text { kid.text.split(" ").map(w => (text(w), [ ])).flatten() } else { (kid,) })
+    .map(kid => if kid.func() == text { kid.text.split(" ").map(w => (text(w),)).intersperse(([ ],)).flatten() } else { (kid,) })
     .flatten()
 )
 #let joined(paras) = paras.map(p => p.join()).join(parbreak())
+#let tall-of(body, width) = if body == none { 0pt } else { measure(block(width: width, notes-style(body))).height }
 #let split-notes(body, width, room) = {
-  let fits(part) = measure(block(width: width, notes-style(part))).height <= room
+  let fits(part) = tall-of(part, width) <= room
   let paras = paragraphs(body)
   let whole = paras.len()
   while whole > 0 and not fits(joined(paras.slice(0, whole))) { whole -= 1 }
@@ -669,24 +685,42 @@
   let (low, high) = (0, pieces.len())
   while low < high {
     let mid = calc.ceil((low + high) / 2)
-    if fits(joined(head + (pieces.slice(0, mid),)) + linebreak(justify: true)) { low = mid } else { high = mid - 1 }
+    if fits(joined(head + (pieces.slice(0, mid),))) { low = mid } else { high = mid - 1 }
   }
   let first = if low == 0 { head } else { head + (pieces.slice(0, low),) }
   let rest = (if low < pieces.len() { (pieces.slice(low),) } else { () }) + paras.slice(whole + 1)
   (
-    if first.len() > 0 { joined(first) + if low > 0 { linebreak(justify: true) } } else { none },
+    if first.len() > 0 { joined(first) } else { none },
     if rest.len() > 0 { joined(rest) } else { none },
   )
 }
-#let balanced(body, width, gutter, room: none) = {
+// Two balanced columns: the least column height that holds the second column's share.
+// Hands back the columns and the height of the taller one.
+#let balanced(body, width, gutter) = {
   let column = (width - gutter) / 2
-  let tall = measure(block(width: column, notes-style(body))).height
-  let height = tall / 2 + 1.5 * pitch
-  block(width: width, height: if room == none { height } else { calc.min(room, height) }, columns(2, gutter: gutter, notes-style(body)))
+  let tall = tall-of(body, column)
+  let holds(h) = {
+    let (first, second) = split-notes(body, column, h)
+    first != none and tall-of(second, column) <= h
+  }
+  let (low, high) = (tall / 2, tall)
+  for _ in range(9) {
+    let mid = (low + high) / 2
+    if holds(mid) { high = mid } else { low = mid }
+  }
+  let (first, second) = split-notes(body, column, high)
+  let height = calc.max(tall-of(first, column), tall-of(second, column))
+  (
+    grid(columns: (column, column), column-gutter: gutter, notes-style(first), if second != none { notes-style(second) }),
+    height,
+  )
 }
 
-#let write-lines(width, height) = {
-  let lines = calc.max(0, calc.floor(height / write-h))
+// Write-in lines in two columns, each a space to write in over its rule. With bottom, the last
+// rule meets the foot of the height given and the spare room goes above the first line.
+#let write-lines(width, height, bottom: false) = {
+  let lines = calc.max(0, calc.floor((height - if bottom { 1mm } else { 0pt }) / write-h))
+  if bottom and lines > 0 { v(height - lines * write-h) }
   if lines > 0 {
     block(width: width, above: 0pt, below: 0pt, grid(columns: (1fr, 1fr), column-gutter: notes-gutter, ..range(2).map(_ => stack(..range(lines).map(_ => block(width: 100%, height: write-h, stroke: (bottom: hair + rule)))))))
   }
@@ -695,21 +729,23 @@
 #heading(level: 2)[Notes]
 #let overflow = state("overflow", none)
 #context {
-  let page-height = if a4 { 297mm } else { 279.4mm }
-  let room = page-height - margin - foot - here().position().y - 1mm
+  let room = page.height - margin - foot - here().position().y - 1mm
   let full = page.width - 2 * margin
   let width = if portrait != none { full - portrait-size.width - notes-gutter } else { full }
   let column = (width - notes-gutter) / 2
+  // Beside a portrait the notes take the frame's height, so the last rule meets its foot.
+  let region = if portrait != none { calc.max(room, portrait-size.height) } else { room }
   let notes = if notes-body == "" {
-    write-lines(width, room)
+    write-lines(width, region, bottom: portrait != none)
   } else {
     let (here-part, rest) = split-notes(notes-body, column, 2 * (room - 6mm) - pitch)
     overflow.update(rest)
     if rest == none {
-      let typed = qm.region("$body", balanced(here-part, width, notes-gutter, room: room))
-      let left = room - measure(typed).height - 2mm
-      typed
-      write-lines(width, left)
+      let (typed, tall) = balanced(here-part, width, notes-gutter)
+      block(width: width, height: region, above: 0pt, below: 0pt, {
+        qm.region("$body", typed)
+        write-lines(width, region - tall - if portrait != none { 0pt } else { 1mm }, bottom: portrait != none)
+      })
     } else {
       block(width: width, height: room, {
         if here-part != none { qm.region("$body", columns(2, gutter: notes-gutter, notes-style(here-part))) }
@@ -733,10 +769,8 @@
     heading(level: 2)[Notes, continued]
     let full = page.width - 2 * margin
     let column = (full - notes-gutter) / 2
-    let tall = measure(block(width: column, notes-style(rest))).height
-    let page-height = if a4 { 297mm } else { 279.4mm }
-    let room = page-height - 2 * margin - foot - 6mm
-    qm.region("$body", if tall <= 2 * room - 3 * pitch { balanced(rest, full, notes-gutter) } else { columns(2, gutter: notes-gutter, notes-style(rest)) })
+    let room = page.height - 2 * margin - foot - 6mm
+    qm.region("$body", if tall-of(rest, column) <= 2 * room - 3 * pitch { balanced(rest, full, notes-gutter).first() } else { columns(2, gutter: notes-gutter, notes-style(rest)) })
     v(6mm)
   }
   if cards.len() > 0 {

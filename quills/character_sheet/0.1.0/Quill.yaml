@@ -270,19 +270,25 @@ schema:
 
       spells:
         type: array
-        max: 18
-        description: Cantrips and spells the character knows or has in their spellbook, up to eighteen. The sheet sorts them by level, cantrips first.
+        max: 21
+        description: Cantrips and spells the character knows or has in their spellbook. The sheet sorts them by level, cantrips first. Letter paper has eighteen lines and A4 twenty-one; on letter, the sheet warns past eighteen.
         ui: { layout: table }
         example:
           - { name: Fire Bolt, level: 0, notes: "2d10 fire, 120 ft" }
           - { name: Light, level: 0 }
           - { name: Mage Hand, level: 0 }
           - { name: Mending, level: 0 }
-          - { name: Magic Missile, level: 1, prepared: true, notes: "3 darts, 1d4 + 1 force" }
-          - { name: Shield, level: 1, prepared: true, notes: Reaction }
           - { name: Detect Magic, level: 1, notes: "Ritual, concentration" }
+          - { name: Feather Fall, level: 1, prepared: true, notes: "Reaction, 60 ft" }
+          - { name: Identify, level: 1, notes: "Ritual" }
+          - { name: Mage Armor, level: 1, prepared: true, notes: "AC 13 + Dex, 8 hours" }
+          - { name: Magic Missile, level: 1, prepared: true, notes: "3 darts, 1d4 + 1 force" }
+          - { name: Shield, level: 1, prepared: true, notes: "Reaction" }
+          - { name: Thunderwave, level: 1, prepared: true, notes: "2d8 thunder, Con save" }
           - { name: Misty Step, level: 2, prepared: true, notes: "Bonus action, 30 ft" }
-          - { name: Fireball, level: 3, prepared: true }
+          - { name: Scorching Ray, level: 2, prepared: true, notes: "3 rays, 2d6 fire each" }
+          - { name: Counterspell, level: 3, prepared: true, notes: "Reaction, 60 ft" }
+          - { name: Fireball, level: 3, prepared: true, notes: "8d6 fire, Dex save" }
         items:
           type: object
           properties:
@@ -307,8 +313,8 @@ schema:
 
       equipment:
         type: array
-        max: 12
-        description: What the character carries, up to twelve lines. Coins are pencilled on the sheet, not listed here.
+        max: 15
+        description: What the character carries. Letter paper has twelve lines and A4 fifteen; on letter, the sheet warns past twelve. Coins are pencilled on the sheet, not listed here.
         ui: { layout: table }
         example:
           - { item: "Spellbook (Master Reyl’s)", quantity: 1 }
@@ -380,9 +386,9 @@ schema:
       uses:
         type: integer?
         min: 1
-        max: 10
+        max: 20
         example: 1
-        description: How many times it can be used before it recharges, 1 to 10. The card prints that many boxes to tick. Leave blank for a feature with no uses.
+        description: How many times it can be used before it recharges, 1 to 20, or the size of its pool, such as Sorcery Points or Focus Points. The card prints that many boxes to tick, in rows of five. Leave blank for a feature with no uses.
         ui:
           compact: true
       recharge:
