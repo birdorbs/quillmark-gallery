@@ -1,0 +1,325 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: meeting_minutes
+  version: "0.1.0"
+  backend: typst
+  description: Meeting minutes that gather every decision and action onto the first page, for whoever was not there
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Minutes
+    description: >-
+      What a meeting decided, who will do what, and what was said on each item. Write each decision and action once,
+      on the item it came from. The page gathers them at the top, the actions by owner. A document of meeting_agenda
+      becomes the minutes of that meeting when its quill is changed to this one, with every field kept.
+    fields:
+      title:
+        type: richtext
+        title: Meeting
+        max: 160
+        example: Transfer Protection Steering Group
+        description: The meeting's name, printed large as the page's heading. The page adds the word "Minutes" and the date under it.
+
+      held_on:
+        type: date
+        title: Date
+        example: 2026-12-02
+        description: The day the meeting was held, as YYYY-MM-DD. The page adds the day of the week.
+        ui:
+          compact: true
+
+      time_zone:
+        type: text
+        max: 40
+        description: The time zone, for a meeting joined from more than one, such as Pacific Time or CET. Leave blank for none.
+        ui:
+          compact: true
+
+      starts_at:
+        type: text
+        title: Started
+        max: 12
+        example: 11:00 AM
+        description: When it did start, such as 9:30 AM, 14:30 or noon. Write AM or PM, or use the 24-hour clock. Leave blank if nobody noted it.
+        ui:
+          compact: true
+
+      ends_at:
+        type: text
+        title: Ended
+        max: 12
+        example: 12:20 PM
+        description: When it did end, such as 11:05 AM or 16:00. A time before the start is read as the next day. Leave blank if nobody noted it.
+        ui:
+          compact: true
+
+      location:
+        type: text
+        title: Place
+        max: 120
+        example: Board Room, 1 Union Depot Plaza
+        description: Where people met, such as a room and its building. Leave blank for a meeting held online only.
+
+      link:
+        type: text
+        title: Online link
+        max: 300
+        description: The web address the meeting was joined at, or its recording. Leave blank for none.
+
+      objective:
+        type: richtext
+        shape: blocks
+        max: 600
+        example: Agree whether the 90-second hold becomes permanent, and where it goes next.
+        description: What the meeting set out to settle, in a sentence or two, as the agenda had it. It opens the record of the meeting. Leave blank for none.
+
+      chair:
+        type: text
+        max: 80
+        example: Lorna Beckett
+        description: Who ran the meeting. Leave blank for none.
+        ui:
+          compact: true
+
+      note_taker:
+        type: text
+        max: 80
+        example: Ingrid Halvorsen
+        description: Who wrote these minutes. A draft asks for corrections to be sent to them. Leave blank for none.
+        ui:
+          compact: true
+
+      summary:
+        type: richtext
+        shape: blocks
+        max: 1200
+        example: The hold stays on the three pilot routes for good. Six more transfer points follow by March 14, if the consoles arrive in time.
+        description: The outcome in one to three sentences, for someone who was not there. The page lists the decisions and the actions right under it, so do not list them here. Leave blank for none.
+
+      items:
+        type: array
+        title: Items
+        max: 40
+        description: The items in the order they were taken, one row each, with what was said, decided and promised on each. The page numbers them and gathers every decision and action at the top, so write those nowhere else. An item raised on the day is a row too.
+        items:
+          type: object
+          properties:
+            title:
+              type: richtext
+              title: Item
+              max: 160
+              description: What the item was, in a few words, as on the agenda.
+            presenter:
+              type: text
+              max: 80
+              default: ""
+              description: Who led it. Leave blank for none.
+            duration_minutes:
+              type: integer?
+              title: Length in minutes
+              min: 0
+              max: 1440
+              description: How many minutes the agenda gave it, kept so that an agenda opened as minutes loses nothing. It is not printed. Leave blank in new minutes.
+            purpose:
+              type: enum
+              values: [inform, discuss, decide, break]
+              description: What the item was for, printed beside it. Where it is decide and the decision is blank, the page says that no decision is recorded. A break takes no number. Leave blank for a welcome or a close.
+              ui:
+                blank_title: "(none)"
+            background:
+              type: richtext
+              shape: blocks
+              max: 4000
+              default: ""
+              description: What the item went in with, as Markdown, printed small above the discussion. Usually the agenda's own words. Leave blank for none.
+            discussion:
+              type: richtext
+              shape: blocks
+              max: 8000
+              default: ""
+              description: What was said that a reader needs, as Markdown. Give the reasons, the concerns and any report made, not who said each thing in turn. Leave the decision and the actions to their own fields. Leave blank for none.
+            decision:
+              type: richtext
+              shape: lines
+              max: 800
+              default: ""
+              description: What was agreed, as a full sentence that can be understood on its own, since it is also printed in the list at the top. Give the vote where one was taken. Leave blank where nothing was decided.
+            actions:
+              type: array
+              max: 20
+              description: Who will do what because of this item, one row each. Leave empty for none.
+              ui:
+                layout: table
+              items:
+                type: object
+                properties:
+                  action:
+                    type: richtext
+                    max: 300
+                    description: What will be done, starting with a verb and clear enough to tell when it is done.
+                  owner:
+                    type: text
+                    max: 60
+                    default: ""
+                    description: The one person or team who will do it, spelled the same way on every action, since the page groups them by it. A blank prints as Unassigned.
+                  due:
+                    type: date
+                    description: When it is due, as YYYY-MM-DD.
+        example:
+          - title: Results of the pilot
+            presenter: Priya Raman
+            purpose: inform
+            discussion: |
+              Missed connections fell from 14.3% to 6.0% of 61,699 attempted transfers, and on-time departures slipped from 91.4% to 90.6%. The group accepted the results. Winter was not tested, so the figures will be checked again in January.
+            actions:
+              - { action: Report January's missed connections to the group, owner: Priya Raman, due: 2027-02-05 }
+          - title: What operators told us
+            presenter: Amara Nwosu
+            purpose: inform
+            discussion: |
+              Operators value not having to decide for themselves. Two asked what to do when the light comes on and no bus is in sight. The answer is to wait: the light clears by itself after 90 seconds.
+            actions:
+              - { action: Add the empty-street case to the operators' guide, owner: Amara Nwosu, due: 2027-01-22 }
+          - title: Make the 90-second hold permanent
+            presenter: Devon Pryce
+            purpose: decide
+            background: Whether Routes 4, 11 and 27 keep the hold now that the pilot is over.
+            discussion: |
+              A shorter limit was considered. It would give up connections and win back very little time, since most holds end well before 90 seconds.
+            decision: Routes 4, 11 and 27 keep the 90-second hold for good.
+          - title: Where the hold goes next
+            presenter: Ingrid Halvorsen
+            purpose: discuss
+            background: Six more transfer points have room for two buses. Can all of them open by March 14?
+            discussion: |
+              All six can open with the spring service change if the 42 consoles are ordered this month. The supplier's delivery time is the risk. If it slips, two points open first and the other four follow in the summer.
+            decision: The hold goes to all six transfer points by March 14, 2027. If the consoles are late, two open first.
+            actions:
+              - { action: Get a delivery date for 42 consoles in writing, owner: Ingrid Halvorsen, due: 2026-12-11 }
+              - { action: Name the two transfer points that would open first, owner: Devon Pryce, due: 2027-01-08 }
+          - title: Ask Brightwater for a priced proposal
+            presenter: Lorna Beckett
+            purpose: decide
+            decision: Brightwater will price the extension to all six points as one fixed sum.
+            actions:
+              - { action: Send the priced proposal, owner: Ingrid Halvorsen, due: 2026-12-11 }
+              - { action: Confirm that the extension fits this year's budget, owner: Lorna Beckett, due: 2026-12-16 }
+
+      attendees:
+        type: array
+        max: 40
+        description: Everyone who was asked to come, one row each, the chair and the note taker among them. The page lists those who came apart from those who did not. Leave empty to list nobody.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 60
+              description: The person's full name.
+            role:
+              type: text
+              max: 80
+              default: ""
+              description: Their role, team or organisation, printed in small type after the name. Add here who left early or stood in for someone. Leave blank for none.
+            email:
+              type: text
+              max: 80
+              default: ""
+              description: An address to reach them at, printed after the role. Most minutes leave it blank. The note taker's is printed on a draft, for corrections.
+            attendance:
+              type: enum
+              values: [present, remote, excused, absent]
+              description: present was in the room, remote joined by phone or video, excused sent apologies, absent did not come and sent no word. Left blank, the page says that attendance is not recorded.
+        example:
+          - { name: Lorna Beckett, role: Chief Operating Officer, attendance: present }
+          - { name: Devon Pryce, role: Director of Service Planning, attendance: present }
+          - { name: Amara Nwosu, role: Bus Operations, attendance: present }
+          - { name: Ingrid Halvorsen, role: Brightwater, attendance: present }
+          - { name: Priya Raman, role: Brightwater, attendance: remote }
+          - { name: Tomás Okafor, role: Brightwater, attendance: excused }
+
+      preparation:
+        type: array
+        title: Before the meeting
+        max: 12
+        items:
+          type: richtext
+          max: 300
+        description: What the agenda asked people to do beforehand, kept so that an agenda opened as minutes loses nothing. It is not printed. Leave empty in new minutes.
+
+      status:
+        type: enum
+        values: [draft, approved]
+        example: approved
+        description: Whether the group has approved these minutes. The page says which under its heading and at its end, and a draft says so at the foot of every page. Leave blank to print neither.
+        ui:
+          compact: true
+          blank_title: "(none)"
+
+      approved_on:
+        type: date
+        title: Approved on
+        example: 2026-12-09
+        description: The day the group approved the minutes, as YYYY-MM-DD. Printed only when the status is approved.
+        ui:
+          compact: true
+
+      signature_lines:
+        type: boolean
+        title: Lines to sign on
+        default: false
+        description: Whether to end with lines for the chair and the note taker to sign and date by hand.
+
+      organization:
+        type: text
+        max: 80
+        example: Lakeshore Transit Authority
+        description: The organisation or group that held the meeting, printed as a label above its name. Leave blank for none.
+
+      marking:
+        type: text
+        max: 60
+        description: A confidentiality or distribution marking in your organisation's own words, such as Confidential or Internal use only. Printed at the foot of every page. Leave blank for none.
+        ui:
+          compact: true
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the minutes are printed on.
+        ui:
+          compact: true
+
+      next_meeting:
+        type: object
+        title: Next meeting
+        description: When and where the group meets next. Leave blank for none.
+        properties:
+          held_on:
+            type: date
+            title: Date
+            example: 2027-01-13
+            description: The day of the next meeting, as YYYY-MM-DD. The page adds the day of the week.
+            ui:
+              compact: true
+          starts_at:
+            type: text
+            title: Starts
+            max: 12
+            example: 11:00 AM
+            description: When it starts, such as 9:30 AM or 14:30. Leave blank if it is not settled.
+            ui:
+              compact: true
+          location:
+            type: text
+            title: Place
+            max: 120
+            example: Board Room
+            description: Where it will be, or its web address. Leave blank if it is not settled.

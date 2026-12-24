@@ -1,0 +1,21 @@
+origin: built-from-standard
+kits: [billing, cards]
+blank: document
+source:
+  name: Swiss Implementation Guidelines for the QR-bill, SIX Interbank Clearing Ltd
+  url: https://www.six-group.com/dam/download/banking-services/standardization/qr-bill/ig-qr-bill-v2.4-en.pdf
+  version: "2.4"
+  retrieved: 2026-12-24
+  sha256: a41e5887a4a2d16a060519014cebd1cf739c3d51d6ec74815bb7531659d38e17
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+changes: The payment part and receipt follow the measures, headings and data format SIX publishes, drawn anew in Typst; none of its files, texts or pictures is carried. SIX Interbank Clearing Ltd holds the rights to the QR-bill, whose use its guidelines regulate, and claims none to the QR code. Everything above the payment part is original. The fonts are the unmodified files of Liberation Fonts 2.1.5, taken from the npm package @docx-editor.dev/fonts 2.46.0.
+fonts:
+  - { family: Liberation Sans, licence: OFL-1.1, licence_file: assets/fonts/OFL-LiberationSans.txt, reserved_name: Liberation, modified: false }
+third_party_files: []
+packages:
+  - { name: money-kit, version: 0.1.0, licence: Apache-2.0, source: kits/money/package }
+  - { name: billing-kit, version: 0.1.0, licence: Apache-2.0, source: kits/billing/package }
+  - { name: cards-kit, version: 0.1.0, licence: Apache-2.0, source: kits/cards/package }
+recheck: quarterly

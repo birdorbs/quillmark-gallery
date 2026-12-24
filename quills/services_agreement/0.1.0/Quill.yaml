@@ -12,7 +12,7 @@ quill:
 schema:
   main:
     title: Services Agreement
-    description: The cover page of a professional services agreement between a customer and a provider. It supplies every term that Common Paper's Professional Services Agreement, Version 1.1, leaves to the parties; those standard terms print after it, word for word. The cover page was written for this gallery, not by Common Paper. A field left blank prints a rule to complete by hand. This form is not legal advice.
+    description: The cover page of a professional services agreement between a customer and a provider. It supplies every term that Common Paper's Professional Services Agreement, Version 1.1, leaves to the parties; those standard terms print after it, word for word. The cover page was written for this gallery, not by Common Paper. A field left blank prints a rule to complete by hand; do not sign while a rule is still empty. This form is not legal advice.
     fields:
       effective:
         type: date
@@ -33,7 +33,7 @@ schema:
         properties:
           name:
             type: text
-            title: Print Name
+            title: Signer's Name
             max: 80
             example: Imogen Achterberg
             description: The full name of the person signing.
@@ -66,7 +66,7 @@ schema:
         properties:
           name:
             type: text
-            title: Print Name
+            title: Signer's Name
             max: 80
             example: Desmond Oyelaran
             description: The full name of the person signing.
@@ -97,7 +97,7 @@ schema:
       statement_of_work:
         type: object
         title: Statement of Work
-        description: The first SOW under the agreement, which says what the provider does and what the customer pays. Later work takes an SOW of its own.
+        description: The first SOW under the agreement, which says what the provider does and what the customer pays. Later work takes an SOW of its own, which section 1.1 of the standard terms makes a separate agreement under the same key terms.
         properties:
           services:
             type: richtext
@@ -118,7 +118,7 @@ schema:
               ends:
                 type: date
                 example: 2027-10-29
-                description: The last day of the work, as YYYY-MM-DD.
+                description: The last day of the work, as YYYY-MM-DD. Always give one, since the length of the agreement counts from it. For work with no fixed end, such as a retainer, write a date and move it later by a Change Order.
 
           deliverables:
             type: array
@@ -148,13 +148,13 @@ schema:
                   description: What it must do or contain. The customer accepts or rejects it, and the provider warrants it, against these words.
                 due:
                   type: date
-                  description: The day it is due, as YYYY-MM-DD. Leave blank if it has no date of its own.
+                  description: The day it is due, as YYYY-MM-DD, within the SOW Term. Leave blank if it has no date of its own.
 
           acceptance:
             type: enum
             values: [required, not_required]
             example: required
-            description: Whether the customer reviews each deliverable and may reject it. If required, a deliverable not rejected in time counts as approved.
+            description: Whether the customer reviews each deliverable and may reject it. If required, a deliverable not rejected in time counts as approved. Choose not required where there are no deliverables.
             variants:
               required:
                 rejection_days:
@@ -163,7 +163,7 @@ schema:
                   min: 1
                   max: 365
                   example: 10
-                  description: How many days the customer has to reject a deliverable, counted from its delivery.
+                  description: How many days the customer has to reject a deliverable, counted from its delivery. A corrected deliverable starts the same count again.
                 resubmission_days:
                   type: integer?
                   title: Resubmission Period (days)
@@ -177,7 +177,7 @@ schema:
             title: Time of Assignment
             values: [on_payment, on_delivery, other]
             example: on_payment
-            description: When ownership of a deliverable passes from the provider to the customer. On payment is once the fees due for it are paid; on delivery is when it is handed over.
+            description: When ownership of a deliverable passes from the provider to the customer. On payment is once every fee under this SOW is paid, so nothing passes before the last invoice is settled; on delivery is when it is handed over. A customer usually wants it early, a provider late.
             variants:
               other:
                 when:
@@ -188,7 +188,7 @@ schema:
 
           third_party_materials:
             type: enum
-            title: Third-Party Materials
+            title: Use of Third-Party Materials
             values: [allowed, not_allowed]
             example: allowed
             description: Whether the provider may build materials owned by others, such as open-source code or stock images, into the deliverables. Where allowed, the customer must still authorize them in writing.
@@ -197,7 +197,7 @@ schema:
             type: enum
             values: [fixed, hourly, monthly, other]
             example: fixed
-            description: What the customer pays for the services, before taxes. Choose other for a mix, such as several hourly rates.
+            description: What the customer pays for the services, before taxes. Choose other for a mix, such as several hourly rates, or where the customer pays expenses such as travel on top, since the standard terms do not mention them.
             variants:
               fixed:
                 amount:
@@ -232,13 +232,13 @@ schema:
                   shape: lines
                   max: 1000
                   example: $145 an hour for engineering and $90 an hour for testing.
-                  description: How the fees are worked out, in full sentences, one rate or part on each line. Write each amount with its currency symbol.
+                  description: How the fees are worked out, in full sentences, one rate or part on each line. Write each amount with the symbol of the currency chosen below.
 
           currency:
             type: enum
             values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
-            default: USD
-            description: The ISO 4217 code of the currency every amount on the cover page is in, the caps on liability included.
+            example: USD
+            description: The ISO 4217 code of the currency the fees and the caps on liability are in. Left blank, fees are in U.S. dollars, as Section 4.1 of the standard terms has it.
 
           invoicing:
             type: text
@@ -270,12 +270,12 @@ schema:
             shape: lines
             max: 800
             example: "Each party: commercial general liability, $1,000,000 for each occurrence."
-            description: The insurance each party must carry until six months after the agreement ends, and its lowest coverage limits. Write None if none is required.
+            description: The insurance each party must carry until six months after the agreement ends, and its lowest coverage limits, with their currency where it is not the one above. Write None if none is required.
 
       key_terms:
         type: object
         title: Key Terms
-        description: The legal terms. They hold for this SOW and every later one under the agreement.
+        description: The legal terms. They hold for this SOW and every later one. Each SOW makes an agreement of its own with them, so each has its own caps on liability.
         properties:
           governing_law:
             type: text
@@ -296,52 +296,58 @@ schema:
             title: General Cap Amount
             values: [multiple_of_fees, fixed_amount]
             example: multiple_of_fees
-            description: The most either party can owe the other for all claims under the agreement, apart from any Increased or Unlimited Claims below.
+            description: The most either party can owe the other for all claims together, apart from any Increased or Unlimited Claims below. A customer usually wants it higher, a provider lower.
             variants:
               multiple_of_fees:
                 multiple:
                   type: number?
-                  min: 0
+                  min: 0.1
                   max: 100
                   example: 1
-                  description: How many times the last 12 months of fees the cap is, such as 1 or 1.5.
+                  description: How many times the fees for the whole SOW Term the cap is, such as 1 or 1.5. Hourly fees with no limit leave the figure unknown until the work ends; a fixed amount avoids that.
               fixed_amount:
                 amount:
                   type: number?
-                  min: 0
+                  min: 1
                   max: 1000000000000
                   example: 100000
                   description: The cap, such as 100000, in the currency chosen in the statement of work.
 
           increased_claims:
-            type: text
-            title: Increased Claims
-            shape: lines
-            max: 800
-            example: A breach of Section 3 (Privacy & Security).
-            description: Claims that fall under a higher cap than the general one, one on each line. Name the section each belongs to. The waiver of lost profits and indirect damages in Section 8.2 does not apply to them either. Write None if there are none.
-
-          increased_cap:
             type: enum
-            title: Increased Cap Amount
-            values: [no_increased_claims, multiple_of_fees, fixed_amount]
+            title: Increased Claims
+            values: [none, multiple_of_fees, fixed_amount]
             example: multiple_of_fees
-            description: The most either party can owe the other for the Increased Claims. It should be more than the General Cap Amount. Choose no increased claims where that field says None.
+            description: Whether some claims fall under a higher cap than the general one, and how that Increased Cap Amount is set. A party that hands over sensitive information usually asks for one.
             variants:
               multiple_of_fees:
+                claims:
+                  type: text
+                  shape: lines
+                  max: 800
+                  example: A breach of Section 11 (Confidentiality).
+                  description: The claims under the higher cap, one on each line, each with the section it belongs to. The waiver of lost profits and indirect damages in Section 8.2 does not apply to them. A breach of Section 3 means something only where a Security Policy or a DPA is named below.
                 multiple:
                   type: number?
-                  min: 0
+                  title: Increased Cap Amount (multiple)
+                  min: 0.1
                   max: 100
                   example: 3
-                  description: How many times the last 12 months of fees the higher cap is, such as 3.
+                  description: How many times the fees for the whole SOW Term the higher cap is, such as 3. It should be more than the General Cap Amount.
               fixed_amount:
+                claims:
+                  type: text
+                  shape: lines
+                  max: 800
+                  example: A breach of Section 11 (Confidentiality).
+                  description: The claims under the higher cap, one on each line, each with the section it belongs to. The waiver of lost profits and indirect damages in Section 8.2 does not apply to them. A breach of Section 3 means something only where a Security Policy or a DPA is named below.
                 amount:
                   type: number?
-                  min: 0
+                  title: Increased Cap Amount
+                  min: 1
                   max: 1000000000000
                   example: 500000
-                  description: The higher cap, such as 500000, in the currency chosen in the statement of work.
+                  description: The higher cap, such as 500000, in the currency chosen in the statement of work. It should be more than the General Cap Amount.
 
           unlimited_claims:
             type: text
@@ -349,7 +355,7 @@ schema:
             shape: lines
             max: 800
             example: Each party’s obligations under Section 9 (Indemnification).
-            description: Claims that no cap applies to, one on each line. Name the section each belongs to. Write None if there are none.
+            description: Claims that no cap applies to, one on each line, each with the section it belongs to. The waiver of lost profits and indirect damages in Section 8.2 still applies to them, except to a breach of Section 11. Write None if there are none.
 
           provider_covered_claims:
             type: text

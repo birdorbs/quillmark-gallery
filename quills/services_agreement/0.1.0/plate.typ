@@ -20,6 +20,9 @@
   kit.option(chosen == id, qm.region(path, body))
 }
 
+// Whether the parties wrote that there is nothing of a kind.
+#let denied(value) = qm.str(value).match(regex("(?i)^\s*(none|n/a|no)\.?\s*$")) != none
+
 // The answer that belongs to one choice of an enum, none while another is taken.
 #let answer(field, id, name, format: none) = {
   let (group, key) = field.split(".")
@@ -47,7 +50,7 @@
       width: 28pt,
       unit: [×],
       hint: [A multiple of],
-    ) the Fees paid or owed under this Agreement for the 12 months before the claim arose.
+    ) the total Fees for the whole SOW Term, paid or unpaid.
   ],
   choice(field, "fixed_amount")[A fixed amount#open(field, "fixed_amount")[ of #kit.value(answer(field, "fixed_amount", "amount", format: money), width: 90pt)].],
 )
@@ -56,7 +59,7 @@
   let (name, requirements) = (qm.ink(row, "name"), qm.ink(row, "requirements"))
   let due = qm.ink(row, "due", kit.date)
   if (name, requirements, due).any(filled) {
-    block(above: 9pt, below: 0pt, {
+    block(above: 9pt, below: 0pt, breakable: false, {
       strong(name)
       if filled(due) [#if filled(name) [, ]due #due]
       if filled(requirements) { block(above: 5pt, below: 0pt, text(weight: "regular", requirements)) }
@@ -65,20 +68,39 @@
 }).filter(filled)
 
 #let party(role) = kit.entries(
-  ([Name:], kit.value(qm.ink(d.at(role), "company"), lines: 1)),
+  ([Company:], kit.value(qm.ink(d.at(role), "company"), lines: 1)),
   ([Notice Address:], kit.value(qm.ink(d.at(role), "notice_address"), lines: 2)),
 )
 
-#if sow.sow_term.starts != none and sow.sow_term.ends != none and sow.sow_term.ends < sow.sow_term.starts {
+#let (starts, ends) = sow.sow_term
+#if starts != none and ends != none and ends < starts {
   qm.warn("statement_of_work.sow_term.ends", "The SOW ends before it starts.")
 }
-#for basis in ("multiple_of_fees", "fixed_amount") {
-  let (general, increased) = ("general_cap", "increased_cap").map(field => {
-    let held = d.key_terms.at(field)
-    if held.value == basis { held.at(if basis == "fixed_amount" { "amount" } else { "multiple" }) }
+#if starts != none and d.effective != none and starts < d.effective {
+  qm.warn("statement_of_work.sow_term.starts", "The work starts before the Effective Date, so the agreement does not cover its first days.")
+}
+#for row in sow.deliverables {
+  if row.due != none and ((starts != none and row.due < starts) or (ends != none and row.due > ends)) {
+    qm.warn(row.at("$path") + "due", "This deliverable is due outside the SOW Term.")
+  }
+}
+#if sow.acceptance.value == "required" and sow.deliverables.any(row => denied(row.name)) {
+  qm.warn("statement_of_work.acceptance.value", "There is no deliverable to accept. Choose not required, or list what the provider hands over.")
+}
+
+#let increased = d.key_terms.increased_claims
+#if increased.value in ("multiple_of_fees", "fixed_amount") {
+  if denied(increased.claims) {
+    qm.warn("key_terms.increased_claims.claims", "These claims have a cap, but this says there are none. Name them, or choose None under Increased Claims.")
+  }
+  let general = d.key_terms.general_cap
+  // Multiples compare with each other, and with an amount once the fee is a fixed one.
+  let fee = if general.value == increased.value { 1 } else if sow.fees.value == "fixed" { sow.fees.amount }
+  let (least, most) = (general, increased).map(held => {
+    if held.value == "fixed_amount" { held.amount } else if held.value == "multiple_of_fees" and none not in (held.multiple, fee) { held.multiple * fee }
   })
-  if general != none and increased != none and increased <= general {
-    qm.warn("key_terms.increased_cap.value", "The Increased Cap Amount is not more than the General Cap Amount.")
+  if none not in (least, most) and most <= least {
+    qm.warn("key_terms.increased_claims.value", "The Increased Cap Amount is not more than the General Cap Amount.")
   }
 }
 
@@ -86,7 +108,8 @@
   paper: d.paper,
   title: "Professional Services Agreement",
   author: (d.customer, d.provider).map(party => qm.str(party.company)),
-  running-title: [Professional Services Agreement],
+  // The space after it keeps the title on one line in Word.
+  running-title: [Professional Services Agreement#h(12pt)],
   running-note: (d.customer, d.provider).map(party => qm.ink(party, "company")).filter(filled).join[ · ],
 )
 
@@ -94,7 +117,7 @@
 
 #kit.key-terms(
   kit.term([This Cover Page])[
-    This Cover Page names *Customer* and *Provider* and holds their first statement of work (*SOW*) and the *Key Terms* between them. It incorporates the *Standard Terms* printed after it: Common Paper’s #link(source-url)[Professional Services Agreement, Version 1.1]. Each row below gives the meaning of a term the Standard Terms use, and names the main sections that use it.
+    This Cover Page names *Customer* and *Provider* and holds their first statement of work (*SOW*) and the *Key Terms* between them. It incorporates the *Standard Terms* printed after it: Common Paper’s #link(source-url)[Professional Services Agreement, Version 1.1]. Each row below settles something the Standard Terms leave to the parties, and names the main sections it bears on.
   ],
   kit.term([Customer], whole: true, note: used([Who receives the Services], [Sections 1.1, 12.8]), anchor: <customer>, party("customer")),
   kit.term([Provider], whole: true, note: used([Who performs the Services], [Sections 1.1, 12.8]), anchor: <provider>, party("provider")),
@@ -134,7 +157,7 @@
       let days(name) = kit.value(answer("statement_of_work.acceptance", "required", name), width: 28pt)
       kit.options(
         choice("statement_of_work.acceptance", "required")[
-          Deliverables are subject to Section 1.4 (Acceptance).#open("statement_of_work.acceptance", "required")[ The *Rejection Period* is #days("rejection_days") days from delivery. The *Resubmission Period* is #days("resubmission_days") days from Customer’s notice of rejection.]
+          Deliverables are subject to Section 1.4 (Acceptance).#open("statement_of_work.acceptance", "required")[ The *Rejection Period* is #days("rejection_days") days from each delivery, resubmissions included. The *Resubmission Period* is #days("resubmission_days") days from Customer’s notice of rejection.]
         ],
         choice("statement_of_work.acceptance", "not_required")[Deliverables are not subject to Section 1.4 (Acceptance).],
       )
@@ -146,15 +169,15 @@
     note: used([When a Deliverable becomes Customer’s], [Section 2.1]),
     anchor: <time-of-assignment>,
     kit.options(
-      choice("statement_of_work.time_of_assignment", "on_payment")[When Customer has paid the Fees due for the Deliverable.],
+      choice("statement_of_work.time_of_assignment", "on_payment")[When Customer has paid all Fees under this SOW.],
       choice("statement_of_work.time_of_assignment", "on_delivery")[When Provider delivers the Deliverable.],
       choice("statement_of_work.time_of_assignment", "other")[Another time#open("statement_of_work.time_of_assignment", "other", otherwise: [.])[: #kit.value(answer("statement_of_work.time_of_assignment", "other", "when"), width: 200pt)]],
     ),
   ),
   kit.term(
-    [Third-Party Materials],
+    [Use of Third-Party Materials],
     whole: true,
-    note: used([Whether Provider may build them into Deliverables], [Section 2.4]),
+    note: used([Whether Deliverables may contain others’ work], [Section 2.4]),
     kit.options(
       choice("statement_of_work.third_party_materials", "allowed")[Allowed, once Customer authorizes them in writing.],
       choice("statement_of_work.third_party_materials", "not_allowed")[Not allowed.],
@@ -170,7 +193,7 @@
       choice(fees, "monthly")[A monthly fee#open(fees, "monthly")[ of #amount("monthly", "monthly_fee")].],
       choice(fees, "other")[Another way#open(fees, "other", otherwise: [.])[: #kit.value(answer(fees, "other", "terms"), width: 200pt)]],
     )
-    block(above: 9pt, below: 0pt)[Every amount on this Cover Page is in #kit.value(qm.ink(sow, "currency"), width: 40pt).]
+    block(above: 9pt, below: 0pt)[Amounts on this Cover Page are in #kit.value(if filled(sow.currency) { qm.ink(sow, "currency") }, width: 40pt)#if not filled(sow.currency) [ (U.S. dollars if left blank)] unless the amount names another currency.]
   }),
   kit.term(
     [Invoices],
@@ -205,7 +228,7 @@
   kit.term(
     [General Cap Amount],
     whole: true,
-    note: used([The most a party can owe for all other claims], [Section 8.1]),
+    note: used([The most a party can owe for claims not named below], [Section 8.1]),
     anchor: <general-cap>,
     cap("key_terms.general_cap"),
   ),
@@ -214,7 +237,13 @@
     whole: true,
     note: used([Claims under a higher cap], [Sections 8.1, 8.3]),
     anchor: <increased-claims>,
-    written("key_terms.increased_claims", lines: 2),
+    if increased.value == "none" {
+      kit.value(qm.region("key_terms.increased_claims.value")[None])
+    } else if increased.value == "" {
+      kit.value(none, lines: 2, hint: [Write None if there are none.])
+    } else {
+      written("key_terms.increased_claims.claims", lines: 2, hint: none)
+    },
   ),
   kit.term(
     [Increased Cap Amount],
@@ -222,8 +251,8 @@
     note: used([The most a party can owe for Increased Claims], [Section 8.1]),
     anchor: <increased-cap>,
     cap(
-      "key_terms.increased_cap",
-      choice("key_terms.increased_cap", "no_increased_claims")[None, as there are no Increased Claims.],
+      "key_terms.increased_claims",
+      choice("key_terms.increased_claims", "none")[None, as there are no Increased Claims.],
     ),
   ),
   kit.term(

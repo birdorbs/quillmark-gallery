@@ -86,6 +86,24 @@
   }
 }
 
+// The same lines, `length` long, from the edge of the block of cards in over the cards' own clear
+// margin, for a sheet whose margin is too narrow to print in.
+#let _inner-ticks(plan, width, height, length) = {
+  let (left, top, columns, lines) = plan
+  let stroke = 0.3pt + luma(40%)
+  let mark(x, y, angle) = place(std.top + std.left, dx: x, dy: y, line(angle: angle, length: length, stroke: stroke))
+  for i in range(columns + 1) {
+    let x = left + i * width
+    mark(x, top, 90deg)
+    mark(x, top + lines * height - length, 90deg)
+  }
+  for i in range(lines + 1) {
+    let y = top + i * height
+    mark(left, y, 0deg)
+    mark(left + columns * width - length, y, 0deg)
+  }
+}
+
 /// One card for each row, each exactly `width` by `height`: `draw(row)` fills one.
 ///
 /// On `paper` the cards lie edge to edge in the middle of the sheet, left to right and down in
@@ -96,8 +114,11 @@
 /// sheet of fronts, each back behind its front when the printer turns the sheet over its long
 /// edge. `copies` is how many cards each row prints; `auto` fills a sheet with each row.
 ///
+/// `inner-ticks` is the length of a second set of ticks, on the same lines, that run from the
+/// edge of the block of cards in over their clear margin. A margin under 6 mm holds no others.
+///
 /// An empty list draws one whole sheet of blanks, from `draw(none)` and `back(none)`.
-#let each-card(rows, draw, back: none, width: 3.5in, height: 2in, paper: "us_letter", landscape: false, bleed: 0pt, copies: 1) = {
+#let each-card(rows, draw, back: none, width: 3.5in, height: 2in, paper: "us_letter", landscape: false, bleed: 0pt, copies: 1, inner-ticks: 0pt) = {
   let plan = card-grid(width, height, paper: paper, landscape: landscape)
   let (columns, count) = plan
   let turned = plan.paper.width > plan.paper.height and paper != none
@@ -113,6 +134,7 @@
     background: none,
     {
       if ticks { place(top + left, dx: -plan.left, dy: -plan.top, _ticks(plan, width, height)) }
+      if ticks and inner-ticks > 0pt { place(top + left, dx: -plan.left, dy: -plan.top, _inner-ticks(plan, width, height, inner-ticks)) }
       grid(
         columns: (width,) * columns,
         rows: height,

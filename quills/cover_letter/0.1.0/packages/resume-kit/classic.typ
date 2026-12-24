@@ -42,9 +42,10 @@
 
 #let dot = text(fill: accent, size: 0.8em, "•")
 
-// An address has no space to break at. It takes one after its punctuation, or in a long run of letters.
+// An address has no space to break at. It breaks after its punctuation, or in a long run of letters,
+// at an empty box, which adds no character to the text a reader copies.
 #let breaking(body) = {
-  show regex("[/._@?&=-]|[[:alnum:]]{32}"): it => it + sym.zws
+  show regex("[/._@?&=-]|[[:alnum:]]{32}"): it => it + box()
   body
 }
 
@@ -72,7 +73,7 @@
     let between = [#h(0.6em)#separator#h(0.6em)]
     block(above: if named { 10pt } else { 0pt }, below: 0pt, layout(area => {
       let lines = ((),)
-      for item in items.map(item => if measure(item).width > area.width { breaking(item) } else { box(item) }) {
+      for item in items.map(item => if measure(item).width > area.width { breaking(item) } else { item }) {
         let longer = lines.last() + (item,)
         if lines.last().len() > 0 and measure(longer.join(between)).width > area.width {
           lines.push((item,))
