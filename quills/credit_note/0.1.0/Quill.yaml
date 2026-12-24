@@ -151,7 +151,7 @@ schema:
           refunded:
             refunded_on:
               type: date
-              example: 2026-03-12
+              example: 2026-03-10
               description: The day the money was sent back, as YYYY-MM-DD. Printed on the stamp. Leave blank to print none.
             method:
               type: text

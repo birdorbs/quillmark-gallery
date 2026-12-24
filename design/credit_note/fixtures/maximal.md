@@ -2,7 +2,7 @@
 $quill: credit_note@0.1
 $kind: main
 number: CN-2026-004-REVISED-B
-issued: 2026-04-20
+issued: 2026-04-22
 invoice_number: INV-2026-014-REV-B
 invoice_issued: 2026-02-16
 reason: Order canceled by agreement after the first phase, with every item not yet started credited in full at its price

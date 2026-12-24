@@ -42,7 +42,7 @@ The kit's Figtree and Instrument Serif cover the Latin of western, central and n
 - `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its short accent rule sits close under the line above.
 - `docx::font_weight_flattened`: medium weight becomes regular.
 - Rows. The PDF never splits a row; through LibreOffice a long document can split one between its first line and its detail.
-- `docx::rasterized`: the tilted stamp is carried as a picture (refunded notes only). Through LibreOffice it sits higher than on the page and touches the amount.
+- `docx::rasterized`: the tilted stamp is carried as a picture (refunded notes only). Through LibreOffice it sits higher than on the page and covers the foot of the amount.
 
 Everything else, the band, the table with its repeating header, the totals and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
 

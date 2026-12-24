@@ -4,7 +4,7 @@
 #let d = qm.data
 
 // Kept under the credit, so the stamp clears the table where the band is short.
-#let stamp-room = 6 * kit.unit
+#let stamp-room = 7 * kit.unit
 
 #let currency = if d.currency != "" { d.currency } else { "USD" }
 #let money = kit.money.with(currency: currency)
