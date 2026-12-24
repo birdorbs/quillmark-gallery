@@ -1,0 +1,27 @@
+origin: original
+blank: document
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+third_party_files: []
+fonts:
+  - family: Atkinson Hyperlegible
+    files: [assets/fonts/AtkinsonHyperlegible-Regular.ttf, assets/fonts/AtkinsonHyperlegible-Italic.ttf, assets/fonts/AtkinsonHyperlegible-Bold.ttf, assets/fonts/AtkinsonHyperlegible-BoldItalic.ttf]
+    licence: OFL-1.1
+    licence_file: assets/fonts/OFL-AtkinsonHyperlegible.txt
+    copyright: Copyright 2020 Braille Institute of America, Inc.
+    source: https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible
+    version: "1.006"
+    reserved_name: none
+    modified: false
+  - family: DM Serif Display
+    files: [assets/fonts/DMSerifDisplay-Regular.ttf, assets/fonts/DMSerifDisplay-Italic.ttf]
+    licence: OFL-1.1
+    licence_file: assets/fonts/OFL-DMSerifDisplay.txt
+    copyright: Copyright 2014-2018 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. Copyright 2019 Google LLC.
+    source: https://github.com/google/fonts/tree/main/ofl/dmserifdisplay
+    version: "5.200"
+    reserved_name: Source
+    modified: false
+packages: []
+recheck: none
