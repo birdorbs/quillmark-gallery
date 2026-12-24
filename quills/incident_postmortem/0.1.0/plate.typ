@@ -5,10 +5,10 @@
 
 #let accent = rgb("#46378f")
 #let severities = (
-  sev1: (word: "Sev 1", tone: rgb("#7a1f5c"), meaning: [Critical]),
-  sev2: (word: "Sev 2", tone: "bad", meaning: [Major]),
-  sev3: (word: "Sev 3", tone: "warn", meaning: [Minor]),
-  sev4: (word: "Sev 4", tone: "neutral", meaning: [Low]),
+  sev_1: (word: "Sev 1", tone: rgb("#7a1f5c"), meaning: [Critical]),
+  sev_2: (word: "Sev 2", tone: "bad", meaning: [Major]),
+  sev_3: (word: "Sev 3", tone: "warn", meaning: [Minor]),
+  sev_4: (word: "Sev 4", tone: "neutral", meaning: [Low]),
 )
 #let statuses = (
   draft: (word: "Draft", tone: "warn"),
@@ -29,6 +29,8 @@
 // A column no row fills in is left out.
 #let field-column(rows, heading, key, ..options) = if rows.any(row => row.at(key) not in ("", none)) { kit.field-column(heading, key, ..options) }
 
+#let unnamed(words) = text(fill: kit.muted, words)
+
 // The four moments an incident turns on, those that are known, in the order they should fall.
 
 #let moments = (
@@ -43,23 +45,49 @@
   qm.warn(after, "This time is before " + before + ", so the durations are not printed. Check the time and the date of both.")
 }
 
+// An incident with no time of resolution is still open.
+#let is-open = moments.len() > 0 and d.resolved == none
+
 // Times
 
-#let clock = "[hour]:[minute]"
+// The pattern of a clock time, with its seconds where they are given.
+#let clock(moment) = "[hour]:[minute]" + if moment.second() != 0 { ":[second]" }
 #let day-of(moment) = (moment.year(), moment.month(), moment.day())
-#let days = moments.map(moment => day-of(d.at(moment.key))).dedup()
-#let one-day = days.len() < 2
-#let minute-of(moment) = if moment != none { moment.display("[year][month][day][hour][minute]") }
-#let span(length, precise: true) = {
-  let minutes = calc.floor(calc.abs(length.minutes()))
-  if minutes < 1 { return [#calc.floor(calc.abs(length.seconds())) s] }
-  let parts = ((calc.quo(minutes, 1440), [d]), (calc.rem(calc.quo(minutes, 60), 24), [h]), (calc.rem(minutes, 60), [min]))
-  if not precise and minutes >= 1440 { parts = parts.slice(0, 2) }
-  parts.filter(((count, unit)) => count > 0).map(((count, unit)) => [#count~#unit]).join([ ])
+#let one-day = moments.map(moment => day-of(d.at(moment.key))).dedup().len() < 2
+#let one-year = moments.map(moment => d.at(moment.key).year()).dedup().len() < 2
+#let minute-of(moment) = moment.display("[year][month][day][hour][minute]")
+#let has-seconds = (moments.map(moment => d.at(moment.key)) + d.timeline.map(event => event.at).filter(at => at != none)).any(at => at.second() != 0)
+
+// A length of time, to the second under ten minutes where the document gives seconds, else to the
+// minute. `coarse` rounds one of a day or more to the hour.
+#let span(length, coarse: false) = {
+  let seconds = calc.abs(length.seconds())
+  let parts = if seconds < 600 and (has-seconds or seconds < 60) {
+    ((calc.quo(seconds, 60), [min]), (calc.rem(seconds, 60), [s]))
+  } else {
+    let minutes = if coarse and seconds >= 86400 { 60 * calc.round(seconds / 3600) } else { calc.round(seconds / 60) }
+    ((calc.quo(minutes, 1440), [d]), (calc.rem(calc.quo(minutes, 60), 24), [h]), (calc.rem(minutes, 60), [min]))
+  }
+  let shown = parts.filter(((count, unit)) => count > 0)
+  if shown.len() == 0 { [0~s] } else { shown.map(((count, unit)) => [#count~#unit]).join([ ]) }
 }
 
-#let actions = d.actions
+#let actions = d.actions.filter(action => action.action != "")
+#for action in d.actions {
+  let path = action.at("$path")
+  if action.action == "" {
+    if (action.owner, action.type).any(value => value != "") or action.due != none { qm.warn(path + "action", "This row says who or when but not what will be done, so it is not printed.") }
+  } else if d.status == "final" and action.owner == "" and action.due == none {
+    qm.warn(path + "owner", "This action has neither an owner nor a date, and the document is final. Give it one of each, or it will not happen.")
+  }
+}
 #let done = actions.filter(action => action.state == "done")
+
+// More authors than this are named in a line under the title and listed at the end, so that the
+// facts of the incident stay on the first page.
+#let most-authors = 3
+#let authors = kit.byline(..d.authors.map(author => (name: qm.ink(author, "name"), detail: (qm.ink(author, "role"), qm.ink(author, "email")))))
+#let author-names = kit.byline((name: d.authors.filter(author => author.name != "").map(author => qm.ink(author, "name")).join[, ]))
 
 #show: kit.sheet.with(
   paper: d.paper,
@@ -74,10 +102,10 @@
 #let severity = severities.at(d.severity, default: none)
 #let revised = if d.version != "" [Version #qm.ink(d, "version")]
 #let happened = if moments.len() > 0 {
-  let (first, last) = (moments.first().key, moments.last().key)
+  let first = moments.first().key
   kit.lines(
     qm.ink(d, first, kit.dates.short),
-    if disordered == () and day-of(d.at(last)) != day-of(d.at(first)) [to #qm.ink(d, last, kit.dates.short)],
+    if is-open { qm.region("resolved")[#if d.mitigated != none [Not resolved] else [Ongoing]] } else if disordered == () and day-of(d.resolved) != day-of(d.at(first)) [to #qm.ink(d, "resolved", kit.dates.short)],
   )
 }
 #let facts = (
@@ -93,28 +121,32 @@
   if d.title != "" { qm.ink(d, "title") } else [Incident postmortem],
   kicker: (qm.ink(d, "organization"), if d.title != "" [Incident postmortem]).filter(part => part != none).join[ #sym.dot.c ],
   subtitle: qm.ink(d, "subtitle"),
-  byline: kit.byline(..d.authors.map(author => (name: qm.ink(author, "name"), detail: (qm.ink(author, "role"), qm.ink(author, "email"))))),
+  byline: if d.authors.len() > most-authors { author-names } else { authors },
   facts: kit.facts(columns: if facts.len() > 4 { (1fr, 1fr, 1fr) } else { auto }, ..facts),
 )
 
 // Each duration with the stretch of the incident it covers, drawn to one scale.
 
 #let known(..keys) = keys.pos().all(key => d.at(key) != none)
-#let onset = if d.detected != none { "detected" } else { "started" }
 #let durations = if disordered.len() > 0 { () } else { (
-  (word: [Time to detect], from: "started", to: "detected"),
-  (word: [Time to mitigate], from: onset, to: "mitigated"),
-  if known("detected") { (word: [Time to resolve], from: onset, to: "resolved") },
-  (word: [Total duration], from: "started", to: "resolved"),
-).filter(row => row != none and row.from != row.to and known(row.from, row.to)) }
+  (word: [Users affected], from: "started", to: "mitigated", tone: "main"),
+  (word: [Time to detect], from: "started", to: "detected", tone: "part"),
+  (word: [Time to mitigate], from: "detected", to: "mitigated", tone: "part"),
+  (word: [Total duration], from: "started", to: "resolved", tone: "whole"),
+).filter(row => known(row.from, row.to)) }
+#let tones = (
+  main: (bar: rect.with(height: 7pt, fill: accent), figure: text.with(weight: "semibold", size: kit.size.body), label: accent),
+  part: (bar: rect.with(height: 4pt, fill: accent.lighten(45%)), figure: text.with(weight: "semibold"), label: kit.muted),
+  whole: (bar: rect.with(height: 1.5pt, fill: kit.muted), figure: text, label: kit.muted),
+)
 
-#let dated-clock = if one-day { clock } else { kit.dates.row + ", " + clock }
+#let dated = if one-day { "" } else if one-year { kit.dates.row + ", " } else { kit.dates.short + ", " }
 #let ends = durations.map(row => (d.at(row.from), d.at(row.to))).flatten().sorted()
 #let lane(row) = layout(space => {
   let whole = calc.max((ends.last() - ends.first()).seconds(), 1)
   let at(key) = (d.at(key) - ends.first()).seconds() / whole * space.width
   let width = calc.max(at(row.to) - at(row.from), 1.5pt)
-  pad(left: calc.min(at(row.from), space.width - width), rect(width: width, height: 5pt, fill: if row.word == [Total duration] { kit.ink } else { accent }))
+  pad(left: calc.min(at(row.from), space.width - width), (tones.at(row.tone).bar)(width: width))
 })
 #if durations.len() > 0 {
   set text(font: kit.sans, size: kit.size.fact, number-type: "lining")
@@ -124,10 +156,11 @@
     column-gutter: 3 * kit.unit,
     row-gutter: 1.75 * kit.unit,
     align: horizon,
+    ..if d.time_zone != "" { (none, none, unnamed(text(size: kit.size.running)[Times in #qm.ink(d, "time_zone")]), none) },
     ..durations.map(row => (
-      kit.label(row.word),
-      text(weight: "semibold", qm.region(row.to, span(d.at(row.to) - d.at(row.from)))),
-      text(size: kit.size.small, fill: kit.muted)[#qm.ink(d, row.from, dated-clock) – #qm.ink(d, row.to, if day-of(d.at(row.from)) == day-of(d.at(row.to)) { clock } else { dated-clock })],
+      kit.label(row.word, fill: tones.at(row.tone).label),
+      (tones.at(row.tone).figure)(qm.region(row.to, span(d.at(row.to) - d.at(row.from)))),
+      text(size: kit.size.small, fill: kit.muted)[#qm.ink(d, row.from, dated + clock(d.at(row.from))) – #qm.ink(d, row.to, if day-of(d.at(row.from)) != day-of(d.at(row.to)) { dated } + clock(d.at(row.to)))],
       lane(row),
     )).flatten(),
   ))
@@ -137,53 +170,104 @@
 
 #if d.impact != "" { kit.section([Impact], qm.ink(d, "impact"), field: "impact") }
 
-// Events in order of time. One with no time keeps its place after the row above it, and a moment
-// that no event shares stands as an entry of its own.
+// Events in order of time. One with no time keeps its place after the row above it. A moment marks
+// the events of its own second, else of its own minute where either is given only to the minute;
+// one that no event shares stands as an entry of its own.
 
-#let marked(at) = moments.filter(moment => minute-of(d.at(moment.key)) == minute-of(at))
+#let events = d.timeline.filter(event => event.event != "" or event.at != none)
+#for event in events {
+  if event.event == "" { qm.warn(event.at("$path") + "event", "This row has a time and nothing that happened.") }
+}
 #let entries = {
   let at = none
   let rows = ()
-  for event in d.timeline.filter(event => event.event != "" or event.at != none) {
+  for event in events {
     if event.at != none { at = event.at }
     rows.push((at: at, event: event))
   }
+  let sharing(moment) = {
+    let same = events.filter(event => event.at == moment)
+    if same.len() > 0 { same } else {
+      events.filter(event => event.at != none and minute-of(event.at) == minute-of(moment) and (event.at.second() == 0 or moment.second() == 0))
+    }
+  }
   for moment in moments {
-    if rows.all(row => minute-of(row.at) != minute-of(d.at(moment.key))) { rows.push((at: d.at(moment.key), moment: moment.key)) }
+    if sharing(d.at(moment.key)).len() == 0 { rows.push((at: d.at(moment.key), moment: moment.key)) }
   }
   let fallback = datetime(year: 1, month: 1, day: 1, hour: 0, minute: 0, second: 0)
-  rows.sorted(key: row => (if row.at == none { fallback } else { row.at } - fallback).seconds())
+  rows = rows.sorted(key: row => (if row.at == none { fallback } else { row.at } - fallback).seconds())
+  // Several moments take several events of one minute in turn, and the resolution the last of them.
+  let marks = rows.map(_ => ())
+  let taken = (:)
+  for moment in moments {
+    let shared = sharing(d.at(moment.key)).map(event => event.at("$path"))
+    let places = range(rows.len()).filter(i => if shared.len() == 0 { rows.at(i).at("moment", default: none) == moment.key } else { "event" in rows.at(i) and rows.at(i).event.at("$path") in shared })
+    let turn = taken.at(str(places.first()), default: 0)
+    taken.insert(str(places.first()), turn + 1)
+    let ahead = if moment.key != "resolved" and d.resolved != none and sharing(d.resolved).map(event => event.at("$path")) == shared { 2 } else { 1 }
+    let place = if moment.key == "resolved" { places.last() } else { places.at(calc.min(turn, calc.max(places.len() - ahead, 0))) }
+    marks.at(place).push(moment)
+  }
+  rows.zip(marks).map(((row, marks)) => (..row, marks: marks))
 }
+#let first-marked = entries.position(row => row.marks.len() > 0)
+#let resolved-at = entries.position(row => row.marks.any(moment => moment.key == "resolved"))
+
 #if d.timeline.len() > 0 {
   kit.section([Timeline], none)
   block(sticky: true, text(font: kit.sans, size: kit.size.small, fill: kit.muted)[#if d.time_zone != "" [All times are in #qm.ink(d, "time_zone"). ]#if d.started != none [The figures on the right count from the start.]])
   let day = none
-  let seen = ()
   let shown = ()
-  for row in entries {
-    let marks = if row.at != none and minute-of(row.at) not in seen { marked(row.at) } else { () }
-    seen.push(minute-of(row.at))
+  for (i, row) in entries.enumerate() {
     let new-day = row.at != none and day-of(row.at) != day
     if new-day { day = day-of(row.at) }
     let source = if "event" in row { (row.event, "at") } else { (d, row.moment) }
     let is-timed = "event" not in row or row.event.at != none
-    let elapsed = if d.started != none and is-timed and minute-of(row.at) != minute-of(d.started) { row.at - d.started }
+    let at = if row.marks.len() > 0 { d.at(row.marks.first().key) } else { row.at }
+    let elapsed = if d.started != none and is-timed and at != d.started { at - d.started }
     shown.push((
-      time: if is-timed { qm.ink(..source, clock) },
+      time: if is-timed { qm.ink(..source, clock(source.first().at(source.last()))) },
       day: if new-day { row.at.display("[weekday], " + kit.dates.long) },
-      mark: if marks.len() > 0 { marks.map(moment => qm.region(moment.key, moment.word)).join[ #sym.dot.c ] },
+      mark: if row.marks.len() > 0 { row.marks.map(moment => qm.region(moment.key, moment.word)).join[ #sym.dot.c ] },
       body: if "event" in row { qm.ink(row.event, "event") },
-      aside: if elapsed != none { [#if elapsed.seconds() < 0 { sym.minus } else [+]#span(elapsed, precise: false)] },
-      live: disordered == () and moments.len() > 1 and row.at != none and row.at >= d.at(moments.first().key) and row.at < d.at(moments.last().key),
+      aside: if elapsed != none { let before = elapsed.seconds() < 0; [#if before { sym.minus } else [+]#span(elapsed, coarse: before)] },
+      live: disordered == () and first-marked != none and i >= first-marked and (is-open or moments.len() > 1 and i < resolved-at),
     ))
   }
   kit.timeline(..shown)
 }
 
+#show raw.where(block: true, lang: "mermaid"): it => {
+  qm.warn("$body", "Mermaid is not drawn, so its source prints instead. Draw the diagram in text between backtick fences, or put an image file in its place.")
+  it
+}
+
+// The headings the page prints itself, and where the text under one in the body belongs.
+#let taken = (
+  "root cause": none,
+  "summary": "the summary field",
+  "impact": "the impact field",
+  "timeline": "the timeline field",
+  "contributing factors": "the contributing_factors field",
+  "lessons": "the went_well, went_badly and got_lucky fields",
+  "lessons learned": "the went_well, went_badly and got_lucky fields",
+  "what went well": "the went_well field",
+  "what went badly": "the went_badly field",
+  "what went wrong": "the went_badly field",
+  "where we got lucky": "the got_lucky field",
+  "actions": "the actions field",
+  "action items": "the actions field",
+)
 #let body = d.at("$body", default: "")
 #if body != "" {
-  if body.has("children") and body.children.any(child => child.func() == heading and child.body == [Root cause]) {
-    qm.warn("$body", "The page prints the heading \"Root cause\" itself, so it appears twice. Take it out of the text.")
+  let headings = if body.has("children") { body.children.filter(child => child.func() == heading) } else { () }
+  let top = calc.min(9, ..headings.map(child => child.depth))
+  for child in headings.filter(child => child.depth == top) {
+    let words = qm.str(child.body).trim()
+    let home = taken.at(lower(words), default: "")
+    if home == none { qm.warn("$body", "The page prints the heading \"Root cause\" itself, so it appears twice. Take it out of the text.") } else if home != "" {
+      qm.warn("$body", "The root cause holds the heading \"" + words + "\", which the page prints as a part of its own. Move the text under it to " + home + ".")
+    }
   }
   kit.section([Root cause], d)
 }
@@ -197,12 +281,17 @@
   if d.at(key).len() > 0 { kit.section(words, points(key), under: 2) }
 }
 
+#let due-format = if actions.any(action => action.due != none and (d.issued == none or action.due.year() != d.issued.year())) { kit.dates.short } else { kit.dates.row }
 #if actions.len() > 0 { kit.section([Actions], none) }
-#kit.data-table(
+#kit.kept(kit.data-table(
   actions,
-  kit.field-column([Action], "action", width: 1fr),
-  if actions.any(action => action.type != "") { kit.column([Type], (action, i) => qm.region(action.at("$path") + "type", action-types.at(action.type, default: none))) },
-  field-column(actions, [Owner], "owner", width: 0.6fr),
-  field-column(actions, [Due], "due", format: kit.dates.row),
+  kit.column([Action], width: 1fr, (action, i) => {
+    qm.ink(action, "action")
+    if action.type != "" { linebreak() + unnamed(qm.region(action.at("$path") + "type", action-types.at(action.type))) }
+  }),
+  kit.column([Owner], width: 0.3fr, (action, i) => if action.owner != "" { qm.ink(action, "owner") } else { unnamed[Unassigned] }),
+  field-column(actions, [Due], "due", format: due-format),
   kit.column([State], (action, i) => mark(action, "state", action-states)),
-)
+))
+
+#if d.authors.len() > most-authors { kit.labelled([Authors], authors) }

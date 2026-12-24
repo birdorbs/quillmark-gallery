@@ -529,11 +529,13 @@
 
 // The ledger
 
-/// One row of `ledger`: a label beside its value. `none` where the value is blank.
-#let entry(name, value) = if not _blank(value) { (name: name, value: value) }
+/// One row of `ledger`: a label beside its value. `none` where the value is blank. `breakable`
+/// lets the row run on over a page break, for a value that can be taller than a page.
+#let entry(name, value, breakable: false) = if not _blank(value) { (name: name, value: value, breakable: breakable) }
 
 /// Facts as ruled rows: each `entry`'s label in a column `names` wide, its value beside it on
-/// the same baseline, hairlines between and around. A row stays whole across a page break.
+/// the same baseline, hairlines between and around. A row stays whole across a page break unless its
+/// `entry` is `breakable`.
 /// With no rows it prints nothing.
 #let ledger(..rows, names: 72pt) = {
   let rows = rows.pos().filter(row => row != none)
@@ -545,11 +547,11 @@
     stroke: (_, y) => (top: rule, bottom: if y == rows.len() - 1 { rule }),
     ..rows.map(row => (
       grid.cell(
-        breakable: false,
+        breakable: row.breakable,
         inset: (top: inset + cap.serif * size.body - cap.sans * size.label, bottom: inset, right: 8pt),
         label(row.name),
       ),
-      grid.cell(breakable: false, inset: (y: inset), row.value),
+      grid.cell(breakable: row.breakable, inset: (y: inset), row.value),
     )).flatten(),
   ))
 }

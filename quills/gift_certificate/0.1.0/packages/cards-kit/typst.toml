@@ -1,0 +1,7 @@
+[package]
+name = "cards-kit"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Quillmark Gallery"]
+license = "Apache-2.0"
+description = "A page or a card for each row of a list: sheets of cards of an exact size on US Letter and A4, backs that register when the sheet is turned over, one card to a page with bleed for a print shop, and QR codes. No typeface and no design of its own."
