@@ -54,7 +54,7 @@ schema:
         type: text
         max: 40
         example: Section 02
-        description: Which class this is, such as Period 3, Room 214, or the group's name. Leave blank if you teach the subject to one group.
+        description: Which class this is, such as Section 02, Period 3 or the group's name. Leave blank if you teach the subject to one group.
         ui:
           compact: true
 
@@ -251,7 +251,7 @@ schema:
               description: What is handed in or taken that day, such as Quiz 2. Leave blank for nothing.
             no_class:
               type: boolean
-              description: Tick for a week with no class, such as a break or a holiday. It still takes its week in the dates but no week number.
+              description: Tick for a class that does not meet, such as a break or a holiday. It keeps its date but takes no week number.
         example:
           - { topic: "Light, space and what grows where", prepare: Reader chapter 1 }
           - { topic: Containers and growing media, prepare: "Log the light in your space for a week (sheet on the site)", due: Light log }
@@ -275,8 +275,8 @@ schema:
         example: >-
           I want everyone to be able to take full part in this course. If you have a disability,
           or think you may, and something about how the course is taught or assessed gets in your
-          way, please contact the Accessibility Resource Center (access@ferncliff.example,
-          555-0147). They will work with you and with me to arrange accommodations. Please also
+          way, please contact the Accessibility Resource Center
+          ([access@ferncliff.example](mailto:access@ferncliff.example), 555-0147). They will work with you and with me to arrange accommodations. Please also
           tell me early about anything else that would help you learn: many changes are easy to
           make for everyone.
         description: >-

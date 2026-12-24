@@ -95,7 +95,7 @@ schedule:
   - topic: Plot plans shared
     prepare: Bring your plan and one thing you grew
     due: Journal, final check; Quiz 4
-accessibility: "I want everyone to be able to take full part in this course. If you have a disability, or think you may, and something about how the course is taught or assessed gets in your way, please contact the Accessibility Resource Center (access@ferncliff.example, 555-0147). They will work with you and with me to arrange accommodations. Please also tell me early about anything else that would help you learn: many changes are easy to make for everyone."
+accessibility: "I want everyone to be able to take full part in this course. If you have a disability, or think you may, and something about how the course is taught or assessed gets in your way, please contact the Accessibility Resource Center ([access@ferncliff.example](mailto:access@ferncliff.example), 555-0147). They will work with you and with me to arrange accommodations. Please also tell me early about anything else that would help you learn: many changes are easy to make for everyone."
 assistants:
   - name: Tomasz Ferreira-Lind
     role: Lab assistant

@@ -23,19 +23,20 @@
   if dot == none { 0 } else { written.len() - dot - 1 }
 }
 
-// Grading. Weights written to a decimal place, such as three of 33.3, may miss 100 by their
-// rounding: up to half a unit of the last place for each weight. That counts as 100.
+// Grading. Weights written to a decimal place, such as three of 33.3, or 66.67 and 33.3, may
+// miss 100 by their rounding: up to half a unit of the last place written, for each weight.
+// That counts as 100.
 #let weights = d.grading.map(row => row.weight)
 #let total = weights.sum(default: 0)
-#let precision = calc.max(0, ..weights.map(places))
-#let slack = if precision == 0 { 0 } else { weights.len() * 0.5 * calc.pow(10.0, -precision) }
+#let slack = weights.map(w => if places(w) == 0 { 0 } else { 0.5 * calc.pow(10.0, -places(w)) }).sum(default: 0)
 #let whole = calc.abs(total - 100) <= slack + 1e-9
 #let percent(n) = num(n) + "%"
 
 // The schedule. The first row falls on the first day, an undated row a week after the row above
 // and a dated row on its date. Week numbers count teaching weeks: a row starts a new one when it
 // falls in a later week, Monday to Sunday, than the last numbered row, and a row with no class
-// takes no number.
+// takes no number. A row's number prints where it starts its week and again where the row above
+// had no class, so a class after a holiday is never read as part of it.
 #let monday(day) = day - duration(days: day.weekday() - 1)
 #let schedule = {
   let rows = ()
@@ -54,7 +55,8 @@
       if starts { number += 1 }
       block = here
     }
-    rows.push((row: row, on: on, number: if starts { number }, early: early))
+    let resumes = not row.no_class and i > 0 and d.schedule.at(i - 1).no_class
+    rows.push((row: row, on: on, week: if not row.no_class { number }, number: if starts or resumes { number }, early: early))
     if on != none { previous = on }
   }
   rows
@@ -87,7 +89,7 @@
 }
 #for i in range(1, d.grade_scale.len()) {
   if d.grade_scale.at(i).minimum >= d.grade_scale.at(i - 1).minimum {
-    qm.warn("grade_scale", "List the grades highest first, each starting below the one above it: row " + str(i + 1) + " starts at " + percent(d.grade_scale.at(i).minimum) + ", row " + str(i) + " at " + percent(d.grade_scale.at(i - 1).minimum) + ".")
+    qm.warn("grade_scale." + str(i) + ".minimum", "List the grades highest first, each starting below the one above it: row " + str(i + 1) + " starts at " + percent(d.grade_scale.at(i).minimum) + ", row " + str(i) + " at " + percent(d.grade_scale.at(i - 1).minimum) + ".")
   }
 }
 #for (i, entry) in schedule.enumerate() {
@@ -136,15 +138,19 @@
 #kit.section("Prerequisites", qm.ink(d, "prerequisites"))
 #kit.section("Outcomes", kit.outcomes(stem, range(d.outcomes.len()).map(i => qm.ink(d, "outcomes." + str(i)))))
 
-// Wide enough for RECOMMENDED with room to spare, where Word sets the label a little wider.
-#let need-width = 24 * kit.unit
+// An item's title shares its line with the need, set on the title's first baseline; the detail
+// runs the full width under both.
+#let need(row) = if row.need != "" {
+  context text(top-edge: measure(text(size: kit.size.body)[H]).height, qm.region(row.at("$path") + "need", kit.caps(needs.at(row.need))))
+}
 #kit.section("Materials", kit.rows-table(
   d.materials.map(row => (
-    kit.lines(qm.ink(row, "title"), muted(qm.ink(row, "detail"))),
-    if row.need != "" { qm.region(row.at("$path") + "need", kit.caps(needs.at(row.need))) },
+    {
+      block(below: 0pt, grid(columns: (1fr, auto), column-gutter: 3 * kit.unit, qm.ink(row, "title"), need(row)))
+      if row.detail != "" { context block(above: par.leading, muted(qm.ink(row, "detail"))) }
+    },
   )),
-  columns: (1fr, need-width),
-  align: (left, right),
+  columns: (1fr,),
   size: kit.size.body,
 ))
 
@@ -192,20 +198,28 @@
 
 #let prepared = d.schedule.any(row => row.prepare != "")
 #let dues = d.schedule.any(row => row.due != "")
-#let rail-cell(entry) = {
+// A row that goes on with its week prints the week again at the top of a page, where the row
+// that numbered it is out of sight.
+#let rail-cell(i, entry) = {
   let path = entry.row.at("$path")
-  kit.lines(
-    qm.region(path + "no_class", if entry.row.no_class { text(fill: kit.palette.muted, weight: "semibold")[No class] } else if (
-      entry.number != none
-    ) { text(weight: "semibold")[Week #entry.number] }),
-    if entry.on != none { qm.region(path + "meets_on", muted(entry.on.display(days.day))) },
-  )
+  [#metadata(i)<schedule-row>]
+  context {
+    let above = if i > 0 { query(<schedule-row>).at(i - 1, default: none) }
+    let topmost = above != none and above.location().page() != here().page()
+    let number = if entry.number != none { entry.number } else if topmost { entry.week }
+    kit.lines(
+      qm.region(path + "no_class", if entry.row.no_class { text(fill: kit.palette.muted, weight: "semibold")[No class] } else if (
+        number != none
+      ) { text(weight: "semibold")[Week #number] }),
+      if entry.on != none { qm.region(path + "meets_on", muted(entry.on.display(days.day))) },
+    )
+  }
 }
 #if schedule.len() > 0 {
   kit.section-head("Schedule")
   block(above: 3 * kit.unit, below: 0pt, kit.rows-table(
-    schedule.map(entry => (
-      rail-cell(entry),
+    schedule.enumerate().map(((i, entry)) => (
+      rail-cell(i, entry),
       if entry.row.no_class and entry.row.topic != "" { muted(emph(qm.ink(entry.row, "topic"))) } else { qm.ink(entry.row, "topic") },
       ..if prepared { (qm.ink(entry.row, "prepare"),) },
       ..if dues { (qm.ink(entry.row, "due"),) },
@@ -216,13 +230,15 @@
   ))
 }
 
-#let policies = d.at("$cards", default: ()).filter(card => (
-  card.at("$kind") == "policy" and (card.title != "" or card.at("$body", default: "") != "")
-))
+#let policies = d.at("$cards", default: ()).filter(card => card.at("$kind") == "policy")
+#for card in policies.filter(card => card.title != "" and card.at("$body", default: "") == "") {
+  qm.warn(card.at("$path") + "$body", "The policy “" + qm.str(card.title) + "” has no text, so it does not print. Write the policy, or remove the card.")
+}
+#let policies = policies.filter(card => card.at("$body", default: "") != "")
 #kit.section("Policies", if policies.len() > 0 {
   for card in policies {
     heading(level: 3, if card.title != "" { qm.ink(card, "title") } else { qm.region(card.at("$path") + "title", [Policy]) })
-    if card.at("$body", default: "") != "" { kit.written(card.at("$body"), under: 3) }
+    kit.written(card.at("$body"), under: 3)
   }
 })
 

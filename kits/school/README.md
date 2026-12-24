@@ -85,7 +85,7 @@ Lines run 4 pt deeper than their type on body text (11 on 15, 12 on 16) and 3 pt
 
 ## Facts
 
-**`fact(name, body)`** is a label in tracked capitals over its value at `size.small`. It is `none` where the value is blank. A run with no space too long for the cell, such as an address, breaks after its punctuation (`d.okafor@` / `saltmeadow-ms.example`): first after a dot, slash, colon, `@` or the like, and after a hyphen only within a part still too wide for the cell, so `CCSS.ELA-LITERACY.WHST.6-8.1.B` sets as `CCSS.ELA-` / `LITERACY.WHST.` / `6-8.1.B` and keeps its grade band whole. Only a piece still too long breaks between its letters. The breaks add no character, so the value copies out as typed and a click still reaches its field.
+**`fact(name, body)`** is a label in tracked capitals over its value at `size.small`. It is `none` where the value is blank. A run with no space too long for the cell breaks without adding a character, so the value copies out as typed and a click still reaches its field. An address (a run with `@` or `://` in it, one that opens `www.`, and everything `email` and `website` print) breaks as the Chicago Manual has it (14.18): after `//`, `:` or `@`, and before every other mark, so a line opens with the dot, slash or hyphen and never ends in a dot or slash a reader takes for punctuation (`…@ferncliff` / `.example`, `…/2027-autumn` / `/hort-120…`). Its parts are set in boxes; a hyphen stays bare between them, because Word turns a hyphen inside a box into U+2011, which copies out as another character. So where the hyphen itself still fits the line, Typst can end the line after it (`home-page-` / `and-weekly-modules`); no construction stops that without changing the hyphen in Word. Any other run, such as a standard's code, breaks after its punctuation: first after a dot, slash, colon, `@` or the like, and after a hyphen only within a part still too wide for the cell, so `CCSS.ELA-LITERACY.WHST.6-8.1.B` sets as `CCSS.ELA-` / `LITERACY.WHST.` / `6-8.1.B` and keeps its grade band whole. Only a piece still too long breaks between its letters.
 
 **`stacked(..cells)`** sets facts one under another in a single cell, leaving the blank ones out.
 
@@ -99,7 +99,7 @@ Lines run 4 pt deeper than their type on body text (11 on 15, 12 on 16) and 3 pt
 )
 ```
 
-**`email(record, key)`** prints the address at `key` as a live `mailto:` link, and **`website(record, key)`** the web address as a live link, adding `https://` where none is typed. Each prints the field with `qm.ink`, so a click still opens it, and each is `none` where it is blank.
+**`email(record, key)`** prints the address at `key` as a live `mailto:` link, and **`website(record, key)`** the web address as a live link, adding `https://` where none is typed. Each prints the address as typed, breaking as an address does under `fact`, and claims it for the field with `qm.region`, so a click still opens it; each is `none` where it is blank.
 
 **`lines(..parts)`** joins the parts that exist with line breaks and drops the break a `lines` field ends in. **`caps(body, fill: palette.muted)`** is the tracked-capital label.
 

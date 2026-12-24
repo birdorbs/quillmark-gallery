@@ -30,6 +30,12 @@ schedule:
   - { meets_on: 2027-09-27, topic: Autumn break, no_class: true }
   - { meets_on: 2027-10-04, topic: Water in soil, prepare: Chapter 4 }
   - { meets_on: 2027-10-06, topic: Midterm exam, due: Midterm }
+  - { meets_on: 2027-10-11, topic: "Indigenous Peoples' Day", no_class: true }
+  - { meets_on: 2027-10-13, topic: "Soil water: field capacity and wilting point", prepare: Chapter 5, due: Lab 3 report }
+  - { meets_on: 2027-10-18, topic: Soil organic matter, prepare: Chapter 6 }
+  - { meets_on: 2027-10-20, topic: Measuring organic carbon by loss on ignition, due: Lab 4 report }
+  - { meets_on: 2027-10-25, topic: "Soil life: from microbes to earthworms", prepare: Chapter 7 }
+  - { meets_on: 2027-10-27, topic: Counting earthworms in the field plot, due: Lab 5 report }
 teacher:
   name: Ingrid Mbeki-Larsen
   email: i.mbeki-larsen@ferncliff.example

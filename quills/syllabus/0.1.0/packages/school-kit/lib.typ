@@ -95,17 +95,49 @@
 /// The parts that exist, one to a line. `none` where none does.
 #let lines(..parts) = parts.pos().map(_trimmed).filter(part => not _blank(part)).join(linebreak())
 
-// Lets a run of characters too long for its line, such as an email address or a standard's
-// code, break after its punctuation: first after a dot, slash, colon, `@` or the like
-// (`CCSS.` `ELA-LITERACY.` `WHST.` `6-8.1.B`), so a hyphened part such as a grade band `6-8`
-// stays whole; only a part still wider than the line also breaks after its hyphens, and only a
-// piece wider than that between its characters. The breaks are empty boxes, which leave no
-// character behind, so the run copies out as typed and a click on it still reaches its field.
-// A run that fits its line is left whole.
+// An address breaks as the Chicago Manual has it (14.18): after `//`, `:` or `@`, and before every
+// other mark, so that no line ends in a dot or slash that reads as punctuation, nor in a hyphen
+// that reads as a word broken at its end. Each atom, a run with no mark but the one that opens it
+// (and the `//`, `:` or `@` that closes it), is set in a box, so the line breaks between atoms
+// and not inside one. A hyphen stays bare between the atoms, since Word turns a hyphen inside a
+// box into U+2011, which copies out as another character; so Typst can still end a line after a
+// typed hyphen where the hyphen fits, and breaks before it where it does not. An atom wider than
+// `width` breaks between its characters; with no `width`, one wider than the narrowest column
+// a kit address sits in is left bare, for `_breaking` to break. Boxes add no character, so the
+// address copies out as typed.
+#let _atom = regex("[./_?#%~&=,;]*[^-./_?#%~&=,;:@\s]+(?:://|:|@)?(?:[./_?#%~&=,;:@]+$)?")
+#let _atoms(address, width: none) = {
+  let parts = ()
+  let at = 0
+  for found in address.matches(_atom) {
+    if found.start > at { parts.push(address.slice(at, found.start)) }
+    parts.push(context {
+      let wide = measure(found.text).width
+      if width == none and wide > 22 * unit { found.text + box() } else if width != none and wide > width {
+        found.text.clusters().join(box()) + box()
+      } else { box(found.text) }
+    })
+    at = found.end
+  }
+  if at < address.len() { parts.push(address.slice(at)) }
+  parts.join()
+}
+
+// Lets a run of characters too long for its line break. A run with `@` or `://` in it, or one
+// that opens `www.`, is an address, and is set as `_atoms` has it even where it fits, so that it
+// never breaks after a mark. Anything else, such as a standard's code, breaks after its
+// punctuation: first after a dot, slash, colon, `@` or the like (`CCSS.` `ELA-LITERACY.`
+// `WHST.` `6-8.1.B`), so a hyphened part such as a grade band `6-8` stays whole; only a part
+// still wider than the line also breaks after its hyphens, and only a piece wider than that
+// between its characters. The breaks are empty boxes, which leave no character behind, so the
+// run copies out as typed and a click on it still reaches its field. A run that fits its line
+// is left whole.
 #let _parts = regex("[^/.,:;@_]*[/.,:;@_]+|[^/.,:;@_]+")
 #let _pieces = regex("[^/.,:;@_-]*[/.,:;@_-]+|[^/.,:;@_-]+")
+#let _address-like = regex("@|://|^www\.")
 #let _breaking(body) = layout(cell => {
   show regex("\S{12,}"): run => context {
+    if run.has("text") and run.text.contains(_address-like) { return _atoms(run.text, width: cell.width) }
     if measure(run).width <= cell.width { return run }
     show _parts: part => context {
       if measure(part).width <= cell.width { return part + box() }
@@ -177,16 +209,13 @@
   caps(shortened)
 }
 
-// An address may break after its punctuation, so a long one wraps inside its cell.
-#let _address(body) = {
-  show regex("[/.,:;@_-]+"): mark => mark + box()
-  body
-}
+// A typed address, broken as `_atoms` has it, its click kept on the field it came from.
+#let _address(record, key) = qm.region(record.at("$path") + key, _atoms(qm.str(record.at(key)).trim()))
 
 /// The address at `key` of `record` as a live `mailto:` link. `none` where it is blank.
 #let email(record, key) = {
   let address = record.at(key, default: "")
-  if not _blank(address) { link("mailto:" + qm.str(address).trim(), _address(qm.ink(record, key))) }
+  if not _blank(address) { link("mailto:" + qm.str(address).trim(), _address(record, key)) }
 }
 
 /// The web address at `key` of `record` as a live link, `https://` added where none is typed.
@@ -196,7 +225,7 @@
   if _blank(address) { return }
   let target = qm.str(address).trim()
   if target.find(regex("^[a-zA-Z][a-zA-Z0-9+.-]*://")) == none { target = "https://" + target }
-  link(target, _address(qm.ink(record, key)))
+  link(target, _address(record, key))
 }
 
 // Page
