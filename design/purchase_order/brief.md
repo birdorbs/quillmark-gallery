@@ -29,7 +29,7 @@ The line numbers, each amount, the discount, the tax and the order total. A line
 
 ## Design
 
-The kit's page with the two things an order adds: **numbered lines** in a narrow first column, and two addresses side by side in the band, the supplier and the door the goods go to. One row under them holds the facts a supplier works from: their quote, the issue date, the deadline and the terms. The first column has a fixed width, so a blank fact never moves another off its line, and without a quote the issue date takes that column. The foot pairs where the invoice goes with the authorized signature on the totals' line.
+The kit's page with the two things an order adds: **numbered lines** in a narrow first column, and two addresses side by side in the band, the supplier and the door the goods go to. One row under them holds the facts a supplier works from: their quote, the issue date, the deadline and the terms. The first column has a fixed width, so a blank fact never moves another off the grid, and without a quote the issue date takes that column. The foot pairs where the invoice goes with the authorized signature on the totals' line.
 
 The blank is a **document**: the word, today's date and the default terms. The signature prints once there is something to sign.
 

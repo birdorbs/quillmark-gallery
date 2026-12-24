@@ -4,7 +4,7 @@
 #let d = qm.data
 
 #let line-column = 0.35in
-// The band's first column, of a fixed width so that a blank fact moves none of the others.
+// The band's first column, of a fixed width so that a blank fact moves none of the others off the grid.
 #let party-column = 100% - kit.aside - kit.widths.fact - 2 * kit.unit
 
 #let currency = if d.currency != "" { d.currency } else { "USD" }
@@ -43,7 +43,12 @@
   )
   kit.facts(
     // The first fact there is takes the wide column, so the next stands under "Deliver to".
-    columns: (party-column, if d.quote_number != "" { kit.tracks.fact } else { party-column }, kit.tracks.fact, kit.tracks.figure),
+    columns: (
+      party-column,
+      if d.quote_number != "" { kit.tracks.fact } else { party-column },
+      if d.quote_number != "" or d.issued != none { kit.tracks.fact } else { party-column },
+      kit.tracks.figure,
+    ),
     kit.fact[Your quote][#qm.region("quote_number", qm.ink(d, "quote_number"))],
     kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)],
     kit.fact[Deliver by][#qm.ink(d, "deliver_by", kit.dates.short)],
