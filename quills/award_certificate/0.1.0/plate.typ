@@ -2,10 +2,22 @@
 #import "@local/recognition-kit:0.1.0" as kit
 
 #let d = qm.data
-#let (medal, text-width, sign-width, sign-gutter) = (66pt, 560pt, 190pt, 44pt)
-#let size = (award: 38pt, name: 66pt, result: 19pt, citation: 14pt, phrase: 13pt, year: 26pt)
-#let side = 96pt
-#let page-width = kit.papers.at(d.paper, default: kit.papers.us_letter).height - 2 * side
+#let size = (giver: 21pt, award: 38pt, result: 34pt, name: 66pt, citation: 14pt, phrase: 13pt, small: 10pt, position: 9pt, year: 23pt)
+#let medal = 60pt
+#let margin = (x: 96pt, top: 167pt, bottom: 60pt)
+#let width = (
+  page: kit.papers.at(d.paper, default: kit.papers.us_letter).height - 2 * margin.x,
+  giver: 480pt,
+  citation: 560pt,
+  chain: 116pt,
+  signature: 190pt,
+)
+#let gutter = (signature: 44pt, narrow: 24pt)
+// The space over each part, and the most that a page with height to spare adds to it.
+#let space = (award: 13pt, result: 11pt, phrase: 13pt, name: 9pt, citation: 15pt, given: 10pt, sign: 32pt)
+#let ease-limit = 21pt
+#let empty = sym.space.nobreak
+
 #let name-of(field) = if field != "" { qm.str(field) }
 
 #show: kit.sheet.with(
@@ -16,69 +28,120 @@
   accent: d.accent,
   title: (name-of(d.title), name-of(d.from.name)).filter(part => part != none).join(", ", default: "Award"),
   author: name-of(d.from.name),
-  margin: (x: side, top: 172pt, bottom: 68pt),
+  margin: margin,
 )
 
-#let head = block(width: 100%, kit.issuer(
-  name: qm.ink(d, "from.name"),
-  mark: (..size) => qm.image(d.from, "logo", decorative: true, ..size),
-  caption: [Given by],
-  width: page-width,
-  align: center,
-))
+// A rule to write on. A rule with nothing over it loses its height in Word.
+#let blank-rule(caption, across, height) = kit.write-on(empty, caption: caption, width: across, height: height, align: center)
 
-// `air` is the height the page has over. Some of it opens each space, up to a limit, and the
-// rest goes above and below, so that the lines stay one group in the middle of the page.
-#let award(row) = air => {
-  let ease = calc.min(air / 5, 15pt)
+#let head = block(width: 100%, align(center, if d.from.name == "" and d.from.logo == none {
+  blank-rule([Given by], 60%, 24pt)
+} else {
+  kit.issuer(
+    name: qm.ink(d, "from.name"),
+    mark: (..size) => qm.image(d.from, "logo", decorative: true, ..size),
+    width: width.giver,
+    align: center,
+    fitted: d.from.logo == none,
+  )
+}))
+
+// What the winner took, between two runs of the border's chain. The runs keep their length, and
+// a long result takes a smaller size.
+#let result-line(row, result) = {
+  let gap = 20pt
+  layout(room => {
+    let most = room.width - 2 * (width.chain + gap)
+    let words = kit.fit(result, size: size.result, width: most, align: center, field: kit.cell-path(row, "result"))
+    let across = calc.min(most, measure(kit.display(result, size: size.result)).width + 2pt)
+    let run = kit.chain(width.chain, accent: d.accent, band: 6pt)
+    grid(
+      columns: (width.chain, gap, across, gap, width.chain),
+      align: center + horizon,
+      run, [], words, [], run,
+    )
+  })
+}
+
+#let citation-of(row) = {
+  let own = kit.cell(row, "citation")
+  if own != none { own } else if d.citation != "" { qm.ink(d, "citation") }
+}
+
+// Three signers leave no room beside them for a date.
+#let date-in-body = d.awarded == none and d.signatories.len() == 3
+
+#let award(row, ease) = {
   let name = kit.cell(row, "name")
   let result = kit.cell(row, "result")
-  let own = kit.cell(row, "citation")
-  let citation = if own != none { own } else if d.citation != "" { qm.ink(d, "citation") }
-  let given = (
-    qm.ink(d, "place"),
-    qm.ink(d, "awarded", kit.date-pattern(d.paper)),
-  ).filter(part => part != none)
+  let citation = citation-of(row)
+  let given = (qm.ink(d, "location"), qm.ink(d, "awarded", kit.date-pattern(d.paper))).filter(part => part != none)
   let next(above, body) = if body != none { block(above: above, below: 0pt, width: 100%, align(center, body)) }
 
-  v(0.5 * (air - 4 * ease))
   next(0pt, if d.title != "" {
-    kit.title(qm.ink(d, "title"), accent: d.accent, align: center, size: size.award, bookmarked: name == none)
-  } else {
-    kit.write-on(none, caption: [Award], width: 60%, height: 30pt, align: center)
-  })
-  next(12pt + 0.5 * ease, if result != none {
-    text(size: size.result, style: "italic", fill: kit.pair(d.accent).first, result)
-  })
-  next(15pt + ease, if d.before_name != "" { text(size: size.phrase, style: "italic", qm.ink(d, "before_name")) })
-  next(13pt + ease, if name != none {
+    kit.title(qm.ink(d, "title"), accent: d.accent, align: center, size: size.award, lines: 2, fold: 80%, bookmarked: name == none)
+  } else { blank-rule([Award], 60%, 30pt) })
+  next(space.result + 0.6 * ease, if result != none { result-line(row, result) })
+  next(space.phrase + ease, if d.before_name != "" { text(size: size.phrase, style: "italic", qm.ink(d, "before_name")) })
+  next(space.name + 0.75 * ease, if name != none {
     kit.recipient(name, size: size.name, align: center, field: kit.cell-path(row, "name"))
-  } else {
-    align(center, kit.write-on(none, width: 80%, height: 52pt))
+  } else { blank-rule([Name], 80%, 52pt) })
+  next(space.citation + ease, if citation != none {
+    kit.balanced(text(size: size.citation, citation), width: width.citation)
+  } else if name == none {
+    // Word draws one border for two like rules that touch, so the first is a row of a table.
+    grid(columns: 80%, rows: 20pt, stroke: (bottom: kit.rule), empty)
+    blank-rule([For], 80%, 26pt)
   })
-  next(22pt + ease, if citation != none { kit.balanced(text(size: size.citation, citation), width: text-width) })
-  next(if citation != none { 15pt + 0.5 * ease } else { 25pt + ease }, if d.awarded != none { kit.small(given.join[ · ]) })
+  next(if citation != none { space.given + 0.75 * ease } else { space.citation + ease }, if given.len() > 0 { kit.small(size: size.small, given.join[ · ]) })
+  if date-in-body { next(space.given, blank-rule([Date], width.signature, 22pt)) }
+}
+
+// A set of awards is laid out for its fullest page: the longest name and the longest citation.
+#let fullest = {
+  let longest(key) = {
+    let rows = d.recipients.filter(row => row.at(key) != "").sorted(key: row => qm.str(row.at(key)).len())
+    if rows.len() > 0 { rows.last() }
+  }
+  (longest("name"), longest("citation"), longest("result")).filter(row => row != none).dedup()
+}
+
+// `air` is the height a page has over. Some of it opens each space, up to a limit, and the rest
+// goes above and below. The award's name stands at one height through a set, so the space above
+// is the least that any page of it needs.
+#let composed(row) = air => {
+  let tall(row) = measure(award(row, 0pt), width: width.page).height
+  let opened(air) = calc.min(air / 5, ease-limit)
+  let above(air) = 0.5 * (air - 4 * opened(air))
+  let own = tall(row)
+  let least = calc.min(above(air), ..fullest.map(other => above(calc.max(0pt, air + own - tall(other)))))
+  v(least)
+  award(row, opened(air))
 }
 
 #let foot = {
   let signers = if d.signatories.len() == 0 { (none,) } else { d.signatories }
-  let entries = signers.map(signer => kit.signature(
-    name: kit.balanced(kit.cell(signer, "name")),
-    title: kit.balanced(kit.cell(signer, "title")),
-    image: if signer != none { (..size) => qm.image(signer, "image", alt: "Signature", ..size) },
-  ))
-  if d.awarded == none { entries.push((caption: [Date], note: qm.ink(d, "place"))) }
+  let entries = signers.map(signer => {
+    let (name, title) = (kit.cell(signer, "name"), kit.cell(signer, "title"))
+    let entry = kit.signature(image: if signer != none { (..size) => qm.image(signer, "image", alt: "Signature", ..size) })
+    entry.name = {
+      if name != none { kit.balanced(name) } else { kit.label[Signature] }
+      if title != none { block(above: 5pt, below: 0pt, width: 100%, kit.balanced(kit.small(size: size.position, title))) }
+    }
+    entry
+  })
+  if d.awarded == none and not date-in-body { entries.push((caption: [Date])) }
   let across = entries.len()
   align(center, block(
-    width: if across < 3 { across * sign-width + (across - 1) * sign-gutter } else { 100% },
-    kit.sign-row(align: center, gutter: if across < 3 { sign-gutter } else { 24pt }, ..entries),
+    width: if across < 3 { across * width.signature + (across - 1) * gutter.signature } else { 100% },
+    kit.sign-row(align: center, gutter: if across < 3 { gutter.signature } else { gutter.narrow }, ..entries),
   ))
 }
 
 #for (field, value) in (
   ("title", d.title),
   ("citation", d.citation),
-  ("place", d.place),
+  ("location", d.location),
   ("before_name", d.before_name),
   ("from.name", d.from.name),
 ) { kit.check-letters(value, field) }
@@ -94,12 +157,12 @@
 
 #kit.each-page(d.recipients, row => {
   kit.parts(
-    gap: 17pt,
-    clear: 34pt,
+    gap: space.award,
+    clear: space.sign,
     head: head,
     foot: foot,
     field: if row != none and row.citation != "" { kit.cell-path(row, "citation") } else { "citation" },
-    award(row),
+    composed(row),
   )
   kit.in-seal(_ => if d.awarded != none {
     qm.region("awarded", kit.display(size: size.year, d.awarded.display("[year]")))

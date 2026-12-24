@@ -2,7 +2,7 @@
 
 ## The document's job
 
-A maintainer of an open-source project wants each contributor to say, once and in writing, that the project may use their work. The maintainer fills in the project, who stands behind it and where to send the form, leaves the rest blank and posts the PDF. A contributor completes it, reads eight clauses, signs and emails it back. The reader at the other end checks the name, the address and the signature, and matches the account name to the work.
+A maintainer of an open-source project wants each contributor to say, once and in writing, that the project may use their work. The maintainer fills in the project, who stands behind it and where to send the form, leaves the rest blank and posts the PDF. A contributor completes it on screen or by hand, reads eight clauses, signs and emails it back. The reader at the other end checks the name, the address and the signature, and matches the account name to the work.
 
 It is the third member of the agreements kit. The other two carry their source's words unchanged; this one is an adaptation, because its source is written for one organisation alone.
 
@@ -25,12 +25,12 @@ Every change from the source, in the order `verify.mjs` applies them. The script
 | No. | The ASF's words | Here | Times | When | Why |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `("Agreement") V2.2` | `("Agreement")` | 1 | | The number is a version of the ASF's text, which this is not. |
-| 2 | `The Apache Software Foundation (the "Foundation")` | `{project}, managed by {steward} (the "Steward")` | 1 | | Names the project a contributor knows and the party the law needs. "Managed" is the source's own word: clause 1 covers what the Foundation "owned or managed". |
+| 2 | `The Apache Software Foundation (the "Foundation")` | `{steward} (the "Steward"), manager of {project}` | 1 | | The party comes first, as in the source, because the licence runs to the party. The source names no project; naming one lets a contributor know the form is theirs, and can suggest the licence stops there. See "The scope" below. "Manager" follows clause 1, which covers what the Foundation "owned or managed", and reads true of a person and an organisation alike. |
 | 3 | `secretary@apache.org` | `{email}` | 1 | | |
 | 4 | `* if you do not enter a public name your full name will be public` | | 1 | | A claim about what the ASF publishes. |
 | 5 | `*Public name:` | `Public name:` | 1 | | The star marks what the ASF publishes. |
 | 6 | `* E-Mail:` | `E-Mail:` | 1 | | The same. |
-| 7 | `* (optional) preferred Apache id(s):` | `(optional) account id(s):` | 1 | | The ASF hands out ids. Another project needs the one a contributor already has, to match work to the form. |
+| 7 | `* (optional) preferred Apache id(s):` | `(optional) account id(s): the account you submit work from, and the site it is on` | 1 | | The ASF hands out ids. Another project needs the one a contributor already has, to match work to the form. With "Apache" gone the label no longer says whose ids, so a note under it does. |
 | 8 | `* (optional) notify project:` | | 1 | | Tells the ASF which of its projects to notify. Here the form names the project. |
 | 9 | `* The starred fields above will become part of your public profile.` | | 1 | | The ASF's profile pages. |
 | 10 | `the Foundation` | `the Steward` | 19 | | The defined term from change 2. |
@@ -51,16 +51,23 @@ The ASF's logo is not carried.
 ## Sentences that needed a decision
 
 - **The nonprofit promise** (change 11) is a promise by the receiving party, and it states that the party has nonprofit status and bylaws. For a company or a lone maintainer that is false. It is also something contributors gain from, so leaving it out unasked would be a silent choice. `steward.nonprofit_promise` asks: `included` prints the sentence whole, `left_out` drops it, and until one is chosen the form prints without it and the editor warns. Dropping only the words about nonprofit status would leave a promise the ASF did not write.
+- **What leaving it out may mean.** The sentence opens "In return" and is the steward's only undertaking in the document. Without it a contributor grants a perpetual, irrevocable licence and the steward promises nothing for it. Where the law asks for something given in exchange before it enforces a promise, a lawyer may ask what that is. Agreements of this kind are published without such a promise, so leaving it out is a choice open to a steward, but it is theirs to make with advice. The field's help says that this is the only promise and to ask a lawyer first.
 - **What is published** (changes 4, 5, 6 and 9). Projects differ, and a contributor would rely on it, so the form says nothing. "Public name" stays with its own note, which claims nothing.
 - **The privacy policy** (changes 12 and 13) is a field, and the sentence prints only with an address in it. The sentence before it, that the form holds personal information, is true of every signed copy and stays.
 - **The kind of entity** is not a field. Only the nonprofit sentence depended on it.
 
 These stay as written, since they are true of any project or are the contributor's own statements:
 
-- **"any of the products owned or managed by the Steward"** in clause 1. The licence reaches everything the steward owns or manages and not only the project named above, as it does at the ASF. Narrowing it would change the bargain. The help under the steward's name says so.
+- **"any of the products owned or managed by the Steward"** in clause 1. The licence reaches everything the steward owns or manages and not only the project named above, as it does at the ASF. Narrowing it would change the bargain.
 - **"your employer has executed a separate Corporate CLA with the Steward"** in clause 4 is one of the ways a contributor may be cleared. It does not say that the project offers one.
 - **"Please ... email a pdf copy to ... only"** is an instruction and holds wherever forms go to one mailbox. A project that collects signatures through a service needs another form.
 - **"its users", "its representatives"** read a little stiffly where the steward is one person, and mean the same.
+
+## The scope: a question for the owner
+
+The page names one project, and clause 1 licenses contributions to "any of the products owned or managed by the Steward". For Halden Buoy Works that is every product the company owns. The ASF's form names no project, so this gap comes from change 2.
+
+No sentence about scope is added, since it would be wording of ours in the contract. The opening names the steward first, and both descriptions and the help under the steward's name say how far the licence reaches and ask the maintainer to tell contributors. A contributor who has only the posted PDF still learns it from clause 1 alone. **Open question:** whether the page should say it in a plain sentence, which needs a lawyer's wording.
 
 ## Why "Steward"
 
@@ -81,7 +88,7 @@ The maintainer's come first, then the contributor's in one group to leave blank.
 | `contributor.name`, `.public_name` | text | The form's two names. |
 | `contributor.family_name_first` | boolean | The form's one checkbox. |
 | `contributor.address`, `.country`, `.email` | text | |
-| `contributor.account_ids` | array of text, up to 4 | People commit from more than one account. |
+| `contributor.account_ids` | array of text, up to 4 | People commit from more than one account. Each names its site, since a bare username does not say where. |
 | `contributor.signed` | date | Usually left blank, to date with the signature. |
 
 In the app a blank document opens on the steward's group, and one with the steward filled in opens on the contributor's, so each person meets their own part.
@@ -89,22 +96,38 @@ In the app a blank document opens on the steward's group, and one with the stewa
 ## Decisions
 
 - **The signature comes last**, after the terms, where the source has it. In the kit's other two members it closes the cover page.
-- **The form has the first page to itself**, and the terms start on the second. Everything a contributor fills in is on page 1, the signature and date aside. Running the terms on from page 1 would save no page.
+- **The terms run on from the form**, as in the source, so "the license terms below" is literally true. Everything a contributor fills in is still on page 1, the signature and date aside. The agreement is three pages either way; a break after the form left page 1 almost half empty. The definitions may split across two pages.
+- **("Agreement") stands under the title**, which it finishes, small and muted. In the left column it read as the label of the opening paragraph.
+- **The blanks are form fields**, as they are in the ASF's PDF. See below.
+- **An unfinished form warns.** Once anything but the paper size is filled in, a blank steward's name or address for signed forms warns, since the agreement would license to nobody or be sent nowhere. The untouched blank stays silent. A privacy policy without `https://` warns too, since it prints with no link.
 - **The header names the contributor** on pages 2 and 3, or the project while there is none, so a loose page finds its way back.
 - **Straight quotation marks** are the source's and are kept.
 - **The line-end hyphen in "NON-INFRINGEMENT"** is the word's own, so the two halves are joined without a space.
 
 The blank is a **paper form** at two stages. With the steward filled in it is the page a project posts (`fixtures/posted.md`). With nothing filled in, the opening paragraph has rules for the project, the steward and the email address, set with room to write; the nonprofit promise and the privacy sentence are absent, since nobody has made either statement.
 
+## Filling it in on screen
+
+Each value the contributor leaves blank has a PDF text field over its printed rule: the two names, two lines of address, country, email, account ids and the date. A filled value has none, and the field draws nothing, so the printed form is the same for a pen. The maintainer's own blanks in the opening paragraph are rules only: they are filled in before posting.
+
+What it lacks, which the `contributor` help tells the maintainer where it matters:
+
+- **No tick box.** The engine's fields are text and signature only, so the family-name box is marked by hand or with a reader's drawing tools. The ASF's PDF has the box as a mark to draw too.
+- **No signature field.** The signature is drawn or written over its rule, as in the source.
+- **Not in Word.** Word export leaves fields out, and LibreOffice shows some rules in the wrong place.
+- **Not PDF/UA-1.** A PDF with fields is a plain tagged PDF. Each field is tagged and carries a spoken name. A form with every contributor value filled in has no fields and is not affected. The example leaves the date blank, so it has one.
+- **The reader's own typeface.** Typed answers print in Helvetica and black, and some readers may not draw letters outside Western European alphabets.
+
 ## Design
 
-- **The idea: a form page, then a reading page.** The source is a monospaced text file with underscores for blanks. Here the labels stand in the kit's left column, the answers in the right, and the clause names in the same left column over the terms, so the eye finds a clause by its number.
+- **The idea: a form, then a text to read, on one grid.** The source is a monospaced text file with underscores for blanks. Here the labels stand in the kit's left column, the answers in the right, and the clause names in the same left column over the terms, so the eye finds a clause by its number.
 - **Two hands, one pen.** What the maintainer filled in prints in the parties' blue inside the opening sentence, so a contributor sees at once who is asking and where the form goes.
 - Clauses 4 to 8 have no names in the source, so they have only their numbers. Inventing names would add wording.
 - Everything else is the kit's.
 
 ## What Word cannot hold
 
+- The form fields, which Word export leaves out.
 - `docx::font_weight_flattened`: the medium weight of the filled-in words becomes regular.
 - Word joins the hairlines across the gutter, since a Word table has none. On the blank form the first rule of a row sits close to the hairline above it, and the one for the full name falls under its checkbox. A rule inside the opening paragraph that begins a line, as those for the steward and the email address do, is missing in LibreOffice. Print the blank from the PDF.
 

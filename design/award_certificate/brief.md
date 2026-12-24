@@ -15,12 +15,12 @@ There is no crest and no word in the medallion that claims an authority; the yea
 | Field | Type | Why |
 | --- | --- | --- |
 | `title` | text, no default | What the award is called. It is different every time, so nothing stands in for it; blank prints a rule. First, since it is the document's subject. |
-| `recipients` | rows of `name`, `result`, `citation` | One page each. `result` is `certificate`'s word for what sets one person apart and is labelled "Place", since `place` is where it was given. It is free text: "First place", "Reserve", "Best newcomer" are not a closed set. The rows are drawn collapsed and not as a grid, because a citation is a sentence. |
+| `recipients` | rows of `name`, `result`, `citation` | One page each. `result` is `certificate`'s word for what sets one person apart, here "First place", "Reserve" or "Best newcomer", which are not a closed set. It has no title of its own, so key and label agree. The rows are drawn collapsed and not as a grid, because a citation is a sentence. |
 | `citation` | richtext, max 220 | Printed for every row without its own, so a team award is written once. Three lines at the page's measure. |
 | `awarded` | date, no default | The day of the ceremony, seldom the day the form is filled in. Its year is computed for the medallion. |
-| `place` | text | Beside the date. |
+| `location` | text | The town or venue, beside the date. The gallery's word for it, in `certificate` too, and never "place", which in an award is what somebody took. |
 | `signatories` | rows of `name`, `title`, `image`, max 3 | As in `certificate`. |
-| `before_name` | text, default "is awarded to" | The one fixed phrase. Not in a `wording` group as in `certificate`: a group of one is an extra click, and the phrases of the two documents are not interchangeable. |
+| `before_name` | text, default "presented to" | The one fixed phrase. "Is awarded to" after "The Founders' Prize, Highly commended" would say that a commended person won the prize; "presented to" is true of the page whatever the result. Not in a `wording` group as in `certificate`: a group of one is an extra click. |
 | `accent` | enum, default `bronze` | The kit's five inks. |
 | `paper` | enum `us_letter`, `a4` | Also decides how the date is written. |
 | `from` | object: `name`, `logo` | The gallery's shared party, titled "Given by". |
@@ -29,25 +29,27 @@ Left out: a numeric rank (it would say again what `result` says), an amount of p
 
 ## What the plate computes
 
-A page per row, the citation each prints, the year, the size and line breaks of the name, and the spacing. It warns at the row for a missing name and for letters the typefaces lack, and at the citation where a page is too full and is scaled down.
+A page per row, the citation each prints, the year, the size and line breaks of the name, the spacing, and one height for the award's name through a set. It warns at the row for a missing name and for letters the typefaces lack, and at the citation where a page is too full and is scaled down.
 
 ## The blank
 
-A **paper form**: one page with rules for the giver, the award, the name, a signature and the date. The medallion is left open, for a year written by hand or a foil seal. A school that fills in all but the name gets a sheet to photocopy (`fixtures/stack.md`).
+A **paper form**: one page with rules for the giver, the award, the name, the reason (two rules over "For"), a signature and the date. A page with no name and no citation has the rules for the reason too; a page with a name and none has nothing, since the writer left it out. The medallion is left open, for a year written by hand or a foil seal. A school that fills in all but the name gets a sheet to photocopy (`fixtures/stack.md`).
 
 ## Design
 
 **One idea: a medal on a chain.** The border is a beaded chain that runs in under a medallion at its head, and everything hangs centred beneath it.
 
-- Beside a certificate it differs in every first impression: centred and not hung from a left line, a medallion at the head and not a seal at the foot, bronze and not indigo, no rules under the name or the date, and an award's title at 38 pt.
-- It reads as one sentence from the top: the giver, the prize, the place, "is awarded to", the winner, the reason.
-- **The page composes itself.** Height left over opens each space by up to 15 pt, and what remains is halved above and below the lines, so with a three-line citation, one line or none the group sits in the middle of the page and is never strung out. Each page is balanced alone; the pages of one evening hang on different walls.
+- Beside a certificate it differs in every first impression: centred and not hung from a left line, a medallion at the head and not a seal at the foot, bronze and not indigo, no rules under the name or the date, and an award's title at 38 pt, on two lines of about 30 where it is long.
+- It reads from the top: the giver, the prize, what this winner took, "presented to", the winner, the reason.
+- **The result is what a page confers.** It stands at 34 pt between two short runs of the border's chain, as the medallion stands in the chain at the head, so the pages of one evening tell apart across a room and nobody commended reads as the winner.
+- **The page composes itself.** Height left over opens each space by up to 21 pt, and what remains is halved above and below the lines, so the group sits in the middle of the page and is never strung out. In a set the name of the award stands at one height, the highest that any page of it needs, and only what is below it breathes.
 - The citation breaks into lines of about one length, since a centred paragraph with a word left over looks like a mistake.
-- Scale: 38 award, 66 name, 19 place, 14 citation, 13 phrase, 26 year; 21, 10 and 8 are the kit's.
+- With three signatories and no date, the rule for the date stands under the citation, since a fourth column would be too narrow to sign in. A signer's position stands directly under the name.
+- Scale: 66 name, 38 award, 34 result, 23 year, 21 giver, 14 citation, 13 phrase, 10 venue, date and signers, 9 positions.
 
 ## What Word cannot hold
 
-`docx::rasterized`: the border arrives as a picture. Through LibreOffice the file is otherwise the same page, text live. Word itself has not been tried.
+`docx::rasterized`: the border and the runs of chain arrive as pictures. Through LibreOffice the example, `signed` and the blank are otherwise the same page, text live; a name on two lines may break at another word. A rule there needs a no-break space over it, and two like rules that touch would become one, so the first of the two for the reason is a row of a table. Word itself has not been tried.
 
 ## Fields no click reaches
 
@@ -59,4 +61,4 @@ A **paper form**: one page with rules for the giver, the award, the name, a sign
 
 ## Check notes
 
-`npm run check -- award_certificate` prints the Word note and the click note above and nothing else.
+`npm run check -- award_certificate` prints the Word note and the click note above, and one that `maximal-a4` draws on purpose: a page with every field at its cap is a little too tall for A4, so it is scaled down and says so.

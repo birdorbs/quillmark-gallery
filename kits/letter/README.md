@@ -135,7 +135,7 @@ Fold the sheet with the address facing out. The A4 column is the address field, 
 
 ## Page
 
-**`sheet(paper: "us_letter", title: none, author: none, lang: "en", running: none, page-label: (page, pages) => [Page #page of #pages], footer: none, fold-marks: false, text-font: serif, label-font: sans, body)`** sets the page, the text and the PDF's title. From the second page on, a header prints `running` (the recipient and the date) with the page number over a hairline. `footer` prints at the foot of the first page, and the page number joins it when the letter runs to more than one page. `fold-marks` draws the paper's fold and punch marks at the left edge of the first page.
+**`sheet(paper: "us_letter", title: none, author: none, lang: "en", running: none, page-label: (page, pages) => [Page #page of #pages], footer: none, continued: none, fold-marks: false, text-font: serif, label-font: sans, body)`** sets the page, the text and the PDF's title. From the second page on, a header prints `running` (the recipient and the date) with the page number over a hairline. `footer` prints at the foot of the first page, and the page number joins it when the letter runs to more than one page. `continued` prints centered under the text at the foot of every page that another follows, for a news release's "more". `fold-marks` draws the paper's fold and punch marks at the left edge of the first page.
 
 `sheet` styles the text it wraps, and only that: paragraphs set apart by space with no indent, ragged right and unhyphenated; headings in the text's size, semibold; lists under an en dash; block quotes in italic; tables ruled under each row, their header row semibold.
 

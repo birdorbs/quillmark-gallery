@@ -2,8 +2,8 @@
 //
 // The quill's wording is the ASF's with exactly the changes listed in brief.md: the source PDF's
 // text, with each row of that table applied, equals the text of every rendered document from
-// first word to last, character for character and in order, with only whitespace and the rules to
-// write on left out. A row that no longer matches the source, or matches it another number of
+// first word to last, character for character and in order, the spaces between words included. Only
+// line breaks and the rules to write on are left out. A row that no longer matches the source, or matches it another number of
 // times, fails.
 //
 // The ASF is named once on the page, in the note that this version is derived and differs.
@@ -105,7 +105,7 @@ function completed(text, { contributor = {} }) {
 		['Residence Address:', contributor.address],
 		['Country:', contributor.country],
 		['E-Mail:', contributor.email],
-		['account id(s):', contributor.account_ids?.join(', ')],
+		['and the site it is on', contributor.account_ids?.join(', ')],
 		['Date:', contributor.signed && longDate(contributor.signed)]
 	];
 	let filled = text;
@@ -118,6 +118,13 @@ function completed(text, { contributor = {} }) {
 
 const strings = (value) =>
 	typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
+
+// A long value may break across lines after one of its marks, where no space was typed.
+const whole = (page, typed) =>
+	strings(typed).filter((value) => value.length > 1).reduce((text, value) => {
+		const pattern = [...squeeze(value)].map((c) => c.replace(/[\\^$.*+?()[\]{}|/]/, '\\$&')).join('\\s*');
+		return text.replace(new RegExp(pattern, 'gu'), () => words(value));
+	}, page);
 
 const examples = (fields) =>
 	Object.fromEntries(
@@ -153,7 +160,9 @@ try {
 		const result = quillmark(['render', QUILL, ...args, '-o', pdf, '--today', TODAY]);
 		if (!result.ok) throw new Error(`${id} does not render: ${result.diagnostics.map((d) => d.message).join('; ')}`);
 		const page = printed(pdf);
-		compare(`${id}: the whole agreement, whitespace aside`, squeeze(completed(adapt(text, typed), typed)), squeeze(page));
+		const expected = completed(adapt(text, typed), typed);
+		compare(`${id}: the whole agreement, whitespace aside`, squeeze(expected), squeeze(page));
+		compare(`${id}: the whole agreement, words and the spaces between them`, words(expected), whole(words(page), typed));
 		report(!INVISIBLE.test(page), `${id}: no invisible character`);
 
 		const everything = [execFileSync('pdftotext', ['-raw', '-nopgbrk', pdf, '-'], QUIET), execFileSync('pdfinfo', [pdf], QUIET)].map(words).join(' ');

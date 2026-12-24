@@ -33,7 +33,7 @@ schema:
               title: Amount
               min: 0
               max: 1000000
-              description: What the card is worth, in the currency below, such as 150. Leave blank where it is for a service.
+              description: What the card is worth, in the currency below, such as 150 or 12.50, with no more decimal places than the currency has. Leave blank where it is for a service.
               example: 150
             service:
               type: text
@@ -52,7 +52,7 @@ schema:
               title: From
               max: 40
               default: ""
-              description: Who gives the gift. Leave blank for a rule to write the name on.
+              description: The person who gives the gift, not your business, which goes under Your business. Leave blank for a rule to write the name on.
               example: Aunt Meera
             message:
               type: richtext
@@ -109,7 +109,7 @@ schema:
         title: Redemption address
         max: 80
         example: alderquay.example/gift/{code}
-        description: The web address where a card is redeemed or its balance checked, printed as a QR code in the ring. Write {code} where each card's own code belongs. Leave blank for an ornament instead.
+        description: The web address where a card is redeemed or its balance checked, printed as a QR code in the ring over the word Redeem. Write {code} where each card's own code belongs. Leave blank for an ornament instead.
 
       title:
         type: text
@@ -136,7 +136,7 @@ schema:
       from:
         type: object
         title: Your business
-        description: The business that sells the cards and honours them.
+        description: The business that sells the cards and honours them, not the person who gives one, who goes in the card's own row.
         properties:
           name:
             type: text

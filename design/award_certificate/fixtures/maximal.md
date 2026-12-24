@@ -13,7 +13,7 @@ recipients:
     citation: For the rope.
 citation: "For two academic years of sustained and generous work in the survey, desalination and repair of timber and iron vessels, in which the whole of the college has found an example worth following and a standard to keep."
 awarded: 2026-09-30
-place: Saint-Vaast-la-Hougue, Normandy, France
+location: Saint-Vaast-la-Hougue, Normandy, France
 signatories:
   - name: Prof. Anneliese Oberhuber-Castellanos, PhD
     title: Chair of the Board of Examiners and Trustees
@@ -21,7 +21,7 @@ signatories:
     title: Head of the Department of Timber Studies
   - name: Marguerite de La Rochefoucauld-Lindqvist
     title: External Examiner, Institute of Marine Works
-before_name: is presented, with the thanks of the whole college, to
+before_name: presented, with the thanks of the whole college, to
 accent: oxblood
 from:
   name: Maritime Conservation College of the Northern Harbours Trust

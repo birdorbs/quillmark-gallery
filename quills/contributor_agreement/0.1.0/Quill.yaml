@@ -3,7 +3,7 @@ quill:
   name: contributor_agreement
   version: "0.1.0"
   backend: typst
-  description: An individual contributor license agreement for any open-source project, to post with the project's details filled in and the contributor's left blank. An adaptation of The Apache Software Foundation's agreement, V2.2, whose text differs from the original. Not legal advice, and not affiliated with or endorsed by the ASF.
+  description: An individual contributor license agreement for any open-source project, to post as a PDF with the project's details filled in and the contributor's left as blanks to type in or write on. It licenses contributions to everything the project's steward owns or manages, not to one project alone. An adaptation of The Apache Software Foundation's agreement, V2.2, whose text differs from the original. Not legal advice, and not affiliated with or endorsed by the ASF.
   author: Quillmark Gallery
   license: Apache-2.0 AND LicenseRef-ASF-CLA-reuse
   homepage: https://github.com/birdorbs/quillmark-gallery
@@ -12,7 +12,7 @@ quill:
 schema:
   main:
     title: Contributor Agreement
-    description: An agreement in which a person licenses their contributions to an open-source project and keeps their own rights in them. A maintainer fills in the project and its steward, leaves the contributor blank and posts the result; each contributor completes it, signs it and emails it back. It adapts The Apache Software Foundation's agreement and differs from it. This form is not legal advice, so have a lawyer read it before your project relies on it.
+    description: An agreement in which a person licenses their contributions to an open-source project and keeps their own rights in them. A maintainer fills in the project and its steward, leaves the contributor blank and posts the PDF; each contributor completes it on screen or by hand, signs it and emails it back. The license covers contributions to everything the steward owns or manages, not to the named project alone. It adapts The Apache Software Foundation's agreement and differs from it. This form is not legal advice, so have a lawyer read it before your project relies on it.
     fields:
       project:
         type: text
@@ -29,14 +29,14 @@ schema:
       steward:
         type: object
         title: Project steward
-        description: Who receives the license and keeps the signed agreements. The maintainer fills this in once, before posting the form.
+        description: Who receives the license and keeps the signed agreements. The maintainer fills this in once, before posting the form. This form is not legal advice, so have a lawyer read it first.
         properties:
           name:
             type: text
             title: Legal name
             max: 100
             example: Halden Buoy Works, Inc.
-            description: The full legal name of the person or organization that owns or manages the project. A project's name alone is not enough; where no organization stands behind it, name the maintainer. The license covers contributions to anything this steward owns or manages, not to this project alone.
+            description: The full legal name of the person or organization that owns or manages the project. A project's name alone is not enough; where no organization stands behind it, name the maintainer. The license covers contributions to anything this steward owns or manages, not to the named project alone, and the page does not point that out to contributors. Tell them where you post the form.
           email:
             type: text
             title: Send signed forms to
@@ -48,17 +48,17 @@ schema:
             title: Privacy policy
             max: 200
             example: https://haldenbuoy.example/privacy
-            description: The web address, starting with https://, of the policy on how the steward uses and shares contributors' personal information. Leave blank if there is none, and the form names none.
+            description: The web address, starting with https://, of the policy on how the steward uses and shares contributors' personal information. It is the place to say which names and details are published. Leave blank if there is none, and the form names none.
           nonprofit_promise:
             type: enum
             title: Nonprofit promise
             values: [included, left_out]
             example: left_out
-            description: Whether the steward promises not to use contributions against the public benefit, or against its nonprofit status and bylaws. Choose included only if the steward is a nonprofit with bylaws and means to be bound. Until it is included, the promise does not print.
+            description: Whether the steward promises not to use contributions against the public benefit, or against its nonprofit status and bylaws. Choose included only if the steward is a nonprofit with bylaws and means to be bound. It is the only promise the steward makes in return for the license, and leaving it out may affect whether the agreement binds in some places, so ask a lawyer first. Until it is included, the promise does not print.
 
       contributor:
         type: object
-        description: The person contributing. Leave all of this blank to make the form a project posts; the contributor fills it in.
+        description: The person contributing. Leave all of this blank to make the form a project posts. In the PDF each blank here can be typed in on screen or written on by hand. The family-name checkbox cannot be ticked on screen, so it is marked by hand or with a PDF reader's drawing tools, as the signature is. Post the PDF and not the Word file, which has nothing to type in and may misplace or drop some of the rules. A PDF with blanks to type in is tagged for screen readers but does not meet the PDF/UA-1 accessibility standard.
         properties:
           name:
             type: text
@@ -75,7 +75,7 @@ schema:
             title: Public name
             max: 100
             example: Desmond Oyelaran
-            description: The name the contributor wants to be known by in public, if it differs from the full name. It may leave out an honorific, a suffix or a middle name.
+            description: The name the contributor wants to be known by in public, if it differs from the full name. It may leave out an honorific, a suffix or a middle name. The form does not promise that the full name is kept private.
           address:
             type: text
             title: Residence address
@@ -100,10 +100,10 @@ schema:
             type: array
             title: Account IDs
             max: 4
-            items: { type: text, max: 40 }
-            example: [doyelaran]
-            description: Optional. The account names the contributor submits work from, such as a username on the project's code host, so the steward can match work to this form.
+            items: { type: text, max: 60 }
+            example: [doyelaran on forge.example]
+            description: Optional. The account names the contributor submits work from, each with the site it is on, so the steward can match work to this form.
           signed:
             type: date
             title: Date
-            description: The day the contributor signs, as YYYY-MM-DD. Leave blank to date it by hand beside the signature. A name typed on the form is not a signature.
+            description: The day the contributor signs, as YYYY-MM-DD. Leave blank to type or write the date beside the signature. A name typed on the form is not a signature.

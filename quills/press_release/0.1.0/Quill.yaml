@@ -1,0 +1,150 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: press_release
+  version: "0.1.0"
+  backend: typst
+  description: A news release in the standard form, for immediate release or under an embargo that prints on every page
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Press release
+    description: One piece of news from an organization to reporters and editors. Write the headline, say when the news may be used and where it comes from, then tell it in the text. The page sets the release line, builds the dateline, closes with "About" and ###, and marks each page that runs on with "more".
+    body:
+      description: The news, in 200 to 400 words, one paragraph to a line with a blank line between paragraphs. Put who, what, when and where in the first paragraph, which starts right after the dateline. Give each quotation a paragraph of its own with the speaker's full name and title, as in "It held," said Thea Calder, principal of Calder & Wynn. Leave out the dateline, the About paragraph, the contacts and ###, which the page prints.
+      example: |
+        The Fenner Street Meeting House reopened Tuesday with all 12 of its original windows repaired and back in their frames. The 1880s glass in its east gallery never left the wall.
+
+        Carpenters from Dunmore Restoration Carpentry took down the sash four at a time over three months, cut out the wood that had failed and spliced in new. In the east gallery they boarded over the old glass and rebuilt the frames around it. No pane was broken.
+
+        “People assume an old window is the weak point of an old building,” said Thea Calder, principal of Calder & Wynn, the practice that led the work. “These have kept the weather out for 140 years. They needed putty, paint and about a tenth of their wood.”
+
+        New storm panels sit inside the frames, where they cannot be seen from the street. The Fenner Street Meeting House Trust, which owns the building, will publish its first winter of fuel bills next spring so that other congregations and trusts can judge the result.
+
+        “My grandmother was married under that gallery,” said Ines Marchetti, the trust’s executive director. “She would know the light.”
+
+        The meeting house, at 62 Fenner Street, will be open to the public on Saturday, June 27, from 10 a.m. to 3 p.m. Admission is free, and the carpenters will be there to show how the repairs were made.
+    fields:
+      headline:
+        type: text
+        max: 120
+        example: Meeting house reopens with its 1880s windows repaired, not replaced
+        description: The news in one line, as a newspaper would put it, with a verb and no full stop. AP style capitalizes only the first word and proper names. It also heads every later page.
+
+      subhead:
+        type: text
+        max: 200
+        example: Glass in the east gallery of the Fenner Street Meeting House stayed in the wall while carpenters rebuilt the frames around it
+        description: A second line that adds the next most useful fact. Leave blank for none.
+
+      release:
+        type: enum
+        title: Release
+        values: [immediate, embargoed]
+        default: immediate
+        example: immediate
+        description: When the news may be used. Choose embargoed to give it to reporters early on condition that they hold it until a set time; the page then prints the embargo in a solid band and at the head of every later page.
+        variants:
+          embargoed:
+            until:
+              type: datetime
+              title: Embargoed until
+              description: The day and time the news may be used, as YYYY-MM-DDThh:mm on a 24-hour clock, such as 2026-06-16T09:00. The page prints it as 9 a.m. on US Letter and 09:00 on A4. For the start of a day use 00:01, since midnight is read both ways.
+            time_zone:
+              type: text
+              max: 40
+              description: Whose clock the time is on, such as Eastern Time or BST. An embargo without one can be broken by accident.
+
+      city:
+        type: text
+        max: 40
+        example: Warren
+        description: Where the news comes from, which opens the dateline. The page prints it in capitals.
+        ui:
+          compact: true
+
+      region:
+        type: text
+        title: State or country
+        max: 40
+        example: R.I.
+        description: Printed after the city as you type it. AP style abbreviates most states with full stops, as in R.I. or Calif., spells out short ones such as Ohio and Texas, and gives none after a city everyone knows, such as Boston or Chicago. Leave blank for none.
+        ui:
+          compact: true
+
+      date:
+        type: date
+        default: today
+        example: 2026-06-23
+        description: The day the news is out, as YYYY-MM-DD, or today. It ends the dateline. Under an embargo, give the day the embargo lifts.
+
+      contacts:
+        type: array
+        title: Media contacts
+        max: 3
+        description: Who answers a reporter's call, one person to a row, printed beside the first lines of the news. Give someone who will pick up on the day.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 60
+              description: The person's name, or a press office.
+            title:
+              type: text
+              max: 60
+              description: Their job title. Leave blank for none.
+            phone:
+              type: text
+              max: 32
+              description: The number they will answer.
+            email:
+              type: text
+              max: 60
+              description: An address somebody reads all day.
+        example:
+          - { name: Nora Haskell, title: Office Manager, phone: (401) 555-0148, email: press@calderwynn.example }
+
+      pictures:
+        type: text
+        shape: lines
+        max: 160
+        example: calderwynn.example/press/fenner-street
+        description: Where to download photographs, video or a logo, as a web address, or a line saying how to ask for them. Printed under the contacts. Leave blank for none.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size. It also sets how dates and times are written, as June 23, 2026 and 9 a.m. on US Letter and 23 June 2026 and 09:00 on A4.
+
+      from:
+        type: object
+        title: From
+        description: The organization whose news it is. These stay the same from one release to the next.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Calder & Wynn
+            description: Your organization's name, printed at the top and over the About paragraph.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, printed at the top left, up to 2 1/2 inches wide and 1/2 inch tall; the name then prints small at the right. Leave blank to print the name large.
+          about:
+            type: richtext
+            shape: lines
+            title: About
+            max: 800
+            example: Calder & Wynn is an architecture and preservation practice of two partners in Providence, R.I. Since 2009 it has repaired meeting houses, libraries and town halls across southern New England.
+            description: What your organization is and does, in two to four plain sentences that end every release you send. Reporters know it as the boilerplate.
+          website:
+            type: text
+            max: 60
+            example: calderwynn.example
+            description: Your website, without https://, printed after the About paragraph. Leave blank for none.

@@ -219,11 +219,13 @@
 )
 
 // Lets a run of characters too long for its line break anywhere, such as an order number or a
-// link with no space in it. A run that fits its line is left whole.
+// link with no space in it. A run that fits its line is left whole. The run itself is printed, never
+// a copy of its characters, since a click follows the run back to its field.
 #let _breaking(body) = layout(cell => {
   show regex("\S{10,}"): run => context {
     if measure(run).width > cell.width {
-      run.text.matches(regex(".\p{M}*[/.,:;-]*")).map(part => part.text).join(box())
+      show regex(".\p{M}*[/.,:;-]*"): part => part + box()
+      run
     } else { run }
   }
   body
@@ -266,7 +268,7 @@
     if record.at("name", default: "") != "" { text(weight: "semibold", qm.ink(record, "name")) },
     ..keys
       .filter(key => record.at(key, default: "") != "")
-      .map(key => if key == "address" { text(fill: tone, qm.ink(record, key)) } else { qm.ink(record, key) }),
+      .map(key => if key == "address" { text(fill: tone, _trimmed(qm.ink(record, key))) } else { qm.ink(record, key) }),
   )
 }
 
@@ -394,6 +396,25 @@
 /// The cream field that opens the first page, bleeding to the top and side edges.
 #let band(body) = _band(body)
 
+// The sender's name at the head of the page. A word wider than its cell brings the whole name down
+// to a size that holds it, no smaller than `size.body`, and breaks where even that is too wide.
+#let _named(name) = layout(cell => {
+  let name = text(font: font.serif, size: size.name, name)
+  let widest(body) = measure({
+    show " ": linebreak()
+    body
+  }).width
+  // Also over a size the plate set inside the name.
+  let forced(size, body) = {
+    show text: set text(size: size)
+    body
+  }
+  _breaking(if widest(name) <= cell.width { name } else {
+    let share = cell.width / widest(forced(size.name, name))
+    forced(calc.max(size.body, calc.floor(size.name.pt() * share * 2) / 2 * 1pt), name)
+  })
+})
+
 /// The head of the first page: a mark and the sender on the left, the document's word and
 /// number on the right, the sender's `details` beneath on the left margin.
 /// The monogram is drawn from `initials`. `mark` replaces it with a logo: a function that
@@ -431,7 +452,7 @@
     show heading: set block(above: 0pt, below: 0pt)
     heading(level: 1, word)
   }
-  let name = if not wordmark and not _blank(name) { text(font: font.serif, size: size.name, name) }
+  let name = if not wordmark and not _blank(name) { _named(name) }
   let number = text(weight: "medium", tracking: 0.04em, number)
   grid(
     columns: (auto, 1fr, calc.max(measure(title).width, measure(number).width) + unit),
@@ -446,7 +467,7 @@
     block(height: seat, align(bottom, title)),
     ..if not _blank(details) or not _blank(number) {
       (
-        grid.cell(colspan: 2, align: left + top, text(size: size.small, fill: palette.muted, details)),
+        grid.cell(colspan: 2, align: left + top, text(size: size.small, fill: palette.muted, if not _blank(details) { _breaking(details) })),
         number,
       )
     },
@@ -873,8 +894,9 @@
 /// break.
 #let closing(note: none, totals: none, note-title: "Notes", room: none) = context grid(
   columns: (1fr, auto),
-  rows: if room == none { auto } else { calc.max(measure(room).height, measure(totals).height) },
   column-gutter: 4 * unit,
   fact(note-title, note),
-  totals,
+  if room == none { totals } else {
+    block(height: calc.max(measure(room).height, measure(totals).height), breakable: false, totals)
+  },
 )

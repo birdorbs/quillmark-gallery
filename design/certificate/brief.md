@@ -20,7 +20,7 @@ It must not pass for a government or accredited credential, so there is no crest
 | `course` | text | The programme's full name. |
 | `citation` | richtext, max 260 | A sentence or two. Three lines at the page's measure. |
 | `completed` | date, no default | The day the course ended, which is not the day the form is filled in, so it does not default to today. Blank prints a rule to date by hand. |
-| `place` | text | Prints under the date. |
+| `location` | text | Prints under the date. |
 | `credit` | text | "120 hours of instruction", "6 CPD points", "0.6 CEU". Units are set by each profession and are not a closed set, and the page computes nothing from the number, so number and unit are one phrase. |
 | `signatories` | rows of `name`, `title`, `image`, max 3 | An entry with a title and no name prints a rule captioned "Signature" over the title, for whoever signs that day. |
 | `verify_at` | text | An address with `{number}` where each certificate's number goes, so one field serves the class. It prints as words and as a QR code. A row without the number it asks for warns, and so does a number used twice. |

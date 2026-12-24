@@ -161,6 +161,7 @@ To centre a page, pass `align: center` to each part and set the rest in `align(c
 | --- | --- |
 | `border(width, height, accent: "indigo", seal: none, body: none, band: 8pt, corner: 30pt, wave: 25)` | The cord, measured to the middle of its band, for a card or a panel. `seal` is the radius of its loop, or `none`; `body(radius)` is set in the loop. A card takes a `seal` of 46 pt with a `band` of 6. |
 | `medal-border(width, height, medal: 58pt, accent: "indigo", open: 0.52, petals: 24, body: none, band: 6pt, corner: 42pt)` | The chain with cut corners. Its medallion stands `medal` above the box. |
+| `chain(length, accent: "indigo", band: 5pt)` | A straight run of the award's chain, drawn to a point at both ends, to stand on either side of a word. |
 | `rosette(diameter, accent: "indigo", open: 0.36, petals: 12, body: none)` | A round ornament. `open` is the share of its radius left clear, where `body(radius)` is set: a year, a place, a monogram. |
 
 All are computed from sine waves in `weave.typ` and drawn as vector pictures, which a screen reader passes over; a `body` it reads. Where the cord crosses itself, each of the threads beneath ends on the outline of the cord above and starts again on its other side. The medallion hides the ends of the chain under a disc of white, so the award's border is for white paper; the cord is for any.
@@ -196,4 +197,4 @@ The faces cover Latin with every accent of the European languages, Turkish, Viet
 
 ## Word
 
-`place` with a table inside is measured from the ink, so room to sign belongs to `parts` (`clear`) and not to a tall empty row. Spaces between rules are columns of their own, since Word gives a grid's gutter to the cell beside it. A card's text needs a line at its head and at its foot, empty or not, or the cards of a sheet close up in Word: `gift_certificate` lays an `ends` there. An empty `write-on` over other text needs a no-break space for its value.
+`place` with a table inside is measured from the ink, so room to sign belongs to `parts` (`clear`) and not to a tall empty row. Spaces between rules are columns of their own, since Word gives a grid's gutter to the cell beside it. A card's text needs a line at its head and at its foot, empty or not, or the cards of a sheet close up in Word: `gift_certificate` lays an `ends` there and places the rest. An empty `write-on` over other text needs a no-break space for its value.

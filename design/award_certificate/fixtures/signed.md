@@ -6,7 +6,7 @@ recipients:
   - name: Zoë Achterberg
     citation: For the finest dovetail in the evening classes.
 awarded: 2026-12-05
-place: Astoria, Oregon
+location: Astoria, Oregon
 signatories:
   - name: Ingrid Solheim-Baptiste
     title: Director

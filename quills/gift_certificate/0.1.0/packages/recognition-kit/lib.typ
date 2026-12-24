@@ -5,7 +5,7 @@
 #import "@local/quillmark-helper:0.2.0" as qm
 #import "@local/cards-kit:0.1.0" as _cards
 #import _cards: card-grid, cell, cell-path, each-card, each-page, qr, qr-modules
-#import "weave.typ": _around, _circle, _cut-corners, _looped, _picture, _turn, _weave
+#import "weave.typ": _around, _circle, _cut-corners, _looped, _picture, _turn, _walk, _weave
 
 // Palette. Each accent is a pair of inks: the first for the ornament and the display lines,
 // the second for the one thread that runs through the ornament.
@@ -350,6 +350,20 @@
     place(top + center, dy: 0.5pt - medal, pdf.artifact(circle(radius: medal - 0.5pt, fill: white, stroke: none)))
     place(top + center, dy: -medal, rosette(2 * medal, accent: accent, open: open, petals: petals, body: body))
   })
+}
+
+/// A straight run of that border's chain, `length` long, drawn to a point at both ends, to stand
+/// beside a word. `band` is its reach to either side of its middle.
+#let chain(length, accent: "indigo", band: 5pt) = {
+  let (l, b) = (_pt(length), _pt(band))
+  let beads = calc.max(1, int(calc.round(l / 36)))
+  let tones = pair(accent)
+  let swell(share) = b * calc.min(1, 3 * beads * calc.min(share, 1 - share)) * (0.71 - 0.29 * calc.cos(_turn * beads * share))
+  let route = _walk(0, b, 0, (length: l))
+  box(width: length, height: 2 * band, place(top + left, dx: -1pt, dy: -1pt, _picture(l, 2 * b, 1, {
+    _weave(route, 2 * beads, 4, swell, 0.35, tones.first)
+    _weave(route, beads, 2, share => 0.45 * swell(share), 0.5, tones.second, detail: 8)
+  })))
 }
 
 // Page

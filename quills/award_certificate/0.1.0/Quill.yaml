@@ -3,7 +3,7 @@ quill:
   name: award_certificate
   version: "0.1.0"
   backend: typst
-  description: Awards and prizes for one winner or a whole list, one landscape page each with its own place and citation
+  description: Awards and prizes for one winner or a whole list, one landscape page each with its own result and citation
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
@@ -12,7 +12,7 @@ quill:
 schema:
   main:
     title: Award
-    description: One award and everyone who receives it. List the winners, one to a row, with the place each took and why; each row prints a page of its own. Leave the list empty to print one award with rules to fill in by hand.
+    description: One award and everyone who receives it. List the winners, one to a row, with the result each took and why; each row prints a page of its own. Leave the list empty to print one award with rules to fill in by hand.
     fields:
       title:
         type: text
@@ -34,10 +34,9 @@ schema:
               example: Kwabena Osei-Tutu
             result:
               type: text
-              title: Place
               max: 40
               default: ""
-              description: The place or distinction this winner took, as it should read, such as First place, Runner-up or Highly commended. Leave blank where the award has one winner or no places.
+              description: What this winner took, as it should read, such as First place, Runner-up or Highly commended. It prints large, as what the page confers. Leave blank where the award has one winner or no places.
               example: First place
             citation:
               type: richtext
@@ -60,7 +59,7 @@ schema:
         title: Shared citation
         max: 220
         example: For work of the first quality in the evening joinery classes.
-        description: What the award honours, printed for every winner whose row has no citation of its own. Leave blank for none.
+        description: What the award honours, printed for every winner whose row has no citation of its own. Leave blank for none; an award with no winner's name then has rules to write the reason on.
 
       awarded:
         type: date
@@ -70,12 +69,11 @@ schema:
         ui:
           compact: true
 
-      place:
+      location:
         type: text
-        title: Where
         max: 48
         example: Astoria, Oregon
-        description: The town or venue where the award is given, printed beside the date. Leave blank for none.
+        description: The town or venue where the award is given, printed beside the date. A winner’s place, such as First place, goes in their result. Leave blank for none.
         ui:
           compact: true
 
@@ -110,8 +108,8 @@ schema:
         type: text
         title: Words before the name
         max: 60
-        default: is awarded to
-        description: The words between the name of the award and the winner's, such as is awarded to or is presented with thanks to.
+        default: presented to
+        description: The words over the winner's name, such as presented to or with the thanks of the whole school, to. They follow the result where a row has one, so choose words that are true of a runner-up too. Leave blank for none.
 
       accent:
         type: enum
