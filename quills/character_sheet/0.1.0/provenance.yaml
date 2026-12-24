@@ -1,0 +1,18 @@
+origin: built-from-standard
+blank: paper-form
+source:
+  name: System Reference Document 5.2.1
+  url: https://www.dndbeyond.com/srd
+  version: "5.2.1"
+  retrieved: 2026-12-24
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+  wording: CC-BY-4.0
+attribution: This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+changes: The sheet uses the SRD's rules terms and arithmetic (abilities and their modifiers, the Proficiency Bonus by level, the eighteen skills and their abilities, saves, death saves, Heroic Inspiration, Hit Point Dice, passive Perception, spell save DC and attack bonus, spell slots, the five coins) and reproduces none of its prose but the attribution statement, which prints word for word at the foot of page 2. The example and fixtures are invented characters, but they name SRD classes, a subclass, class features, spells and weapons and paraphrase those rules closely (Arcane Recovery, Ritual Adept, Scholar and Potent Cantrip follow the SRD's sentences); that material is the SRD's, under CC-BY-4.0 and the same attribution, and only the rest of the example is MIT-0. The layout is the gallery's own, not the official sheet's.
+third_party_files: []
+fonts:
+  - { family: Alegreya Sans, licence: OFL-1.1, licence_file: assets/fonts/OFL-AlegreyaSans.txt, reserved_name: none, modified: false }
+packages: []
+recheck: quarterly

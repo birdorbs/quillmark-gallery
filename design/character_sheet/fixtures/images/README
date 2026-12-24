@@ -1,0 +1,8 @@
+portrait.png: an original picture of the example character, Odile Marsh, drawn
+for the Quillmark Gallery by portrait.py beside it (Python with Pillow):
+
+    python3 portrait.py 600 800 portrait.png
+
+It reproduces the file byte for byte. No third-party image, photograph or
+artwork was used. Like the gallery's example documents, the picture and the
+script are licensed MIT-0.
