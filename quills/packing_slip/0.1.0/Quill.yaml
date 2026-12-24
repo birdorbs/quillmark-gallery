@@ -41,7 +41,7 @@ schema:
         title: Order
         max: 32
         example: PO HL-2304
-        description: The client's purchase order number or other reference, as they gave it, such as PO HL-2291. Leave blank if they gave none.
+        description: The client's purchase order number or other reference, as they gave it, such as PO HL-2304. Leave blank if they gave none.
         ui:
           compact: true
 

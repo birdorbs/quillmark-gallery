@@ -17,7 +17,8 @@ items:
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-BAG-32-011
     ordered: 250
-    quantity: 250
+    sent_earlier: 100
+    quantity: 150
   - description: "Shelf label: Lighthouse Blend"
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-LBL-S-012
@@ -32,12 +33,14 @@ items:
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-CRD-T-014
     ordered: 250
+    sent_earlier: 50
     quantity: 100
   - description: "Printed bag, 12 oz: Dory Dark Roast"
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-BAG-12-020
     ordered: 500
-    quantity: 500
+    sent_earlier: 200
+    quantity: 300
   - description: "Printed bag, 2 lb: Dory Dark Roast"
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-BAG-32-021
@@ -52,6 +55,7 @@ items:
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-CTN-L-023
     ordered: 500
+    sent_earlier: 100
     quantity: 200
   - description: "Tasting card: Dory Dark Roast"
     detail: Packed flat in bundles of 25, spot varnish on the front panel
@@ -72,6 +76,7 @@ items:
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-LBL-S-032
     ordered: 750
+    sent_earlier: 150
     quantity: 300
   - description: "Shipping carton: Breakwater Decaf"
     detail: Packed flat in bundles of 25, spot varnish on the front panel
@@ -92,6 +97,7 @@ items:
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-BAG-32-041
     ordered: 1000
+    sent_earlier: 200
     quantity: 400
   - description: "Shelf label: Foghorn Espresso"
     detail: Packed flat in bundles of 25, spot varnish on the front panel
@@ -112,6 +118,7 @@ items:
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-BAG-12-050
     ordered: 1250
+    sent_earlier: 250
     quantity: 500
   - description: "Printed bag, 2 lb: First Light Breakfast"
     detail: Packed flat in bundles of 25, spot varnish on the front panel
@@ -157,7 +164,8 @@ items:
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-CRD-T-064
     ordered: 1500
-    quantity: 1500
+    sent_earlier: 600
+    quantity: 900
   - description: "Printed bag, 12 oz: Tidepool Cold Brew"
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-BAG-12-070
@@ -177,7 +185,8 @@ items:
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-CTN-L-073
     ordered: 1750
-    quantity: 1750
+    sent_earlier: 700
+    quantity: 1050
   - description: "Tasting card: Tidepool Cold Brew"
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-CRD-T-074
@@ -197,7 +206,8 @@ items:
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-LBL-S-082
     ordered: 2000
-    quantity: 2000
+    sent_earlier: 800
+    quantity: 1200
   - description: "Shipping carton: Gull Island Single Origin"
     detail: Packed flat in bundles of 25, spot varnish on the front panel
     sku: LP-CTN-L-083

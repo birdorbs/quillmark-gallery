@@ -26,7 +26,7 @@ Left out on purpose: prices and totals of money; a "to follow" number to type (c
 
 ## What the plate computes
 
-What is to follow (ordered less sent earlier less shipped, never below zero), and the total of each number column. The code, ordered, sent-earlier and to-follow columns print only where some row has something for them, so a simple parcel is a two-column list. A row with nothing shipped and no count ordered cannot say what is to follow, so it leaves the cell empty and warns.
+What is to follow (ordered less sent earlier less shipped, never below zero), and the total of each number column. A row with no count ordered and nothing shipped adds nothing to the Ordered total. The code, ordered, sent-earlier and to-follow columns print only where some row has something for them, so a simple parcel is a two-column list. A row with nothing shipped and no count ordered cannot say what is to follow, so it leaves the cell empty and warns.
 
 ## Design
 
@@ -39,7 +39,7 @@ The blank is a **document**: the word and today's date.
 
 ## Fonts and scripts
 
-The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints, but in the Noto Sans Math the engine falls back to, so it looks foreign beside Figtree and takes no semibold. Cyrillic and Japanese draw empty boxes, and the render warns with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
+The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and Japanese draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
 
 ## What Word cannot hold
 
@@ -57,4 +57,4 @@ In the example, `paper` (it sets the page).
 
 ## Fixtures
 
-`minimal`; `maximal` (40 rows over four pages, some to follow); `a4`; `simple` (no codes, no orders, a fraction); `remainder` (a second shipment, and an item with no count ordered, which warns on purpose); `unbroken` (long tokens and very large counts, more shipped than ordered).
+`minimal`; `maximal` (40 rows over five pages, some sent earlier, some to follow); `a4`; `simple` (no codes, no orders, a fraction); `remainder` (a second shipment, and an item with no count ordered, which warns on purpose); `unbroken` (long tokens and very large counts, more shipped than ordered).

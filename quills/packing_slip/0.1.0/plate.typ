@@ -5,15 +5,17 @@
 
 #let tick = 10.5pt
 #let tick-column = 0.35in
-#let count-column = 0.85in
+#let count-columns = (ordered: 0.7in, sent_earlier: 0.95in, quantity: 0.7in, following: 0.85in)
 #let measure-width = 5.4in
 
 // A row with nothing in the parcel and no count ordered cannot say what is to follow.
 #let unknown(row) = row.ordered == none and row.quantity == 0
 #let sent(row) = if row.sent_earlier != none { row.sent_earlier } else { 0 }
-#let ordered(row) = if row.ordered != none { row.ordered } else { sent(row) + row.quantity }
-#let following(row) = calc.max(0, ordered(row) - sent(row) - row.quantity)
-#let count(of) = kit.quantity(d.items.map(of).sum(default: 0))
+#let ordered(row) = if row.ordered != none { row.ordered } else if not unknown(row) { sent(row) + row.quantity }
+#let following(row) = if unknown(row) { 0 } else {
+  calc.max(0, calc.round(ordered(row) - sent(row) - row.quantity, digits: 6))
+}
+#let count(of) = kit.quantity(d.items.map(of).filter(number => number != none).sum(default: 0))
 
 #let listed = d.items.len() > 0
 #let coded = d.items.any(row => row.sku != "")
@@ -63,12 +65,19 @@
 #let contact = kit.lines(qm.ink(d, "from.email"), qm.ink(d, "from.phone"), qm.ink(d, "from.website"))
 #let described = kit.description-column()
 #let note = d.at("$body", default: "")
-#let numbers(heading, key, of) = kit.column(heading, width: count-column, align: right, (row, i) => if not (unknown(row) and key == "ordered") {
-  kit.claim(row, key, kit.quantity(of(row)))
-})
+#let received = if d.sign_for_receipt and listed {
+  qm.region("sign_for_receipt", kit.signature("Received by", open: true, labels: (name: "Name and signature")))
+}
+#let numbers(heading, key, of) = kit.column(
+  heading,
+  width: count-columns.at(key),
+  align: right,
+  (row, i) => kit.claim(row, key, kit.quantity(of(row))),
+)
 #let columns = (
-  kit.column("Check", width: tick-column, (row, i) => if row.quantity > 0 {
-    kit.claim(row, "quantity", box(width: tick, height: tick, stroke: kit.rule.signature))
+  // A row with nothing in the parcel has no box, and is as tall as the rest.
+  kit.column("Check", width: tick-column, (row, i) => {
+    kit.claim(row, "quantity", box(width: tick, height: tick, stroke: if row.quantity > 0 { kit.rule.signature }))
   }),
   kit.column("Item", width: 1fr, (row, i) => pad(right: 2 * kit.unit, (described.cell)(row, i))),
   if coded { kit.description-column(heading: "Code", key: "sku", detail: "", width: 0.48fr) },
@@ -76,7 +85,7 @@
   if resumed { numbers("Sent earlier", "sent_earlier", row => row.sent_earlier) },
   numbers("Shipped", "quantity", row => row.quantity),
   if short {
-    kit.column("To follow", width: count-column, align: right, (row, i) => if following(row) > 0 {
+    kit.column("To follow", width: count-columns.following, align: right, (row, i) => if following(row) > 0 {
       text(weight: "semibold", fill: kit.palette.accent, kit.claim(row, "ordered", kit.quantity(following(row))))
     })
   },
@@ -98,10 +107,10 @@
   summary: printed(summary),
   closing: kit.closing(note: if note != "" { block(width: measure-width, note) }),
   foot: kit.foot(
-    kit.stacked(kit.fact[If something is wrong][#qm.ink(d, "problems")], kit.fact[Questions][#contact]),
-    if d.sign_for_receipt and listed {
-      let received = qm.region("sign_for_receipt", kit.signature("Received by", open: true, labels: (name: "Name and signature")))
-      if contact != none or d.problems != "" { received } else { align(right, block(width: kit.aside, align(left, received))) }
-    },
+    // Alone in the foot, the line to sign keeps its place on the right.
+    if contact != none or d.problems != "" {
+      kit.stacked(kit.fact[If something is wrong][#qm.ink(d, "problems")], kit.fact[Questions][#contact])
+    } else if received != none { box() },
+    received,
   ),
 )
