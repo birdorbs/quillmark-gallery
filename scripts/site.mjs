@@ -331,7 +331,7 @@ function provenanceList(quill) {
 	}
 	if (meta.author && meta.author !== 'Unknown') rows.push(['Author', escape(meta.author)]);
 	rows.push(['Version', `${escape(quill.version)}, for the ${escape(meta.backend ?? 'typst')} backend${meta.requires ? `, on Quillmark ${escape(meta.requires)}` : ''}`]);
-	const source = `${REPO}/tree/main/quills/${quill.name}/${quill.version}`;
+	const source = `${REPO}/tree/HEAD/quills/${quill.name}/${quill.version}`;
 	rows.push(['Source files', link(source, `quills/${quill.name}/${quill.version}`)]);
 	return `<dl>\n${rows.map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join('\n')}\n</dl>`;
 }
