@@ -1,0 +1,13 @@
+origin: original
+kits: [cards]
+blank: document
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+third_party_files: []
+fonts:
+  - { family: IBM Plex Serif, licence: OFL-1.1, licence_file: assets/fonts/OFL-IBMPlexSerif.txt, reserved_name: Plex, modified: false }
+  - { family: IBM Plex Sans Condensed, licence: OFL-1.1, licence_file: assets/fonts/OFL-IBMPlexSansCondensed.txt, reserved_name: Plex, modified: false }
+packages:
+  - { name: cards-kit, version: 0.1.0, licence: Apache-2.0, source: kits/cards/package }
+recheck: none

@@ -1,0 +1,135 @@
+# Business cards
+
+## The document's job
+
+A business card hands someone the means to reach you after the conversation ends. A freelancer, a shop owner or a small team's office manager fills it in once; the person handed it reads it at once and days later. The quill prints cards for each person in a small team over one shared organisation, and with nobody listed it prints the organisation's own card.
+
+## Convention
+
+No standard governs what a card says; custom fixes its size. It carries the name, most prominent; the job title; the organisation's name or logo; email, phone, website and, for a business people visit, the address. The back is blank, a logo or a QR code. Print shops ask for text of 8 pt or more (MOO for all text, Vistaprint for contact details "where possible"), lines of 0.5 pt or more, and bleed without crop marks. Bleed and safe area vary: Printing for Less wants 1/8 in of each (a 3.75 x 2.25 in file), MOO 0.08 in, Vistaprint about 0.055 in bleed and 0.07 in safe area. The contact code follows vCard 3.0 (RFC 2426), the version every phone camera's reader takes.
+
+## Size and output
+
+A card's size is its format, so there is no `paper` field. `size` and `print_on` set the page; both follow the people, with `back` and `accent` between them and `print_on` last. Every card is horizontal.
+
+| `size` | Card | Measure inside the 5 mm clear zone | Usable height |
+| --- | --- | --- | --- |
+| `north_america` (default) | 3.5 x 2 in, United States and Canada | 223.6 pt | 115.6 pt |
+| `europe` | 85 x 55 mm, United Kingdom and most of Europe | 212.6 pt | 127.6 pt |
+
+The ids are `north_america` and `europe` rather than `us` and `europe`, because the form humanizes an id and `us` reads as the pronoun "Us". The Japanese meishi (91 x 55 mm) is left out of 0.1, by the gallery owner's decision: a meishi size that cannot set Japanese is half a promise. It can return as a PATCH with a Japanese face and the vertical card.
+
+| `print_on` | Page |
+| --- | --- |
+| `print_shop` (default) | One card a page plus white bleed (1/8 in for North America, 3 mm for Europe), the trim box on the card, no crop marks; each back follows its front |
+| `letter_sheet` | US Letter, 10 cards (2 x 5) of one person a sheet, edge to edge, centred, for microperforated sheets |
+| `a4_sheet` | A4, the same |
+
+The `print_shop` description says that a team's file is ordered one person at a time (pages 1 and 2, then 3 and 4), since a shop reads one file as one design; and that a shop asking for less bleed crops it and loses nothing, since nothing prints within 5 mm of the trim.
+
+The sheets, the ticks and the mirrored backs are the `cards` kit's (`each-card` with `copies: auto`), and match common gapless 10-up stock: a North America card on Letter with 0.75 in side and 0.5 in top margins, 85 x 55 mm on A4 with 20 and 11 mm. Measured in the rendered PDFs, the cards' left edges on Letter are at 54 and 306 pt and their rows 144 pt apart, on A4 at 56.69 and 297.64 pt and 155.91 pt apart, as the kit's table says. The other pairs (North America on A4, Europe on Letter) print centred on plain card; the description says which pair matches which stock. Every card keeps 5 mm clear inside its edge, wider than any shop's safe area and a home printer's drift. `back: blank` writes no back pages or sheets: a single-sided order.
+
+## Fields
+
+| Field | Type | Why |
+| --- | --- | --- |
+| `people` | rows, max 12, `ui.layout: table` | One set of cards each. An empty list prints the organisation's own card. |
+| `people.name` | text, max 40 | First so a collapsed row reads as the person. Credentials and suffixes follow a comma ("Dana Whitcombe, PE"). A row with no name warns. |
+| `people.family_name` | text, max 40 | Only for the contact code's `N`, for a name whose family name is not its last word ("Lucía García Márquez", "Kobayashi Hana"), typed as it appears in the name. Never printed. |
+| `people.job_title` | text, max 60 | Wraps to two lines, balanced. Not `title`, which a model could read as the document's title. |
+| `people.pronouns` | text, max 20 | After the title and a middle dot when they fit on its last line, otherwise on a line of their own. |
+| `people.email` | text, max 50 | On one line, never broken. |
+| `people.phone` | text, max 20 | Blank prints the organisation's phone. |
+| `size` | enum, above | |
+| `back` | enum `blank` (default), `logo`, `contact_qr` | `logo` centres the organisation's logo, or its initials over the accent rule. `contact_qr` prints a QR code of the person's contact card, the website beneath. |
+| `accent` | enum `teal` (default), `indigo`, `forest`, `oxblood`, `graphite` | The gallery owner's decision: a card is where people most want their own colour. The ids and inks of `indigo` (#2a3170), `forest` (#1d4d3c), `oxblood` (#6e1f30) and `graphite` (#2b2b30) are the certificate's first inks, so the same id means the same ink in both quills; `teal` (#1d5c63) is this quill's own. Each is 7.6:1 or more on white and prints as a dark grey in black and white. The certificate's fifth ink, `bronze`, is left out: at 1 pt it reads as a brown smudge. |
+| `print_on` | enum, above | Declared last among the ungrouped fields. |
+| `organization` | object: `name` (max 40), `logo` (image), `website` (max 32), `phone` (max 20), `address` (lines, max 56) | The gallery's organisation shape, on every card; a group, so declared after the ungrouped fields. |
+
+Left out: a second phone (a card with three numbers says none is the one to use); social handles; a photo; a fax.
+
+## What the plate computes
+
+Which phone prints; the monogram (the first letter of each word of the organisation's name but "and", "of", "the", "for", "&" and "+", at most three); the organisation's card when nobody is listed; and the contact card.
+
+### The contact card
+
+The rules live in `vcard.typ`, one small file of string functions with no import, so they are tested on their own. `FN` is the name as typed, its spaces squashed. `N` is the family name; the given names (the name before the first comma, with the family name taken out); and the suffixes, one at each later comma. Without `family_name`, the family name is the last word before the comma, so a hyphen keeps "Ndiaye-Brooks" whole. With it, it is found among the name's words whatever its case, as whole words, so "Berg" is not found in "Bergström". A `family_name` not found warns at that field, and the contact files under it as typed with the whole name before the comma as the given names.
+
+| Name | `family_name` | `N` |
+| --- | --- | --- |
+| Rafael Ndiaye-Brooks | | `Ndiaye-Brooks;Rafael;;;` |
+| Dana Whitcombe, PE | | `Whitcombe;Dana;;;PE` |
+| Martin Luther Okafor, Jr., PhD | | `Okafor;Martin Luther;;;Jr.,PhD` |
+| Lucía García Márquez | García Márquez | `García Márquez;Lucía;;;` |
+| Ludwig van der Berg, RA | van der Berg | `van der Berg;Ludwig;;;RA` |
+| Kobayashi Hana | Kobayashi | `Kobayashi;Hana;;;` |
+| Nguyễn Thị Minh Châu | Nguyễn | `Nguyễn;Thị Minh Châu;;;` |
+| Lucía García | García Márquez | `García Márquez;Lucía García;;;`, and a warning |
+
+Then `ORG`, `TITLE`, `TEL;TYPE=WORK,VOICE` (the person's phone or the organisation's), `EMAIL;TYPE=INTERNET`, `URL` (with `https://` added when the website does not open with a scheme and `//`; the card prints it as typed) and `ADR;TYPE=WORK` with the address lines in its street part. Text values escape `\`, `,`, `;` and line breaks as `\\`, `\,`, `\;` and `\n`. Lines end in CRLF and are not folded: RFC 2426 says lines SHOULD NOT exceed 75 octets, but a folded line costs bytes and some readers mishandle it, and a QR code has no line length. Pronouns are not in vCard 3.0 and are left out. The organisation's own card has an empty `N`, the organisation's name as `FN` and `ORG`, and `X-ABShowAs:COMPANY`, which iPhones read to file it as a company.
+
+**Tests.** `python3 -I design/business_cards/tests/vcard_test.py` (it needs the `quillmark` CLI on `PATH`, numpy and Pillow) runs two checks. First, 76 cases against `vcard.typ` alone, compiled in a throwaway quill: every case in the table, escapes, URLs and whole cards, the address and title left out, and the organisation's card. Second, it renders each `fixtures/naming-*.md`, reads every QR code back from the 300 ppi PNG with a small decoder of its own (`tests/qr_read.py`, which samples the modules and reads the codewords; no QR library is available here), and compares its `N` and `FN` with the `# N:` and `# FN:` comments under each row. One fixture covers each naming case: `naming-last-word`, `naming-suffix`, `naming-compound`, `naming-family-first` and `naming-not-found`; and `scripts.md` carries the same comments for Cyrillic, Greek and Japanese, so it is read back too.
+
+## The QR code
+
+From the `cards` kit, `qr` and `qr-modules`, over `qrypst` 0.1.1, at error correction M with its four-module quiet zone, 96 pt (1.33 in) square, the website on a baseline 12 pt beneath it. The example's codes are 300 bytes, version 13 (77 modules with the quiet zone), a 0.44 mm module. Every field at its bound (`maximal.md`) is 462 to 488 bytes, version 17, 0.36 mm, with every property kept. Where a module would print under 0.34 mm, above the 0.33 mm usually given as a phone camera's floor, the plate drops `ADR`, then `TITLE`, warning at the name what it left out (a Polish card with every field long and accented loses its address); past that the kit's own warning names the row, and nothing has reached it.
+
+`qrypst` encodes UTF-8 in any script, so the earlier fallback to the logo back for a name outside ISO-8859-1 (a limit of `codetastic`) is gone. Retested: accented Latin (Lucía, Nguyễn, Żańeta Łęczyńska), Cyrillic, Greek and Japanese names are all read back intact from the rendered codes by the test's decoder. No code has been scanned from paper by a phone; that remains open.
+
+## Design
+
+The one idea is **one left edge and one short rule**: every line hangs from the same left margin, the organisation's name in tracked capitals at the top, the person's name and title as a block under it, then a 12 mm, 1 pt rule in the accent, then the contact lines at the foot, so the card reads as two calm blocks with air between. The same rule returns under the initials on a logo back. This quill is outside every design kit, so its pairing is its own: no other quill uses Plex.
+
+- Typefaces: IBM Plex Serif Medium for the name and the monogram; IBM Plex Sans Condensed Regular, Medium and SemiBold for the rest, which keeps a long email on one line. Both are text cuts, so their strokes hold at 8 pt. Typst names the condensed face by its family, "IBM Plex Sans", at 75 % stretch.
+- Type scale: 12.5 pt the name; 8 pt everything else, the title in Medium, the organisation in SemiBold capitals tracked 0.09 em, the contacts and pronouns in Regular with tabular figures; 28 pt the monogram. 8 pt is the shops' floor.
+- Lines carry no height of their own (`top-edge` and `bottom-edge` at the baseline), so every distance in the plate is from baseline to baseline: 8 pt lines 9.6 apart, a two-line name 14.4, the organisation to the name 24, the name to the title 12, the rule to the first contact line 10.8. The first capitals stand on the clear zone's top edge and the last contact line sits on its bottom edge.
+- Palette: one black (#1b1b1d) for every word, and the accent for the rule alone. The 8 pt capitals stay black.
+- The logo: a square or upright mark stands top right, its top level with the capitals, at most 8 x 25 mm, the organisation's name beside it; where it is taller than the line allows, the name drops to clear it. A wordmark (more than two and a half times as wide as tall) already says the name, so it stands top left at most 7 x 45 mm in place of the organisation's line, as in the billing kit. On a logo back the logo is at most 18 x 50 mm, centred.
+- Contacts in three lines: email; phone and website joined by a middle dot, held to both by no-break spaces; the address, its lines joined with ", ". When the phone and website do not fit one line they take two, and when the joined address does not fit it prints as typed, on its own lines. The contacts stand on the foot and the rule rides above them, so a card with fewer lines keeps the same foot.
+- Two-line headings break balanced: the organisation, the name and the title take the narrowest width at which they still take their lines, so "Fernhollow Joinery / and Timber Framing Co" rather than a lone "Co".
+
+**Long names** (the owner's lesson: wrap before shrinking). A name is tried at 12.5 pt on one line, shrinking in half points to 11 pt; then on two lines at 12.5 pt, breaking only at spaces, never at a hyphen in "Featherstonehaugh-Wilkin"; then on one line down to a 9.5 pt floor, still larger than the 8 pt lines around it. The first way that leaves 7.2 pt of air above the rule wins. Measured: the 40-character "Bartholomew Featherstonehaugh-Wilkin, PE" is 267.5 pt at 12.5 pt and 203.3 pt at 9.5 pt against Europe's 212.6 pt measure, so it wraps to two lines at 12.5 pt; a 60-character title is about 199 pt, a 50-character email 176 pt, the 40-character organisation in its tracked capitals 200 pt, a joined 56-character address 191 pt. The fullest North America card (organisation on two lines beside a logo, name and title on two lines each, pronouns on their own line, three contact lines) fits with its name on two lines; where nothing fits, the card warns at the name. A word too long even for two lines warns at the name, and an email wider than its line is scaled to fit and warns that it prints under 8 pt.
+
+A name alone prints the name and the rule in their usual place. The maximal fixture sets every field at or near its bound on `europe`, the narrowest card, with twelve people.
+
+## The blank
+
+A **document**. With nothing typed, one blank card page at the default size: a card prints nothing its writer did not type. With the organisation filled and nobody listed, it prints the organisation's own card: its name in the serif where a person's would stand, its phone, website and address, and its contact code on a `contact_qr` back.
+
+## Fonts and scripts
+
+The four static files come whole from Google Fonts' `ofl/ibmplexserif` and `ofl/ibmplexsanscondensed`, under OFL 1.1 with the Reserved Font Name "Plex", which does not touch unmodified files. Read from the files' character maps: Plex Serif Medium covers Latin, Latin Extended, Vietnamese and Cyrillic; these Plex Sans Condensed files cover Latin, Latin Extended and Vietnamese, not Cyrillic, though Google's metadata lists it. The owner's lesson, tested in `scripts.md`:
+
+- **Cyrillic.** "Олена Коваленко" prints whole in Plex Serif. Its Cyrillic title falls to another face and warns at the field.
+- **Greek.** "Ελένη Παπαδοπούλου" falls to the engine's built-in sans and warns at the name.
+- **Japanese.** "小林 花" draws empty boxes (`typst::missing_glyph`) and warns at the name.
+
+Each field is checked against the letters its own face holds, and its warning names the missing letters. The ʻokina (U+02BB) is in both faces but drawn wide, so "Faʻalogo" reads as "Fa ʻ alogo"; an apostrophe sets better.
+
+## Word
+
+The Word file keeps each card a page at its size and every line, through LibreOffice. It loses: the bleed (a print shop's file is the PDF); the weights of the condensed face, which Word shows in one weight (`docx::font_weight_flattened`); the extra space around the middle dot; and the QR codes, drawn as pictures (`docx::rasterized`). Each block's lines are line breaks in one paragraph rather than a stack, since Word runs a stack's children together.
+
+## Fields no click reaches
+
+`size` and `print_on` set the page and print nothing, and `npm run check` lists them. `back` is claimed by the whole back, `accent` by the rule, `organization.address` by the lines it composes, and the monogram by `organization.name`. `family_name` prints nothing and reaches only the code; a click on the code opens `back`.
+
+## Example content
+
+Fernhollow Joinery, a two-person furniture workshop, 41 Mill Race Lane, Hood River, OR 97031, fernhollow.example, (541) 555-0127. Ines Calloway, Founder and Lead Joiner, ines@fernhollow.example, (541) 555-0128; and Rafael Ndiaye-Brooks, Workshop Manager, he/him, rafael@fernhollow.example, with no direct line, so the workshop's number prints. North America size, `print_shop`, backs `contact_qr`: four pages. The fixtures add Quist Bindery (`minimal`), Lindenhof Conservation on A4 sheets with a logo back (`a4-sheet`), Saltmarsh & Reed Architects with a monogram back (`monogram`), a wordmark (`wordmark`), the organisation's own card (`organization`), and the naming cases. Telephone numbers are in the 555-01xx range, but for the London firm's, which is in Ofcom's range for drama (020 7946 0xxx). The fixtures' two logos were drawn for this gallery.
+
+## Open
+
+- Scan the `contact_qr` back with an iPhone and an Android phone, the maximal card included: that the contact imports whole, that `N` and the suffixes land right, that UTF-8 names read without a `CHARSET` parameter, and that a 0.36 mm module scans from paper. Not possible here; the codes are verified by decoding the renders.
+- The editor-form screenshot was not taken (no browser here). The form was checked from `quillmark schema`: people, size, back, accent, print on, then the Organisation group; every field has its help text and bound. The picker shows `contact_qr` as "Contact qr" and `north_america` as "North america", since an enum value takes no title.
+
+## Sources
+
+- https://www.vistaprint.com/hub/business-card-dimensions
+- https://www.moo.com/us/design-guidelines/business-cards.html
+- https://www.printingforless.com/resources/business-card-size-specifications/
+- https://www.worldlabel.com/node/95845
+- https://www.avery.co.uk/product/business-cards-c32011-10
+- https://scanova.io/blog/minimum-qr-code-size/
+- https://www.rfc-editor.org/rfc/rfc2426
