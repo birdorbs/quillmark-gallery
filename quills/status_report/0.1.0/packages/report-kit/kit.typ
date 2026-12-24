@@ -519,6 +519,13 @@
 // cells need, so its columns are all `auto` and take their widths from here.
 #let table-tracks = state("report-kit-tracks", none)
 
+// Runs of `length` characters or more with no space in them, made breakable after every third. The
+// empty box between the parts is not copied with the text, as a zero-width space would be.
+#let breakable(length, body) = {
+  show regex("\\S{" + str(length) + ",}"): run => run.text.clusters().chunks(3).map(chunk => chunk.join()).join(box())
+  body
+}
+
 // Fits a table to the width it stands in: smaller type and narrower gaps where its words need
 // them. A cell's own width is what sets an `auto` column's, since a show rule that drew a new
 // table would nest it in this one, which neither a tagged PDF nor Word can hold.
@@ -548,10 +555,7 @@
         pad(left: gap, y: table-gap.y, block(width: width, breakable: not whole, cell.body))
       }
     }
-    if loose {
-      show regex("\\S{8,}"): word => word.text.clusters().chunks(3).map(chunk => chunk.join()).join(sym.zws)
-      it
-    } else { it }
+    if loose { breakable(8, it) } else { it }
   }
   block(width: 100%, layout(space => {
     let asked = table-tracks.get()
@@ -649,7 +653,7 @@
       let indent = line.text.clusters().position(char => char != " ")
       let hang = calc.min((if indent == none { 0 } else { indent }) + code-hang, calc.quo(room, 2))
       show regex("\\S{" + str(room - hang) + ",}"): unbroken
-      par(hanging-indent: hang * step, if line.text == "" { sym.zws } else { line.body })
+      par(hanging-indent: hang * step, if line.text == "" { hide(sym.zws) } else { line.body })
     }
   })
 }))
@@ -1045,8 +1049,10 @@
 /// decision, a table of actions. A hairline opens it, but not at the top of a page, under the
 /// header's, nor where `ruled` is `false`. It keeps to one page until it is a third of a page tall,
 /// and with the next one where it is `sticky`; one that runs on repeats its number over the word
-/// `continued`. `numbered: false` takes the number off, as for a break.
-#let timed-section(title, source, time: none, note: none, detail: none, aside: none, after: none, field: none, sticky: false, ruled: true, numbered: true, width: time-width, continued: [continued]) = {
+/// `continued`. `numbered: false` takes the number off, as for a break. `outcomes` are further rows,
+/// each `(name: .., body: ..)` with the name as a label in the column on the left, level with the
+/// first line of a body set at `size`, in the colour `fill`.
+#let timed-section(title, source, time: none, note: none, detail: none, aside: none, after: none, outcomes: (), field: none, sticky: false, ruled: true, numbered: true, width: time-width, continued: [continued]) = {
   set heading(numbering: none) if not numbered
   let small(body) = text(font: sans, size: size.small, fill: muted, number-type: "lining", body)
   show heading.where(level: 2): it => {
@@ -1063,9 +1069,11 @@
   let level = if blank(title) { 0pt } else { (size.subsection - size.fact) * 0.73 }
   let words = if type(source) == dictionary { source.at("$body", default: none) } else { source }
   let below = if blank(words) { after } else { { sections(source, under: 2, field: field); after } }
-  let rows = if below == none { 1 } else { 2 }
+  let outcomes = outcomes.filter(outcome => outcome != none and not blank(outcome.body))
+  let headed = if below == none { 1 } else { 2 }
+  let rows = headed + outcomes.len()
   let cells = (
-    grid.cell(rowspan: rows, inset: (bottom: 2 * unit), pad(top: level, {
+    grid.cell(rowspan: headed, inset: (bottom: if outcomes == () { 2 * unit } else { 0pt }), pad(top: level, {
       set par(justify: false, leading: 0.5em)
       if not blank(time) { block(above: 0pt, below: 0.75 * unit, text(font: sans, size: size.fact, weight: "semibold", number-type: "lining", time)) }
       if not blank(note) { block(above: 0pt, below: 0pt, small(note)) }
@@ -1077,6 +1085,16 @@
     },
     if not blank(aside) { pad(left: 2 * unit, top: level, aside) },
     ..if below != none { (grid.cell(colspan: 2, below),) },
+    ..outcomes.map(outcome => (
+      pad(top: (outcome.at("size", default: size.body) - size.label) * 0.62, context {
+        // At the head of a page the item runs on to, the word drops below the number and `continued`,
+        // with no change to the height of its row, which would move what it is measured from.
+        let opening = query(selector(<report-kit-timed>).before(here())).last()
+        let word = label(fill: outcome.at("fill", default: muted), outcome.name)
+        if here().page() > opening.location().page() and here().position().y < theme.get().top + 3.5 * unit { move(dy: 2.25 * unit, word) } else { word }
+      }),
+      grid.cell(colspan: 2, outcome.body),
+    )).flatten(),
   )
   // The rule and the space around an item belong to its cells, which Word keeps across a page.
   let whole(rule-above, head: ()) = grid(
@@ -1244,7 +1262,7 @@
   if entries.len() == 0 { return }
   set text(font: sans, size: size.fact, number-type: "lining")
   set par(justify: false, leading: 0.55em)
-  show regex("\\S{30,}"): word => word.text.clusters().chunks(3).map(chunk => chunk.join()).join(sym.zws)
+  show: breakable.with(30)
   context {
     let accent = theme.get().accent
     let figures(body) = text(number-width: "tabular", body)
@@ -1312,7 +1330,7 @@
 #let signing-words = (signature: [Signature], name: [Name], title: [Title], date: [Date])
 
 /// Where two parties sign, side by side: for each an `organization` as a label, then a rule for
-/// the signature, the `name`, the `title` and the date. A blank value leaves its rule to write on
+/// the signature, the `name`, the `title` and the `date`. A blank value leaves its rule to write on
 /// by hand, so unlike every other part this one prints when it is given nothing but parties.
 /// `lead` is the sentence the parties sign under; it and the rules keep to one page.
 #let signatures(..parties, lead: none, words: signing-words) = {
@@ -1328,7 +1346,7 @@
     ..row(party, 6 * unit, none, words.signature),
     ..row(party, 4 * unit, party.at("name", default: none), words.name),
     ..row(party, 4 * unit, party.at("title", default: none), words.title),
-    ..row(party, 4 * unit, none, words.date),
+    ..row(party, 4 * unit, party.at("date", default: none), words.date),
   )
   block(breakable: false, width: 100%, above: 4 * unit, below: 3 * unit, {
     if not blank(lead) { block(above: 0pt, below: 3.5 * unit, lead) }

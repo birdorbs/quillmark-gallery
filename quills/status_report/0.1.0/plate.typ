@@ -194,7 +194,7 @@
 }
 #let with-unit(number, unit) = {
   let minus-first = number.starts-with(minus)
-  if minus-first and unit.sign != "" { minus + sym.wj + unit.sign + number.slice(minus.len()) } else { unit.sign + number }
+  if minus-first and unit.sign != "" { minus + hide(sym.wj) + unit.sign + number.slice(minus.len()) } else { unit.sign + number }
   unit.close
   if unit.apart.starts-with("/") { unit.apart } else if unit.apart != "" { sym.space.nobreak + unit.apart }
 }

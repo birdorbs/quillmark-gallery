@@ -4,15 +4,17 @@
 // Usage: node scripts/check.mjs [<name> ...]
 // Exits 1 on any failure. Notes, such as a field no click reaches, are printed and do not fail.
 
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { exampleMarkdown } from './example.mjs';
-import { ROOT, TODAY, fixtures, kits, node, quillmark, quills, readYaml, version, walk } from './lib.mjs';
+import { ROOT, SKILL_SCRIPTS, TODAY, fixtures, kits, node, quillmark, quills, readYaml, version, walk } from './lib.mjs';
 
 const only = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 const CACHE = join(ROOT, '.cache');
 const ORIGINS = ['original', 'built-from-standard', 'ported-wording', 'official-form', 'derived'];
 const OPEN_LICENCES = /^(OFL-1\.1|Apache-2\.0|MIT|MIT-0|CC0-1\.0|GUST-FONT-LICENSE|LPPL-1\.3c|Ubuntu-font-1\.0)$/;
+const INVISIBLE = { 'U+200B': '\u200b', 'U+00AD': '\u00ad', 'U+2060': '\u2060', 'U+FEFF': '\ufeff' };
 const FONT = /\.(ttf|otf|ttc|otc)$/i;
 
 let failed = 0;
@@ -93,6 +95,31 @@ function lintProvenance(quill, kitNames) {
 	}
 }
 
+const { openPdf } = await import(pathToFileURL(join(SKILL_SCRIPTS, 'pdf-modules.mjs')).href);
+
+async function textOf(pdf) {
+	const { task, document } = await openPdf(new Uint8Array(readFileSync(pdf)));
+	let text = '';
+	for (let number = 1; number <= document.numPages; number += 1) {
+		const { items } = await (await document.getPage(number)).getTextContent({ disableNormalization: true });
+		text += items.map((item) => (item.str ?? '') + (item.hasEOL ? '\n' : '')).join('') + '\n';
+	}
+	await task.destroy();
+	return text;
+}
+
+// A character nobody can see breaks what a reader copies out of the PDF. A soft hyphen that ends
+// a line is the engine's own hyphenation, and pasted text joins again there.
+async function lintCopy(quill, id, pdf, source) {
+	const text = (await textOf(pdf)).replace(/\u00ad(?=\s*\n)/g, '');
+	for (const [code, character] of Object.entries(INVISIBLE)) {
+		const at = text.indexOf(character);
+		if (at === -1 || source.includes(character)) continue;
+		const around = text.slice(Math.max(0, at - 20), at + 20).replaceAll(character, `<${code}>`).replace(/\s+/g, ' ');
+		fail(quill, `${id}: the PDF's text holds ${code}, which the document did not type: ${around}`);
+	}
+}
+
 console.log(`${version()}\n`);
 
 const kitRun = node(join(ROOT, 'scripts/kits.mjs'), ['--check']);
@@ -126,19 +153,26 @@ for (const quill of all) {
 			else note(name, `${fixture.id}: ${diagnostic.code ?? 'warning'} ${diagnostic.message}`);
 		}
 		if (!render.ok && (render.diagnostics ?? []).length === 0) fail(name, `${fixture.id} did not render`);
+		// A form's own wording is its publisher's.
+		if (render.ok && quill.meta.backend !== 'acroform') {
+			await lintCopy(name, fixture.id, join(out, `${fixture.id}.pdf`), readFileSync(fixture.file, 'utf8'));
+		}
 	}
 
-	const word = quillmark(['render', dir, '-o', join(out, 'example.docx'), '--today', TODAY]);
-	if (!word.ok) fail(name, `Word export failed: ${(word.diagnostics ?? []).map((d) => d.message).join('; ')}`);
-	for (const diagnostic of word.diagnostics ?? []) {
-		if (word.ok) note(name, `docx: ${diagnostic.code ?? ''} ${diagnostic.message}`);
-	}
-
+	// The acroform backend writes PDF alone.
 	if (quill.meta.backend !== 'acroform') {
+		const word = quillmark(['render', dir, '-o', join(out, 'example.docx'), '--today', TODAY]);
+		if (!word.ok) fail(name, `Word export failed: ${(word.diagnostics ?? []).map((d) => d.message).join('; ')}`);
+		for (const diagnostic of word.diagnostics ?? []) {
+			if (word.ok) note(name, `docx: ${diagnostic.code ?? ''} ${diagnostic.message}`);
+		}
+
 		const markdown = await exampleMarkdown(name);
 		if (markdown !== null) {
 			const example = join(out, 'example.md');
 			writeFileSync(example, markdown);
+			const pdf = join(out, 'example.pdf');
+			if (quillmark(['render', dir, '-o', pdf, '--today', TODAY]).ok) await lintCopy(name, 'example', pdf, markdown);
 			const regions = quillmark(['check', '--regions', dir, example]);
 			const unreachable = regions.checked?.[0]?.regions?.unreachable ?? [];
 			if (unreachable.length > 0) note(name, `no click reaches ${unreachable.join(', ')}`);

@@ -58,6 +58,7 @@ cast:
     eu:
       from: { name: Lumen & Pine GmbH, address: "Hafenweg 3\n20457 Hamburg\nDeutschland", tax_id: USt-IdNr. DE 000 000 000 }
       bill_to: { name: Harbor Light Coffee B.V., address: "Lantaarnkade 88\n1011 AB Amsterdam\nNederland", tax_id: BTW NL 0000.00.000.B01 }
+      at_home: { name: Harbor Light Kaffee GmbH, address: "Leuchtturmkai 88\n20457 Hamburg" }
     switzerland:
       from: { name: Lumen & Pine Sàrl, address: "Quai des Pins 14\n1201 Genève\nSchweiz", tax_id: CHE-000.000.000 MWST }
       bill_to: { name: Harbor Light Kaffee AG, address: "Leuchtturmgasse 88\n8001 Zürich\nSchweiz" }

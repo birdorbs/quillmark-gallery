@@ -38,85 +38,82 @@ statement_of_work:
     starts: 2027-10-04
     ends: 2029-10-31
   deliverables:
-    - name: Work package 1, sensor driver for the second-generation data logger
+    - name: Hull and power survey
       requirements: |
-        Reads every sensor each ten minutes for thirty days without a fault, and records the fault where one happens.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-04-15
-    - name: Work package 2, calibration procedure and report
+        Measurements of the hull, the solar panel and the battery of three buoys chosen by Customer.
+        States the space, weight and current left for the instruments on each.
+      due: 2027-11-15
+    - name: Sensor design, dissolved oxygen
       requirements: |
-        Readings within 0.2 mg/L of a laboratory reference at 5, 15 and 25 °C, for every sensor supplied.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-05-15
-    - name: Work package 3, mounting hardware drawings
+        Drawings, parts list and wiring diagram for the sensor as adapted to Customer’s hull.
+        States the power it draws at rest and while reading.
+      due: 2027-12-17
+    - name: Sensor design, turbidity and conductivity
+      requirements: |
+        Drawings, parts list and wiring diagram for both sensors in one housing.
+        States how the housing is cleaned without a diver.
+      due: 2028-01-21
+    - name: Mounting bracket drawings
       requirements: |
         Drawings in STEP and PDF form, with tolerances, for the marine-grade bracket and its fasteners.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-06-15
-    - name: Work package 4, telemetry link
+        A buoy in Customer’s yard carries the first bracket without a change to the hull.
+      due: 2028-02-18
+    - name: Sensor driver for the second-generation data logger
+      requirements: |
+        Source code and manual. Reads every sensor each ten minutes for thirty days without a fault.
+        Records the time and the cause where a reading fails.
+      due: 2028-03-17
+    - name: Telemetry link
       requirements: |
         Sends each reading to Customer’s server within one minute wherever the mooring has mobile coverage.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-07-15
-    - name: Work package 5, season report
+        Keeps thirty days of readings and sends them when coverage returns.
+      due: 2028-04-14
+    - name: Calibration procedure
       requirements: |
-        All readings as CSV files, with an account of every gap longer than one hour and its cause.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-08-15
-    - name: Work package 6, sensor driver for the second-generation data logger
+        Written steps that Customer’s technicians can follow in Customer’s own laboratory, with the solutions and equipment to buy.
+        Two technicians calibrate one sensor from it unaided.
+      due: 2028-04-28
+    - name: Instruments for the eight Chickawaukee Lake buoys
       requirements: |
-        Reads every sensor each ten minutes for thirty days without a fault, and records the fault where one happens.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
+        Fitted, sealed and tested at the Rockland yard before launch.
+        Readings within 0.2 mg/L of a laboratory reference at 5, 15 and 25 °C.
+      due: 2028-05-19
+    - name: Lake trial report
+      requirements: |
+        All readings from the first ninety days as CSV files, with an account of every gap longer than one hour and its cause.
+        Lists each change to make before the harbor buoys are fitted.
       due: 2028-09-15
-    - name: Work package 7, calibration procedure and report
+    - name: Revised drawings and driver
       requirements: |
-        Readings within 0.2 mg/L of a laboratory reference at 5, 15 and 25 °C, for every sensor supplied.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-10-15
-    - name: Work package 8, mounting hardware drawings
+        The changes that the lake trial report lists, made and tested on one lake buoy for fourteen days.
+      due: 2028-11-17
+    - name: Instruments for the sixteen harbor buoys
       requirements: |
-        Drawings in STEP and PDF form, with tolerances, for the marine-grade bracket and its fasteners.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-11-15
-    - name: Work package 9, telemetry link
+        Fitted, sealed and tested at the Rockland yard before launch.
+        Readings within 0.2 mg/L of a laboratory reference at 5, 15 and 25 °C.
+      due: 2029-03-30
+    - name: Instruments for the sixteen reserve buoys
       requirements: |
-        Sends each reading to Customer’s server within one minute wherever the mooring has mobile coverage.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-03-15
-    - name: Work package 10, season report
+        Fitted and tested dry at the Rockland yard, and packed so that a buoy can be launched within two days.
+      due: 2029-05-18
+    - name: Service manual
       requirements: |
-        All readings as CSV files, with an account of every gap longer than one hour and its cause.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-04-15
-    - name: Work package 11, sensor driver for the second-generation data logger
+        Covers cleaning, fault finding and the exchange of every part that Customer can replace itself.
+        Printed copies for two workboats, on paper that stands water.
+      due: 2029-06-15
+    - name: Training for Customer’s technicians
       requirements: |
-        Reads every sensor each ten minutes for thirty days without a fault, and records the fault where one happens.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-05-15
-    - name: Work package 12, calibration procedure and report
+        Two days at the Rockland yard for up to six people, with the slides and the exercises to keep.
+      due: 2029-06-29
+    - name: Two-season report
       requirements: |
-        Readings within 0.2 mg/L of a laboratory reference at 5, 15 and 25 °C, for every sensor supplied.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-06-15
-    - name: Work package 13, mounting hardware drawings
-      requirements: |
-        Drawings in STEP and PDF form, with tolerances, for the marine-grade bracket and its fasteners.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-07-15
-    - name: Work package 14, telemetry link
-      requirements: |
-        Sends each reading to Customer’s server within one minute wherever the mooring has mobile coverage.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-08-15
-    - name: Work package 15, season report
-      requirements: |
-        All readings as CSV files, with an account of every gap longer than one hour and its cause.
-        Delivered as source files with a written manual, and demonstrated to Customer’s engineers on a buoy in the water.
-      due: 2028-09-15
+        All readings from both seasons as CSV files, with an account of every gap longer than one hour and its cause.
+        Compares each sensor’s drift with its calibration at launch.
+      due: 2029-10-19
   acceptance:
     value: required
-    rejection_days: 365
-    resubmission_days: 180
+    rejection_days: 120
+    resubmission_days: 90
   time_of_assignment:
     value: on_payment
   third_party_materials: allowed
@@ -127,7 +124,7 @@ statement_of_work:
       $4,150 for each set of instruments fitted and accepted, which covers its parts, its calibration and its share of the mooring hardware.
       The cost of freight and of the boat, at what Provider paid for each, with the receipt.
   currency: USD
-  invoicing: On the last business day of each month, for the hours worked and the instruments accepted in that month, with a record of the hours by person and by work package. Freight and the boat are invoiced in the month Provider pays for them.
+  invoicing: On the last business day of each month, for the hours worked and the instruments accepted in that month, with a record of the hours by person and by Deliverable. Freight and the boat are invoiced in the month Provider pays for them.
   payment_days: 45
   customer_obligations: |
     Lend Provider one complete buoy, with its data logger and mooring, by October 11, 2027, and leave it with Provider until the last Deliverable is accepted.
@@ -143,17 +140,17 @@ key_terms:
   general_cap:
     value: fixed_amount
     amount: 1250000
-  increased_claims: |
-    A breach of Section 3 (Privacy & Security) by either party, including a breach of the DPA or of the Security Policy named below.
-    A breach of Section 11 (Confidentiality), other than one that concerns only the existence of this Agreement.
-    A party’s failure to carry the insurance that Section 10 (Insurance) requires while the Services are performed at Customer’s moorings.
-  increased_cap:
+  increased_claims:
     value: fixed_amount
+    claims: |
+      A breach of Section 3 (Privacy & Security), including a breach of the DPA or of the Security Policy named below.
+      A breach of Section 11 (Confidentiality), other than one that concerns only the existence of this Agreement.
+      A party’s failure to carry the insurance that Section 10 (Insurance) requires while the Services are performed at Customer’s moorings.
     amount: 5000000
   unlimited_claims: |
-    Fraud or willful misconduct by either party, including a breach of the DPA or of the Security Policy named below.
-    A breach of Section 11 (Confidentiality), other than one that concerns only the existence of this Agreement.
-    A party’s failure to carry the insurance that Section 10 (Insurance) requires while the Services are performed at Customer’s moorings.
+    Each party’s obligations under Section 9 (Indemnification).
+    Fraud, gross negligence or willful misconduct by either party.
+    Customer’s obligation to pay undisputed Fees under Section 4 (Payment & Taxes).
   provider_covered_claims: |
     Any claim that a Deliverable or a Pre-Existing Material, used as this Agreement allows, infringes someone else’s patent, copyright, trademark or trade secret.
     Any claim for injury to a person or damage to a vessel caused by Provider’s staff while they are aboard or at the Rockland yard.

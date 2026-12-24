@@ -54,6 +54,17 @@
 
 #let _blank(value) = value == none or value == "" or value == [] or value == ()
 
+// Refuses a line break after whatever `marks` matches. Hidden text is in neither the PDF's text
+// nor Word's, so the words copy out as typed; a box would change their hyphens in Word.
+#let _bound(marks, body) = {
+  show regex(marks): it => it + hide(text(tracking: 0pt, sym.wj))
+  body
+}
+
+/// A few words that stay on one line, such as a telephone number or a street address, and copy
+/// out as typed.
+#let unbroken(body) = _bound("[\\s/?–—-]", body)
+
 /// A tracked small-cap label.
 #let label(body, fill: muted) = text(
   font: sans,
@@ -105,10 +116,10 @@
   }
 }
 
-/// A line of display type, at `size` where it fits `width` and smaller where it does not. With
-/// `lines: 2`, text that would print under the share `fold` of `size` on one line is set on two
-/// of about one length, no larger than that share, where that is larger. `least` is the size below which it warns the schema
-/// field `field` with `warning`, and still fits. `align` is `left`, `center` or `right`.
+/// Display type on one line, at `size` or smaller where it is too long for `width`. With
+/// `lines: 2`, text that would fall under the share `fold` of `size` goes on two lines of about
+/// one length instead, at that share or smaller. Under the size `least` it warns the schema field
+/// `field` with `warning`, and still fits. `align` is `left`, `center` or `right`.
 #let fit(
   body,
   size: size.name,
@@ -123,8 +134,8 @@
   layout(room => {
     set par(leading: 0.36em, justify: false)
     // Two lines break between words, and inside a double-barrelled name only where they would
-    // otherwise fall under half of `size`. A box takes the apostrophe in it as typed, and it is
-    // set as a quotation mark here.
+    // otherwise fall under 0.45 of `size`. A box holds such a name together while it is measured.
+    // It takes the apostrophe in it as typed, which is set as a quotation mark here.
     let line = body
     let whole = {
       show regex("\\S+-\\S+"): it => box({
@@ -137,8 +148,8 @@
     let fitted = _fitted(body, size, width, 1)
     if lines > 1 and fitted.size < fold * size {
       let folded = _fitted(whole, fold * size, width, 2)
-      if folded.size > fitted.size { (fitted, line) = (folded, whole) }
-      if fitted.size < 0.5 * size {
+      if folded.size > fitted.size { (fitted, line) = (folded, _bound("-", body)) }
+      if fitted.size < 0.45 * size {
         let split = _fitted(body, fold * size, width, 2, word: "[^\\s-]+-?")
         if split.size > fitted.size { (fitted, line) = (split, body) }
       }
@@ -556,9 +567,9 @@
 /// not tell from one of the address's own. `lead` stands before it. Where it would take more
 /// than `lines` lines it prints smaller, down to 6 pt.
 #let address(check, lead: none, lines: 3) = if check != none {
-  show regex("[/?&=]"): it => it + sym.zws
-  show "-": it => it + sym.wj
-  let words = [#lead #link(check.link, check.words)]
+  // An empty box offers a break and adds no character to what a reader copies.
+  show regex("[/?&=]"): it => it + box()
+  let words = [#lead #link(check.link, _bound("-", check.words))]
   layout(room => {
     let fits(size) = measure(small(words, size: size), width: room.width).height <= lines * 1.35 * size
     let fitted = (size.small, 7pt).find(fits)

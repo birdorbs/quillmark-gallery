@@ -24,7 +24,7 @@
   let address = if d.from.address != "" {
     qm.region("from.address", qm.str(d.from.address).split("\n").map(line => line.trim()).filter(line => line != "").join(", "))
   }
-  let parts = (address, qm.ink(d.from, "phone"), qm.ink(d.from, "website")).filter(part => part != none).map(box)
+  let parts = (address, qm.ink(d.from, "phone"), qm.ink(d.from, "website")).filter(part => part != none).map(kit.unbroken)
   if parts.len() > 0 { kit.small(size: 7.5pt, parts.join[ · ]) }
 }
 
@@ -60,7 +60,7 @@
 // Over the ring: what the counter reads.
 #let facts(row) = {
   let code = kit.cell(row, "code")
-  if code != none { fact([Code], box(kit.code(code, size: 8.5pt, fill: kit.black))) } else if row == none { fact([Code], none) }
+  if code != none { fact([Code], kit.code(code, size: 8.5pt, fill: kit.black)) } else if row == none { fact([Code], none) }
   let day(key) = if d.at(key) != none { kit.small(qm.ink(d, key, dates)) }
   fact([Issued], day("issued"))
   if d.expires != none { fact([Expires], day("expires")) }

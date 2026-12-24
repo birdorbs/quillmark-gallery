@@ -52,10 +52,15 @@
   chopping(body)
 }
 
-// An address has no space to break at. It may break after its punctuation and never at a hyphen,
-// which an extractor would drop. Boxes leave nothing in the text a reader copies.
-#let breaking(body) = {
-  show regex("[^\\s/._@?&=]+[/._@?&=]*"): it => box(it)
+// An address has no space to break at. It may break after its punctuation, and at a hyphen, which
+// an extractor would drop, only in a part longer than `width`. An empty box offers a break and
+// hidden text refuses one, and neither is in the text a reader copies.
+#let breaking(body, width) = {
+  show regex("[^\\s/._@?&=]+[/._@?&=]*"): it => context {
+    let whole = measure(it).width <= width
+    show "-": hyphen => hyphen + if whole { hide(sym.wj) }
+    it + box()
+  }
   chopping(body)
 }
 
@@ -125,7 +130,7 @@
     let alone = calc.min(scale, 0.995 * area.width / natural)
     let breaks = alone * size.small < size.address-least
     set text(size: size.small * if breaks { scale } else { alone })
-    block(above: gap.item, below: gap.item, if breaks { breaking(item) } else { item })
+    block(above: gap.item, below: gap.item, if breaks { breaking(item, area.width) } else { item })
   }
 })
 

@@ -102,6 +102,7 @@ try {
 	const gather = (fields) => {
 		for (const field of Object.values(fields)) {
 			if (field.properties) gather(field.properties);
+			else if (field.variants) gather(field.variants[field.example] ?? {});
 			else if (field.type === 'text' || field.type === 'array') example.push(...strings(field.example));
 		}
 	};
