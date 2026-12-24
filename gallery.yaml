@@ -5,6 +5,58 @@
 titles:
   resume_two_column: Two-column resume
 
+# What a quill's page opens with, in one short line. A quill without one opens with the first
+# sentence of its own description.
+leads:
+  invoice: Type the line items. It works out the tax, total and due date.
+  quote: Price the work, offer optional extras, and leave a line to accept it on.
+  receipt: Show what was paid, how it was paid and what is still owed.
+  purchase_order: Order goods by numbered line, with a delivery date and a signature.
+  packing_slip: List what is in the box and what is still to follow.
+  timesheet: Type a week of hours by job. It adds them up.
+  statement_of_account: Show a client every charge and payment, and what is overdue.
+  credit_note: Credit an invoice, and say why.
+  eu_invoice: A VAT invoice for sellers in the EU, with a SEPA payment QR code.
+  swiss_qr_invoice: An invoice for Swiss and Liechtenstein sellers, with the QR-bill at its foot.
+  resume: A classic one-column resume that applicant tracking systems can read.
+  resume_two_column: A resume with your work in one column and your skills beside it.
+  cover_letter: A one-page letter that matches your resume.
+  report: A long report with numbered sections, figures, tables and citations.
+  status_report: Where a project stands, and the decisions it needs.
+  meeting_minutes: Minutes with every decision and action on the first page.
+  meeting_agenda: Give each item its minutes. It works out the clock times.
+  project_proposal: A priced proposal your client accepts by signing.
+  statement_of_work: Scope, acceptance and milestone payments, checked against the fee. Not legal advice.
+  letter: A business letter, with the address placed for a window envelope.
+  memo: An office memo, from a few lines to several pages.
+  offer_letter: A job offer with its terms in one table and a place to sign.
+  resignation_letter: Give your notice. It works out your last working day.
+  press_release: A news release, for now or under an embargo.
+  direct_deposit_form: A US form that splits pay across up to three bank accounts.
+  security_report: A security assessment that sorts and numbers its findings by severity.
+  incident_postmortem: A blameless postmortem that draws the incident as a timeline.
+  design_doc: A software design document, from goals to rollout.
+  mutual_nda: Common Paper's standard mutual NDA, with its cover page as a form.
+  services_agreement: Common Paper's standard services terms, behind a cover page you fill in.
+  contributor_agreement: A license agreement for people who contribute to your open-source project.
+  certificate: One certificate for each person on your list.
+  award_certificate: Awards for one winner or a whole list.
+  gift_certificate: Gift certificates for an amount or a service, three to a sheet.
+  event_ticket: Numbered tickets with a tear-off stub.
+  name_badge: One badge for each person on your list.
+  business_cards: Cards for each person on a small team.
+  lesson_plan: Time each part of one lesson. It works out the clock times.
+  syllabus: A course schedule with contacts, and a grading table that adds up.
+  newsletter: News, dates and notices for a school or club.
+  year_calendar: A whole year on one sheet, with your holidays and birthdays marked.
+  recipe_card: A recipe on an index card or a full page.
+  menu: A menu with prices, and diet and allergy marks.
+  character_sheet: Type your scores. It works out modifiers, saves, skills and spells.
+  zine: Type it page by page, then print it to fold or staple.
+  w9: The official IRS form that gives a payer your taxpayer number.
+  w4: The official 2027 IRS form that sets your paycheck withholding.
+  i9: The official USCIS form that verifies a new hire may work in the US.
+
 categories:
   - id: billing
     title: Billing

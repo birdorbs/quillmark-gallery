@@ -180,37 +180,48 @@ pre {
 .contents {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.4rem 1.25rem;
+	gap: 0.6rem;
 	margin: 2rem 0 0;
 	padding: 0;
 	list-style: none;
 	font-size: 0.9375rem;
 }
 .contents a {
+	display: block;
+	padding: 0.5rem 0.95rem;
+	border: 1px solid var(--rule);
+	border-radius: 999px;
 	color: var(--ink);
-	text-decoration-color: var(--rule);
+	text-decoration: none;
+	white-space: nowrap;
 }
 .contents a:hover {
-	text-decoration-color: currentColor;
+	border-color: var(--quiet);
+}
+@media (max-width: 40rem) {
+	/* One row to swipe, out to both edges of the screen */
+	.contents {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		margin: 1.5rem calc(-1 * var(--gutter)) 0;
+		padding: 0.5rem var(--gutter);
+		scrollbar-width: none;
+	}
+	.contents a:focus-visible {
+		border-radius: 999px;
+	}
 }
 
 /* The gallery: a heading for each category over its quills */
 .category {
-	padding-block: 2.5rem 1rem;
-	border-top: 1px solid var(--rule);
+	padding-block: 1.5rem 3rem;
 }
-.category > header {
-	display: grid;
-	gap: 0.35rem;
-	margin-bottom: 1.75rem;
+.category h2 {
+	margin-bottom: 1.5rem;
 }
 .category h2,
 .part h2 {
 	font-size: 1.375rem;
-}
-.category > header p {
-	color: var(--quiet);
-	max-width: 44rem;
 }
 .cards {
 	display: grid;
@@ -278,20 +289,11 @@ pre {
 	text-decoration-thickness: 1px;
 	text-underline-offset: 0.18em;
 }
-.card p {
-	margin-top: -0.55rem;
-	color: var(--quiet);
-	font-size: 0.9375rem;
-	line-height: 1.45;
-}
 
 @media (max-width: 40rem) {
 	.cards {
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
-		gap: 1.5rem 1rem;
-	}
-	.card p {
-		font-size: 0.875rem;
+		gap: 2rem 1rem;
 	}
 }
 
@@ -324,7 +326,8 @@ pre {
 .button.primary:hover {
 	background: color-mix(in srgb, var(--ink) 86%, var(--paper));
 }
-.facts {
+.caveat {
+	max-width: 40rem;
 	margin-top: 1.25rem;
 	font-size: 0.875rem;
 	color: var(--quiet);
@@ -380,19 +383,19 @@ pre {
 	gap: 1rem;
 	align-content: start;
 }
-.part h3 {
+.folds h3 {
 	margin-top: 1rem;
 	font-size: 1.0625rem;
 	letter-spacing: -0.01em;
 }
-.part h3 small {
+.folds h3 small {
 	margin-left: 0.35rem;
 	color: var(--quiet);
 	font-size: 0.8125rem;
 	font-weight: 400;
 	letter-spacing: 0;
 }
-.part h3 + p {
+.folds h3 + p {
 	margin-top: -0.6rem;
 }
 .part .body > p {
@@ -471,17 +474,31 @@ summary:focus-visible {
 	outline-offset: -2px;
 	border-radius: 8px;
 }
+summary h2 {
+	display: inline;
+	font-size: inherit;
+	letter-spacing: 0;
+}
+.folds {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.75rem;
+}
+details .body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1rem;
+	padding: 0.5rem 1rem 1.25rem;
+}
+details .body > p {
+	color: var(--quiet);
+	max-width: 44rem;
+}
 details .copy pre {
 	max-height: 34rem;
-	border-width: 1px 0 0;
-	border-radius: 0 0 8px 8px;
-	background: transparent;
+	background: var(--paper);
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
-}
-details .copy button {
-	top: 0.6rem;
-	right: 0.6rem;
 }
 
 /* The fields a quill takes */

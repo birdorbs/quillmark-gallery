@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { stringify } from 'yaml';
 import { openForm, paintPage } from './acroform.mjs';
 import { exampleMarkdown, picturesOf } from './example.mjs';
-import { BIN, REPO, ROOT, SITE, TODAY, catalogue, quillmark, quills, readYaml, showcase, titleOf, useCommands, version } from './lib.mjs';
+import { BIN, REPO, ROOT, SITE, TODAY, catalogue, leads, quillmark, quills, readYaml, showcase, titleOf, useCommands, version } from './lib.mjs';
 import { readPng, shrink, smallPng } from './picture.mjs';
 
 const strict = process.argv.includes('--strict');
@@ -48,13 +48,13 @@ const escape = (value) =>
 /** Escaped text, with `backticked` words as code. */
 const prose = (value) => escape(value).replace(/`([^`]+)`/g, '<code>$1</code>');
 const sentence = (text) => (/[.!?]$/.test(text) ? text : `${text}.`);
-/** What a card says: the first sentence, since the rest is on the quill's page. */
-const firstSentence = (text) => {
+/** The first sentence of a description, and the caveats after it. */
+const parted = (text) => {
 	const open = (part) => part.split('(').length > part.split(')').length;
 	const parts = text.split(/(?<=[a-z\d)][.!?])\s+(?=[A-Z\d])/);
-	let said = parts.shift();
-	while (open(said) && parts.length > 0) said += ` ${parts.shift()}`;
-	return said;
+	let first = parts.shift();
+	while (open(first) && parts.length > 0) first += ` ${parts.shift()}`;
+	return { first, rest: parts.join(' ') };
 };
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -220,7 +220,7 @@ function openingPage({ quill, title, link, carried }) {
 </head>
 <body>
 <main class="wrap intro">
-<p class="lede">Opening the example ${escape(title)} in <a href="../${escape(link)}">the editor</a>.</p>
+<p class="lede">Opening the example ${escape(title)} in <a href="../${escape(link)}">the live editor</a>.</p>
 </main>
 <script type="module">
 const pictures = ${JSON.stringify(pictures)};
@@ -299,7 +299,7 @@ ${COPY_SCRIPT}
 
 function provenanceList(quill) {
 	const { provenance, meta } = quill;
-	const rows = [];
+	const rows = [['What it is', prose(sentence(meta.description ?? titleOf(quill)))]];
 	const link = (url, text = url) => `<a href="${escape(url)}">${escape(text)}</a>`;
 	if (provenance) {
 		const licence = provenance.licence ?? {};
@@ -347,21 +347,53 @@ function quillPage(entry) {
 		})
 		.join('\n');
 	const kinds = Object.entries(quill.schema).filter(([kind]) => kind !== 'main');
-	const steps = useCommands(quill, SITE)
-		.map((step) => `<li><p>${escape(step.does)}</p>${copyBlock(step.lines.join('\n'))}</li>`)
-		.join('\n');
+	const [download, serve, ...others] = useCommands(quill, SITE);
 	const editor = carried.length > 0 ? 'open/' : link;
 	const file = `../quills/${quill.name}-${quill.version}.quill`;
+	const { first, rest } = parted(description);
+	const caveat = [rest && sentence(rest), quill.meta.backend === 'acroform' && 'Downloads as PDF.'].filter(Boolean).join(' ');
+	const count = fieldRows(quill.schema.main?.fields).filter((row) => row.prefix === '').length;
+	const fold = (id, title, body) => `<details id="${id}">
+<summary><h2>${title}</h2></summary>
+<div class="body">
+${body}
+</div>
+</details>`;
+
+	const example = markdown
+		? fold(
+				'example',
+				'Example document',
+				`<p>The document pictured above, as the Markdown file Quillmark reads.${
+					carried.length > 0
+						? ` It reads its pictures from the folder it is in: ${carried.map(({ path }) => `<a href="example/${escape(path)}" download><code>${escape(path)}</code></a>`).join(', ')}.`
+						: ''
+				}${shown ? ' The example inside the <code>.quill</code> file is a shorter one.' : ''}</p>
+${copyBlock(markdown)}`
+			)
+		: '';
+	const fields = fold(
+		'fields',
+		count > 1 ? `All ${count} fields` : 'Fields',
+		`<p>${prose(quill.schema.main?.description ?? `What a ${title} holds.`)} A program or a model reads the same fields as <a href="schema.json">a JSON Schema</a>.</p>
+${fieldTable(quill.schema.main ?? {}, `The fields of ${title}`)}
+${kinds
+	.map(
+		([kind, card]) => `<h3 id="card-${escape(kind)}">${escape(card.title ?? titleOf({ name: kind, schema: {} }))} <small>card <code>${escape(kind)}</code></small></h3>
+${card.description ? `<p>${prose(card.description)}</p>` : ''}
+${fieldTable(card, `The fields of a ${kind} card`)}`
+	)
+	.join('\n')}`
+	);
 
 	const main = `<div class="wrap intro">
 <p class="crumb"><a href="../">Gallery</a>${category ? ` / <a href="../#${category.id}">${escape(category.title)}</a>` : ''}</p>
 <h1>${escape(title)}</h1>
-<p class="lede">${prose(sentence(description))}</p>
+<p class="lede">${prose(sentence(leads()[quill.name] ?? first))}</p>
 <p class="actions">
-<a class="button primary" href="${editor}">Open in the editor</a>
-<a class="button" href="${file}" download>Download .quill</a>
-</p>
-<p class="facts">Version ${escape(quill.version)} · ${plural(pages.length, 'page')} · ${plural(fieldRows(quill.schema.main?.fields).filter((row) => row.prefix === '').length, 'field')}${kinds.length > 0 ? ` · ${plural(kinds.length, 'kind')} of card` : ''}</p>
+<a class="button primary" href="${editor}">Open in the live editor</a>
+<a href="${file}" download>Download the template</a>
+</p>${caveat ? `\n<p class="caveat">${prose(caveat)}</p>` : ''}
 </div>
 <div class="desk">
 <ul class="wrap sheets${pages.length > 4 ? ' many' : ''}" aria-label="The example document, page by page">
@@ -370,52 +402,18 @@ ${sheets}
 </div>
 <div class="wrap parts">
 <section class="part" aria-labelledby="use">
-<h2 id="use">Use it</h2>
+<h2 id="use">Run it yourself</h2>
 <div class="body">
-<p><a href="${editor}">The editor</a> fills this quill in the browser and downloads the page as PDF${quill.meta.backend === 'acroform' ? '' : ' or Word'}. From a terminal, with Node.js 22 or later:</p>
-<ol class="steps">
-${steps}
-</ol>
-</div>
-</section>${
-		markdown
-			? `
-<section class="part" aria-labelledby="example">
-<h2 id="example">Example document</h2>
-<div class="body">
-<p>The document the pictures above show, as the Markdown file a writer or a program hands to Quillmark.${
-					carried.length > 0
-						? ` It reads its pictures from the folder it is in: ${carried.map(({ path }) => `<a href="example/${escape(path)}" download><code>${escape(path)}</code></a>`).join(', ')}.`
-						: ''
-				}${shown ? ` The example inside the <code>.quill</code> file, which the commands above render, is a shorter one.` : ''}</p>
-<details>
-<summary>${escape(quill.name)}.md</summary>
-${copyBlock(markdown)}
-</details>
-</div>
-</section>`
-			: ''
-	}
-<section class="part" aria-labelledby="fields">
-<h2 id="fields">Fields</h2>
-<div class="body">
-<p>${prose(quill.schema.main?.description ?? `What a ${title} holds.`)} A program or a model reads the same fields as <a href="schema.json">a JSON Schema</a>.</p>
-${fieldTable(quill.schema.main ?? {}, `The fields of ${title}`)}
-${kinds
-	.map(
-		([kind, card]) => `<h3 id="card-${escape(kind)}">${escape(card.title ?? titleOf({ name: kind, schema: {} }))} <small>card <code>${escape(kind)}</code></small></h3>
-${card.description ? `<p>${prose(card.description)}</p>` : ''}
-${fieldTable(card, `The fields of a ${kind} card`)}`
-	)
-	.join('\n')}
+<p>With Node.js 22 or later:</p>
+${copyBlock([...download.lines, ...serve.lines].join('\n'))}
 </div>
 </section>
-<section class="part" aria-labelledby="about">
-<h2 id="about">Licence and source</h2>
-<div class="body">
-${provenanceList(quill)}
+<div class="folds">
+${fold('more', 'Render it or make it your own', `<ol class="steps">\n${others.map((step) => `<li><p>${escape(step.does)}</p>${copyBlock(step.lines.join('\n'))}</li>`).join('\n')}\n</ol>`)}
+${example}
+${fields}
+${fold('about', 'Licence and source', provenanceList(quill))}
 </div>
-</section>
 </div>`;
 
 	return page({
@@ -432,16 +430,12 @@ function indexPage(categories) {
 	const sections = categories
 		.map(
 			(category) => `<section class="category" id="${category.id}" aria-labelledby="${category.id}-title">
-<header>
 <h2 id="${category.id}-title">${escape(category.title)}</h2>
-<p>${prose(category.description)}</p>
-</header>
 <ul class="cards">
 ${category.entries
 	.map(
-		({ quill, title, description, thumb }) => `<li class="card">
+		({ quill, title, thumb }) => `<li class="card">
 <h3><a href="${quill.name}/">${escape(title)}</a></h3>
-<p>${prose(sentence(firstSentence(description)))}</p>
 <div class="well"><img src="${quill.name}/${thumb.file}" width="${thumb.width}" height="${thumb.height}" alt="The first page of the example ${escape(title)}." loading="lazy"></div>
 </li>`
 	)
@@ -451,11 +445,11 @@ ${category.entries
 		)
 		.join('\n');
 	const first = categories[0]?.entries[0];
-	const description = 'Everyday documents as Quillmark quills: each a typed form over a designed page. Open one in the editor, render it from a terminal, or unpack it to make your own.';
+	const description = 'Documents you fill in like a form, then download as PDF or Word.';
 
 	const main = `<div class="wrap intro">
 <h1>Quillmark Gallery</h1>
-<p class="lede">Everyday documents as quills: each a typed form over a designed page. Fill one in the <a href="app/">editor</a>, render it from a terminal, or unpack it to make your own.</p>
+<p class="lede">${escape(description)}</p>
 <nav aria-label="Categories">
 <ul class="contents">
 ${categories.map((category) => `<li><a href="#${category.id}">${escape(category.title)}</a></li>`).join('\n')}

@@ -1,45 +1,34 @@
-// Rewrites the generated parts of README.md: the catalogue, a table per category of each
-// quill's preview, name and description, and the commands that use a quill. Each part sits
-// between `<!-- <part>:start -->` and `<!-- <part>:end -->`.
+// Rewrites the generated parts of README.md: the catalogue, a list of quills per category,
+// and the commands that open a quill in the live editor. Each part sits between
+// `<!-- <part>:start -->` and `<!-- <part>:end -->`.
 //
 // Usage: node scripts/readme.mjs [--check]
 // --check writes nothing and exits 1 where README.md is stale.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, SITE, catalogue, quills, titleOf, useCommands } from './lib.mjs';
 
 const check = process.argv.includes('--check');
 const README = join(ROOT, 'README.md');
-const cell = (text) => String(text).replaceAll('|', '\\|').replaceAll('\n', ' ');
 
-function catalogueTables(categories) {
+function catalogueLists(categories) {
 	return categories
-		.map((category) => {
-			const rows = category.quills.map((quill) => {
-				const title = titleOf(quill);
-				const preview = existsSync(join(ROOT, 'previews', `${quill.name}.png`))
-					? `<img src="previews/${quill.name}.png" width="140" alt="The first page of the example ${title}">`
-					: '';
-				return `| ${preview} | [${cell(title)}](${SITE}${quill.name}/)<br>[\`${quill.name}\`](quills/${quill.name}/${quill.version}) | ${cell(quill.meta.description ?? '')} |`;
-			});
-			return [`### ${category.title}`, '', category.description, '', '| Preview | Quill | What it is |', '| --- | --- | --- |', ...rows].join('\n');
-		})
+		.map(({ title, quills }) => `**${title}**<br>\n${quills.map((quill) => `[${titleOf(quill)}](${SITE}${quill.name}/)`).join(' · ')}`)
 		.join('\n\n');
 }
 
-function useSteps(quill) {
-	return useCommands(quill)
-		.map((step) => `${step.does}:\n\n\`\`\`sh\n${step.lines.join('\n')}\n\`\`\``)
-		.join('\n\n');
+function useBlock(quill) {
+	const [download, serve] = useCommands(quill);
+	return `\`\`\`sh\n${[...download.lines, ...serve.lines].join('\n')}\n\`\`\``;
 }
 
 const all = quills();
 const categories = catalogue(all);
 const sample = all.find((quill) => quill.name === 'invoice') ?? categories[0]?.quills[0];
 const parts = {
-	catalogue: categories.length > 0 ? catalogueTables(categories) : 'No quill yet.',
-	use: sample ? useSteps(sample) : ''
+	catalogue: categories.length > 0 ? catalogueLists(categories) : 'No quill yet.',
+	use: sample ? useBlock(sample) : ''
 };
 
 const before = readFileSync(README, 'utf8');

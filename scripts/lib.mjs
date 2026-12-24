@@ -130,6 +130,9 @@ export const titleOf = (quill) => titles()[quill.name] ?? quill.schema.main?.tit
 let named;
 const titles = () => (named ??= readYaml(join(ROOT, 'gallery.yaml')).titles ?? {});
 
+/** The line gallery.yaml opens each quill's page with, by name. */
+export const leads = () => readYaml(join(ROOT, 'gallery.yaml')).leads ?? {};
+
 /**
  * gallery.yaml over the quills given: its categories in order, each with the quills it names
  * that exist. A quill no category names falls under a last category of its own, and an empty
@@ -156,7 +159,7 @@ export function useCommands({ name, version }, site = SITE) {
 	const file = `${name}-${version}.quill`;
 	return [
 		{ does: 'Download the quill', lines: [`curl -LO ${site}quills/${file}`] },
-		{ does: 'Fill it in on your machine, in the editor', lines: [`npx quillmark@latest serve --open ${file}`] },
+		{ does: 'Fill it in on your machine, in the live editor', lines: [`npx quillmark@latest serve --open ${file}`] },
 		{ does: 'Render its example to a PDF', lines: [`npx quillmark@latest render ${file} -o ${name}.pdf`] },
 		{
 			does: 'Unpack it to make it your own, with the page redrawn on every save',
