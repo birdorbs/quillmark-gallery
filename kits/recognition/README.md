@@ -117,7 +117,7 @@ A document in this kit is a list of rows and a function that draws one. An empty
 | Name | Does |
 | --- | --- |
 | `sheet(paper: "us_letter", landscape: false, title: none, author: none, lang: "en", accent: "indigo", frame: none, ring: 58pt, margin: (x: 84pt, top: 82pt, bottom: 70pt), body)` | Sets the page, the text and the PDF's title: `#show: kit.sheet.with(..)`. `ring` is the radius of the loop or the medallion. |
-| `parts(head: none, foot: none, gap: 34pt, clear: 20pt, field: none, warning: .., body)` | A page or a card in three parts: the foot stands at the bottom, `clear` of the body, and a body too tall for the space is scaled down and warns `field`. |
+| `parts(head: none, foot: none, gap: 34pt, clear: 20pt, field: none, warning: .., body)` | A page or a card in three parts: the foot stands at the bottom, `clear` of the body, and a body too tall for the space is scaled down and warns `field`. A `body` that is a function takes the height left over, to spend between its lines: `air => { v(0.5 * air); .. }`. |
 | `in-seal(body)` | Places `body(radius)` in the loop or the medallion of the page's frame. `radius` is what is clear. Call it straight inside what `each-page` draws. |
 
 | `frame` | Draws |
@@ -136,11 +136,12 @@ Each takes `qm.ink(..)` or `cell(..)` straight in. A blank value prints nothing,
 
 | Name | Does |
 | --- | --- |
-| `issuer(name: none, mark: none, caption: [Issued by], width: 300pt, height: 40pt, align: left)` | The organisation: a logo, the name, or both where the logo is not a wordmark. With neither, a rule over `caption`. |
-| `title(body, accent: "indigo", align: left, bookmarked: true)` | The document's title, its one level-1 heading, on one line. |
+| `issuer(name: none, mark: none, caption: [Issued by], width: 300pt, height: 40pt, align: left, fitted: false)` | The organisation: a logo, the name, or both where the logo is not a wordmark. With neither, a rule over `caption`. With `fitted: true` a long name stays on one line, smaller. |
+| `title(body, accent: "indigo", align: left, bookmarked: true, ..)` | The document's title, its one level-1 heading, on one line. It takes `fit`'s `size` and the rest. |
 | `recipient(body, lines: 2, fold: 56%, ..)` | The name a page is for, as a level-2 heading set by `fit`, whose arguments it takes. With the title's `bookmarked: false`, the PDF's bookmarks list the names. |
 | `fit(body, size: 60pt, width: 100%, lines: 1, fold: 60%, align: left, least: 18pt, field: none, warning: ..)` | Display type on one line, smaller where it is too long. With `lines: 2`, text that would fall under the share `fold` of `size` goes on two lines of about one length instead. Under `least` it warns `field`, and still fits. |
 | `figure-line(body, size: 48pt, accent: "indigo", ..)` | What the document is worth, as its headline, in lining figures and the accent's ink. It takes `fit`'s arguments. |
+| `balanced(body, width: 100%, align: center)` | A few lines of text of about one length, for a citation or small print. |
 | `code(body, size: 8pt, fill: muted)` | A number or a code, letter for letter as typed, with slashed zeros. Never put one in `label`, which sets capitals. |
 | `write-on(value, caption: none, width: 100%, height: 40pt, drop: 5pt, align: left)` | A value over a rule, or the rule alone. |
 | `sign-row(..entries, columns: auto, gutter: 20pt, under: 31pt, align: left)` | Rules side by side. An entry is a `signature`, or a dictionary of `value` (over the rule), `name` or else `caption`, and `note` (under it). The notes start level. |
@@ -169,7 +170,7 @@ The ring and the medallion are ornament. Never set words in them that claim an a
 
 | Name | Does |
 | --- | --- |
-| `verification(address, number: none)` | `(words, link)` for one row: what to print and what to encode, with `{number}` in the address replaced and `https://` added where no scheme is given. `none` without an address, or where the row lacks the number it asks for. |
+| `verification(address, number: none, key: "number")` | `(words, link)` for one row: what to print and what to encode, with `{number}` in the address, or `{code}` with `key: "code"`, replaced and `https://` added where no scheme is given. `none` without an address, or where the row lacks the number it asks for. |
 | `address(check, lead: none, lines: 3)` | That, printed small as a link after `lead`. It breaks at a slash or between the parts of a query, never at a hyphen, and prints smaller past `lines` lines. |
 
 ## Constants
@@ -194,4 +195,4 @@ The faces cover Latin with every accent of the European languages, Turkish, Viet
 
 ## Word
 
-`place` with a table inside is measured from the ink, so room to sign belongs to `parts` (`clear`) and not to a tall empty row. Spaces between rules are columns of their own, since Word gives a grid's gutter to the cell beside it.
+`place` with a table inside is measured from the ink, so room to sign belongs to `parts` (`clear`) and not to a tall empty row. Spaces between rules are columns of their own, since Word gives a grid's gutter to the cell beside it. A card's text needs a line at its head and at its foot, empty or not, or the cards of a sheet close up in Word: `gift_certificate` lays an `ends` there. An empty `write-on` over other text needs a no-break space for its value.

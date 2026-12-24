@@ -3,7 +3,7 @@ $quill: incident_postmortem@0.1
 $kind: main
 title: A Full Disk Left Every Sign, Console and Hold Light Working from Locations That Were Up to Six Hours Old Through the Last Weekend Before the Pilot
 subtitle: Loss of writes to the vehicle location history, stale predictions on every route, and a day and a half without a working standby
-severity: sev1
+severity: sev_1
 status: in_review
 time_zone: Pacific time (UTC−7)
 started: 2026-08-28T22:47
