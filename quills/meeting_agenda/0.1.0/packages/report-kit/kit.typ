@@ -53,8 +53,10 @@
 
 /// The two dates of a period as one range: "December 7–11, 2026", "November 30 – December 11,
 /// 2026". `from` and `to` are the keys of `record` that hold them, and a click on either end opens
-/// its own. With one of them blank the other prints alone.
+/// its own. With one of them blank the other prints alone, and two in the wrong order print in the
+/// right one; warn of those in the plate.
 #let date-span(record, from, to) = {
+  if record.at(from) != none and record.at(to) != none and record.at(to) < record.at(from) { (from, to) = (to, from) }
   let (a, b) = (record.at(from), record.at(to))
   let claim(key, pattern) = qm.region(record.at("$path", default: "") + key, record.at(key).display(pattern))
   if a == none and b == none { return }
@@ -68,35 +70,53 @@
 
 // Times of day
 
-/// A time of day as a writer types it, "9:30 AM", "2 pm", "14:30" or "14.30", as minutes after
-/// midnight and whether it was typed with AM or PM. `none` where it does not read as one.
+/// A time of day as a writer types it, "9:30 AM", "2 pm", "14:30", "14.30", "0930", "noon" or
+/// "midnight", as `(minutes: .., halved: .., clock: .., certain: ..)`: the minutes after midnight;
+/// whether it says which half of the day it is in; the clock it was written on, 12 with AM or PM, 24
+/// where only that one has it, `none` where either might; and whether it can only mean one time of
+/// day. A time from "1:00" to "6:59" with neither AM or PM nor a leading zero is not certain, since
+/// people type it for the afternoon. `none` where it does not read as a time. "24:00" is 1440.
 #let read-time(value) = {
-  let found = lower(qm.str(value)).replace(regex("\\s"), "").match(regex("^(\\d{1,2})(?:[:.h](\\d{2})?)?(?:([ap])\\.?m\\.?)?$"))
+  let typed = lower(qm.str(value)).replace(regex("\\s"), "").replace("：", ":")
+  if typed.match(regex("^(12(:00)?)?(noon|midday)$")) != none { return (minutes: 720, halved: true, clock: none, certain: true) }
+  if typed.match(regex("^(12(:00)?)?midnight$")) != none { return (minutes: 0, halved: true, clock: none, certain: true) }
+  if typed.match(regex("^24([:.h]?00|h)$")) != none { return (minutes: 1440, halved: false, clock: 24, certain: true) }
+  let found = typed.match(regex("^(\\d{1,2})(?:[:.h]?(\\d{2})|[:.h])?(?:([ap])\\.?m\\.?)?$"))
   if found == none { return }
-  let (hour, minute, half) = found.captures
-  let (hour, minute) = (int(hour), int(if minute == none { "0" } else { minute }))
+  let (digits, minute, half) = found.captures
+  let (hour, minute) = (int(digits), int(if minute == none { "0" } else { minute }))
   if minute > 59 or hour > 23 or half != none and hour not in range(1, 13) { return }
-  if half != none { hour = calc.rem(hour, 12) + if half == "p" { 12 } else { 0 } }
-  (minutes: hour * 60 + minute, twelve-hour: half != none)
+  if half != none { return (minutes: (calc.rem(hour, 12) + if half == "p" { 12 } else { 0 }) * 60 + minute, halved: true, clock: 12, certain: true) }
+  (
+    minutes: hour * 60 + minute,
+    halved: false,
+    clock: if digits.starts-with("0") or hour > 12 { 24 },
+    certain: digits.starts-with("0") or hour > 6,
+  )
 }
 
-/// The start and the end of a meeting from two times as typed, either of them blank or unread, as
-/// `(start: .., end: .., twelve-hour: ..)` with `none` for the missing. Where one alone carries AM
-/// or PM the other is read as the time nearest it, and an end that is not after the start is on
-/// the next day, past 1440.
+/// The start and the end of a meeting from two times as typed, as `(start: .., end: ..,
+/// twelve-hour: ..)`. Beside a time with AM or PM, or noon, one without is read as the time nearest
+/// it, and an end before the start is on the next day, past 1440. `start` and `end` are `none` for a
+/// time that is blank, does not read or is not certain, and `end` for one that is the same as the
+/// start.
 #let read-span(from, to) = {
-  let (a, b) = (read-time(from), read-time(to))
-  let either = (a, b).filter(time => time != none)
-  let twelve-hour = either.any(time => time.twelve-hour)
-  let (start, end) = (if a != none { a.minutes }, if b != none { b.minutes })
-  if a != none and b != none {
-    let period = if a.twelve-hour != b.twelve-hour and either.all(time => time.minutes < 13 * 60 or time.twelve-hour) { 720 } else { 1440 }
-    let length = calc.rem-euclid(end - start, period)
-    if length == 0 { length = period }
-    if b.twelve-hour and not a.twelve-hour { start = calc.rem-euclid(end - length, 1440) }
-    end = start + length
+  let typed = (read-time(from), read-time(to))
+  let nearest = false
+  if none not in typed {
+    let (a, b) = typed
+    // "0:30" and "13:00" are on no 12-hour clock, so nothing beside them moves them.
+    let movable(time) = time.halved or time.minutes in range(60, 780)
+    nearest = a.halved != b.halved and typed.all(movable)
   }
-  (start: start, end: end, twelve-hour: twelve-hour)
+  let (start, end) = typed.map(time => if time != none and (nearest or time.certain) { time.minutes })
+  if start != none and end != none {
+    let length = calc.rem-euclid(end - start, if nearest { 720 } else { 1440 })
+    if nearest and typed.last().halved { start = calc.rem-euclid(end - length, 1440) }
+    end = if length > 0 { start + length }
+  }
+  let clocks = typed.filter(time => time != none).map(time => time.clock)
+  (start: start, end: end, twelve-hour: 12 in clocks or 24 not in clocks and typed.any(time => time != none and time.halved))
 }
 
 #let clock-parts(minutes, twelve-hour) = {
@@ -111,15 +131,16 @@
 /// later one shows its own time.
 #let clock(minutes, twelve-hour: true) = clock-parts(minutes, twelve-hour).filter(part => part != none).join(sym.space.nobreak)
 
-/// Two times as one range: "2:00–3:30 PM", "11:00 AM – 12:30 PM", "14:00–15:30".
+/// Two times as one range: "2:00–3:30 PM", "11:00 AM – 12:30 PM", "14:00–15:30". It
+/// names no day, so a plate says so where the second is on a later one.
 #let clock-span(from, to, twelve-hour: true) = {
   let (a, b) = (clock-parts(from, twelve-hour), clock-parts(to, twelve-hour))
-  if a.last() == b.last() { a.first() + "–" + clock(to, twelve-hour: twelve-hour) } else { clock(from, twelve-hour: twelve-hour) + " – " + clock(to, twelve-hour: twelve-hour) }
+  if a.last() == b.last() and (not twelve-hour or to - from < 720) { a.first() + "–" + clock(to, twelve-hour: twelve-hour) } else { clock(from, twelve-hour: twelve-hour) + " – " + clock(to, twelve-hour: twelve-hour) }
 }
 
 // Theme
 
-#let theme = state("report-kit-theme", (accent: accent, margin: 0pt))
+#let theme = state("report-kit-theme", (accent: accent, margin: 0pt, top: 0pt))
 
 // A tone is a colour, `accent` (the quill's own) or a key of `tones`.
 #let tone-colour(tone) = if type(tone) == color { tone } else if tone == "accent" { theme.get().accent } else { tones.at(tone, default: tones.neutral) }
@@ -230,11 +251,12 @@
 #let lines(..parts) = parts.pos().map(trimmed).filter(part => not blank(part)).join(linebreak())
 
 /// A status word on a tinted field. `tone` is `neutral`, `accent`, `good`, `warn`, `bad` or a
-/// colour. A blank word prints nothing.
-#let pill(word, tone: "neutral") = if not blank(word) { context {
+/// colour. `solid: true` fills the field with it and sets the word in white, for the one state among
+/// several that has to be found first. A blank word prints nothing.
+#let pill(word, tone: "neutral", solid: false) = if not blank(word) { context {
   let colour = tone-colour(tone)
   box(
-    fill: colour.lighten(90%),
+    fill: if solid { colour } else { colour.lighten(90%) },
     radius: 2pt,
     inset: (x: 4.5pt),
     outset: (y: 2.5pt),
@@ -243,7 +265,7 @@
       size: size.label,
       weight: "semibold",
       tracking: 0.08em,
-      fill: colour,
+      fill: if solid { white } else { colour },
       number-type: "lining",
       upper(word),
     ),
@@ -319,15 +341,32 @@
   if people.len() == 0 { return }
   set text(font: sans, size: size.fact, number-type: "lining")
   set par(justify: false, leading: 0.5em)
-  block(above: 2.5 * unit, below: 2.5 * unit, grid(
-    columns: (auto, 1fr),
-    column-gutter: 2.5 * unit,
+  let gutter = 2.5 * unit
+  let named = text.with(weight: "semibold")
+  let small = text.with(size: size.small, fill: muted)
+  let rows(columns) = grid(
+    columns: columns,
+    column-gutter: gutter,
     row-gutter: 1.25 * unit,
     ..people.map(person => (
-      text(weight: "semibold", person.name),
-      pad(top: (size.fact - size.small) * 0.75, text(size: size.small, fill: muted, detail(person.at("detail", default: none)))),
+      named(person.name),
+      pad(top: (size.fact - size.small) * 0.75, small(detail(person.at("detail", default: none)))),
     )).flatten(),
-  ))
+  )
+  // The widest name and detail stand side by side, else the names wrap to make room, else each
+  // detail goes under its name.
+  block(width: 100%, above: 2.5 * unit, below: 2.5 * unit, layout(space => {
+    let parts = people.map(person => (person.at("detail", default: none),).flatten()).flatten().filter(part => not blank(part))
+    let widest = people.map(person => measure(named(person.name)).width).fold(0pt, calc.max)
+    let least = people.map(person => least-width(person.name, named)).fold(0pt, calc.max)
+    // An address stays whole; any other detail may break between its words.
+    let need = parts.map(part => if plain(part).contains(" ") { least-width(part, small) } else { measure(small(part)).width }).fold(0pt, calc.max)
+    let room = space.width - gutter - need
+    if widest <= room or parts.len() == 0 { rows((auto, 1fr)) } else if least <= room { rows((room, 1fr)) } else {
+      show regex("\\S{40,}"): unbroken
+      for person in people { block(above: 1.25 * unit, below: 0pt, lines(named(person.name), small(detail(person.at("detail", default: none))))) }
+    }
+  }))
 }
 
 /// Those at a meeting, in `columns` columns that fill downwards, each `(name: .., detail: ..)`
@@ -556,6 +595,65 @@
   }))
 }
 
+// The text sizes code may take, and those a drawing may take after them.
+#let code-sizes = (readable: (8.5pt, 8pt, 7.5pt, 7pt), small: (6.5pt, 6pt, 5.5pt))
+
+// How far a wrapped line of code hangs under its own indentation, in characters: deeper than a
+// level of indentation, so that it does not read as one.
+#let code-hang = 6
+
+// A run with no space in it, which may break after any character where a line cannot hold it. The
+// space between them is too small to see and, unlike a zero-width one, is not copied with the text.
+#let unbroken(run) = run.text.clusters().join(h(0.001pt))
+
+// Whether a code block is laid out in two dimensions, as a diagram, a tree or a console's table
+// is, so that wrapping a line would destroy it.
+#let is-drawing(it) = {
+  let marks = if it.lang in (none, "text", "txt", "plain", "plaintext", "ascii", "console", "diagram") {
+    regex("[\u{2500}-\u{257f}]|\\+-{2,}|-{2,}\\+|-{2,}>|<-{2,}")
+  } else { regex("[\u{2500}-\u{257f}]") }
+  it.lines.filter(line => line.text.contains(marks)).len() > 1
+}
+
+// Fits a code block to the width it stands in: smaller type while its longest line needs it, then
+// each long line wrapped under its own indentation, with a warning. A drawing runs on into the
+// right margin as a table does, and shrinks further, with a warning, before it wraps.
+#let fitted-code(it) = block(width: 100%, above: 2.5 * unit, below: 2.5 * unit, layout(space => {
+  let inset = 1.5 * unit
+  let frame(width, body) = block(width: width, fill: wash, radius: 2pt, inset: inset, {
+    set par(justify: false, leading: 0.62em)
+    body
+  })
+  let width-at(type-size) = measure(text(size: type-size, it)).width + 2 * inset
+  let longest = it.lines.map(line => line.text.clusters().len()).fold(0, calc.max)
+  let count = "A code block has a line of " + str(longest) + " characters"
+  let fits = code-sizes.readable.find(type-size => width-at(type-size) <= space.width)
+  if fits != none { return frame(100%, text(size: fits, it)) }
+  let least = code-sizes.readable.last()
+  if is-drawing(it) {
+    let reach = space.width + if space.width > text-width - 1pt { calc.max(0pt, theme.get().margin.to-absolute() - table-edge) } else { 0pt }
+    if width-at(least) <= reach { return frame(width-at(least), text(size: least, it)) }
+    let small = code-sizes.small.find(type-size => width-at(type-size) <= reach)
+    if small != none {
+      let caution = warn(count + ", so it shrinks to " + str(small.pt()) + " pt, too small to read with ease. Draw it narrower, or use an image.")
+      return caution + frame(width-at(small), text(size: small, it))
+    }
+  }
+  let step = measure(text(font: mono, size: least, "0")).width
+  let room = calc.floor((space.width - 2 * inset) / step)
+  warn(count + ", and " + str(room) + " fit, so its long lines wrap. Break them where they read best.")
+  frame(100%, {
+    set text(size: least)
+    set par(spacing: 0.62em)
+    for line in it.lines {
+      let indent = line.text.clusters().position(char => char != " ")
+      let hang = calc.min((if indent == none { 0 } else { indent }) + code-hang, calc.quo(room, 2))
+      show regex("\\S{" + str(room - hang) + ",}"): unbroken
+      par(hanging-indent: hang * step, if line.text == "" { sym.zws } else { line.body })
+    }
+  })
+}))
+
 // A display equation wider than its line is set smaller, down to `least-equation` of its size
 // before it warns and half its size at the last.
 #let least-equation = 0.75
@@ -637,7 +735,7 @@
   let paper = papers.at(paper, default: papers.us_letter)
   let margin = (left: (paper.width - text-width) / 2, right: (paper.width - text-width) / 2, ..margins) + margin
   set document(title: title, author: author)
-  theme.update((accent: accent, margin: margin.right))
+  theme.update((accent: accent, margin: margin.right, top: margin.top))
   set page(
     paper: paper.name,
     margin: margin,
@@ -725,18 +823,11 @@
   show raw.where(block: true): set text(size: 8.5pt)
   // On top of the 0.8em Typst gives code: 0.86 of the text around it.
   show raw.where(block: false): set text(size: 1.075em)
-  show raw.where(block: true): it => block(
-    width: 100%,
-    fill: wash,
-    radius: 2pt,
-    inset: (x: 1.5 * unit, y: 1.5 * unit),
-    above: 2.5 * unit,
-    below: 2.5 * unit,
-    {
-      set par(justify: false, leading: 0.62em)
-      it
-    },
-  )
+  show raw.where(block: false): it => {
+    show regex("\\S{50,}"): unbroken
+    it
+  }
+  show raw.where(block: true): fitted-code
 
   // Tables and figures
 
@@ -948,12 +1039,15 @@
 #let time-width = 1.1in
 
 /// A section on a clock, such as an item of a meeting: `time` and a `note` under it (its length)
-/// in a column of their own on the left; beside them the title in the numbering of the page, a
-/// line of `detail`, an `aside` at the right edge (a pill), and the body of `source`, whose own
-/// headings stand beneath the title. `after` follows the body in the same column: a decision, a
-/// table of actions. A hairline opens it. It keeps to one page until it is half a page tall,
-/// and with the next one where it is `sticky`.
-#let timed-section(title, source, time: none, note: none, detail: none, aside: none, after: none, field: none, sticky: false) = {
+/// in a column of their own on the left, `width` wide; beside them the title in the numbering of
+/// the page, a line of `detail`, an `aside` at the right edge (a pill), and the body of `source`,
+/// whose own headings stand beneath the title. `after` follows the body in the same column: a
+/// decision, a table of actions. A hairline opens it, but not at the top of a page, under the
+/// header's, nor where `ruled` is `false`. It keeps to one page until it is a third of a page tall,
+/// and with the next one where it is `sticky`; one that runs on repeats its number over the word
+/// `continued`. `numbered: false` takes the number off, as for a break.
+#let timed-section(title, source, time: none, note: none, detail: none, aside: none, after: none, field: none, sticky: false, ruled: true, numbered: true, width: time-width, continued: [continued]) = {
+  set heading(numbering: none) if not numbered
   let small(body) = text(font: sans, size: size.small, fill: muted, number-type: "lining", body)
   show heading.where(level: 2): it => {
     set text(size: size.subsection)
@@ -970,28 +1064,45 @@
   let words = if type(source) == dictionary { source.at("$body", default: none) } else { source }
   let below = if blank(words) { after } else { { sections(source, under: 2, field: field); after } }
   let rows = if below == none { 1 } else { 2 }
-  // The rule and the space around an item belong to its cells, which Word keeps across a page.
-  let whole = grid(
-    columns: (time-width, 1fr, auto),
-    stroke: (_, y) => if y == 0 { (top: rule.light) },
-    inset: (_, y) => (top: if y == 0 { 2 * unit } else { 1.5 * unit }, bottom: if y == rows - 1 { 2 * unit } else { 0pt }),
+  let cells = (
     grid.cell(rowspan: rows, inset: (bottom: 2 * unit), pad(top: level, {
       set par(justify: false, leading: 0.5em)
       if not blank(time) { block(above: 0pt, below: 0.75 * unit, text(font: sans, size: size.fact, weight: "semibold", number-type: "lining", time)) }
       if not blank(note) { block(above: 0pt, below: 0pt, small(note)) }
     })),
     {
+      [#metadata(none) <report-kit-timed>]
       if not blank(title) { heading(level: 2, title) }
       if not blank(detail) { block(above: 0.9 * unit, below: 0pt, sticky: true, small(detail)) }
     },
     if not blank(aside) { pad(left: 2 * unit, top: level, aside) },
     ..if below != none { (grid.cell(colspan: 2, below),) },
   )
-  block(width: 100%, above: 0pt, below: 0pt, sticky: sticky, layout(space => block(
-    width: 100%,
-    breakable: measure(width: space.width, whole).height > (papers.a4.height - margins.top - margins.bottom) / 2,
-    whole,
-  )))
+  // The rule and the space around an item belong to its cells, which Word keeps across a page.
+  let whole(rule-above, head: ()) = grid(
+    columns: (width, 1fr, auto),
+    stroke: (_, y) => if y == 0 and rule-above and head == () { (top: rule.light) },
+    inset: (_, y) => if y < head.len() { 0pt } else { (top: 2 * unit, bottom: if y == head.len() + rows - 1 { 2 * unit } else { 0pt }) },
+    ..head,
+    ..cells,
+  )
+  block(width: 100%, above: 0pt, below: 0pt, sticky: sticky, layout(space => {
+    let opening = query(selector(<report-kit-timed>).after(here())).at(0, default: none)
+    let opens-page = opening != none and opening.location().position().y - 2 * unit < theme.get().top + 1pt
+    let ruled = ruled and not opens-page
+    let tall = measure(width: space.width, whole(false)).height > (papers.a4.height - margins.top - margins.bottom) / 3
+    // An item that may run on carries its rule and the word in a header, which every page repeats:
+    // Typst would draw a cell's own rule again over the rest of it.
+    let head = if tall {
+      grid.header(grid.cell(colspan: 3, context if opening != none and here().page() > opening.location().page() {
+        place(top + left, dy: 2 * unit + 0.75pt, small({
+          if numbered and not blank(title) { counter(heading).display((..numbers) => str(numbers.pos().at(1, default: 0))) + [, ] }
+          continued
+        }))
+      } else if ruled { line(length: 100%, stroke: rule.light) }))
+    }
+    block(width: 100%, breakable: tall, whole(ruled, head: if tall { (head,) } else { () }))
+  }))
 }
 
 // A heading set as a label, for a part that is not a numbered section.
@@ -1035,11 +1146,11 @@
 #let plain-heading(title) = heading(level: 2, numbering: none, title)
 
 /// A part under a label for its heading, close over its content: a table of rows, a list, a few
-/// lines. For a page of short parts, where numbered sections would shout. A blank body prints
-/// nothing.
-#let labelled(title, body) = if not blank(body) {
+/// lines. For a page of short parts, where numbered sections would shout. `fill` is the label's
+/// colour. A blank body prints nothing.
+#let labelled(title, body, fill: muted) = if not blank(body) {
   {
-    show heading: it => block(above: 3.25 * unit, below: 1.25 * unit, sticky: true, label(it.body))
+    show heading: it => block(above: 3.25 * unit, below: 1.25 * unit, sticky: true, label(fill: fill, it.body))
     heading(level: 2, numbering: none, title)
   }
   show table: set block(above: 1.25 * unit, below: 3 * unit)
@@ -1106,21 +1217,31 @@
   table-tracks.update(none)
 }
 
+/// Keeps `body`, such as a short table and the callout under it, to one page until it is two fifths of
+/// a page tall; past that it breaks as it would on its own. A blank body prints nothing.
+#let kept(body) = if not blank(body) { block(width: 100%, above: 3 * unit, below: 3 * unit, layout(space => block(
+  width: 100%,
+  breakable: measure(width: space.width, body).height > (papers.a4.height - margins.top - margins.bottom) * 2 / 5,
+  body,
+))) }
+
 // Events in order
+
+// The rail leaving the entry above a point of the page, so that a day's label which repeats at the
+// head of a page is drawn on the rail that runs into that page.
+#let rail-stroke(live) = if live { 2pt + theme.get().accent } else { 1pt + hairline }
+#let rail-mark = <report-kit-rail>
 
 /// A timeline: a rail with a stop for each entry, its time to the left of the rail and what happened
 /// to the right. An entry is `(time: .., body: ..)` and may take `mark`, a label that makes the stop
 /// a turning point; `aside`, a figure at the right edge, such as the time elapsed; `day`, a label
-/// that starts a new stretch of rail; and `live: true`, which draws the rail that leaves it in the
-/// accent. An entry keeps to one page. With no entry it prints nothing.
+/// that starts a new day and repeats at the head of each page the day runs on to; and `live: true`,
+/// which draws the rail that leaves it in the accent, and past the last entry where that one is
+/// live. An entry keeps to one page, and the last two to the same one. With no entry it prints
+/// nothing.
 #let timeline(..entries) = {
   let entries = entries.pos().filter(entry => entry != none)
   if entries.len() == 0 { return }
-  let stretches = ()
-  for entry in entries {
-    if stretches.len() == 0 or entry.at("day", default: none) != none { stretches.push(()) }
-    stretches.last().push(entry)
-  }
   set text(font: sans, size: size.fact, number-type: "lining")
   set par(justify: false, leading: 0.55em)
   show regex("\\S{30,}"): word => word.text.clusters().chunks(3).map(chunk => chunk.join()).join(sym.zws)
@@ -1128,10 +1249,12 @@
     let accent = theme.get().accent
     let figures(body) = text(number-width: "tabular", body)
     let widest(key) = entries.map(entry => measure(figures(entry.at(key, default: none))).width).fold(0pt, calc.max)
-    let columns = (widest("time") + 2.5 * unit, 1fr)
-    let asides = widest("aside")
-    if asides > 0pt { columns.push(asides + 3 * unit) }
     let gap = 2.5 * unit
+    let asides = widest("aside")
+    let columns = (widest("time") + gap, 1fr) + if asides > 0pt { (asides + 3 * unit,) } else { () }
+    // An unseen cell over the last two entries, which a page cannot divide, holds them together.
+    let paired = entries.len() > 1 and entries.last().at("day", default: none) == none
+    if paired { columns.push(0pt) }
     let stop(entry) = {
       let radius = if entry.at("mark", default: none) != none { 4pt } else { 2.75pt }
       place(top + left, dx: -gap - radius, dy: 0.36em - radius, circle(
@@ -1140,33 +1263,46 @@
         stroke: if radius > 3pt { none } else { 1.25pt + muted },
       ))
     }
-    for (i, stretch) in stretches.enumerate() {
-      let day = stretch.first().at("day", default: none)
-      if day != none { block(above: 3 * unit, below: 1.75 * unit, sticky: true, label(fill: ink, day)) }
-      block(above: 1.75 * unit, below: 1.75 * unit, grid(
-        columns: columns,
-        ..stretch.enumerate().map(((j, entry)) => {
-          let last = i == stretches.len() - 1 and j == stretch.len() - 1
-          let below = if last { 0pt } else { 2.25 * unit }
-          let mark = entry.at("mark", default: none)
-          let row = (
-            grid.cell(breakable: false, inset: (bottom: below), text(weight: if mark != none { "semibold" } else { "regular" }, figures(entry.time))),
-            grid.cell(
-              breakable: false,
-              stroke: if not last { (left: if entry.at("live", default: false) { 2pt + accent } else { 1pt + hairline }) },
-              inset: (left: gap, bottom: below),
-              {
-                stop(entry)
-                if mark != none { block(above: 0pt, below: if blank(entry.body) { 0pt } else { 0.9 * unit }, height: size.fact * 0.72, align(horizon, label(fill: accent, mark))) }
-                if not blank(entry.body) { block(above: 0pt, below: 0pt, entry.body) }
-              },
-            ),
-          )
-          if asides > 0pt { row.push(grid.cell(align: right, breakable: false, inset: (left: 3 * unit, bottom: below), text(fill: muted, figures(entry.at("aside", default: none))))) }
-          row
-        }).flatten(),
-      ))
+    let day-row(day, height) = grid.header(
+      grid.cell(inset: 0pt, none),
+      grid.cell(colspan: columns.len() - 1, inset: (left: gap), block(height: height, width: 100%, {
+        context {
+          let above = query(selector(rail-mark).before(here())).last().value
+          if above != none { place(top + left, dx: -gap, line(angle: 90deg, length: height, stroke: rail-stroke(above))) }
+        }
+        align(bottom, pad(bottom: 1.5 * unit, label(fill: ink, day)))
+      })),
+    )
+    let row(i, entry) = {
+      let last = i == entries.len() - 1
+      let live = entry.at("live", default: false)
+      let below = if last and not live { 0pt } else { 2.25 * unit }
+      let mark = entry.at("mark", default: none)
+      (
+        grid.cell(breakable: false, inset: (bottom: below), text(weight: if mark != none { "semibold" } else { "regular" }, figures(entry.time))),
+        grid.cell(
+          breakable: false,
+          stroke: if not last or live { (left: rail-stroke(live)) },
+          inset: (left: gap, bottom: below),
+          {
+            [#metadata(live)#rail-mark]
+            stop(entry)
+            if mark != none { block(above: 0pt, below: if blank(entry.body) { 0pt } else { 0.9 * unit }, height: size.fact * 0.72, align(horizon, label(fill: accent, mark))) }
+            if not blank(entry.body) { block(above: 0pt, below: 0pt, entry.body) }
+          },
+        ),
+        ..if asides > 0pt { (grid.cell(align: right, breakable: false, inset: (left: 3 * unit, bottom: below), text(fill: muted, figures(entry.at("aside", default: none)))),) },
+        ..if paired and i < entries.len() - 2 { (none,) } else if paired and not last { (grid.cell(rowspan: 2, breakable: false, none),) },
+      )
     }
+    [#metadata(none)#rail-mark]
+    block(above: 1.75 * unit, below: 1.75 * unit, grid(
+      columns: columns,
+      ..entries.enumerate().map(((i, entry)) => {
+        let day = entry.at("day", default: none)
+        (..if day != none { (day-row(day, if i == 0 { 3.5 * unit } else { 6 * unit }),) }, ..row(i, entry))
+      }).flatten(),
+    ))
   }
 }
 
