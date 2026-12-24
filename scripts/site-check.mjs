@@ -1,6 +1,6 @@
 // Proves the site in dist/ the way a visitor meets it, under a path of its own: every link and
-// anchor resolves, and the quill with the most pictures opens in its page's editor, fetches them all
-// and downloads as a PDF.
+// anchor resolves, the home page loads the editor ahead, and the quill with the most pictures opens in
+// its page's editor, fetches them all and downloads as a PDF.
 //
 // Usage: node scripts/site-check.mjs      after npm run site; needs Google Chrome, or CHROME naming a Chromium
 // Exits 1 on any failure.
@@ -78,8 +78,13 @@ try {
 	const tab = await browser.newPage();
 	const fetched = new Set();
 	tab.on('response', (response) => response.ok() && fetched.add(response.url()));
+	await tab.goto(base, { waitUntil: 'networkidle' });
+	const ahead = new Set(fetched);
+	fetched.clear();
 	await tab.goto(`${base}${name}/`);
 	await tab.locator('.editor-page canvas').first().waitFor({ timeout: 30_000 });
+	const late = [...fetched].filter((address) => address.startsWith(`${base}editor/`) && !ahead.has(address));
+	if (late.length > 0) throw new Error(`the home page did not load ${late.join(', ')}`);
 	const [file] = await Promise.all([
 		tab.waitForEvent('download', { timeout: 30_000 }),
 		tab.getByRole('button', { name: 'Download PDF' }).click()

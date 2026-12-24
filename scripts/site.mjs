@@ -191,6 +191,12 @@ for (const block of document.querySelectorAll('.copy')) {
 }
 </script>`;
 
+/** Fetches `files` into the browser's cache once the page itself has loaded. Safari has no `<link rel="prefetch">`. */
+const loadAhead = (files) => `<script type="module">
+if (document.readyState !== 'complete') await new Promise((loaded) => addEventListener('load', loaded));
+for (const file of ${JSON.stringify(files)}) fetch(file, { priority: 'low' }).then((response) => response.arrayBuffer()).catch(() => {});
+</script>`;
+
 /** One page of the site. `up` is the way from the page to dist/: '' or '../'. */
 function page({ up, path, title, description, image, head = '', main }) {
 	const canonical = `${SITE}${path}`;
@@ -334,8 +340,8 @@ ${note ? `<p class="caveat">${prose(note)}</p>` : ''}
 <div class="wrap">
 <div class="editor" id="editor">
 <div class="editor-bar"></div>
-<div class="editor-panes" data-shown="page">
-<div class="editor-form"><p class="editor-wait">Loading the editor…</p></div>
+<div class="editor-panes paged">
+<div class="editor-way"><div class="editor-surface"><div class="editor-wait" role="status" aria-label="Loading the editor"><span></span></div></div></div>
 <div class="editor-page"><img src="${shown.src}" width="${shown.width}" height="${shown.height}" alt="${escape(shown.alt)}" fetchpriority="high"></div>
 </div>
 </div>
@@ -368,7 +374,7 @@ ${fold('about', 'Licence and source', provenanceList(quill))}
 	});
 }
 
-function indexPage(categories) {
+function indexPage(categories, editor) {
 	const section = (id, title, entries) => `<section class="category" id="${id}" aria-labelledby="${id}-title">
 <h2 id="${id}-title">${escape(title)}</h2>
 <ul class="cards">
@@ -401,7 +407,8 @@ ${categories.map((category) => `<li><a href="#${category.id}">${escape(category.
 </div>
 <div class="wrap">
 ${sections}
-</div>`;
+</div>
+${loadAhead(editor.files)}`;
 
 	return page({
 		up: '',
@@ -514,8 +521,8 @@ function buildApp(entries) {
 }
 
 /**
- * The live editor the quills' pages share, at dist/editor/: its script and its stylesheet, as paths
- * under dist/. It compiles with the `@quillmark/wasm` that `quillmark` brings, which packed the quills.
+ * The live editor the quills' pages share, at dist/editor/: its script, its stylesheet and every file
+ * it loads to open a document, as paths under dist/. It compiles with the `@quillmark/wasm` that `quillmark` brings, which packed the quills.
  */
 async function buildEditor() {
 	const { output } = await build({
@@ -536,7 +543,12 @@ async function buildEditor() {
 	});
 	const script = output.find((file) => file.type === 'chunk' && file.isEntry);
 	const style = output.find((file) => file.type === 'asset' && file.fileName.endsWith('.css'));
-	return { script: `editor/${script.fileName}`, style: `editor/${style.fileName}` };
+	const loads = output.filter(({ fileName }) => /^worker|\.wasm$|\.[ot]tf$/.test(fileName) && !fileName.startsWith('KaTeX'));
+	return {
+		script: `editor/${script.fileName}`,
+		style: `editor/${style.fileName}`,
+		files: [script, style, ...loads].map((file) => `editor/${file.fileName}`)
+	};
 }
 
 console.log(`${version()}\n${SITE}\n`);
@@ -571,7 +583,7 @@ const entries = categories.flatMap((category) => category.entries);
 buildApp(entries);
 const editor = await buildEditor();
 for (const entry of entries) writeFileSync(join(DIST, entry.quill.name, 'index.html'), quillPage(entry, editor));
-writeFileSync(join(DIST, 'index.html'), indexPage(categories));
+writeFileSync(join(DIST, 'index.html'), indexPage(categories, editor));
 writeFileSync(join(DIST, 'llms.txt'), llmsTxt(categories));
 writeFileSync(join(DIST, 'sitemap.xml'), sitemap(entries));
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
