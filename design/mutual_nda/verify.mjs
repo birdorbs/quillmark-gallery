@@ -193,7 +193,7 @@ try {
 	const wordText = execFileSync('unzip', ['-p', word, 'word/document.xml'], QUIET).replace(/<[^>]*>/g, '');
 	const changed = renders.find(({ id }) => id === 'unbroken').values.filter((value) => !squeeze(wordText).includes(squeeze(value).replace('&', '&amp;')));
 	report(changed.length === 0 && !INVISIBLE.test(wordText), 'unbroken: the values reach Word as typed', `      ${changed.join('\n      ')}`);
-	report(texts.unbroken.includes('legal-notices@haldenbuoy.example\n'), 'unbroken: an address that fits stays on one line');
+	report(texts.unbroken.includes('legal-notices@birdorbs.example\n'), 'unbroken: an address that fits stays on one line');
 
 	// The cover page's fixed text, on the blank form, which prints the bracketed blanks as hints
 	// under the rules. The "1" of "[1 year(s)]" is a rule to write on, not printed. The table's

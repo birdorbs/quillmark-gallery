@@ -38,22 +38,22 @@ items:
     detail: Returned unopened
     quantity: 2
     rate: 85
-  - description: Tasting cards
+  - description: Swatch cards
     detail: Returned unopened
     quantity: 2
     rate: 85
 bill_to:
-  name: Harbor Light Coffee Co.
-  attention: Dana Whitfield, Operations
+  name: Birdorbs Paper Company
+  attention: Kerning Malone, Accounting
   address: |
-    88 Lanternhouse Row
-    Boston, MA 02109
+    12 Kestrel Business Park
+    Serifton, PA
 from:
-  name: Lumen & Pine Studio
+  name: Birdorbs Design Studio
   address: |
-    214 Saltgrass Wharf, Suite 3
-    Portland, ME 04101
-  email: accounts@lumenandpine.example
+    214 Baseline Street, Suite 3
+    Serifton, PA
+  email: accounts@design.birdorbs.example
 ~~~
 
 Thank you for sending these back so quickly. We counted them in on April 9 and every box was still sealed. The return label we sent you has been paid, so there is nothing to claim for postage. The coasters came back in the wrong carton, which we have put right here. If you would like the set again in the autumn colors, write before July and we will hold this price for you.

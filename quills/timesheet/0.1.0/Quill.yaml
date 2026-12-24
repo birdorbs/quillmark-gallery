@@ -16,7 +16,7 @@ schema:
     body:
       description: A note on the week, printed under the hours, such as what held a job up. Leave blank for none.
       example: |
-        The posts due on Friday are waiting for the menu photographs, which arrive on Monday.
+        The posts due on Friday are waiting for the paper photographs, which arrive on Monday.
     fields:
       number:
         type: text
@@ -37,8 +37,8 @@ schema:
       reference:
         type: text
         max: 32
-        example: PO HL-2304
-        description: The client's purchase order number or other reference, as they gave it, such as PO HL-2304. Leave blank if they gave none.
+        example: PO BP-2304
+        description: The client's purchase order number or other reference, as they gave it, such as PO BP-2304. Leave blank if they gave none.
         ui:
           compact: true
 
@@ -56,13 +56,13 @@ schema:
               type: text
               max: 80
               description: The job or task, in a few words.
-              example: Café signage
+              example: Showroom signage
             detail:
               type: text
               max: 160
               default: ""
               description: A second, smaller line under the job, such as what was done. Leave blank for none.
-              example: Site surveys at three cafés
+              example: Site surveys at three showrooms
             mon:
               type: number?
               title: Mon
@@ -108,11 +108,11 @@ schema:
               max: 24
               description: Hours on Sunday, with parts of an hour as decimals, such as 1.5. Leave blank for none.
         example:
-          - { description: Café signage, detail: Site surveys at three cafés, mon: 6, tue: 4.5 }
-          - { description: Menu boards, detail: Layouts and printed proofs, tue: 3, wed: 7 }
+          - { description: Showroom signage, detail: Site surveys at three showrooms, mon: 6, tue: 4.5 }
+          - { description: Sample boards, detail: Layouts and printed proofs, tue: 3, wed: 7 }
           - { description: Press checks, detail: On site at the printer, thu: 6.5 }
           - { description: Launch posts, detail: Templates for twelve posts, wed: 1, thu: 1.5, fri: 5 }
-          - { description: Client calls, detail: Planning and review with Dana, mon: 1, fri: 1 }
+          - { description: Client calls, detail: Planning and review with Mark, mon: 1, fri: 1 }
 
       rate:
         type: number?
@@ -162,12 +162,12 @@ schema:
           name:
             type: text
             max: 80
-            example: Dana Whitfield
+            example: Mark Downscott
             description: The approver's name, printed under the line they sign. Leave blank to sign on an unnamed line.
           title:
             type: text
             max: 80
-            example: Operations
+            example: Branch Manager
             description: The approver's job title or department. Leave blank for none.
 
       bill_to:
@@ -178,12 +178,12 @@ schema:
           name:
             type: text
             max: 80
-            example: Harbor Light Coffee Co.
+            example: Birdorbs Paper Company
             description: The client's business or personal name.
           attention:
             type: text
             max: 80
-            example: Dana Whitfield, Operations
+            example: Kerning Malone, Accounting
             description: The person or department the timesheet is for. Leave blank for none.
           address:
             type: text
@@ -191,8 +191,8 @@ schema:
             max: 240
             description: The client's billing address, one line each.
             example: |
-              88 Lanternhouse Row
-              Boston, MA 02109
+              12 Kestrel Business Park
+              Serifton, PA
 
       from:
         type: object
@@ -202,7 +202,7 @@ schema:
           name:
             type: text
             max: 60
-            example: Lumen & Pine Studio
+            example: Birdorbs Design Studio
             description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
           logo:
             type: image
@@ -213,5 +213,5 @@ schema:
             max: 240
             description: Your address, one line each.
             example: |
-              214 Saltgrass Wharf, Suite 3
-              Portland, ME 04101
+              214 Baseline Street, Suite 3
+              Serifton, PA

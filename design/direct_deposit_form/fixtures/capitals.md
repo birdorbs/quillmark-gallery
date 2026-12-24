@@ -3,13 +3,13 @@ $quill: direct_deposit_form@0.1
 $kind: main
 action: start
 accounts:
-  - bank_name: WREN MOOR WOMEN'S MUTUAL MEMBERS
+  - bank_name: FIRST BIRDORBS SAVINGS & LOAN MEMBERS
     routing: "000000000"
     account_number: "000005550187"
     account_type: savings
     deposit: percent
     figure: 20
-  - bank_name: THISTLEDOWN SAVINGS BANK
+  - bank_name: FIRST BIRDORBS SAVINGS & LOAN
     routing: "000000000"
     account_number: "000005550142"
     account_type: checking
@@ -20,9 +20,9 @@ employee:
   employee_id: WWM-2026-418
   department: WAREHOUSE & DISPATCH
 employer:
-  name: TERN & THIMBLE WOMEN'S UPHOLSTERY WORKSHOPS
+  name: BIRDORBS PAPER COMPANY WAREHOUSE WORKSHOPS
   address: |
-    27 Bobbin Lane
-    Ashford, VT 05601
-  phone: (802) 555-0164
+    12 Kestrel Business Park
+    Serifton, PA
+  phone: (570) 555-0164
 ~~~

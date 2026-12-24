@@ -16,7 +16,7 @@ schema:
     body:
       description: A note to the client, printed beside the totals. Keep it to a few sentences, or leave it blank.
       example: |
-        Foghorn Espresso and Breakwater Decaf came off the launch list before we drew them, and the second photography day finished early. We have credited both at the price we charged.
+        Goldenrod and Salmon came off the launch list before we drew them, and the second photography day finished early. We have credited both at the price we charged.
     fields:
       number:
         type: text
@@ -55,7 +55,7 @@ schema:
       reason:
         type: text
         max: 120
-        example: Two bag designs and part of a photography day not needed
+        example: Two wrapper designs and part of a photography day not needed
         description: Why the credit is given, in one line, such as Goods returned, Overcharged or Order canceled.
 
       items:
@@ -72,13 +72,13 @@ schema:
               type: text
               max: 120
               description: What is credited, in a few words, as it read on the invoice.
-              example: Packaging design
+              example: Ream wrapper design
             detail:
               type: text
               max: 160
               default: ""
               description: A second, smaller line under the description, such as which ones or why. Leave blank for none.
-              example: Foghorn Espresso and Breakwater Decaf, per bag design
+              example: Goldenrod and Salmon, per wrapper design
             quantity:
               type: number
               default: 1
@@ -93,8 +93,8 @@ schema:
               description: The price credited for one unit, before tax, as a positive number in the invoice's currency. Up to six decimal places print.
               example: 450
         example:
-          - description: Packaging design
-            detail: Foghorn Espresso and Breakwater Decaf, per bag design
+          - description: Ream wrapper design
+            detail: Goldenrod and Salmon, per wrapper design
             quantity: 2
             rate: 450
           - description: Art direction
@@ -135,8 +135,8 @@ schema:
         min: 0
         max: 100
         default: 0
-        example: 5.5
-        description: The tax percentage the invoice charged on these items, such as 5.5. Leave at 0 for no tax line.
+        example: 6
+        description: The tax percentage the invoice charged on these items, such as 6. Leave at 0 for no tax line.
         ui:
           compact: true
 
@@ -174,12 +174,12 @@ schema:
           name:
             type: text
             max: 80
-            example: Harbor Light Coffee Co.
+            example: Birdorbs Paper Company
             description: The client's business or personal name.
           attention:
             type: text
             max: 80
-            example: Dana Whitfield, Operations
+            example: Kerning Malone, Accounting
             description: The person or department the credit note is for. Leave blank for none.
           address:
             type: text
@@ -187,8 +187,8 @@ schema:
             max: 240
             description: The client's billing address, one line each.
             example: |
-              88 Lanternhouse Row
-              Boston, MA 02109
+              12 Kestrel Business Park
+              Serifton, PA
 
       from:
         type: object
@@ -198,7 +198,7 @@ schema:
           name:
             type: text
             max: 60
-            example: Lumen & Pine Studio
+            example: Birdorbs Design Studio
             description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
           logo:
             type: image
@@ -209,26 +209,26 @@ schema:
             max: 240
             description: Your address, one line each.
             example: |
-              214 Saltgrass Wharf, Suite 3
-              Portland, ME 04101
+              214 Baseline Street, Suite 3
+              Serifton, PA
           email:
             type: text
             max: 80
-            example: accounts@lumenandpine.example
+            example: accounts@design.birdorbs.example
             description: Where the client sends questions about the credit.
           phone:
             type: text
             max: 40
-            example: (207) 555-0142
+            example: (570) 555-0142
             description: A telephone number for questions. Leave blank for none.
           website:
             type: text
             max: 80
-            example: lumenandpine.example
+            example: design.birdorbs.example
             description: Your website, without https://. Leave blank for none.
           tax_id:
             type: text
             title: Tax ID
             max: 40
-            example: EIN 01-5550142
-            description: Your tax registration with its own label, such as EIN 01-5550142 or VAT GB 123 4567 89. Leave blank if you have none.
+            example: EIN 00-5550142
+            description: Your tax registration with its own label, such as EIN 00-5550142 or VAT GB 123 4567 89. Leave blank if you have none.

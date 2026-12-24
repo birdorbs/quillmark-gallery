@@ -13,9 +13,9 @@ objectives:
   - write two openings for the same speech and say which works better
 teacher:
   name: Rowan Achterberg
-  email: r.achterberg@saltmeadow-ms.example
+  email: r.achterberg@school.birdorbs.example
 school:
-  name: Saltmeadow Middle School
+  name: Birdorbs Elementary School
 ~~~
 
 ~~~

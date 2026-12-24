@@ -6,7 +6,7 @@ to:
   name: Ms. Ines Marchetti
   greeted_as: Ms. Marchetti
 from:
-  name: Calder & Wynn
+  name: Birdorbs Architects
 ~~~
 
-Thank you for the keys to the meeting house. We will be on site from eight on Tuesday, and I will return them to the sexton before we leave.
+Thank you for the keys to the playhouse. We will be on site from eight on Tuesday, and I will return them to the caretaker before we leave.

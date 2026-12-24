@@ -1,7 +1,7 @@
 ~~~
 $quill: swiss_qr_invoice@0.1
 $kind: main
-number: LP-2026-021
+number: BD-2026-021
 issued: 2026-04-13
 supply:
   value: advance_payment
@@ -20,13 +20,13 @@ bill_to:
   town: Konstanz
   country: DE
 from:
-  name: Lumen & Pine Sàrl
-  street: Quai des Pins
+  name: Birdorbs Design Studio Sàrl
+  street: Quai des Oiseaux
   building_number: "14"
   postal_code: "1201"
   town: Genève
   tax_id: CHE-000.000.000 TVA
-  website: lumenandpine.example
+  website: design.birdorbs.example
 payment:
   iban: CH4900000000055501420
   reference: RF43LP2026021

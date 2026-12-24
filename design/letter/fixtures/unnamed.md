@@ -15,13 +15,13 @@ to:
 signature:
   name: Jonah Wynn
 from:
-  name: Calder & Wynn
+  name: Birdorbs Architects
   address: |
     118 Tannery Row, Suite 2
     Providence, RI 02903
-  email: studio@calderwynn.example
+  email: studio@architects.birdorbs.example
 ~~~
 
-We are the architects for the Fenner Street Meeting House Trust, the owner of the above property, and are preparing an application to the Historical Commission for the repair of its windows.
+We are the architects for the Birdorbs Theatre, the owner of the above property, and are preparing an application to the Historical Commission for the repair of its windows.
 
 Please send us copies of any recorded plans, easements or covenants affecting the lot (Plat 14, Lot 203) dated before 1950. We will of course meet your copying charges, and please send a note of them with the copies.

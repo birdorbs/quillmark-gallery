@@ -8,7 +8,7 @@ items:
     quantity: 4
     rate: 85
 bill_to:
-  name: Dana Whitfield
+  name: Mark Downscott
 from:
-  name: Lumen & Pine Studio
+  name: Birdorbs Design Studio
 ~~~

@@ -130,6 +130,10 @@ The blank is a **document**: the word, the date and the fold marks, which belong
 
 In the example `discount_rate`, `amount_paid`, `self_billed` and `cash_accounting` print nothing at their defaults, and `language` prints as every word on the page. Each of the others is reached where it prints.
 
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
+
 ## Fixtures
 
 `minimal`; `maximal` (German, 40 items over four pages, a 70-character name, everything filled); `german` (a discount, two rates and an exemption); `long-letterhead` (the same with a tall foot, one page); `french` (cash accounting); `reverse-charge`; `outside-scope` (a French studio, a client in Boston, an advance not yet received); `small-business` (French, no VAT number and no warning); `every-treatment` (all six treatments, an advance payment, a tax representative, VAT in SEK, a British account without a BIC, so no code); `other-currency` (PLN, overpaid, so no code); `paid` (German, an advance that settled it all, so no account and no code); `unfinished` (no invoice date, `other` terms with no days, an advance received and not entered as paid, an item with no rate, half a tax representative, an exchange rate with no currency).

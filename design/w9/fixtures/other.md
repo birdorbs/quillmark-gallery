@@ -8,7 +8,7 @@ tax_classification:
 exempt_payee_code: "1"
 fatca_code: A
 street_address: 210 Forest Avenue
-city_state_zip: Portland, ME 04101
+city_state_zip: Serifton, PA
 taxpayer_number:
   value: employer_identification_number
   ein_first_2: "00"

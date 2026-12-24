@@ -9,15 +9,15 @@ people:
     # N: Kobayashi;Hana;;;
     # FN: Kobayashi Hana
     job_title: Bookkeeper
-    email: hana@fernhollow.example
+    email: hana@birdorbs.example
   - name: Nguyễn Thị Minh Châu
     family_name: Nguyễn
     # N: Nguyễn;Thị Minh Châu;;;
     # FN: Nguyễn Thị Minh Châu
     job_title: Finisher
-    email: chau@fernhollow.example
+    email: chau@birdorbs.example
 back: contact_qr
 organization:
-  name: Fernhollow Joinery
-  phone: (541) 555-0127
+  name: Birdorbs Paper Company
+  phone: (570) 555-0118
 ~~~

@@ -186,7 +186,7 @@ publications:
     url: https://papers.example/2019
 certificates:
   - { name: Accredited Payments Risk Professional, issuer: Midwest Payments Forum, date: 2019-04, url: 'https://mpf.example/verify/88213' }
-  - { name: Certified Kubernetes Administrator, issuer: Cloud Guild, date: '2021' }
+  - { name: Certified Kubernetes Administrator, issuer: University of Birdorbs, date: '2021' }
   - { name: Certified Information Systems Auditor, issuer: Institute of Systems Audit and Assurance Professionals of North America, date: 2016-11 }
 awards:
   - { title: Founders’ Medal for Engineering, awarder: Meridian Interbank Clearing, date: '2023', summary: 'Given once a year by a vote of the member banks, for the instant-payments switch.' }

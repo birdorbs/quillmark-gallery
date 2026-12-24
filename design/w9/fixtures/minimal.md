@@ -4,7 +4,7 @@ $kind: main
 name: Odile Marchetti
 tax_classification: individual_or_sole_proprietor
 street_address: 9 Cooper Street
-city_state_zip: Portland, ME 04101
+city_state_zip: Serifton, PA
 taxpayer_number:
   value: social_security_number
   ssn_first_3: "000"

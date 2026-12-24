@@ -3,16 +3,16 @@ $quill: direct_deposit_form@0.1
 $kind: main
 action: stop
 employee:
-  name: Jordan Ellery
-  employee_id: TT-0418
-  department: Upholstery
+  name: Jim Helvetica
+  employee_id: BP-0418
+  department: Sales
 employer:
-  name: Tern & Thimble Studio
+  name: Birdorbs Paper Company
   address: |
-    27 Bobbin Lane
-    Ashford, VT 05601
-  phone: (802) 555-0164
-  email: payroll@ternandthimble.example
+    12 Kestrel Business Park
+    Serifton, PA
+  phone: (570) 555-0164
+  email: payroll@birdorbs.example
   form_number: PR-02 (rev. 2026-01)
   instructions: Return this form to Payroll. Your last direct deposit is the payday after we receive it.
 ~~~

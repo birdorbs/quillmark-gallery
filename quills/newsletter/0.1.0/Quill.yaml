@@ -157,7 +157,7 @@ schema:
               type: text
               max: 48
               default: ""
-              example: principal@wrenstreet.example
+              example: principal@school.birdorbs.example
               description: An address readers can write to. Leave blank for none.
             phone:
               type: text
@@ -168,18 +168,18 @@ schema:
         example:
           - role: Principal
             name: Dr. Imani Castellanos
-            email: principal@wrenstreet.example
+            email: principal@school.birdorbs.example
             phone: (503) 555-0161
           - role: PTA chair
             name: Owen Haddad
-            email: chair@wrenstreetpta.example
+            email: chair@pta.birdorbs.example
           - role: Volunteer coordinator
             name: Grace Okafor
-            email: volunteer@wrenstreetpta.example
+            email: volunteer@pta.birdorbs.example
             phone: (503) 555-0174
           - role: Newsletter editor
             name: Marisol Bergstrom
-            email: window@wrenstreetpta.example
+            email: window@pta.birdorbs.example
 
       layout:
         type: enum
@@ -201,8 +201,8 @@ schema:
           name:
             type: text
             max: 60
-            example: Wren Street Elementary PTA
-            description: The group's name, such as Wren Street Elementary PTA. Printed at the head of the first page and in the contact box.
+            example: Birdorbs Elementary School PTA
+            description: The group's name, such as Birdorbs Elementary School PTA. Printed at the head of the first page and in the contact box.
           logo:
             type: image
             description: The group's logo or the school's crest, as a PNG or JPEG at least 300 pixels tall, printed beside the newsletter's name. It is treated as decoration, since the name beside it says the same, so a screen reader skips it and no alt text is needed. Leave blank for none.
@@ -217,7 +217,7 @@ schema:
           email:
             type: text
             max: 48
-            example: hello@wrenstreetpta.example
+            example: hello@pta.birdorbs.example
             description: The group's general address. Leave blank for none.
           phone:
             type: text
@@ -227,7 +227,7 @@ schema:
           website:
             type: text
             max: 48
-            example: wrenstreetpta.example
+            example: pta.birdorbs.example
             description: The group's website, without https://. Leave blank for none.
 
   article:
@@ -300,7 +300,7 @@ schema:
       action:
         type: text
         max: 100
-        example: Sign up with Ms. Okafor at volunteer@wrenstreetpta.example
+        example: Sign up with Ms. Okafor at volunteer@pta.birdorbs.example
         description: What readers should do, such as Sign up with Ms. Okafor in the office. Printed in bold at the end of the notice. Leave blank for none.
       reply_by:
         type: date

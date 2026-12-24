@@ -1,7 +1,7 @@
 ~~~
 $quill: mutual_nda@0.1
 $kind: main
-purpose: Discussing a joint bid to supply monitoring buoys to the harbor authorities of Aarhus and Gdańsk.
+purpose: Discussing a joint bid to supply archival paper to the city libraries of Aarhus and Gdańsk.
 effective: 2027-02-01
 mnda_term: until_terminated
 term_of_confidentiality: in_perpetuity
@@ -10,10 +10,10 @@ jurisdiction: courts located in New Castle, DE
 modifications: None.
 paper: us_letter
 party_1:
-  name: Imogen Achterberg
-  title: Chief Operating Officer
-  company: Halden Buoy Works, Inc.
-  notice_address: legal@haldenbuoy.example
+  name: Mark Downscott
+  title: Branch Manager
+  company: Birdorbs Paper Company
+  notice_address: legal@birdorbs.example
   signed: 2027-01-28
 party_2:
   name: Małgorzata Żuławska-Ødegård

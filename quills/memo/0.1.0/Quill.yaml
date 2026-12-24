@@ -16,13 +16,13 @@ schema:
     body:
       description: What you have to say, as Markdown. Open with the point and what you need from the reader. Use "# Heading" for the parts of a long memo and "## Heading" within one; two levels are enough. Use lists and tables where they help. Leave out the To, From, Date and Subject lines, which have their own fields.
       example: |
-        The Commission will let us repair all twelve sash at the meeting house. Its one condition is that the 1880s glass in the east gallery stays *in place* throughout. **From Monday, March 23, the three rules below apply to everyone on site**, visitors included.
+        The Commission will let us repair all twelve sash at the playhouse. Its one condition is that the 1880s glass in the east gallery stays *in place* throughout. **From Monday, March 23, the three rules below apply to everyone on site**, visitors included.
 
         # On site
 
         1. Nobody works above the east gallery until the glass below is boarded. Dunmore's crew boards it; our site lead checks it before work starts.
         2. The site lead signs the glass log at the start and end of each day. A cracked pane is recorded the same hour, with a photograph.
-        3. Deliveries come in by the vestry door, never through the gallery.
+        3. Deliveries come in by the stage door, never through the gallery.
 
         # Who is leading
 
@@ -131,7 +131,7 @@ schema:
       organization:
         type: text
         max: 60
-        example: Calder & Wynn
+        example: Birdorbs Architects
         description: The organization or department the memo belongs to, printed at the top right, about 20 characters to a line. Leave blank for none.
 
       logo:

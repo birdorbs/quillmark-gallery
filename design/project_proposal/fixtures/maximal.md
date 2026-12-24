@@ -3,7 +3,7 @@ $quill: project_proposal@0.1
 $kind: main
 title: A Replacement Passenger Information System for Every Station, Stop and Vehicle of the Northern Division, Including the Ferry Terminal and Its Approach Roads
 subtitle: A proposal in four stages over two years, with the old system kept running beside the new one until the last station has moved across and been accepted
-number: BW-PR-2026-022-REVISED-LONG
+number: SYS-PR-2026-022-REVISED-LONG
 version: "Draft 12, rev. 3"
 marking: Commercial in confidence, not for release to any third party
 valid_until: 2026-12-31
@@ -414,16 +414,16 @@ options:
 authors:
   - name: Alexandrina Montgomery-Ashworth 1
     role: Director of Passenger Information Systems
-    email: alexandrina.montgomery-ashworth@brightwater.example
+    email: alexandrina.montgomery-ashworth@systems.birdorbs.example
   - name: Alexandrina Montgomery-Ashworth 2
     role: Director of Passenger Information Systems
-    email: alexandrina.montgomery-ashworth@brightwater.example
+    email: alexandrina.montgomery-ashworth@systems.birdorbs.example
   - name: Alexandrina Montgomery-Ashworth 3
     role: Director of Passenger Information Systems
-    email: alexandrina.montgomery-ashworth@brightwater.example
+    email: alexandrina.montgomery-ashworth@systems.birdorbs.example
   - name: Alexandrina Montgomery-Ashworth 4
     role: Director of Passenger Information Systems
-    email: alexandrina.montgomery-ashworth@brightwater.example
+    email: alexandrina.montgomery-ashworth@systems.birdorbs.example
 to:
   name: The Metropolitan and Northern Counties Passenger Transport Executive and Ferry Commission
   address: |
@@ -434,7 +434,7 @@ to:
   signer: The Honorable Bartholomew Fitzgerald-Worthington III
   signer_title: Commissioner for Passenger Information, Signage and Accessibility
 from:
-  name: Brightwater Systems Engineering and Consulting International Holdings, Limited
+  name: Birdorbs Systems Engineering and Consulting International Holdings, Limited
   address: |
     410 Tidemark Street, Floor 6
     Port Calloway, WA 98013

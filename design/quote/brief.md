@@ -60,6 +60,10 @@ Everything else, the band, the table with its repeating header, the totals and t
 
 In the example, `discount_rate` (0 prints no line) and `paper` (it sets the page). A discount above 0 is reachable.
 
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
+
 ## Fixtures
 
 `minimal`; `maximal` (35 rows, 12 extras, four pages); `a4` (GBP, no extras or conditions); `plain` (JPY, no expiry, a reduction, no offer); `options_only` (no line items, a deposit, an extra priced on request, and a discount with nothing to apply to, which warns on purpose); `unbroken` (long tokens, `terms: other` with no days and a deposit above the total, which both warn on purpose).

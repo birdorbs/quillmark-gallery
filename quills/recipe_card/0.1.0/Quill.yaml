@@ -28,7 +28,7 @@ schema:
         type: text
         max: 80
         example: Aunt Odile Marchetti
-        description: Whose recipe it is or where it comes from, as a name or a title only, such as Aunt Odile Marchetti or The Fernhill Kitchen, p. 42. The card prints From before it. Leave blank for none.
+        description: Whose recipe it is or where it comes from, as a name or a title only, such as Aunt Odile Marchetti or The Supper Room Kitchen, p. 42. The card prints From before it. Leave blank for none.
 
       makes:
         type: number?

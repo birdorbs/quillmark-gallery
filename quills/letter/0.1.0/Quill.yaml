@@ -41,7 +41,7 @@ schema:
       subject:
         type: text
         max: 120
-        example: "Fenner Street Meeting House: window repairs"
+        example: "Fenner Street Playhouse: window repairs"
         description: What the letter is about, in a few words, printed in bold under the greeting. Leave blank for none.
 
       closing:
@@ -72,7 +72,7 @@ schema:
           type: text
           max: 90
         example:
-          - Joseph Dunmore, Dunmore Restoration Carpentry
+          - Joseph Dunmore, carpenter
 
       postscript:
         type: richtext
@@ -139,7 +139,7 @@ schema:
           organization:
             type: text
             max: 60
-            example: Fenner Street Meeting House Trust
+            example: Birdorbs Theatre
             description: The company or body the recipient belongs to. Leave blank when writing to a private person.
           address:
             type: text
@@ -177,7 +177,7 @@ schema:
           name:
             type: text
             max: 48
-            example: Calder & Wynn
+            example: Birdorbs Architects
             description: Your practice's, company's or own name. It is the letterhead's wordmark.
           tagline:
             type: text
@@ -203,16 +203,16 @@ schema:
           email:
             type: text
             max: 60
-            example: studio@calderwynn.example
+            example: studio@architects.birdorbs.example
             description: An email address for replies. Leave blank for none.
           website:
             type: text
             max: 60
-            example: calderwynn.example
+            example: architects.birdorbs.example
             description: Your website, without https://. Leave blank for none.
           registration:
             type: text
             max: 200
-            example: Calder & Wynn Architects LLC · Rhode Island architecture firm registration 0142
+            example: Birdorbs Architects LLC · Rhode Island architecture firm registration 0142
             description: The legal line some letters must carry, such as the registered company name, number and office, printed small at the foot of the first page. Leave blank for none.
 

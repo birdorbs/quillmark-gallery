@@ -18,7 +18,7 @@ schema:
         type: text
         title: Name of the award
         max: 60
-        example: The Founders’ Prize for Joinery
+        example: The Founders’ Prize for Woodwork
         description: What the award is called, such as The Founders’ Prize, Volunteer of the Year or Best in Show. Leave blank for a rule to write it on.
 
       recipients:
@@ -43,11 +43,11 @@ schema:
               max: 220
               default: ""
               description: Why this winner receives it, in up to three lines, often opening with For. Leave blank to print the citation everyone shares.
-              example: For a tool chest in white oak whose forty-four dovetails close without glue, and for staying late to show *everyone else* how they were cut.
+              example: For a tool chest in white oak whose forty-four joints close without glue, and for staying late to show *everyone else* how they were cut.
         example:
           - name: Kwabena Osei-Tutu
             result: First place
-            citation: For a tool chest in white oak whose forty-four dovetails close without glue, and for staying late to show *everyone else* how they were cut.
+            citation: For a tool chest in white oak whose forty-four joints close without glue, and for staying late to show *everyone else* how they were cut.
           - name: Róisín Ní Dhálaigh
             result: Second place
             citation: For a wall cabinet that hangs from a single hidden cleat.
@@ -58,7 +58,7 @@ schema:
         type: richtext
         title: Shared citation
         max: 220
-        example: For work of the first quality in the evening joinery classes.
+        example: For work of the first quality in the after-school woodwork club.
         description: What the award honours, printed for every winner whose row has no citation of its own. Leave blank for none; an award with no winner's name then has rules to write the reason on.
 
       awarded:
@@ -72,7 +72,7 @@ schema:
       location:
         type: text
         max: 48
-        example: Astoria, Oregon
+        example: Portland, Oregon
         description: The town or venue where the award is given, printed beside the date. A winner’s place, such as First place, goes in their result. Leave blank for none.
         ui:
           compact: true
@@ -135,7 +135,7 @@ schema:
           name:
             type: text
             max: 60
-            example: Alder Quay School of Craft
+            example: Birdorbs Elementary School
             description: The organisation's name. Leave blank for a rule to write or stamp it on.
           logo:
             type: image

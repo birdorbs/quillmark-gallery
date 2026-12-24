@@ -1,20 +1,20 @@
 ~~~
 $quill: swiss_qr_invoice@0.1
 $kind: main
-number: LP-2026-030
+number: BD-2026-030
 issued: 2026-06-15
 items:
-  - { description: Tasting cards, detail: Per pack of 50, quantity: 4, rate: 62.5, vat_rate: 8.1 }
+  - { description: Swatch cards, detail: Per pack of 50, quantity: 4, rate: 62.5, vat_rate: 8.1 }
   - { description: Returned packs, quantity: 2, rate: -62.5, vat_rate: 8.1 }
 amount_paid: 270.25
 bill_to:
-  name: Harbor Light Kaffee AG
-  street: Leuchtturmgasse
+  name: Birdorbs Paper Company AG
+  street: Papiergasse
   building_number: "88"
   postal_code: "8001"
   town: Zürich
 from:
-  name: Lumen & Pine Sàrl
+  name: Birdorbs Design Studio Sàrl
   postal_code: "1201"
   town: Genève
   tax_id: CHE-000.000.000 TVA

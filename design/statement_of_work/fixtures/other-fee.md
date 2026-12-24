@@ -26,6 +26,6 @@ provider_obligations: None
 assumptions:
   - The buoy's data logger is the one used in the first season.
 sow_term: { starts: 2028-05-01, ends: 2028-10-13 }
-customer: { company: "Halden Buoy Works, Inc." }
-provider: { company: Larkmoor Instruments LLC }
+customer: { company: Birdorbs Paper Company }
+provider: { company: Birdorbs Systems }
 ~~~

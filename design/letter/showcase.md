@@ -2,19 +2,19 @@
 $quill: letter@0.1
 $kind: main
 date: 2026-03-12
-subject: "Fenner Street Meeting House: window repairs"
+subject: "Fenner Street Playhouse: window repairs"
 enclosures:
   - Commission staff memorandum, March 6
   - Revised window schedule, sheet A-501
 cc:
-  - Joseph Dunmore, Dunmore Restoration Carpentry
+  - Joseph Dunmore, carpenter
 your_reference: HPG-26-031
 our_reference: 2417/TC
 to:
   name: Ms. Ines Marchetti
   greeted_as: Ms. Marchetti
   title: Executive Director
-  organization: Fenner Street Meeting House Trust
+  organization: Birdorbs Theatre
   address: |
     62 Fenner Street
     Warren, RI 02885
@@ -25,15 +25,18 @@ signature:
     src: images/signature.png
     alt: Thea Calder's signature
 from:
-  name: Calder & Wynn
+  name: Birdorbs Architects
+  logo:
+    src: images/logo.png
+    alt: Birdorbs Architects
   tagline: Architecture and Preservation
   address: |
     118 Tannery Row, Suite 2
     Providence, RI 02903
   phone: (401) 555-0148
-  email: studio@calderwynn.example
-  website: calderwynn.example
-  registration: Calder & Wynn Architects LLC · Rhode Island architecture firm registration 0142
+  email: studio@architects.birdorbs.example
+  website: architects.birdorbs.example
+  registration: Birdorbs Architects LLC · Rhode Island architecture firm registration 0142
 ~~~
 
 Thank you for walking the building with us on Tuesday. I have now heard from the Historical Commission's staff, and the news is good: they will support repairing the twelve original sash rather than replacing them, which is what we hoped for and what your grant requires.

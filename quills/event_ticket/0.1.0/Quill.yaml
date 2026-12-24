@@ -130,14 +130,14 @@ schema:
       terms:
         type: text
         max: 64
-        example: All sales final. Proceeds fund the spring trip.
+        example: All sales final. Proceeds fund the youth troupe.
         description: A line of small print, such as All sales final. No late seating. Leave blank for none.
 
       qr_text:
         type: text
         title: QR code
         max: 80
-        example: "https://maplewooddrama.example/in/{number}"
+        example: "https://theatre.birdorbs.example/in/{number}"
         description: A web address or number for a QR code on the stub, to scan at the door. {number} is replaced by each ticket's printed number. Leave blank for no code. A numbered code speeds check-in, but a copied ticket scans as well as the real one.
 
       print_on:
@@ -153,13 +153,13 @@ schema:
           name:
             type: text
             max: 32
-            example: Maplewood Middle School
+            example: Fenner Street Playhouse
             description: The name of the hall, theatre or building.
           address:
             type: text
             shape: lines
             max: 32
-            example: 1420 Orchard Road
+            example: 62 Fenner Street
             description: The street address, on as many lines as you like, up to 32 characters in all. The ticket prints it after the name, joined by commas. Leave blank for none.
 
       organizer:
@@ -169,15 +169,15 @@ schema:
           name:
             type: text
             max: 40
-            example: Maplewood Middle School Drama Club
+            example: Birdorbs Theatre
             description: The club, school, church or company presenting the event.
           website:
             type: text
             max: 32
-            example: maplewooddrama.example
+            example: theatre.birdorbs.example
             description: A website for the event, without https://. Leave blank for none.
           phone:
             type: text
             max: 20
-            example: (503) 555-0142
+            example: (401) 555-0136
             description: A telephone number for questions. Leave blank for none.

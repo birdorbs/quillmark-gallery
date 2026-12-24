@@ -3,10 +3,10 @@ $quill: services_agreement@0.1
 $kind: main
 effective: 2027-04-05
 customer:
-  name: Desmond Oyelaran
-  title: Managing Member
-  company: Larkmoor Instruments LLC
-  notice_address: notices@larkmoor.example
+  name: Priya Raman
+  title: Director of Engineering
+  company: Birdorbs Systems
+  notice_address: notices@systems.birdorbs.example
   signed: 2027-04-02
 provider:
   name: Solveig Brannigan

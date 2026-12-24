@@ -261,7 +261,7 @@ schema:
         type: richtext
         shape: lines
         max: 600
-        example: The price is fixed and includes travel and delivery. No sales tax applies to the authority.
+        example: The price is fixed and includes travel and delivery. No sales tax applies to public transit.
         description: What the price covers and leaves out, such as expenses and travel, printed under it. Where the tax rate is 0, say here whether tax is included, comes on top or does not apply.
 
       conditions:
@@ -295,8 +295,8 @@ schema:
         type: text
         title: Proposal number
         max: 32
-        example: BW-PR-2026-022
-        description: The proposal's own number in your series, such as BW-PR-2026-022. Leave blank for none.
+        example: SYS-PR-2026-022
+        description: The proposal's own number in your series, such as SYS-PR-2026-022. Leave blank for none.
         ui:
           compact: true
 
@@ -332,12 +332,12 @@ schema:
               type: text
               max: 80
               default: ""
-              example: ingrid.halvorsen@brightwater.example
+              example: ingrid@systems.birdorbs.example
               description: An address the client can write to. Leave blank for none.
         example:
           - name: Ingrid Halvorsen
             role: Program Manager
-            email: ingrid.halvorsen@brightwater.example
+            email: ingrid@systems.birdorbs.example
 
       marking:
         type: text
@@ -375,7 +375,7 @@ schema:
           name:
             type: text
             max: 100
-            example: Lakeshore Transit Authority
+            example: Birdorbs Transit
             description: The client's full name, a company or a person.
           address:
             type: text
@@ -404,7 +404,7 @@ schema:
           name:
             type: text
             max: 100
-            example: Brightwater Systems
+            example: Birdorbs Systems
             description: Your business or personal name, printed above the title and at the signature.
           address:
             type: text

@@ -19,7 +19,7 @@ schema:
         "# Heading" for each. A statement of work that stands alone should say here who owns the deliverables, what is
         kept confidential, how far each side is liable and how either may end the work. Leave blank for none.
       example: |
-        This Statement of Work replaces Provider's proposal BW-PR-2026-022.
+        This Statement of Work replaces Provider's proposal SYS-PR-2026-022.
     fields:
       title:
         type: richtext
@@ -31,8 +31,8 @@ schema:
         type: text
         title: SOW number
         max: 32
-        example: BW-SOW-2027-001
-        description: The document's own number in your series, such as BW-SOW-2027-001. Leave blank for none.
+        example: SYS-SOW-2027-001
+        description: The document's own number in your series, such as SYS-SOW-2027-001. Leave blank for none.
         ui:
           compact: true
 
@@ -346,7 +346,7 @@ schema:
           company:
             type: text
             max: 100
-            example: Lakeshore Transit Authority
+            example: Birdorbs Transit
             description: The customer's full legal name. A person buying in their own name writes that name.
           notice_address:
             type: text
@@ -381,7 +381,7 @@ schema:
           company:
             type: text
             max: 100
-            example: Brightwater Systems
+            example: Birdorbs Systems
             description: The provider's full legal name. A person working in their own name writes that name.
           notice_address:
             type: text

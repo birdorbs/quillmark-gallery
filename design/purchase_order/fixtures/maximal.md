@@ -1,7 +1,7 @@
 ~~~
 $quill: purchase_order@0.1
 $kind: main
-number: PO HL-2291-AMENDMENT-02
+number: PO BP-2291-AMENDMENT-02
 issued: 2026-02-09
 deliver_by: 2026-04-30
 quote_number: QUO-2026-009-REVISED-B
@@ -30,28 +30,28 @@ items:
     detail: "48-page PDF and an editable source file"
     quantity: 1
     rate: 2750
-  - description: "Packaging design: Lighthouse Blend"
-    detail: "12 oz and 2 lb bags, front, back and gusset"
+  - description: "Packaging design: Everyday Bright"
+    detail: "Letter and legal reams, front, back and seam"
     quantity: 2
     rate: 450
-  - description: "Packaging design: Dory Dark Roast"
-    detail: "12 oz and 2 lb bags, front, back and gusset"
+  - description: "Packaging design: Kestrel Grey Laid"
+    detail: "Letter and legal reams, front, back and seam"
     quantity: 2
     rate: 450
-  - description: "Packaging design: Breakwater Decaf"
-    detail: "12 oz bag"
+  - description: "Packaging design: Goldenrod Text"
+    detail: "Letter ream"
     quantity: 1
     rate: 450
-  - description: "Packaging design: Foghorn Espresso"
-    detail: "12 oz and 5 lb bags"
+  - description: "Packaging design: Salmon Ledger"
+    detail: "Letter and tabloid reams"
     quantity: 2
     rate: 450
-  - description: "Packaging design: First Light Breakfast"
-    detail: "12 oz bag"
+  - description: "Packaging design: First Light Bond"
+    detail: "Letter ream"
     quantity: 1
     rate: 450
   - description: "Packaging design: Nor’easter Winter Reserve, a limited seasonal release with foil stamping and a numbered belly band"
-    detail: "12 oz bag, limited run"
+    detail: "Letter ream, limited run"
     quantity: 1
     rate: 675
   - description: "Shipping carton artwork"
@@ -78,8 +78,8 @@ items:
     detail: "Per image"
     quantity: 12
     rate: 48.5
-  - description: "Menu boards"
-    detail: "Three café locations, per board"
+  - description: "Sample boards"
+    detail: "Three showrooms, per board"
     quantity: 9
     rate: 180
   - description: "Loyalty card"
@@ -95,7 +95,7 @@ items:
     quantity: 2
     rate: 125
   - description: "Window vinyl"
-    detail: "Lanternhouse Row and harborside cafés"
+    detail: "Serifton and riverside showrooms"
     quantity: 2
     rate: 390
   - description: "Wayfinding icons"
@@ -111,7 +111,7 @@ items:
     quantity: 62
     rate: 135
   - description: "Email templates"
-    detail: "Welcome series and monthly roast announcement"
+    detail: "Welcome series and monthly paper announcement"
     quantity: 4
     rate: 380
   - description: "Social media kit"
@@ -152,38 +152,38 @@ tax_label: Massachusetts sales tax
 tax_rate: 6.25
 terms: net_45
 to:
-  name: Lumen & Pine Design Studio Cooperative
+  name: Birdorbs Design Studio Cooperative
   attention: Mara Lindqvist, Principal and Director of Client Work
   address: |
-    214 Saltgrass Wharf, Suite 3
-    Portland, ME 04101
+    214 Baseline Street, Suite 3
+    Serifton, PA
 ship_to:
-  name: Harbor Light Coffee Company of New England, Roastery and Distribution
+  name: Birdorbs Paper Company of Northeastern Pennsylvania, Warehouse and Distribution
   attention: Goods Inward, Dock 2, ask for the shift supervisor
   address: |
     Building C, Rear Entrance
-    14 Cooperage Lane
-    Chelsea, MA 02150
+    12 Kestrel Business Park
+    Serifton, PA
     United States
 approval:
-  name: Dana Whitfield
+  name: Mark Downscott
   title: Director of Operations and Purchasing
 from:
-  name: Harbor Light Coffee Company of New England, Inc.
+  name: Birdorbs Paper Company of Northeastern Pennsylvania, Inc.
   address: |
     Accounts Payable, Fourth Floor
-    88 Lanternhouse Row
-    Boston, MA 02109
+    12 Kestrel Business Park
+    Serifton, PA
     United States
-  email: accounts.payable.newengland@harborlightcoffee.example
-  phone: (617) 555-0118, weekdays 8 to 4
-  tax_id: EIN 02-5550118 · MA resale 5550118
+  email: accounts.payable.newengland@birdorbs.example
+  phone: (570) 555-0118, weekdays 8 to 4
+  tax_id: EIN 00-5550118 · Pennsylvania resale 5550118
 ~~~
 
 Please print the order number on your invoice, on every parcel and on every file name. An invoice without it will be sent back.
 
-- Send artwork as files, and the *printed proofs* to the roastery, where someone is in from 7 to 3.
-- Label each carton with the line number and the roast.
+- Send artwork as files, and the *printed proofs* to the warehouse, where someone is in from 7 to 3.
+- Label each carton with the line number and the paper.
 - **Do not start line 12** until we confirm the winter blend's name.
 
-This order replaces PO HL-2291 of January 26.
+This order replaces PO BP-2291 of January 26.

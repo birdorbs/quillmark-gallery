@@ -6,7 +6,7 @@ A purchase order commits a buyer to a supplier at an agreed price. The buyer wri
 
 ## Convention
 
-An order names both parties and the delivery address, carries a number the invoice must repeat, numbers its lines so both sides can speak of "line 3", states price, tax, delivery date and payment terms, and is signed by someone allowed to spend. It reads the other way round from the rest of the kit: the business at the top is the **buyer**, so the example is on Harbor Light Coffee's paper and Lumen & Pine is the supplier.
+An order names both parties and the delivery address, carries a number the invoice must repeat, numbers its lines so both sides can speak of "line 3", states price, tax, delivery date and payment terms, and is signed by someone allowed to spend. It reads the other way round from the rest of the kit: the business at the top is the **buyer**, so the example is on Birdorbs Coffee's paper and Birdorbs Design Studio is the supplier.
 
 ## Fields
 
@@ -51,6 +51,10 @@ Everything else, the band, the table with its repeating header, the totals and t
 ## Fields no click reaches
 
 In the example, `discount_rate` (0 prints no line) and `paper` (it sets the page).
+
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
 
 ## Fixtures
 

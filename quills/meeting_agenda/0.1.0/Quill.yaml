@@ -66,7 +66,7 @@ schema:
         type: text
         title: Link to join
         max: 300
-        example: meet.brightwater.example/steering
+        example: meet.systems.birdorbs.example/steering
         description: The web address to join online. Leave blank for none.
 
       objective:
@@ -148,7 +148,7 @@ schema:
             duration_minutes: 25
             purpose: discuss
             background: Six more transfer points have room for two buses. Can all of them open by March 14, and if not, which come first?
-          - title: Ask Brightwater for a priced proposal
+          - title: Ask Birdorbs Systems for a priced proposal
             presenter: Lorna Beckett
             duration_minutes: 10
             purpose: decide
@@ -183,8 +183,8 @@ schema:
           - { name: Lorna Beckett, role: Chief Operating Officer }
           - { name: Devon Pryce, role: Director of Service Planning }
           - { name: Amara Nwosu, role: Bus Operations }
-          - { name: Priya Raman, role: Brightwater }
-          - { name: Ingrid Halvorsen, role: Brightwater }
+          - { name: Priya Raman, role: Birdorbs Systems }
+          - { name: Ingrid Halvorsen, role: Birdorbs Systems }
 
       preparation:
         type: array
@@ -201,7 +201,7 @@ schema:
       organization:
         type: text
         max: 80
-        example: Lakeshore Transit Authority
+        example: Birdorbs Transit
         description: The organisation or group that holds the meeting, printed as a label above its name. Leave blank for none.
 
       marking:

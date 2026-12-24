@@ -25,13 +25,13 @@ schema:
     fields:
       name:
         type: text
-        example: Bramble & Rook LLC
+        example: Birdorbs Design Studio LLC
         description: "Line 1. Name of entity or individual, as shown on your tax return. An entry is required. A sole proprietor or disregarded entity enters the owner's name here and the business or disregarded entity's name on line 2. A letter outside the Western European ones, such as ễ or Ł, may print as a question mark or not at all, so check it on the page."
 
       business_name:
         type: text
         title: Business name
-        example: Bramble & Rook Bindery
+        example: Birdorbs Design Studio
         description: Line 2. Business name, trade name, DBA name or disregarded entity name, if different from line 1. Leave blank for none.
 
       tax_classification:
@@ -84,13 +84,13 @@ schema:
       street_address:
         type: text
         title: Address
-        example: 41 Tannery Lane, Suite 3
+        example: 214 Baseline Street, Suite 3
         description: Line 5. Number, street, and apartment or suite number. The requester mails your information returns here.
 
       city_state_zip:
         type: text
         title: City, state, and ZIP code
-        example: Burlington, VT 05401
+        example: Serifton, PA 00000
         description: Line 6. City, state and ZIP code, on one line.
 
       requester:
@@ -99,9 +99,9 @@ schema:
         title: Requester's name and address
         description: Optional. The person or business asking for this form, one line each for name, street and city.
         example: |
-          Harbor Light Coffee Co.
-          88 Lanternhouse Row
-          Boston, MA 02109
+          Birdorbs Paper Company
+          12 Kestrel Business Park
+          Serifton, PA
 
       account_numbers:
         type: text
@@ -150,7 +150,7 @@ schema:
               type: text
               title: EIN, last 7 digits
               max: 7
-              example: "1234567"
+              example: "5550142"
               description: The seven digits after the hyphen.
           applied_for:
             wording:

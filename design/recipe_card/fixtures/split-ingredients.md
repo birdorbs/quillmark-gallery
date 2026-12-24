@@ -2,7 +2,7 @@
 $quill: recipe_card@0.1
 $kind: main
 title: Brown-butter oat cookies with crumble
-source: The Fernhill Kitchen, p. 42
+source: The Supper Room Kitchen, p. 42
 makes: 24
 makes_unit: cookies
 prep_minutes: 25

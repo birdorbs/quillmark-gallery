@@ -56,6 +56,10 @@ Everything else, the band, the table with its repeating header, the totals and t
 
 In the example, `paper` (it sets the page).
 
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
+
 ## Fixtures
 
 `minimal`; `maximal` (40 rows over five pages, some sent earlier, some to follow); `a4`; `simple` (no codes, no orders, a fraction); `remainder` (a second shipment, and an item with no count ordered, which warns on purpose); `unbroken` (long tokens and very large counts, more shipped than ordered, which warns on purpose).

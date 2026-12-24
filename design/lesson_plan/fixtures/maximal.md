@@ -75,7 +75,7 @@ teacher:
   name: Marguerite Oyelaran-Castellanos
   email: marguerite.oyelaran@saltmeadow-district.example
 school:
-  name: Saltmeadow Middle School, Science and Engineering Magnet Program, East Campus
+  name: Birdorbs Elementary School, Science and Engineering Magnet Program, East Campus
 ~~~
 
 For a substitute: the tide-wheel kits are in the gray cabinet by the sink, top shelf, counted and bagged. The water tray is on the back bench; fill it only to the line.

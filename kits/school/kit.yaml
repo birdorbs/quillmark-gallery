@@ -4,25 +4,24 @@ description: A teacher's paperwork, from the plan for one lesson to the syllabus
 package: school-kit
 version: 0.1.0
 cast:
-  town: Saltmeadow, an invented tidal-marsh town on the Atlantic coast
   schools:
-    middle:
-      name: Saltmeadow Middle School
-      about: A public middle school, grades 6 to 8
-      website: saltmeadow-ms.example
+    elementary:
+      name: Birdorbs Elementary School
+      about: A public elementary school, kindergarten to grade 5
+      website: school.birdorbs.example
       teacher:
         name: Dana Okafor
-        email: d.okafor@saltmeadow-ms.example
-        teaches: Grade 7 life science, Period 3, Room 214
-    college:
-      name: Ferncliff Community College
-      about: The town's community college, which runs credit and evening courses
-      website: ferncliff.example
+        email: d.okafor@school.birdorbs.example
+        teaches: Grade 5 life science, Period 3, Room 214
+    university:
+      name: University of Birdorbs
+      about: A university that runs credit and evening courses
+      website: university.birdorbs.example
       department: Horticulture and Food Systems
       teacher:
         name: Priya Halvorsen
         teaches: "HORT 120: Growing Food in Small Spaces, Spring 2027, Section 02"
-      access_office: the Accessibility Resource Center (access@ferncliff.example, 555-0147)
+      access_office: the Accessibility Resource Center (access@university.birdorbs.example, 555-0147)
   lesson:
     title: "Who eats whom? Building a food web"
     taught_on: 2027-03-09

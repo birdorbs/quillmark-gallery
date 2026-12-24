@@ -24,7 +24,7 @@ schema:
             name:
               type: text
               title: Employer
-              example: Lakehead Freight Systems
+              example: Birdorbs & Daughters Freight
               description: The employer's name.
               ui: { compact: true }
             position:
@@ -67,10 +67,10 @@ schema:
             url:
               type: text
               title: Website
-              example: https://lakeheadfreight.example
+              example: https://freight.birdorbs.example
               description: The employer's website. It links the employer's name and is not printed. For several roles at one employer, type it on one of them. Leave blank for no link.
         example:
-          - name: Lakehead Freight Systems
+          - name: Birdorbs & Daughters Freight
             position: Staff Software Engineer
             location: Minneapolis, MN
             start_date: 2022-03
@@ -79,7 +79,7 @@ schema:
               - Rewrote the load-matching solver as an incremental Rust service; median match time fell from 14 minutes to 9 seconds.
               - Set the company’s service-level objectives and on-call practice; paged incidents fell from 31 a quarter to 8 within a year.
               - Mentored four engineers to senior; two now lead teams of their own.
-          - name: Lakehead Freight Systems
+          - name: Birdorbs & Daughters Freight
             position: Senior Software Engineer
             location: Minneapolis, MN
             start_date: 2019-06
@@ -88,7 +88,7 @@ schema:
               - Designed the event pipeline that replaced hourly polling of carrier feeds; status latency fell from 55 minutes to 20 seconds.
               - Split the rating engine out of the billing monolith; tariff changes now ship weekly, not quarterly.
               - Cut PostgreSQL spend by 38% by partitioning 4 TB of shipment history and archiving cold years.
-          - name: Tamarack Health Analytics
+          - name: Birdorbs Systems
             description: claims analytics for regional health plans
             position: Software Engineer
             location: Madison, WI
@@ -97,14 +97,14 @@ schema:
             highlights:
               - Built the claims-ingestion service that normalizes 1.2 million records a night from 14 payer formats.
               - Sped up the risk-adjustment report from 6 hours to 22 minutes by replacing row-by-row scoring with set-based SQL.
-          - name: Prairie Mutual Insurance
+          - name: First Birdorbs Savings & Loan
             position: Data Analyst
             location: Des Moines, IA
             start_date: 2014-06
             end_date: 2016-07
             highlights:
-              - Automated the weekly loss-ratio report in Python, which exposed a mispriced auto tier worth $1.4M a year.
-              - Built the first claims dashboard adopted by all 12 regional managers.
+              - Automated the weekly loan-loss report in Python, which exposed a mispriced auto-loan tier worth $1.4M a year.
+              - Built the first lending dashboard adopted by all 12 branch managers.
 
       education:
         type: array
@@ -114,7 +114,7 @@ schema:
           properties:
             institution:
               type: text
-              example: Northern Plains Institute of Technology
+              example: University of Birdorbs
               description: The school's name.
             study_type:
               type: text
@@ -156,12 +156,12 @@ schema:
               example: https://npit.example
               description: The school's website. It links the school's name and is not printed. Leave blank for no link.
         example:
-          - institution: Northern Plains Institute of Technology
+          - institution: University of Birdorbs
             study_type: M.S.
             area: Computer Science
             start_date: "2017"
             end_date: "2019"
-          - institution: St. Croix State University
+          - institution: University of Birdorbs
             study_type: B.S.
             area: Mathematics
             start_date: "2010"
@@ -224,7 +224,7 @@ schema:
             entity:
               type: text
               title: Organization
-              example: Lakehead Freight Systems
+              example: Birdorbs & Daughters Freight
               description: The company or body the project belongs to. Leave blank for a project of your own.
               ui: { compact: true }
             start_date:
@@ -304,7 +304,7 @@ schema:
               description: The award's name.
             awarder:
               type: text
-              example: Lakehead Freight Systems
+              example: Birdorbs & Daughters Freight
               description: Who gave it. Leave blank to print none.
               ui: { compact: true }
             date:
@@ -332,7 +332,7 @@ schema:
               description: The title of the paper, article or talk.
             publisher:
               type: text
-              example: Midwest Systems Conference
+              example: Birdorbs Systems Conference
               description: The journal, conference or site that published it. Leave blank to print none.
               ui: { compact: true }
             release_date:
@@ -344,7 +344,7 @@ schema:
             url:
               type: text
               title: Website
-              example: https://midwestsystems.example/2024/load-matching
+              example: https://systems.birdorbs.example/2024/load-matching
               description: Where to read it. It links the title and is not printed. Leave blank for no link.
             summary:
               type: richtext
@@ -352,9 +352,9 @@ schema:
               description: What it covers, in a sentence. Leave blank to print none.
         example:
           - name: Incremental Load Matching at Freight Scale
-            publisher: Midwest Systems Conference
+            publisher: Birdorbs Systems Conference
             release_date: 2024-09
-            url: https://midwestsystems.example/2024/load-matching
+            url: https://systems.birdorbs.example/2024/load-matching
 
       volunteer:
         type: array
@@ -445,7 +445,7 @@ schema:
           properties:
             name:
               type: text
-              example: Daniel Okonkwo, VP Engineering, Lakehead Freight Systems
+              example: Daniel Okonkwo, VP Engineering, Birdorbs & Daughters Freight
               description: Who gave the reference, with their title if you like.
             reference:
               type: richtext
@@ -554,5 +554,5 @@ schema:
           summary:
             type: richtext
             shape: lines
-            example: Backend engineer with twelve years in insurance, health and freight data, most of them spent making slow, batch-shaped systems fast and incremental. I lead by writing the design down first and staying on call for what I ship.
+            example: Backend engineer with twelve years in banking, health and freight data, most of them spent making slow, batch-shaped systems fast and incremental. I lead by writing the design down first and staying on call for what I ship.
             description: Two or three sentences on who you are and what you do best. Leave blank to print none.

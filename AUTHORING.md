@@ -49,7 +49,8 @@ Job-search quills take their keys from [JSON Resume](https://jsonresume.org/sche
 ## Example content
 
 - Every word of sample text is written for this gallery. No vendor's sample text, no lorem ipsum.
-- People and organisations are invented and plausible. Email addresses and websites end in `.example`, and telephone numbers use the 555-01xx range.
+- Organisations are the Birdorbs companies, whose names, logos and colours have their source in [birdorbs/quillmark](https://github.com/birdorbs/quillmark/tree/main/crates/fixtures/resources/birdorbs). A quill that shows a logo keeps its own copy. A fixture may invent another to test a long name or a script. People are invented and plausible.
+- Email addresses and websites end in `.example`, a company's under `birdorbs.example`, and telephone numbers use the 555-01xx range.
 - A kit shares one cast, so its documents read as one business's paperwork.
 - The example is the page most people judge the quill by. It is full enough to show every part, and short enough to sit well on its page.
 
@@ -57,7 +58,7 @@ Job-search quills take their keys from [JSON Resume](https://jsonresume.org/sche
 
 An example document holds at most one card of each kind and no picture, so a quill built of cards or made for pictures looks sparse in it. `design/<name>/showcase.md` is an ordinary document of the quill that leads in the example's place: the gallery's pictures, thumbnail and "Example document" come from it, and "Open in the editor" opens it.
 
-- **Write one only where the example undersells the quill.** A letter or a form whose example is already a finished page has none.
+- **Write one only where the example undersells the quill.** A document with a place for a logo gets one, since its example cannot hold the logo. A form or a page that is already finished has none.
 - **Make it the document a real writer would be proud of**, not a stress test: one believable subject, every part the quill is known for, its pages full and its last page not a stub. The first page is the thumbnail, so it carries the design.
 - **It holds to the rules above for example content**, and to no warning at all: `npm run check` fails on any.
 - **A picture is a PNG or JPEG under `design/<name>/`**, in `images/` or shared with the fixtures as `fixtures/images/…`, with alt text. Keep it under about 200 KB, since a visitor downloads it to open the editor.

@@ -67,6 +67,10 @@ Through LibreOffice the file is otherwise the same sheet, text live, with two di
 
 `accent` and `paper` set the page and print nothing.
 
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
+
 ## Fixtures
 
 `minimal`; `maximal` and `maximal-a4` (every field at its cap, a second sheet); `a4` (a voucher, an expiry, no address, `indigo`); `stack` (blank stock for a café, `graphite`); `full` (an amount, a service and a message together, near their caps, with an expiry and two lines of terms); `logo` (a square mark, Canadian dollars, `bronze`); `wordmark` (a wide logo, a service with no message).

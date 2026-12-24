@@ -7,7 +7,7 @@ starts_at: 9:00 am
 ends_at: 5 pm
 time_zone: Central European Time
 location: The Gustav Adolf Conference Room, Third Floor East, 1 Union Depot Plaza, Port Calloway
-link: https://conference.lakeshoretransit.example/j/94817362514?pwd=Q2hvb3NlQVBhc3N3b3JkVGhhdElzTG9uZ0Vub3VnaFRvV3JhcFRoZUxpbmU
+link: https://conference.transit.birdorbs.example/j/94817362514?pwd=Q2hvb3NlQVBhc3N3b3JkVGhhdElzTG9uZ0Vub3VnaFRvV3JhcFRoZUxpbmU
 objective: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
 chair: Dimitra Papadopoulou-Christodoulou
 note_taker: Þórdís Ævarsdóttir
@@ -123,7 +123,7 @@ items:
 attendees:
 - name: Lorna Beckett
   role: Deputy Director of Passenger Information and Accessibility Programmes
-  email: person0@lakeshoretransit.example
+  email: person0@transit.birdorbs.example
 - name: Devon Pryce
   role: Observer
   email: ''
@@ -135,7 +135,7 @@ attendees:
   email: ''
 - name: Þórdís Ævarsdóttir
   role: Observer
-  email: person4@lakeshoretransit.example
+  email: person4@transit.birdorbs.example
 - name: José Núñez
   role: ''
   email: ''
@@ -147,7 +147,7 @@ attendees:
   email: ''
 - name: Devon Pryce
   role: ''
-  email: person8@lakeshoretransit.example
+  email: person8@transit.birdorbs.example
 - name: Dimitra Papadopoulou-Christodoulou
   role: Deputy Director of Passenger Information and Accessibility Programmes
   email: ''
@@ -159,7 +159,7 @@ attendees:
   email: ''
 - name: José Núñez
   role: Deputy Director of Passenger Information and Accessibility Programmes
-  email: person12@lakeshoretransit.example
+  email: person12@transit.birdorbs.example
 - name: Wen Castellane
   role: Observer
   email: ''
@@ -171,7 +171,7 @@ attendees:
   email: ''
 - name: Dimitra Papadopoulou-Christodoulou
   role: Observer
-  email: person16@lakeshoretransit.example
+  email: person16@transit.birdorbs.example
 - name: Łukasz Żółkiewski
   role: ''
   email: ''
@@ -183,7 +183,7 @@ attendees:
   email: ''
 - name: Wen Castellane
   role: ''
-  email: person20@lakeshoretransit.example
+  email: person20@transit.birdorbs.example
 - name: Lorna Beckett
   role: Deputy Director of Passenger Information and Accessibility Programmes
   email: ''
@@ -195,7 +195,7 @@ attendees:
   email: ''
 - name: Łukasz Żółkiewski
   role: Deputy Director of Passenger Information and Accessibility Programmes
-  email: person24@lakeshoretransit.example
+  email: person24@transit.birdorbs.example
 - name: Þórdís Ævarsdóttir
   role: Observer
   email: ''
@@ -207,7 +207,7 @@ attendees:
   email: ''
 - name: Lorna Beckett
   role: Observer
-  email: person28@lakeshoretransit.example
+  email: person28@transit.birdorbs.example
 - name: Devon Pryce
   role: ''
   email: ''
@@ -219,7 +219,7 @@ attendees:
   email: ''
 - name: Þórdís Ævarsdóttir
   role: ''
-  email: person32@lakeshoretransit.example
+  email: person32@transit.birdorbs.example
 - name: José Núñez
   role: Deputy Director of Passenger Information and Accessibility Programmes
   email: ''
@@ -231,7 +231,7 @@ attendees:
   email: ''
 - name: Devon Pryce
   role: Deputy Director of Passenger Information and Accessibility Programmes
-  email: person36@lakeshoretransit.example
+  email: person36@transit.birdorbs.example
 - name: Dimitra Papadopoulou-Christodoulou
   role: Observer
   email: ''
@@ -254,6 +254,6 @@ preparation:
 - Read paper 9
 - Read paper 10
 - Read paper 11
-organization: Lakeshore Transit Authority, for the Joint Office of the Nine Member Authorities
+organization: Birdorbs Transit, for the Joint Office of the Nine Member Authorities
 marking: Commercial in confidence, not for circulation outside Board
 ~~~

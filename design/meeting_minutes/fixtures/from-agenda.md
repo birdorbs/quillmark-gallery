@@ -7,7 +7,7 @@ time_zone: Pacific Time
 starts_at: 11:00 AM
 ends_at: 12:30 PM
 location: Board Room, 1 Union Depot Plaza
-link: meet.brightwater.example/steering
+link: meet.systems.birdorbs.example/steering
 objective: Agree whether the 90-second hold becomes permanent, and where it goes next.
 chair: Lorna Beckett
 note_taker: Ingrid Halvorsen
@@ -31,7 +31,7 @@ items:
     duration_minutes: 25
     purpose: discuss
     background: Six more transfer points have room for two buses. Can all of them open by March 14, and if not, which come first?
-  - title: Ask Brightwater for a priced proposal
+  - title: Ask Birdorbs Systems for a priced proposal
     presenter: Lorna Beckett
     duration_minutes: 10
     purpose: decide
@@ -46,11 +46,11 @@ attendees:
   - name: Amara Nwosu
     role: Bus Operations
   - name: Priya Raman
-    role: Brightwater
+    role: Birdorbs Systems
   - name: Ingrid Halvorsen
-    role: Brightwater
+    role: Birdorbs Systems
 preparation:
   - Read the summary of *Holding the Connection*
   - Devon Pryce to bring the draft March timetable
-organization: Lakeshore Transit Authority
+organization: Birdorbs Transit
 ~~~

@@ -64,7 +64,7 @@ SOW Term and Insurance Minimums carry the source's key-terms class, but the text
 | `rejection_days`, `resubmission_days`, `payment_days` | integer?, 1 to 365 | Optional, so an unanswered count prints a rule and not "0 days". |
 | amounts | number?, through `kits/money` | Whole amounts print without cents, as in a contract; an hourly rate of 92.5 prints €92.50. A cap starts above zero, since a cap of nothing is a slip. |
 | `currency` | the gallery's enum, no default | A currency nobody chose prints a rule, with Section 4.1's own default beside it: "U.S. dollars if left blank". Amounts then print without a symbol. |
-| `governing_law` | text | The whole phrase, "The laws of the State of Maine", since Section 12.3 adds no words to it. `mutual_nda` holds the state alone, because its Section 9 supplies the rest. |
+| `governing_law` | text | The whole phrase, "The laws of the Commonwealth of Pennsylvania", since Section 12.3 adds no words to it. `mutual_nda` holds the state alone, because its Section 9 supplies the rest. |
 | The "if any" terms | text, lines | Their help says to write None, so a signed page leaves nothing open. |
 
 ## Decisions

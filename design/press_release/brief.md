@@ -32,7 +32,7 @@ The quill takes the letter kit's page, faces, colour and narrow column, and not 
 | `from` | `name`, `logo`, `logo_has_name`, `about`, `website` | What stays the same from release to release. Few marks explain themselves, so the name stands beside the logo unless the writer says that the logo spells it out |
 | body | richtext | The news and its quotations |
 
-Quotations are written in the text and are not a field: a release places each where the story needs it and words its own attribution, so the help shows the form ("said Thea Calder, principal of Calder & Wynn"). Also left out: a stock ticker, a word count, a choice of end mark (### is understood wherever a release is read; a British writer may miss "Ends"), a "to" list, and a line for "kill date".
+Quotations are written in the text and are not a field: a release places each where the story needs it and words its own attribution, so the help shows the form ("said Thea Calder, principal of Birdorbs Architects"). Also left out: a stock ticker, a word count, a choice of end mark (### is understood wherever a release is read; a British writer may miss "Ends"), a "to" list, and a line for "kill date".
 
 ## What the plate computes
 
@@ -67,6 +67,10 @@ Everything arrives as Word's own text, with the band as a filled cell and the co
 
 A text that opens with a heading or a list leaves the dateline on a line of its own, and the help says to start with a sentence. A headline, second line or name whose longest word is wider than its line is set smaller until it fits; a name or address wider than the narrow column breaks after its `@`, slashes and hyphens, and inside a word only where a part is still too wide.
 
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
+
 ## Fixtures
 
-`minimal`; `embargoed` (a logo beside the name); `logo_has_name` (the logo alone); `a4` (24-hour clock, two contacts whose addresses break after the `@`, no state); `maximal` (two pages under embargo, three contacts, headings, a table and a block quotation). The logo is the letter's, drawn for this gallery.
+`minimal`; `embargoed` (a logo beside the name); `logo_has_name` (the logo alone); `a4` (24-hour clock, two contacts whose addresses break after the `@`, no state); `maximal` (two pages under embargo, three contacts, headings, a table and a block quotation).

@@ -114,4 +114,4 @@ In the example, `fold_marks` (off) and `paper` (it sets the page) print nothing 
 
 ## Showcase
 
-`showcase.md` is the example signed. An example document holds no picture, and a letter without its signature is an unfinished one. `images/signature.png` is drawn for the gallery.
+`showcase.md` is the example with its logo and signature. An example document holds no picture, and a letter without its signature is an unfinished one. `images/signature.png` is drawn for the gallery.

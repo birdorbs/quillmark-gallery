@@ -36,29 +36,29 @@ volume: "6"
 contacts:
   - role: Principal
     name: Dr. Imani Castellanos
-    email: principal@wrenstreet.example
+    email: principal@school.birdorbs.example
     phone: (503) 555-0161
   - role: PTA chair
     name: Owen Haddad
-    email: chair@wrenstreetpta.example
+    email: chair@pta.birdorbs.example
   - role: Volunteer coordinator
     name: Grace Okafor
-    email: volunteer@wrenstreetpta.example
+    email: volunteer@pta.birdorbs.example
     phone: (503) 555-0174
   - role: Newsletter editor
     name: Marisol Bergstrom
-    email: window@wrenstreetpta.example
+    email: window@pta.birdorbs.example
 from:
-  name: Wren Street Elementary PTA
+  name: Birdorbs Elementary School PTA
   logo:
     src: images/window-logo.png
-    alt: The PTA's mark, a four-paned window with a wren on the sill
+    alt: Birdorbs Elementary School
   address: |
     1180 Wren Street
     Portland, OR 97214
-  email: hello@wrenstreetpta.example
+  email: hello@pta.birdorbs.example
   phone: (503) 555-0150
-  website: wrenstreetpta.example
+  website: pta.birdorbs.example
 ~~~
 
 ~~~
@@ -80,7 +80,7 @@ Finally, school ends at 12:30 pm on Friday, February 12, so that teachers can pl
 ~~~
 $kind: notice
 heading: Science fair judges wanted
-action: Sign up with Ms. Okafor at volunteer@wrenstreetpta.example
+action: Sign up with Ms. Okafor at volunteer@pta.birdorbs.example
 reply_by: 2027-02-08
 ~~~
 
@@ -123,4 +123,4 @@ heading: Lost and found
 action: Collect by Friday, February 26
 ~~~
 
-The lost and found by the gym doors holds forty-one coats, a trombone and an alarming number of single mittens. Anything left after February 26 goes to the Westside clothing bank.
+The lost and found by the gym doors holds forty-one coats, a trombone and an alarming number of single mittens. Anything left after February 26 goes to the clothing bank.

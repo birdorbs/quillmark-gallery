@@ -16,14 +16,14 @@ schema:
     body:
       description: Instructions to the supplier, printed beside the totals, such as how to deliver or label the goods. Keep them short, or leave them blank.
       example: |
-        Our $5,000.00 deposit goes out today; please take it off your invoice and print the order number on it. Send artwork as files, and the *printed proofs* to the roastery, where someone is in from 7 to 3.
+        Our $5,000.00 deposit goes out today; please take it off your invoice and print the order number on it. Send artwork as files, and the *printed proofs* to the warehouse, where someone is in from 7 to 3.
     fields:
       number:
         type: text
         title: Order number
         max: 24
-        example: PO HL-2291
-        description: Your own number for this order, such as PO HL-2291. The supplier quotes it back on the invoice. Printed under the title and at the foot of every page.
+        example: PO BP-2291
+        description: Your own number for this order, such as PO BP-2291. The supplier quotes it back on the invoice. Printed under the title and at the foot of every page.
         ui:
           compact: true
 
@@ -94,8 +94,8 @@ schema:
             detail: Primary and secondary marks, favicon set
             quantity: 1
             rate: 3200
-          - description: Packaging design
-            detail: Six roasts, per bag design
+          - description: Ream wrapper design
+            detail: Six paper weights, per wrapper
             quantity: 6
             rate: 450
           - description: Art direction
@@ -136,8 +136,8 @@ schema:
         min: 0
         max: 100
         default: 0
-        example: 5.5
-        description: A percentage added to the subtotal after any discount, such as 5.5. Leave at 0 for no tax line.
+        example: 6
+        description: A percentage added to the subtotal after any discount, such as 6. Leave at 0 for no tax line.
         ui:
           compact: true
 
@@ -172,7 +172,7 @@ schema:
           name:
             type: text
             max: 80
-            example: Lumen & Pine Studio
+            example: Birdorbs Design Studio
             description: The supplier's business or personal name.
           attention:
             type: text
@@ -185,8 +185,8 @@ schema:
             max: 240
             description: The supplier's address, one line each.
             example: |
-              214 Saltgrass Wharf, Suite 3
-              Portland, ME 04101
+              214 Baseline Street, Suite 3
+              Serifton, PA
 
       ship_to:
         type: object
@@ -196,7 +196,7 @@ schema:
           name:
             type: text
             max: 80
-            example: Harbor Light Roastery
+            example: Birdorbs Paper Warehouse
             description: The name on the door where the goods arrive.
           attention:
             type: text
@@ -209,8 +209,8 @@ schema:
             max: 240
             description: The delivery address, one line each.
             example: |
-              14 Cooperage Lane
-              Chelsea, MA 02150
+              12 Kestrel Business Park
+              Serifton, PA
 
       approval:
         type: object
@@ -220,12 +220,12 @@ schema:
           name:
             type: text
             max: 80
-            example: Dana Whitfield
+            example: Mark Downscott
             description: The approver's name, printed under the line to sign on.
           title:
             type: text
             max: 80
-            example: Operations
+            example: Branch Manager
             description: The approver's job title or department, printed under the name. Leave blank for none.
 
       from:
@@ -236,7 +236,7 @@ schema:
           name:
             type: text
             max: 60
-            example: Harbor Light Coffee Co.
+            example: Birdorbs Paper Company
             description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
           logo:
             type: image
@@ -247,21 +247,21 @@ schema:
             max: 240
             description: Your address, one line each.
             example: |
-              88 Lanternhouse Row
-              Boston, MA 02109
+              12 Kestrel Business Park
+              Serifton, PA
           email:
             type: text
             max: 80
-            example: payables@harborlightcoffee.example
+            example: payables@birdorbs.example
             description: Where the supplier sends the invoice and any questions.
           phone:
             type: text
             max: 40
-            example: (617) 555-0118
+            example: (570) 555-0118
             description: A telephone number for questions about the order. Leave blank for none.
           tax_id:
             type: text
             title: Tax ID
             max: 40
-            example: EIN 02-5550118
-            description: Your tax registration with its own label, such as EIN 02-5550118 or VAT GB 123 4567 89. Leave blank if you have none.
+            example: EIN 00-5550118
+            description: Your tax registration with its own label, such as EIN 00-5550118 or VAT GB 123 4567 89. Leave blank if you have none.

@@ -6,7 +6,7 @@ held_on: 2026-06-30
 starts_at: "22:30"
 ends_at: "00:30"
 time_zone: CET
-link: https://call.halden.example/room/8841?key=2f7c1d90-aa31-4c5e
+link: https://call.birdorbs.example/room/8841?key=2f7c1d90-aa31-4c5e
 objective: Move card payments to the new processor before the bank opens.
 chair: Marguerite Oyelaran
 paper: a4

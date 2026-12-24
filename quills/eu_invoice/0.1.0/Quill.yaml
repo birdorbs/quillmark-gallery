@@ -16,14 +16,14 @@ schema:
     body:
       description: A note to the customer, printed beside the totals. Keep it to a few sentences, or leave it blank.
       example: |
-        Thank you for trusting us with the *Harbor Light* rebrand. The printed guides are on their way to your roastery.
+        Thank you for trusting us with the *Birdorbs* rebrand. The printed guides are on their way to your warehouse.
     fields:
       number:
         type: text
         title: Invoice number
         max: 24
-        example: LP-2026-014
-        description: This invoice's own number in your unbroken sequence, such as LP-2026-014. The customer's payment quotes it.
+        example: BD-2026-014
+        description: This invoice's own number in your unbroken sequence, such as BD-2026-014. The customer's payment quotes it.
         ui:
           compact: true
 
@@ -83,7 +83,7 @@ schema:
         type: text
         title: Customer's reference
         max: 32
-        example: PO HL-2291
+        example: PO BP-2291
         description: The customer's purchase order number or other reference, as they gave it. Leave blank if they gave none.
         ui:
           compact: true
@@ -143,8 +143,8 @@ schema:
             quantity: 1
             rate: 8400
             vat_rate: 19
-          - description: Packaging design
-            detail: Six roasts, per bag design
+          - description: Ream wrapper design
+            detail: Six paper weights, per wrapper
             quantity: 6
             rate: 450
             vat_rate: 19
@@ -221,12 +221,12 @@ schema:
           name:
             type: text
             max: 80
-            example: Harbor Light Kaffee GmbH
+            example: Birdorbs Paper Company GmbH
             description: The customer's full name.
           attention:
             type: text
             max: 80
-            example: Dana Whitfield, Einkauf
+            example: Kerning Malone, Einkauf
             description: The person or department the invoice is for. Leave blank for none.
           address:
             type: text
@@ -234,7 +234,7 @@ schema:
             max: 240
             description: The customer's full address, one line each, with the country where it is not yours.
             example: |
-              Leuchtturmkai 88
+              Papierkai 88
               20457 Hamburg
           tax_id:
             type: text
@@ -250,7 +250,7 @@ schema:
           name:
             type: text
             max: 70
-            example: Lumen & Pine GmbH
+            example: Birdorbs Design Studio GmbH
             description: The seller's full name. Its initials draw the monogram, and it prints at the foot of every page.
           logo:
             type: image
@@ -266,7 +266,7 @@ schema:
           email:
             type: text
             max: 80
-            example: accounts@lumenandpine.example
+            example: accounts@design.birdorbs.example
             description: Where the customer sends questions about the invoice.
           phone:
             type: text
@@ -276,7 +276,7 @@ schema:
           website:
             type: text
             max: 80
-            example: lumenandpine.example
+            example: design.birdorbs.example
             description: Your website, without https://. Leave blank for none.
           tax_id:
             type: text
@@ -310,7 +310,7 @@ schema:
           bank:
             type: text
             max: 60
-            example: Elbkai Handelsbank
+            example: First Birdorbs Savings & Loan
             description: The bank's name. Leave blank to print none.
           account_holder:
             type: text

@@ -14,7 +14,7 @@ No standard governs it. Teacher-preparation templates (Kansas, Utah Valley, SUNY
 | --- | --- | --- |
 | `title` | text, max 80 | The level-1 heading. Blank prints "Lesson plan". |
 | `subject` | text, max 40 | |
-| `grade` | text, max 24 | "Grade 7", "K–2", "Adult". |
+| `grade` | text, max 24 | "Grade 5", "K–2", "Adult". |
 | `section` | text, max 40 | Period, room or group. Same key and bound as the syllabus. |
 | `unit` | text, max 80 | Unit and lesson number. |
 | `taught_on` | date, no default | Written the day before, so `today` would be wrong. |
@@ -79,7 +79,7 @@ Latin, Greek and Cyrillic. Other scripts draw `typst::missing_glyph`; the main d
 
 ## Example content
 
-"Who eats whom? Building a food web", Grade 7 life science, Period 3, Room 214, at the invented Saltmeadow Middle School, taught by Dana Okafor (`d.okafor@saltmeadow-ms.example`): 50 minutes from 9:05 on a Tuesday, in five 5E phases (Engage 5, Explore 15, Explain 12, Elaborate 12, Evaluate 6). Standards MS-LS2-3 and MS-LS2-4, summarised for the gallery. Students sort species cards from an invented salt marsh into a web, then predict the effect of losing one; an exit ticket checks it.
+"Who eats whom? Building a food web", Grade 5 life science, Period 3, Room 214, at the invented Birdorbs Elementary School, taught by Dana Okafor (`d.okafor@school.birdorbs.example`): 50 minutes from 9:05 on a Tuesday, in five 5E phases (Engage 5, Explore 15, Explain 12, Elaborate 12, Evaluate 6). Standards 5-LS2-1 and 5-PS3-1, summarised for the gallery. Students sort species cards from an invented salt marsh into a web, then predict the effect of losing one; an exit ticket checks it.
 
 ## The kit
 

@@ -31,28 +31,28 @@ items:
     detail: "48-page PDF and an editable source file"
     quantity: 1
     rate: 2750
-  - description: "Packaging design: Lighthouse Blend"
-    detail: "12 oz and 2 lb bags, front, back and gusset"
+  - description: "Packaging design: Everyday Bright"
+    detail: "Letter and legal reams, front, back and seam"
     quantity: 2
     rate: 450
-  - description: "Packaging design: Dory Dark Roast"
-    detail: "12 oz and 2 lb bags, front, back and gusset"
+  - description: "Packaging design: Kestrel Grey Laid"
+    detail: "Letter and legal reams, front, back and seam"
     quantity: 2
     rate: 450
-  - description: "Packaging design: Breakwater Decaf"
-    detail: "12 oz bag"
+  - description: "Packaging design: Goldenrod Text"
+    detail: "Letter ream"
     quantity: 1
     rate: 450
-  - description: "Packaging design: Foghorn Espresso"
-    detail: "12 oz and 5 lb bags"
+  - description: "Packaging design: Salmon Ledger"
+    detail: "Letter and tabloid reams"
     quantity: 2
     rate: 450
-  - description: "Packaging design: First Light Breakfast"
-    detail: "12 oz bag"
+  - description: "Packaging design: First Light Bond"
+    detail: "Letter ream"
     quantity: 1
     rate: 450
   - description: "Packaging design: Nor’easter Winter Reserve, a limited seasonal release with foil stamping and a numbered belly band"
-    detail: "12 oz bag, limited run"
+    detail: "Letter ream, limited run"
     quantity: 1
     rate: 675
   - description: "Shipping carton artwork"
@@ -79,8 +79,8 @@ items:
     detail: "Per image"
     quantity: 12
     rate: 48.5
-  - description: "Menu boards"
-    detail: "Three café locations, per board"
+  - description: "Sample boards"
+    detail: "Three showrooms, per board"
     quantity: 9
     rate: 180
   - description: "Loyalty card"
@@ -96,7 +96,7 @@ items:
     quantity: 2
     rate: 125
   - description: "Window vinyl"
-    detail: "Lanternhouse Row and harborside cafés"
+    detail: "Serifton and riverside showrooms"
     quantity: 2
     rate: 390
   - description: "Wayfinding icons"
@@ -112,7 +112,7 @@ items:
     quantity: 62
     rate: 135
   - description: "Email templates"
-    detail: "Welcome series and monthly roast announcement"
+    detail: "Welcome series and monthly paper announcement"
     quantity: 4
     rate: 380
   - description: "Social media kit"
@@ -150,29 +150,29 @@ items:
 currency: USD
 discount_rate: 7.5
 tax_label: Maine sales tax
-tax_rate: 5.5
+tax_rate: 6
 paid_earlier: 12500
 received_by: Theodora Okafor-Lindqvist, Accounts Receivable and Client Services
 bill_to:
-  name: Harbor Light Coffee Company of New England, Inc.
-  attention: Dana Whitfield, Director of Operations and Purchasing
+  name: Birdorbs Paper Company of Northeastern Pennsylvania, Inc.
+  attention: Kerning Malone, Director of Accounting and Purchasing
   address: |
     Accounts Payable, Fourth Floor
-    88 Lanternhouse Row
-    Boston, MA 02109
+    12 Kestrel Business Park
+    Serifton, PA
     United States
 from:
-  name: Lumen & Pine Design Studio Cooperative
+  name: Birdorbs Design Studio Cooperative
   address: |
     The Old Sail Loft, Third Floor
-    214 Saltgrass Wharf, Suite 3
-    Portland, ME 04101
-  email: accounts.receivable@lumenandpine.example
-  phone: (207) 555-0142, weekdays 9 to 5
-  website: www.lumenandpine.example/billing
-  tax_id: EIN 01-5550142 · Maine resale 5550142
+    214 Baseline Street, Suite 3
+    Serifton, PA
+  email: accounts.receivable@design.birdorbs.example
+  phone: (570) 555-0142, weekdays 9 to 5
+  website: www.design.birdorbs.example/billing
+  tax_id: EIN 00-5550142 · Pennsylvania resale 5550142
 ~~~
 
-Thank you for trusting us with the *Harbor Light* rebrand. This payment closes the first phase: identity, packaging for six roasts, the new storefront and everything for launch week.
+Thank you for trusting us with the *Birdorbs* rebrand. This payment closes the first phase: identity, wrappers for six papers, the new storefront and everything for launch week.
 
 The returning client credit and the 7.5% discount we agreed in January are both applied above. The deposit you paid in January is shown as paid earlier, so **nothing further is owed**.

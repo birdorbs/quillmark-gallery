@@ -16,7 +16,7 @@ schema:
     body:
       description: A note to the receiver, printed under the list, such as what arrives later or how to store something. Leave blank for none.
       example: |
-        The last three menu boards are at the sign painter and ship on March 6, at no extra cost. Keep the window vinyl flat and *above 50 °F* until you fit it.
+        The last three sample boards are at the sign painter and ship on March 6, at no extra cost. Keep the window vinyl flat and *above 50 °F* until you fit it.
     fields:
       number:
         type: text
@@ -40,8 +40,8 @@ schema:
         type: text
         title: Order
         max: 32
-        example: PO HL-2304
-        description: The client's purchase order number or other reference, as they gave it, such as PO HL-2304. Leave blank if they gave none.
+        example: PO BP-2304
+        description: The client's purchase order number or other reference, as they gave it, such as PO BP-2304. Leave blank if they gave none.
         ui:
           compact: true
 
@@ -58,7 +58,7 @@ schema:
       carrier:
         type: text
         max: 60
-        example: Tidewater Express, ground
+        example: Birdorbs & Daughters Freight, ground
         description: Who carries it and by what service, or Collected or Hand delivery. Leave blank for none.
         ui:
           compact: true
@@ -67,7 +67,7 @@ schema:
         type: text
         title: Tracking number
         max: 60
-        example: TWX 5550 0142 7731
+        example: BDF 5550 0142 7731
         description: The carrier's tracking number. Leave blank for none.
         ui:
           compact: true
@@ -86,7 +86,7 @@ schema:
               type: text
               max: 120
               description: What the item is, in a few words, as the receiver would know it.
-              example: Menu boards
+              example: Sample boards
             detail:
               type: text
               max: 160
@@ -99,7 +99,7 @@ schema:
               max: 24
               default: ""
               description: Your code for the item, as it reads on its label. Leave blank for none.
-              example: LP-BOARD-24
+              example: BD-BOARD-24
             ordered:
               type: number?
               min: 0
@@ -120,29 +120,29 @@ schema:
               description: How many are in this shipment. Use 0 for an item that follows later, and type how many were ordered.
               example: 6
         example:
-          - description: Menu boards
+          - description: Sample boards
             detail: Oak frame, 24 × 36 in
-            sku: LP-BOARD-24
+            sku: BD-BOARD-24
             ordered: 9
             quantity: 6
           - description: Loyalty cards
             detail: Boxes of 500
-            sku: LP-CARD-500
+            sku: BD-CARD-500
             ordered: 4
             quantity: 4
           - description: Counter cards
-            detail: Set of four launch roasts, 5 × 7 in
-            sku: LP-COUNTER-57
+            detail: Set of four launch papers, 5 × 7 in
+            sku: BD-COUNTER-57
             ordered: 6
             quantity: 6
           - description: Window vinyl
-            detail: Lanternhouse Row, left and right panes
-            sku: LP-VINYL-LR
+            detail: Front office, left and right panes
+            sku: BD-VINYL-KB
             ordered: 2
             quantity: 2
           - description: Apron patches
             detail: Embroidered, packs of 12
-            sku: LP-PATCH-12
+            sku: BD-PATCH-12
             ordered: 3
             quantity: 3
 
@@ -175,7 +175,7 @@ schema:
           name:
             type: text
             max: 80
-            example: Harbor Light Roastery
+            example: Birdorbs Paper Warehouse
             description: The name on the door where the parcel arrives.
           attention:
             type: text
@@ -188,8 +188,8 @@ schema:
             max: 240
             description: The delivery address, one line each.
             example: |
-              14 Cooperage Lane
-              Chelsea, MA 02150
+              12 Kestrel Business Park
+              Serifton, PA
 
       bill_to:
         type: object
@@ -199,12 +199,12 @@ schema:
           name:
             type: text
             max: 80
-            example: Harbor Light Coffee Co.
+            example: Birdorbs Paper Company
             description: The client's business or personal name.
           attention:
             type: text
             max: 80
-            example: Dana Whitfield, Operations
+            example: Kerning Malone, Accounting
             description: The person or department that placed the order. Leave blank for none.
           address:
             type: text
@@ -220,7 +220,7 @@ schema:
           name:
             type: text
             max: 60
-            example: Lumen & Pine Studio
+            example: Birdorbs Design Studio
             description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
           logo:
             type: image
@@ -231,20 +231,20 @@ schema:
             max: 240
             description: Your address, one line each.
             example: |
-              214 Saltgrass Wharf, Suite 3
-              Portland, ME 04101
+              214 Baseline Street, Suite 3
+              Serifton, PA
           email:
             type: text
             max: 80
-            example: accounts@lumenandpine.example
+            example: accounts@design.birdorbs.example
             description: Where the receiver writes if something is missing or damaged.
           phone:
             type: text
             max: 40
-            example: (207) 555-0142
+            example: (570) 555-0142
             description: A telephone number for questions. Leave blank for none.
           website:
             type: text
             max: 80
-            example: lumenandpine.example
+            example: design.birdorbs.example
             description: Your website, without https://. Leave blank for none.

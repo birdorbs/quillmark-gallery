@@ -7,7 +7,7 @@ terms:
   value: other
   days: 21
 items:
-  - { description: Menu boards, detail: "Oak, per board", quantity: 9, rate: 180, vat_rate: 23 }
+  - { description: Sample boards, detail: "Oak, per board", quantity: 9, rate: 180, vat_rate: 23 }
 currency: PLN
 amount_paid: 2500
 bill_to:

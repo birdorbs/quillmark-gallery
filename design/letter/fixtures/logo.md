@@ -8,7 +8,7 @@ our_reference: 2417/TC
 to:
   name: Ms. Ines Marchetti
   greeted_as: Ines
-  organization: Fenner Street Meeting House Trust
+  organization: Birdorbs Theatre
   address: |
     62 Fenner Street
     Warren, RI 02885
@@ -19,17 +19,17 @@ signature:
     src: images/signature.png
     alt: Thea Calder's signature
 from:
-  name: Calder & Wynn
+  name: Birdorbs Architects
   tagline: Architecture and Preservation
   logo:
     src: images/logo.png
-    alt: Calder & Wynn mark, a round-headed sash window
+    alt: Birdorbs Architects
   address: |
     118 Tannery Row, Suite 2
     Providence, RI 02903
   phone: (401) 555-0148
-  email: studio@calderwynn.example
-  website: calderwynn.example
+  email: studio@architects.birdorbs.example
+  website: architects.birdorbs.example
 ~~~
 
 The town clerk issued the sidewalk permit this morning, so Dunmore can stand the scaffold on Monday as planned. It runs to July 3, which leaves us two weeks in hand.

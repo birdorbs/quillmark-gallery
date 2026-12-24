@@ -50,6 +50,10 @@ Everything else, the band, the table with its repeating header, the totals and t
 
 In the example, `paper` (it sets the page).
 
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
+
 ## Fixtures
 
 `minimal` (no business, no client); `maximal` (30 jobs, three pages); `a4` (GBP); `sunday` (a week from Sunday, a written 0); `by_hand` (a business's own blank form); `by_hand_full` (the same with the longest addresses and two jobs named); `by_hand_long` (twenty jobs named, two pages); `unbroken` (long tokens, long decimals, a day of 26 hours, which warns on purpose).

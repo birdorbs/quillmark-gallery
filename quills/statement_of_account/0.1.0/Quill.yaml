@@ -131,21 +131,21 @@ schema:
               max: 160
               default: ""
               description: A second, smaller line, such as what was billed or how it was paid. Leave blank for none.
-              example: The Harbor Light rebrand
+              example: The Birdorbs rebrand
             amount:
               type: number
               min: 0
               max: 1000000000
               description: The document's full amount, tax included, as a positive number.
-              example: 17534.1
+              example: 17617.2
         example:
           - { date: 2026-01-08, kind: payment, number: RCT-2026-003, detail: "Bank transfer, for INV-2025-118", amount: 1240 }
           - { date: 2026-01-26, kind: payment, number: RCT-2026-015, detail: Deposit on the rebrand, amount: 5000 }
-          - { date: 2026-02-16, kind: invoice, number: INV-2026-014, detail: The Harbor Light rebrand, amount: 17534.1 }
-          - { date: 2026-02-23, kind: invoice, number: INV-2026-016, detail: "Launch support, week of February 9", amount: 6161.2 }
-          - { date: 2026-03-02, kind: payment, number: RCT-2026-031, detail: "Bank transfer, for INV-2026-014", amount: 12534.1 }
-          - { date: 2026-03-10, kind: credit_note, number: CN-2026-002, detail: Two bag designs and part of a photography day, amount: 1371.5 }
-          - { date: 2026-03-16, kind: invoice, number: INV-2026-019, detail: "Menu boards, cards and window vinyl", amount: 3692.5 }
+          - { date: 2026-02-16, kind: invoice, number: INV-2026-014, detail: The Birdorbs rebrand, amount: 17617.2 }
+          - { date: 2026-02-23, kind: invoice, number: INV-2026-016, detail: "Launch support, week of February 9", amount: 6190.4 }
+          - { date: 2026-03-02, kind: payment, number: RCT-2026-031, detail: "Bank transfer, for INV-2026-014", amount: 12617.2 }
+          - { date: 2026-03-10, kind: credit_note, number: CN-2026-002, detail: Two wrapper designs and part of a photography day, amount: 1378 }
+          - { date: 2026-03-16, kind: invoice, number: INV-2026-019, detail: "Sample boards, cards and window vinyl", amount: 3710 }
 
       currency:
         type: enum
@@ -161,8 +161,8 @@ schema:
         max: 400
         description: "How to pay, one line each: the account name, the bank and account numbers, or a payment link. Leave blank to print none."
         example: |
-          Lumen & Pine Studio LLC
-          Casco Bay Savings Bank
+          Birdorbs Design Studio LLC
+          First Birdorbs Savings & Loan
           Routing 000 000 000 · Account 0000 5550 142
 
       paper:
@@ -179,12 +179,12 @@ schema:
           name:
             type: text
             max: 80
-            example: Harbor Light Coffee Co.
+            example: Birdorbs Paper Company
             description: The client's business or personal name.
           attention:
             type: text
             max: 80
-            example: Dana Whitfield, Operations
+            example: Kerning Malone, Accounting
             description: The person or department the statement is for. Leave blank for none.
           address:
             type: text
@@ -192,8 +192,8 @@ schema:
             max: 240
             description: The client's billing address, one line each.
             example: |
-              88 Lanternhouse Row
-              Boston, MA 02109
+              12 Kestrel Business Park
+              Serifton, PA
 
       from:
         type: object
@@ -203,7 +203,7 @@ schema:
           name:
             type: text
             max: 60
-            example: Lumen & Pine Studio
+            example: Birdorbs Design Studio
             description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
           logo:
             type: image
@@ -214,26 +214,26 @@ schema:
             max: 240
             description: Your address, one line each.
             example: |
-              214 Saltgrass Wharf, Suite 3
-              Portland, ME 04101
+              214 Baseline Street, Suite 3
+              Serifton, PA
           email:
             type: text
             max: 80
-            example: accounts@lumenandpine.example
+            example: accounts@design.birdorbs.example
             description: Where the client sends questions about the account.
           phone:
             type: text
             max: 40
-            example: (207) 555-0142
+            example: (570) 555-0142
             description: A telephone number for questions. Leave blank for none.
           website:
             type: text
             max: 80
-            example: lumenandpine.example
+            example: design.birdorbs.example
             description: Your website, without https://. Leave blank for none.
           tax_id:
             type: text
             title: Tax ID
             max: 40
-            example: EIN 01-5550142
-            description: Your tax registration with its own label, such as EIN 01-5550142 or VAT GB 123 4567 89. Leave blank if you have none.
+            example: EIN 00-5550142
+            description: Your tax registration with its own label, such as EIN 00-5550142 or VAT GB 123 4567 89. Leave blank if you have none.

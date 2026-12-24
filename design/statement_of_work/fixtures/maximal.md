@@ -2,7 +2,7 @@
 $quill: statement_of_work@0.1
 $kind: main
 title: A Replacement Passenger Information System for Every Station, Stop and Vehicle of the Northern Division, Including the Ferry Terminal and Its Approach Roads
-number: BW-SOW-2027-001-REVISED-LONG
+number: SYS-SOW-2027-001-REVISED-LONG
 version: "Draft 12, rev. 3"
 effective: 2027-01-31
 marking: Confidential between the parties and their advisers only
@@ -382,7 +382,7 @@ customer:
   title: Commissioner for Passenger Information, Signage and Accessibility
   signed: 2027-01-29
 provider:
-  company: Brightwater Systems Engineering and Consulting International Holdings, Limited
+  company: Birdorbs Systems Engineering and Consulting International Holdings, Limited
   notice_address: |
     410 Tidemark Street, Floor 6
     Port Calloway, WA 98013

@@ -78,7 +78,7 @@ options:
   - description: Monthly results report, April to September
     quantity: 6
     rate: 950
-price_note: The price is fixed and includes travel and delivery. No sales tax applies to the authority.
+price_note: The price is fixed and includes travel and delivery. No sales tax applies to public transit.
 conditions: |-
   - **Payment.** We invoice as five milestones are met, the first when you sign the statement of work and the last when you accept the report. Each invoice is due in 30 days.
 
@@ -89,21 +89,21 @@ conditions: |-
   - **Agreement.** The work falls under our Master Services Agreement of August 14, 2026. A statement of work follows in January.
 issued: "2026-12-11"
 valid_until: "2026-12-18"
-number: BW-PR-2026-022
+number: SYS-PR-2026-022
 authors:
   - name: Ingrid Halvorsen
     role: Program Manager
-    email: ingrid.halvorsen@brightwater.example
+    email: ingrid@systems.birdorbs.example
 marking: Commercial in confidence
 to:
-  name: Lakeshore Transit Authority
+  name: Birdorbs Transit
   address: |
     1 Union Depot Plaza
     Port Calloway, WA 98011
   signer: Lorna Beckett
   signer_title: Chief Operating Officer
 from:
-  name: Brightwater Systems
+  name: Birdorbs Systems
   address: |
     410 Tidemark Street, Floor 6
     Port Calloway, WA 98013

@@ -55,40 +55,40 @@ volume: "XXVIII"
 contacts:
   - role: Assistant principal, K–2
     name: Dr. Alejandra Montgomery-Castellanos
-    email: a.montgomery-castellanos@wrenstreetpta.example
+    email: a.montgomery-castellanos@pta.birdorbs.example
     phone: (503) 555-0160 x401
   - role: PTA co-chair, operations
     name: Bartholomew Oyelaran-Whitcombe III
-    email: bartholomew.oyelaran@wrenstreetpta.example
+    email: bartholomew.oyelaran@pta.birdorbs.example
     phone: (503) 555-0161 x401
   - role: Volunteer coordinator
     name: Grace Adaeze Okafor-Lindqvist
-    email: grace.okafor-lindqvist@wrenstreetpta.example
+    email: grace.okafor-lindqvist@pta.birdorbs.example
     phone: (503) 555-0162 x401
   - role: Newsletter editor
     name: Marisol Esperanza Bergstrom-Nakamura
-    email: marisol.bergstrom-nakamura@wrenstreetpta.example
+    email: marisol.bergstrom-nakamura@pta.birdorbs.example
     phone: (503) 555-0163 x401
   - role: Treasurer, fundraising
     name: Theodora Vasquez-Fitzgerald
-    email: t.vasquez-fitzgerald@wrenstreetpta.example
+    email: t.vasquez-fitzgerald@pta.birdorbs.example
     phone: (503) 555-0164 x401
   - role: Family liaison, Spanish
     name: Joaquín Francisco Delacroix-Amadi
-    email: joaquin.delacroix-amadi@wrenstreetpta.example
+    email: joaquin.delacroix-amadi@pta.birdorbs.example
     phone: (503) 555-0165 x401
 from:
-  name: Parent Teacher Association of Wren Street Elementary School
+  name: Parent Teacher Association of Birdorbs Elementary School
   logo:
     src: images/window-logo.png
-    alt: The PTA's mark, a four-paned window with a wren on the sill
+    alt: Birdorbs Elementary School
   address: |
     Wren Street Elementary School, Room 112
     1180 Wren Street, at the corner of Ankeny
     Portland, OR 97214
-  email: parentteacherassociation@wrenstreetpta.example
+  email: parentteacherassociation@pta.birdorbs.example
   phone: (503) 555-0150 x12
-  website: www.wrenstreetelementaryparentteachers.example
+  website: www.parentteachers.birdorbs.example
 ~~~
 
 ~~~

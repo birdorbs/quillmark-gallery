@@ -35,19 +35,19 @@ schema:
             type: text
             title: Legal name
             max: 100
-            example: Halden Buoy Works, Inc.
+            example: Birdorbs Systems
             description: The full legal name of the person or organization that owns or manages the project. A project's name alone is not enough; where no organization stands behind it, name the maintainer. The license covers contributions to anything this steward owns or manages, not to the named project alone, and the page does not point that out to contributors. Tell them where you post the form.
           email:
             type: text
             title: Send signed forms to
             max: 100
-            example: cla@haldenbuoy.example
+            example: cla@systems.birdorbs.example
             description: The one email address contributors send the signed form to. Use a private mailbox and not a list, since the form holds a home address.
           privacy_policy:
             type: text
             title: Privacy policy
             max: 200
-            example: https://haldenbuoy.example/privacy
+            example: https://systems.birdorbs.example/privacy
             description: The web address, starting with https://, of the policy on how the steward uses and shares contributors' personal information. It is the place to say which names and details are published. Leave blank if there is none, and the form names none.
           nonprofit_promise:
             type: enum

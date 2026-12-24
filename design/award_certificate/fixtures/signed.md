@@ -4,9 +4,9 @@ $kind: main
 title: The Founders’ Prize
 recipients:
   - name: Zoë Achterberg
-    citation: For the finest dovetail in the evening classes.
+    citation: For the finest joint in the woodwork club.
 awarded: 2026-12-05
-location: Astoria, Oregon
+location: Portland, Oregon
 signatories:
   - name: Ingrid Solheim-Baptiste
     title: Director
@@ -20,8 +20,8 @@ signatories:
       alt: Tomás Arreola's signature
 accent: indigo
 from:
-  name: Alder Quay School of Craft
+  name: Birdorbs Elementary School
   logo:
     src: images/logo.png
-    alt: Alder Quay mark, a hull seen from the bow
+    alt: Birdorbs Elementary School mark
 ~~~

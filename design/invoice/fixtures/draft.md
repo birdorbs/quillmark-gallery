@@ -24,14 +24,14 @@ tax_rate: 10
 status: draft
 payment_details: To be confirmed before sending.
 bill_to:
-  name: Harbor Light Coffee Japan K.K.
+  name: Birdorbs Paper Company Japan K.K.
   address: |
     4-0-12 Tomoshibi-cho
     Akarihama 000-0042
 from:
-  name: Lumen & Pine Studio
+  name: Birdorbs Design Studio
   address: |
-    214 Saltgrass Wharf, Suite 3
-    Portland, ME 04101, USA
-  email: accounts@lumenandpine.example
+    214 Baseline Street, Suite 3
+    Serifton, PA, USA
+  email: accounts@design.birdorbs.example
 ~~~

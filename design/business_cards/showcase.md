@@ -2,26 +2,26 @@
 $quill: business_cards@0.1
 $kind: main
 people:
-  - name: Ines Calloway
-    job_title: Founder and Lead Joiner
-    email: ines@fernhollow.example
-    phone: (541) 555-0128
-  - name: Rafael Ndiaye-Brooks
-    job_title: Workshop Manager
+  - name: Mark Downscott
+    job_title: Branch Manager
+    email: mark@birdorbs.example
+    phone: (570) 555-0128
+  - name: Dwight Space
+    job_title: Assistant to the Branch Manager
     pronouns: he/him
-    email: rafael@fernhollow.example
+    email: dwight@birdorbs.example
 size: north_america
 back: contact_qr
-accent: teal
+accent: graphite
 print_on: print_shop
 organization:
-  name: Fernhollow Joinery
+  name: Birdorbs Paper Company
   logo:
-    src: images/dovetail.png
-    alt: Two boards joined by dovetails
+    src: images/logo.png
+    alt: Birdorbs Paper Company
   address: |
-    41 Mill Race Lane
-    Hood River, OR 97031
-  phone: (541) 555-0127
-  website: fernhollow.example
+    12 Kestrel Business Park
+    Serifton, PA
+  phone: (570) 555-0118
+  website: birdorbs.example
 ~~~

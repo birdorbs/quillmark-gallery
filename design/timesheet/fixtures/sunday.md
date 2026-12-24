@@ -16,5 +16,5 @@ worker:
   name: Sam Okoye
   title: Roaster
 from:
-  name: Harbor Light Coffee Co.
+  name: Birdorbs Paper Company
 ~~~

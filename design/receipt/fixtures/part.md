@@ -14,8 +14,8 @@ items:
     detail: Primary and secondary marks, favicon set
     quantity: 1
     rate: 3200
-  - description: Packaging design
-    detail: Six roasts, per bag design
+  - description: Ream wrapper design
+    detail: Six paper weights, per wrapper
     quantity: 6
     rate: 450
   - description: Art direction
@@ -23,20 +23,20 @@ items:
     quantity: 14.5
     rate: 160
 tax_label: Sales tax
-tax_rate: 5.5
+tax_rate: 6
 amount_received: 5000
 bill_to:
-  name: Harbor Light Coffee Co.
-  attention: Dana Whitfield, Operations
+  name: Birdorbs Paper Company
+  attention: Kerning Malone, Accounting
   address: |
-    88 Lanternhouse Row
-    Boston, MA 02109
+    12 Kestrel Business Park
+    Serifton, PA
 from:
-  name: Lumen & Pine Studio
+  name: Birdorbs Design Studio
   address: |
-    214 Saltgrass Wharf, Suite 3
-    Portland, ME 04101
-  email: accounts@lumenandpine.example
+    214 Baseline Street, Suite 3
+    Serifton, PA
+  email: accounts@design.birdorbs.example
 ~~~
 
 This is the deposit. The balance is due when the work is done.

@@ -3,20 +3,20 @@ $quill: certificate@0.1
 $kind: main
 recipients:
   - name: Nguyễn Thị Minh Châu
-    number: AQ-2026-0118
+    number: BE-2026-0118
     result: With distinction
   - name: Zoë Achterberg
-    number: AQ-2026-0117
+    number: BE-2026-0117
   - name: Łukasz Wiśniewski
-    number: AQ-2026-0119
+    number: BE-2026-0119
     completed: 2026-11-21
   - name: Tavita Leilua
-    number: AQ-2026-0120
-course: Foundations of Wooden Boatbuilding
-citation: Twelve weeks of lofting, planking and caulking at the bench, ending with the launch of the *Marsh Heron*, a sixteen-foot skiff the class built together.
+    number: BE-2026-0120
+course: Foundations of Paper Boatbuilding
+citation: Twelve weeks of folding, creasing and waxing at the bench, ending with the launch of the *Marsh Heron*, a sixteen-inch paper skiff the class built together.
 completed: 2026-11-14
-location: Astoria, Oregon
-credit: 120 hours of instruction
+location: Portland, Oregon
+credit: 12 hours of instruction
 signatories:
   - name: Ingrid Solheim-Baptiste
     title: Director
@@ -28,7 +28,10 @@ signatories:
     image:
       src: images/signature-tomas.png
       alt: Tomás Arreola’s signature
-verify_at: alderquay.example/verify/{number}
+verify_at: school.birdorbs.example/verify/{number}
 from:
-  name: Alder Quay School of Craft
+  name: Birdorbs Elementary School
+  logo:
+    src: images/logo.png
+    alt: Birdorbs Elementary School
 ~~~

@@ -3,14 +3,14 @@ $quill: services_agreement@0.1
 $kind: main
 effective: 2027-02-22
 customer:
-  company: Halden Buoy Works, Inc.
+  company: Birdorbs Paper Company
 provider:
-  company: Larkmoor Instruments LLC
+  company: Birdorbs Systems
 statement_of_work:
-  services: Calibrate six dissolved-oxygen sensors and return them.
+  services: Calibrate six humidity sensors and return them.
   fees:
     value: fixed
     amount: 1800
 key_terms:
-  governing_law: The laws of the State of Maine
+  governing_law: The laws of the Commonwealth of Pennsylvania
 ~~~

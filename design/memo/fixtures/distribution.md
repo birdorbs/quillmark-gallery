@@ -59,7 +59,7 @@ subject: "New door codes from Monday, May 11"
 attachments:
   - Door plan, both floors
 marking: "Internal use only, not for contractors or site visitors"
-organization: Calder & Wynn
+organization: Birdorbs Architects
 ~~~
 
 The codes for both street doors change at seven o'clock on the morning of Monday, May 11. The old ones stop working at the same moment.

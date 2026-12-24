@@ -5,7 +5,7 @@ title: Composting at Home
 term: Self-paced
 format: online
 credits: 0
-course_site: https://learn.ferncliff.example/compost
+course_site: https://learn.university.birdorbs.example/compost
 outcomes:
   - choose a compost system that suits your space and your household's waste
   - balance greens and browns, and fix a heap that is too wet, too dry or smelly
@@ -18,10 +18,10 @@ schedule:
   - { topic: Using finished compost, due: Short reflection }
 teacher:
   name: Wren Castellano-Abara
-  email: w.castellano@ferncliff.example
+  email: w.castellano@university.birdorbs.example
   reply_time: Within two working days
 school:
-  name: Ferncliff Community College
+  name: University of Birdorbs
   department: Continuing Education
 ~~~
 

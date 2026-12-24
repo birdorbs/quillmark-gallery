@@ -5,30 +5,30 @@ package: report-kit
 version: 0.1.0
 cast:
   from:
-    name: Brightwater Systems
+    name: Birdorbs Systems
     about: A transit software consultancy
     address: |
       410 Tidemark Street, Floor 6
       Port Calloway, WA 98013
-    email: hello@brightwater.example
+    email: hello@systems.birdorbs.example
     phone: (360) 555-0164
-    website: brightwater.example
+    website: systems.birdorbs.example
     people:
-      - { name: Priya Raman, role: Director of Engineering, email: priya.raman@brightwater.example }
-      - { name: Tomás Okafor, role: Staff Engineer, email: tomas.okafor@brightwater.example }
-      - { name: Ingrid Halvorsen, role: Program Manager, email: ingrid.halvorsen@brightwater.example }
-      - { name: Wen Castellane, role: Security Engineer, email: wen.castellane@brightwater.example }
+      - { name: Priya Raman, role: Director of Engineering, email: priya@systems.birdorbs.example }
+      - { name: Tomás Okafor, role: Staff Engineer, email: tomas@systems.birdorbs.example }
+      - { name: Ingrid Halvorsen, role: Program Manager, email: ingrid@systems.birdorbs.example }
+      - { name: Wen Castellane, role: Security Engineer, email: wen@systems.birdorbs.example }
   for:
-    name: Lakeshore Transit Authority
-    about: The bus authority of Port Calloway, Brightwater's client
+    name: Birdorbs Transit
+    about: The bus company of Port Calloway, Birdorbs Systems’ client
     address: |
       1 Union Depot Plaza
       Port Calloway, WA 98011
-    website: lakeshoretransit.example
+    website: transit.birdorbs.example
     people:
-      - { name: Lorna Beckett, role: Chief Operating Officer, email: lorna.beckett@lakeshoretransit.example }
-      - { name: Devon Pryce, role: Director of Service Planning, email: devon.pryce@lakeshoretransit.example }
-      - { name: Amara Nwosu, role: Bus Operations Superintendent, email: amara.nwosu@lakeshoretransit.example }
+      - { name: Lorna Beckett, role: Chief Operating Officer, email: lorna.beckett@transit.birdorbs.example }
+      - { name: Devon Pryce, role: Director of Service Planning, email: devon.pryce@transit.birdorbs.example }
+      - { name: Amara Nwosu, role: Bus Operations Superintendent, email: amara.nwosu@transit.birdorbs.example }
   project:
     name: Transfer protection
     about: A hold light on the operator's console asks a bus to wait up to 90 seconds for a connecting bus that is running late
@@ -47,16 +47,16 @@ cast:
     work_starts: 2027-01-11
     spring_service_change: 2027-03-14
   numbers:
-    report: BW-TR-2026-014
-    technical_note: BW-TN-2026-006
-    status_report: BW-SR-2026-31
-    proposal: BW-PR-2026-022
-    statement_of_work: BW-SOW-2027-001
-    security_report: BW-SEC-2026-007
-    incident_postmortem: BW-IR-2026-003
-    design_doc: BW-DD-2026-011
+    report: SYS-TR-2026-014
+    technical_note: SYS-TN-2026-006
+    status_report: SYS-SR-2026-31
+    proposal: SYS-PR-2026-022
+    statement_of_work: SYS-SOW-2027-001
+    security_report: SYS-SEC-2026-007
+    incident_postmortem: SYS-IR-2026-003
+    design_doc: SYS-DD-2026-011
   extension:
-    about: Taking the hold rule to the six next points, for $115,880; the authority pays no sales tax
+    about: Taking the hold rule to the six next points, for $115,880; public transit pays no sales tax
     items:
       - { description: Transfer points configured and tested, quantity: 6, rate: 8500 }
       - { description: Hold console units, installed, quantity: 42, rate: 640 }

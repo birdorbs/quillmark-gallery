@@ -119,6 +119,10 @@ The blank is a **document**: the word and the date.
 
 In the example `discount_rate`, `amount_paid`, `open_amount` and `perforated` print nothing at their defaults; `language` and `window` print as the whole page; the two `country` fields print only across a border. Switzerland and Liechtenstein count as one country there, since they share their postal codes; on the slip the guidelines ask for `LI-`.
 
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
+
 ## Fixtures
 
 `minimal` (a seller without VAT); `maximal` (40 items, every part of both addresses near its limit); `german` (three rates, a discount, a deposit, perforated paper, the slip on its own page); `french` (EUR, a creditor reference, a customer in Germany, an advance payment partly settling the bill); `advance` (German, an advance not yet received, a discount at one rate, a customer in Liechtenstein); `paid` (French, an advance that settled it all, so no slip); `italian` (a Liechtenstein seller, the left window, another account holder); `open-amount` (no amount, no payer); `credit` (overpaid, so no slip); `unusable` (a QR-IBAN in EUR and a customer without a postal code); `dresden` (a German postal code that lost its 0).

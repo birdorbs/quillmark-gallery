@@ -23,7 +23,7 @@ metrics:
 authors:
   - { name: Marguerite Oyelaran, role: Team lead }
   - { name: Søren Vestergaard, role: Payments engineer }
-organization: Halden Cooperative Bank
+organization: First Birdorbs Savings & Loan
 ~~~
 
 # How we will retire the old processor

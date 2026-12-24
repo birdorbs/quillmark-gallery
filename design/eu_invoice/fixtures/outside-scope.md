@@ -6,27 +6,27 @@ issued: 2026-06-22
 supply:
   value: advance_payment
 terms: net_14
-reference: PO HL-2310
+reference: PO BP-2310
 items:
-  - { description: Packaging design, detail: "Four roasts, per bag design", quantity: 4, rate: 520, vat_treatment: outside_scope }
+  - { description: Ream wrapper design, detail: "Four paper weights, per wrapper", quantity: 4, rate: 520, vat_treatment: outside_scope }
   - { description: Press supervision, detail: "Remote, per hour", quantity: 6.5, rate: 95, vat_treatment: outside_scope }
 exemption_reference: Article 259-1 of the French Tax Code
 bill_to:
-  name: Harbor Light Coffee Co.
-  attention: Dana Whitfield, Operations
+  name: Birdorbs Paper Company
+  attention: Kerning Malone, Accounting
   address: |
-    88 Lanternhouse Row
-    Boston, MA 02109
+    12 Kestrel Business Park
+    Serifton, PA
     United States
 from:
-  name: Atelier Pin & Lumière SARL
+  name: Atelier Birdorbs SARL
   address: |
     14 rue des Embruns
     44000 Nantes
     France
-  email: compta@pinetlumiere.example
+  email: compta@design.birdorbs.example
   tax_id: FR 00 000000000
 payment:
   iban: FR12 0000 0000 0000 0055 5014 200
-  bank: Banque de l’Estuaire
+  bank: First Birdorbs Savings & Loan
 ~~~

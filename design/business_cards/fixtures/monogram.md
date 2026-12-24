@@ -17,5 +17,5 @@ organization:
   phone: (207) 555-0160
   address: |-
     9 Commercial Street, Suite 3
-    Portland, ME 04101
+    Serifton, PA
 ~~~

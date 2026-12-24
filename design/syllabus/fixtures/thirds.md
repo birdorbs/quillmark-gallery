@@ -21,9 +21,9 @@ schedule:
   - { topic: "Stone fruit, and pruning in summer", due: "Practical assessment; written test" }
 teacher:
   name: Halvard Nwosu-Lindqvist
-  email: h.nwosu@ferncliff.example
+  email: h.nwosu@university.birdorbs.example
 school:
-  name: Ferncliff Community College
+  name: University of Birdorbs
   department: Horticulture and Food Systems
 ~~~
 

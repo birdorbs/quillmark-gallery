@@ -8,20 +8,20 @@ people:
     # N: Коваленко;Олена;;;
     # FN: Олена Коваленко
     job_title: Головна столярка
-    email: olena@fernhollow.example
+    email: olena@birdorbs.example
   - name: Ελένη Παπαδοπούλου
     # N: Παπαδοπούλου;Ελένη;;;
     # FN: Ελένη Παπαδοπούλου
     job_title: Cabinetmaker
-    email: eleni@fernhollow.example
+    email: eleni@birdorbs.example
   - name: 小林 花
     family_name: 小林
     # N: 小林;花;;;
     # FN: 小林 花
     job_title: Bookkeeper
-    email: hana@fernhollow.example
+    email: hana@birdorbs.example
 back: contact_qr
 organization:
-  name: Fernhollow Joinery
-  phone: (541) 555-0127
+  name: Birdorbs Paper Company
+  phone: (570) 555-0118
 ~~~

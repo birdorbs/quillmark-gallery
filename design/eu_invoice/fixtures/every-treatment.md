@@ -1,7 +1,7 @@
 ~~~
 $quill: eu_invoice@0.1
 $kind: main
-number: LP-2026-030
+number: BD-2026-030
 issued: 2026-07-01
 supply:
   value: advance_payment
@@ -21,14 +21,14 @@ self_billed: true
 cash_accounting: true
 language: german
 bill_to:
-  name: Harbor Light Coffee B.V.
+  name: Birdorbs Paper Company B.V.
   address: |
-    Lantaarnkade 88
+    Papierkade 88
     1011 AB Amsterdam
     Nederland
   tax_id: NL 000000000B00
 from:
-  name: Lumen & Pine Trading Ltd
+  name: Birdorbs Design Studio (UK) Ltd
   address: |
     3 Harbourmaster Lane
     Reykjavík
