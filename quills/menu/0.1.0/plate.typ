@@ -29,6 +29,9 @@
 #let foot-gap = 14pt
 #let narrow-measure = 324pt
 #let slack = 2pt
+// A one-sided menu's slack, above the masthead and below the courses: the optical centre.
+#let centre-above = 2fr
+#let centre-below = 3fr
 
 #let mark-words = (
   vegetarian: (code: "v", word: "vegetarian"),
@@ -119,31 +122,78 @@
 #set text(font: serif, size: size.text, fill: ink, lang: "en", hyphenate: false)
 #set par(leading: 0.58em, spacing: 0.7em, justify: false)
 
+// Parts of a foot line, joined by middle dots. The parts are packed whole into centred lines
+// of near equal length, as `balanced` sets a paragraph, and the dots stand only between parts
+// on one line, so no line starts or ends on a dot. A part wider than the measure (a long
+// address or website) takes lines of its own and wraps where it may.
+#let dot = [#h(0.45em)\u{B7}#h(0.45em)]
+#let dot-lines(parts) = layout(region => {
+  let widths = parts.map(part => measure(part).width)
+  let joint = measure(dot).width
+  let wide(i) = widths.at(i) + slack > region.width
+  // The lines a greedy fill makes at `limit`, as arrays of part indices.
+  let fill(limit) = {
+    let lines = ((0,),)
+    let run = widths.at(0)
+    for i in range(1, parts.len()) {
+      if wide(i) or wide(lines.last().last()) or run + joint + widths.at(i) + slack > limit {
+        lines.push((i,))
+        run = widths.at(i)
+      } else {
+        lines.last().push(i)
+        run += joint + widths.at(i)
+      }
+    }
+    lines
+  }
+  let count = fill(region.width).len()
+  let (narrow, wide-limit) = (0pt, region.width)
+  for _ in range(9) {
+    let middle = (narrow + wide-limit) / 2
+    if fill(middle).len() > count { narrow = middle } else { wide-limit = middle }
+  }
+  align(center, par(fill(wide-limit).map(line => line.map(i => parts.at(i)).join(dot)).join(linebreak())))
+})
+
+// Each entry of the key is kept whole, so a mark never ends a line apart from its word.
 #let key(ids, raw) = {
-  let entries = ids.map(id => [#mark-glyph(id)#h(0.3em)#mark-words.at(id).word])
-  if raw and advisory == "none" { entries.push(qm.region("raw_food_advisory")[\*#h(0.2em)#advisories.at("none")]) }
-  if entries.len() > 0 { par(entries.join[#h(0.45em)·#h(0.45em)]) }
+  let entries = ids.map(id => box[#mark-glyph(id)#h(0.3em)#mark-words.at(id).word])
+  if raw and advisory == "none" { entries.push(box(qm.region("raw_food_advisory")[\*#h(0.2em)#advisories.at("none")])) }
+  if entries.len() > 0 { dot-lines(entries) }
   if raw and advisory == "us_food_code" {
     qm.region("raw_food_advisory", balanced(par[\*#h(0.15em)#advisories.us_food_code]))
   }
 }
 
-#let venue-line = {
+// A website kept whole where it fits the measure. One longer than the measure breaks only
+// before a dot or a single slash, never at its own hyphens, which a reader would take for
+// hyphenation; each piece is a box, so no character is added to what copies out.
+#let website(v) = context {
+  let site = qm.ink(v, "website")
+  if measure(site).width <= measure-width { return box(site) }
+  let pieces = ()
+  for c in qm.str(v.website).clusters() {
+    let after-slash = pieces.len() > 0 and pieces.last().ends-with("/")
+    if pieces.len() > 0 and (c == "." or c == "/") and not after-slash { pieces.push(c) }
+    else if pieces.len() > 0 { pieces.last() += c }
+    else { pieces.push(c) }
+  }
+  if pieces.any(piece => measure(piece).width > measure-width) { return site }
+  qm.region("venue.website", pieces.map(box).join())
+}
+
+// The venue's filled parts, for one dotted foot line.
+#let venue-parts = {
   let v = d.venue
   let address = qm.str(v.address).split("\n").map(line => line.trim()).filter(line => line != "")
-  let parts = (
+  (
     qm.ink(v, "name"),
     if address.len() > 0 { qm.region("venue.address", address.join(", ")) },
-    // A number or an address keeps its own hyphens off a line end, where they would read
-    // as hyphenation; the line breaks at the dots between parts instead.
+    // A number keeps its own hyphens off a line end, where they would read as hyphenation.
     if v.phone != "" { box(qm.ink(v, "phone")) },
-    if v.website != "" { context {
-      let site = qm.ink(v, "website")
-      if measure(site).width <= measure-width { box(site) } else { site }
-    } },
+    if v.website != "" { website(v) },
     qm.ink(v, "hours"),
   ).filter(part => part != none and part != "")
-  if parts.len() > 0 { parts.join[#h(0.45em)·#h(0.45em)] }
 }
 
 #let foot(ids, raw) = {
@@ -153,12 +203,12 @@
   key(ids, raw)
 }
 
-#let colophon = if d.note != "" or venue-line != none {
+#let colophon = if d.note != "" or venue-parts.len() > 0 {
   set text(size: small)
   set par(leading: 0.42em, spacing: 0.5em)
   set align(center)
   if d.note != "" { qm.ink(d, "note") }
-  if venue-line != none { balanced(par(venue-line)) }
+  if venue-parts.len() > 0 { dot-lines(venue-parts) }
 }
 
 // The room the key and the advisory take at the foot of every side, made for all the marks
@@ -185,7 +235,8 @@
   body
 }
 
-#show heading: it => block(above: 0pt, below: 0pt, sticky: true, it.body)
+// Every heading is centred, so it is balanced like the dishes and never ends on one word.
+#show heading: it => block(above: 0pt, below: 0pt, sticky: true, balanced(it.body))
 #let section-level = if d.title != "" { 2 } else { 1 }
 
 #let device = align(center, line(length: device-length, stroke: hairline))
@@ -195,7 +246,7 @@
 #let masthead = {
   set align(center)
   if d.title != "" { heading(level: 1, text(font: caps, size: size.title, tracking: 0.03em, qm.ink(d, "title"))) }
-  if d.subtitle != "" { block(above: masthead-gaps.subtitle, below: 0pt, text(style: "italic", size: size.dish, qm.ink(d, "subtitle"))) }
+  if d.subtitle != "" { block(above: masthead-gaps.subtitle, below: 0pt, balanced(text(style: "italic", size: size.dish, qm.ink(d, "subtitle")))) }
   if d.held_on != none {
     block(above: masthead-gaps.date, below: 0pt, text(font: caps, tracking: 0.05em, lower(qm.ink(d, "held_on", "[weekday repr:long], [month repr:long] [day padding:none], [year]"))))
   }
@@ -252,7 +303,7 @@
     block(above: 0pt, below: 0pt, sticky: true, device)
   }
   if section.note != "" {
-    block(above: 9pt, below: 0pt, sticky: true, align(center, text(style: "italic", size: note-size, qm.ink(section, "note"))))
+    block(above: 9pt, below: 0pt, sticky: true, balanced(text(style: "italic", size: note-size, qm.ink(section, "note"))))
   }
   let opening = if section.title != "" or section.note != "" or not top { 12pt } else { 0pt }
   for (i, dish) in dishes.enumerate() {
@@ -268,6 +319,12 @@
     section-block(section, i == 0 or dishes-of(list.at(i - 1)).len() == 0)
   }
 })
+
+// A menu that fits on one side is set as one carte in the room above the closing note: the
+// masthead and the courses together, a little above the middle, so that a short menu never
+// leaves its name alone at the head of the sheet. A longer one runs from the head of each side.
+#let one-sided() = card or counter(page).final().first() == 1
+#context if one-sided() { v(centre-above) }
 
 #if headed {
   masthead
@@ -316,10 +373,6 @@
 
 #let closing = if colophon != none { block(width: 100%, above: 0pt, below: 0pt, breakable: false, colophon) }
 
-// A menu that fits on one side sets its courses in the middle of the room between the masthead
-// and the closing note, as a card does; a longer one runs from the head of each side.
-#if card { v(1fr) } else { context if counter(page).final().first() == 1 { v(1fr) } }
-
 #if two-columns {
   context {
     let available = page-height - 2 * size.margin - foot-room()
@@ -347,11 +400,11 @@
 
 #if closing != none {
   v(section-gap)
-  v(1fr)
+  context v(if one-sided() { centre-below } else { 1fr })
   [#metadata(none)<menu-closing>]
   closing
 } else {
-  v(1fr)
+  context v(if one-sided() { centre-below } else { 1fr })
 }
 
 #context {
