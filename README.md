@@ -13,7 +13,7 @@ Everyday documents you fill in like a form, and download as PDF or Word.
 
 ## Use a quill
 
-A quill is a document template. Open any of them in the [gallery](https://gallery.quillmark.dev/) and fill it in there. To start from a copy of your own, with Node.js 22 or later:
+A quill is a document template. Open any of them in the [gallery](https://gallery.quillmark.dev/) and fill it in there. To make one your own, with Node.js 22 or later:
 
 <!-- use:start -->
 ```sh
@@ -22,7 +22,7 @@ npx quillmark@latest serve my-invoice --watch --open
 ```
 <!-- use:end -->
 
-The copy opens in your browser, and redraws each time you save one of its files. Each quill's page has its commands.
+Your copy opens in the browser, and the page redraws on every save.
 
 ## Use these in your app
 

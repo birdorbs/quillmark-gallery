@@ -332,7 +332,7 @@ function provenanceList(quill) {
 	if (meta.author && meta.author !== 'Unknown') rows.push(['Author', escape(meta.author)]);
 	rows.push(['Version', `${escape(quill.version)}, for the ${escape(meta.backend ?? 'typst')} backend${meta.requires ? `, on Quillmark ${escape(meta.requires)}` : ''}`]);
 	const source = `${REPO}/tree/HEAD/quills/${quill.name}/${quill.version}`;
-	rows.push(['Packed quill', link(`../quills/${quill.name}-${quill.version}.quill`, `${quill.name}-${quill.version}.quill`)]);
+	rows.push(['Template file', link(`../quills/${quill.name}-${quill.version}.quill`, `${quill.name}-${quill.version}.quill`)]);
 	rows.push(['Source files', link(source, `quills/${quill.name}/${quill.version}`)]);
 	return `<dl>\n${rows.map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join('\n')}\n</dl>`;
 }
@@ -403,9 +403,10 @@ ${sheets}
 <section class="part" aria-labelledby="make-it-your-own">
 <h2 id="make-it-your-own">Make it your own</h2>
 <div class="body">
-<p>Start from a copy of this template. With Node.js 22 or later:</p>
+<p>Copy this template to your computer, with Node.js 22 or later:</p>
 ${copyBlock(ownCommands(quill)[0])}
-<p>It prints the command that opens your copy in the browser. Then ask your coding agent for changes, or edit the files yourself: the page redraws on every save. When it is ready, <a href="${QUILLMARK}integration/">use it in your app</a>.</p>
+<p>Run the command it prints to open your copy in the browser. Edit the files, or ask your coding agent to, and the page redraws on every save.</p>
+<p>Then <a href="${QUILLMARK}integration/">use it in your app</a>.</p>
 </div>
 </section>
 <div class="folds">
