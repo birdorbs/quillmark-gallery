@@ -58,6 +58,10 @@
 #let beyond-both = regex("[^\\s" + span-class(("0-52f", "1c80-2bff", "2c60-2c7f", "2de0-2e7f", "a640-a7ff", "fb00-fb06", "fe00-fe2f")) + "]")
 #let event-size = 9pt
 #let word-size = 12pt
+#let logo-gap = 6pt // Between the logo and the event's name.
+#let bar-room = 8pt // The least room at each end of the bar's word.
+#let back-gap = 12pt // Between the back's event line and its message.
+#let caption-drop = 14pt // The blank badge's "Name" caption, its baseline below the rule.
 
 // A typed value as it should print: trimmed, each run of spaces one space, and its quotes and
 // apostrophes curled as the page's own markup would curl them.
@@ -86,16 +90,18 @@
 
 // The badges. `top` is the strip a holder's opening or a pouch's seal covers; the other edges
 // keep 5 mm clear for a printer's drift. `names`, `full` and `details` are the sizes of the
-// large name, the full name and the lines under it. The first line under the name has its
-// baseline `first` below the name's, and each line after it `step` below the last, plus half
-// of what the full name above it is larger than the details. The full name never sets smaller
-// than the details: at its least size it takes a second line. `raise` is the share of the
-// spare height that goes below the name block rather than above it.
+// large name, the full name and the lines under it; the full name's least size is a step above
+// the details' first, so it keeps its rank. The first line under the name has its baseline
+// `first` below the name's, or more where a run's ink needs it (see `lift`), and each line
+// after it `step` below the last, plus half of what the full name above it is larger than the
+// details. A line that wraps keeps `step` to its second line (the full name, `full-pitch`) and
+// adds `group`, a quarter step, after it, so a wrapped line reads as one item. `raise` is the share of the spare height that goes below
+// the name block rather than above it.
 
 #let clear = 5mm
 #let low = (
   names: (54pt, 48pt, 42pt, 36pt, 33pt, 30pt),
-  full: (16pt, 15pt, 14pt, 13pt, 12pt),
+  full: (16pt, 15pt, 14pt, 13pt),
   details: (12pt, 11pt, 10pt),
   first: 28pt,
   step: 16pt,
@@ -104,7 +110,7 @@
 )
 #let tall = (
   names: (72pt, 64pt, 54pt, 48pt, 42pt, 36pt, 33pt, 30pt),
-  full: (20pt, 18pt, 16pt, 14pt),
+  full: (20pt, 18pt, 16pt),
   details: (14pt, 13pt, 12pt, 11pt, 10pt),
   first: 36pt,
   step: 19pt,
@@ -120,6 +126,8 @@
 #let measure-width = badge.width - 2 * clear
 #let logo-box = (height: 14pt, width: measure-width / 3)
 #let event-height = logo-box.height
+#let air = 3pt // The least gap between the large name's ink and the ink of the line under it.
+#let group = badge.step / 4 // After a line that wraps.
 
 #let paper = (letter_sheet: "us_letter", a4_sheet: "a4", one_per_page: none).at(d.print_on, default: "us_letter")
 
@@ -178,7 +186,7 @@
       box(height: logo-box.height, align(horizon, qm.image(d, "logo", decorative: true, width: logo-box.width)))
     }
   }
-  let room = measure-width - if logo != none { measure(logo).width + 6pt } else { 0pt }
+  let room = measure-width - if logo != none { measure(logo).width + logo-gap } else { 0pt }
   let words = if event-name != "" {
     let body = qm.region("event", in-face(upper(event-name)))
     let set-in(tracking, size: event-size) = text(size: size, fill: muted, tracking: tracking, body)
@@ -190,81 +198,154 @@
   }
   let slot(body) = box(height: event-height, align(horizon, body))
   block(height: event-height, width: measure-width, {
-    if logo != none { slot(logo); h(6pt) }
+    if logo != none { slot(logo); h(logo-gap) }
     slot(words)
   })
 }
 
-// The name the badge prints large: `known_as`, else the full name's first word after any title.
+// The name the badge prints large: `known_as`, else the full name's first word after any
+// title or initials, the words that end in a full stop ("J. R. R. Tolkien" prints Tolkien).
 #let called(row) = {
   let known = say(row, "known_as")
   if known != none { return (body: known, word: clean(qm.str(row.known_as)), field: cards.cell-path(row, "known_as")) }
   if row == none { return none }
   let words = clean(qm.str(row.name)).split(" ")
   if words == ("",) { return none }
-  let first = if words.len() > 1 and words.first().ends-with(".") { words.at(1) } else { words.first() }
+  let at = range(words.len() - 1).find(i => not words.at(i).ends-with("."))
+  let first = words.at(if at == none { words.len() - 1 } else { at })
   (body: qm.region(cards.cell-path(row, "name"), in-face(first)), word: first, field: cards.cell-path(row, "name"))
 }
 
-// The full name: one line at the largest of its sizes that fits, else two at the least, else
-// one line shrunk to fit, with a warning. Returns the content, its size and its lines.
-#let full-name(row) = {
-  let field = cards.cell-path(row, "name")
-  let body = say(row, "name")
-  let words = clean(qm.str(row.name))
-  let share = bearing(words)
-  let room(size) = measure-width + share * size
-  let set-in(size) = text(size: size, body)
-  let size = badge.full.find(size => measure(set-in(size)).width <= room(size))
-  if size != none { return (body: fit(body, (size,), lead: words), size: size, lines: 1) }
-  let least = badge.full.last()
-  let widest = calc.max(..words.split(" ").map(w => measure(text(size: least, in-face(w))).width))
-  if widest <= room(least) {
-    // Broken only between words, never at a name's own hyphen.
-    let unbroken = qm.region(field, text(font: if words.contains(beyond-face) { wide } else { face },
-      words.split(" ").map(box).join(" ")))
-    let wrapped = block(width: room(least), {
-      set par(leading: badge.step - measure(set-in(least)).height, justify: false)
-      text(size: least, unbroken)
-    })
-    if measure(wrapped).height <= measure(set-in(least)).height + badge.step + 0.5pt {
-      return (body: move(dx: -share * least, wrapped), size: least, lines: 2)
-    }
-  }
-  let warning = "This name is too long for two lines at a readable size. Shorten it, such as by leaving out a middle name."
-  (body: fit(body, (least,), lead: words, field: field, warning: warning), size: least, lines: 1)
+#let name-warning = "This name is too long to print large enough to read across a room. Write a shorter name in Known as."
+#let large-name(large, body: auto, warn: false) = fit(if body == auto { large.body } else { body }, badge.names,
+  lead: large.word, weight: "bold", field: if warn { large.field }, warning: name-warning)
+
+// The lines under the large name. Each is an item: `single`, the line as one run; `boxed`, the
+// same with each word in a box, so that it breaks only between words, never at a hyphen or
+// inside an address; `words`, its plain words in the face they set in; `lead`, the text whose
+// first letter sets its bearing; and `field`, where a warning goes.
+#let item(row, key, prefix: none) = {
+  let said = say(row, key)
+  if said == none { return none }
+  let s = clean(qm.str(row.at(key)))
+  let font = if s.contains(beyond-face) { wide } else { face }
+  let path = cards.cell-path(row, key)
+  let boxed = qm.region(path, text(font: font, s.split(" ").map(box).join(" ")))
+  if prefix == none { return (single: said, boxed: boxed, words: s.split(" ").map(w => (w, font)), lead: s, field: path) }
+  (
+    single: [#text(fill: muted, prefix) #said],
+    boxed: [#text(fill: muted, prefix.split(" ").map(box).join(" ")) #boxed],
+    words: prefix.split(" ").map(w => (w, face)) + s.split(" ").map(w => (w, font)),
+    lead: prefix,
+    field: path,
+  )
 }
 
-// The lines under the large name, each with its baseline below the name's.
-#let details(row) = {
-  let large = called(row)
-  let lines = ()
-  let y = badge.first
-  if say(row, "name") != none and clean(qm.str(row.name)) != large.word {
-    let full = full-name(row)
-    y += (full.lines - 1) * badge.step
-    lines.push((full.body, y))
-    y += badge.step + calc.max(0pt, full.size - badge.details.first()) / 2
-  }
-  let shown = (
-    pronouns: said => said,
-    organization: said => said,
-    ask_me_about: said => [#text(fill: muted)[Ask me about] #said],
-  )
-  for (key, show-it) in shown {
-    let said = say(row, key)
-    if said != none {
-      let lead = if key == "ask_me_about" { "Ask" } else { clean(qm.str(row.at(key))) }
-      let warning = "This is too long for one line on the badge. Shorten it."
-      lines.push((fit(show-it(said), badge.details, lead: lead, field: cards.cell-path(row, key), warning: warning), y))
-      y += badge.step
+// An item set at `size`: one line where it fits the measure, else, with `wrap`, two lines
+// broken between words; `none` where it takes more. Returns the content and its lines.
+#let set-at(it, size, wrap: false, pitch: badge.step) = {
+  let share = bearing(it.lead)
+  let room = measure-width + share * size
+  let one = text(size: size, it.single)
+  if measure(one).width <= room { return (body: move(dx: -share * size, box(width: measure(one).width, one)), lines: 1) }
+  if not wrap { return none }
+  let widest = calc.max(..it.words.map(((w, font)) => measure(text(size: size, font: font, w)).width))
+  if widest > room { return none }
+  let height = measure(one).height
+  let wrapped = block(width: room, {
+    set par(leading: pitch - height, justify: false)
+    text(size: size, it.boxed)
+  })
+  if measure(wrapped).height > height + pitch + 0.5pt { return none }
+  (body: move(dx: -share * size, wrapped), lines: 2)
+}
+
+// An item at `size` on one line, shrunk to fit with `warning` where it is wider.
+#let shrunk(it, size, warning) = (body: fit(it.single, (size,), lead: it.lead, field: it.field, warning: warning), lines: 1)
+
+// The full name: one line at the largest of its sizes that fits, else two at the least, else
+// one line shrunk to fit, with a warning. `none` where the large name already says it all.
+#let full-pitch = badge.step + (badge.full.last() - badge.details.first()) / 2
+#let full-name(row) = {
+  let it = item(row, "name")
+  if it == none or clean(qm.str(row.name)) == called(row).word { return none }
+  let size = badge.full.find(size => set-at(it, size) != none)
+  let laid = if size != none { set-at(it, size) } else {
+    size = badge.full.last()
+    let two = set-at(it, size, wrap: true, pitch: full-pitch)
+    if two != none { two } else {
+      shrunk(it, size, "This name is too long for two lines at a readable size. Shorten it, such as by leaving out a middle name.")
     }
   }
-  lines
+  (..laid, size: size, it: it)
+}
+
+#let detail-items(row) = (item(row, "pronouns"), item(row, "organization"), item(row, "ask_me_about", prefix: "Ask me about")).filter(it => it != none)
+
+// How far a run's first line under the name moves down so that, on every badge, the large
+// name's deepest descender keeps `air` above the highest accent of the line under it. Noto
+// Sans descends further than Atkinson, and its Vietnamese accents stack higher.
+#let lift(row) = {
+  let large = called(row)
+  if large == none { return 0pt }
+  let full = full-name(row)
+  let items = detail-items(row)
+  let under = if full != none { text(size: full.size, full.it.single) } else if items.len() > 0 {
+    text(size: badge.details.first(), items.first().single)
+  }
+  if under == none { return 0pt }
+  let name = large-name(large)
+  let descent = measure({ set text(top-edge: "baseline", bottom-edge: "bounds"); name }).height
+  let ascent = measure({ set text(top-edge: "bounds", bottom-edge: "baseline"); under }).height
+  calc.max(0pt, descent + ascent + air - badge.first)
 }
 
 #let role-of(row) = if row.role in bars { row.role } else { "attendee" }
 #let barred(row) = role-of(row) != "attendee" or say(row, "role_label") != none
+#let space = badge.height - badge.top - event-height - clear - if d.attendees.any(barred) { badge.bar } else { 0pt }
+
+// The lines under the large name, each with its baseline below the name's. They try, in turn:
+// every detail line at the details' first size, a long one taking a second line; every detail
+// line on one line at the largest size all of them fit; the same without the space after a
+// wrapped full name. The first that keeps within the run's `limit` is used, else the last.
+#let details(row, run) = {
+  let first = run.first
+  let limit = run.limit
+  let full = full-name(row)
+  let items = detail-items(row)
+  // Lines set smaller than the details' first size come closer by as much.
+  let stack(sets, size) = {
+    let step = badge.step * (size / badge.details.first())
+    let head = if full == none { () } else {
+      ((body: full.body, lines: full.lines, pitch: full-pitch, next: step + calc.max(0pt, full.size - badge.details.first()) / 2),)
+    }
+    head + sets.map(one => (..one, pitch: step, next: step))
+  }
+  let lay(entries, gap) = {
+    let y = first
+    let out = ()
+    for e in entries {
+      y += (e.lines - 1) * e.pitch
+      out.push((e.body, y))
+      y += e.next + if e.lines > 1 { gap } else { 0pt }
+    }
+    out
+  }
+  let deepest(lines) = lines.map(((_, y)) => y).fold(0pt, calc.max)
+  let wrapped = items.map(it => set-at(it, badge.details.first(), wrap: true))
+  if wrapped.all(one => one != none) {
+    let lines = lay(stack(wrapped, badge.details.first()), group)
+    if deepest(lines) <= limit { return lines }
+  }
+  let size = badge.details.find(size => items.all(it => set-at(it, size) != none))
+  let sets = if size != none { items.map(it => set-at(it, size)) } else {
+    size = badge.details.last()
+    items.map(it => shrunk(it, size, "This is too long for one line on the badge. Shorten it."))
+  }
+  let lines = lay(stack(sets, size), group)
+  if deepest(lines) <= limit { lines } else { lay(stack(sets, size), 0pt) }
+}
+
 
 #let bar(row) = {
   if not barred(row) { return }
@@ -281,7 +362,7 @@
     align(center + horizon, fit(
       upper(shown),
       (word-size,),
-      width: measure-width - 16pt,
+      width: measure-width - 2 * bar-room,
       hang: false,
       weight: "bold",
       tracking: 0.08em,
@@ -299,66 +380,90 @@
 // under it.
 
 #let on-baseline(y, body) = place(top + left, dy: y, context move(dy: -measure(body).height, body))
-#let space = badge.height - badge.top - event-height - clear - if d.attendees.any(barred) { badge.bar } else { 0pt }
 
-// Needs context: a long full name's second line deepens its badge.
-#let name-line() = {
-  let deepest = calc.max(badge.first, ..d.attendees.map(row => if called(row) == none { 0pt } else {
-    details(row).map(((_, y)) => y).fold(0pt, calc.max)
+// What a run shares, which needs context: `rise`, the cap height of its largest name (a blank
+// run's that of the largest size); `first`; and `limit`, the deepest a badge's last baseline
+// may sit below the name's, where, with the name at its floor under the event line, the last
+// line's descender keeps `air` above the bar.
+#let run-of() = {
+  let rise = calc.max(0pt, ..d.attendees.map(row => {
+    let large = called(row)
+    if large == none { 0pt } else { measure(large-name(large)).height }
   }))
-  let reach = cap * badge.names.first() + deepest
-  let below-event = calc.max((space - reach) * (1 - badge.raise), accents * badge.names.first())
-  badge.top + event-height + below-event + cap * badge.names.first()
+  if rise == 0pt { rise = cap * badge.names.first() }
+  let floor = accents / cap * rise
+  let first = badge.first + calc.max(0pt, ..d.attendees.map(lift))
+  (rise: rise, floor: floor, first: first, limit: space - floor - rise - 0.25 * badge.details.first() - air)
+}
+
+// A long line's second line deepens its badge.
+#let name-line(run) = {
+  let deepest = calc.max(run.first, ..d.attendees.map(row => if called(row) == none { 0pt } else {
+    details(row, run).map(((_, y)) => y).fold(0pt, calc.max)
+  }))
+  let below-event = calc.max((space - run.rise - deepest) * (1 - badge.raise), run.floor)
+  badge.top + event-height + below-event + run.rise
 }
 
 #let write-on(at) = {
   on-baseline(at, line(length: measure-width, stroke: rule))
-  on-baseline(at + 14pt, text(size: event-size, fill: muted, tracking: 0.08em, upper[Name]))
+  on-baseline(at + caption-drop, text(size: event-size, fill: muted, tracking: 0.08em, upper[Name]))
 }
 
-#let front(row, at, heading: true) = block(width: 100%, height: 100%, inset: (x: clear), {
+#let front(row, at, run, heading: true) = block(width: 100%, height: 100%, inset: (x: clear), {
   place(top + left, dy: badge.top, event-line)
   let large = called(row)
-  if large == none { write-on(at) } else {
-    let fitted(body) = fit(body, badge.names, lead: large.word, weight: "bold", field: large.field, warning: "This name is too long to print large enough to read across a room. Write a shorter name in Known as.")
+  if large == none {
+    write-on(at)
+    if row != none { qm.warn(cards.cell-path(row, "name"), "This row has no name, so it prints a blank badge to write on.") }
+  } else {
+    let fitted(body) = large-name(large, body: body, warn: true)
     show std.heading: it => fitted(it.body)
     on-baseline(at, if heading { std.heading(level: 1, large.body) } else { fitted(large.body) })
-    for (line, y) in details(row) { on-baseline(at + y, line) }
+    for (line, y) in details(row, run) { on-baseline(at + y, line) }
     place(top + left, dy: badge.height - clear - badge.bar, bar(row))
   }
 })
 
 #let message = if d.back.value == "message" { qm.ink(d, "back.message") }
 
+// The message is set in the space under the event line at the largest of the details' sizes
+// that fits, each wrapped line hung 1 em in so it reads as part of the line above. Too long
+// for the least, it shrinks to fit and warns; past 6 pt it sets from the top of the space
+// and is cut at the clear zone.
+#let message-room = badge.height - badge.top - event-height - back-gap - clear
 #let message-back(_) = block(width: 100%, height: 100%, inset: (top: badge.top, x: clear, bottom: clear), {
   set block(above: 0pt, below: 0pt)
   event-line
-  v(12pt)
+  v(back-gap)
   if message == none {
     qm.warn("back.message", "Write the lines to print on the back of every badge, or choose none for no backs.")
-  } else { layout(room => {
+  } else {
     let set-in(size) = block(width: measure-width, {
       set text(size: size, top-edge: 0.8em, bottom-edge: -0.25em)
-      set par(leading: 0.35em, spacing: 0.9em)
+      set par(leading: 0.35em, spacing: 0.9em, hanging-indent: 1em, justify: false)
+      show linebreak: it => it + h(-1em)
       message
     })
-    let size = badge.details.find(size => measure(set-in(size)).height <= room.height)
+    let fits(size) = measure(set-in(size)).height <= message-room
+    let size = badge.details.find(fits)
     if size == none {
       qm.warn("back.message", "This is too long for the back of the badge. Shorten it.")
-      size = badge.details.last()
+      size = range(9, 5, step: -1).map(n => n * 1pt).find(fits)
     }
-    block(height: room.height, clip: true, align(horizon, set-in(size)))
-  }) }
+    block(height: message-room, clip: true, align(if size == none { top } else { horizon }, set-in(if size == none { 6pt } else { size })))
+  }
 })
 
 #context {
-  let at = name-line()
+  let run = run-of()
+  let at = name-line(run)
   let back = if d.attendees.len() == 0 { none } else if d.back.value == "repeat_front" {
-    row => front(row, at, heading: false)
+    row => front(row, at, run, heading: false)
   } else if d.back.value == "message" { message-back }
   cards.each-card(
     d.attendees,
-    row => front(row, at),
+    row => front(row, at, run),
     back: back,
     width: badge.width,
     height: badge.height,

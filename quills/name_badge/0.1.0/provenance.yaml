@@ -19,7 +19,7 @@ fonts:
     files: [assets/fonts/NotoSans-Regular.ttf, assets/fonts/NotoSans-Bold.ttf]
     licence: OFL-1.1
     licence_file: assets/fonts/OFL-NotoSans.txt
-    copyright: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+    copyright: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/)
     source: https://github.com/notofonts/notofonts.github.io/tree/5b8d3fe826672e27798b74bb5216d58eb9cb554a/fonts/NotoSans/unhinted/ttf
     version: "2.015"
     reserved_name: none

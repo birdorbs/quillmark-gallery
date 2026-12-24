@@ -32,7 +32,7 @@ schema:
             name:
               type: text
               max: 42
-              description: The person's full name as it should read, with its accents, such as Beatriz Okafor-Lindqvist. Printed under the large name. A title such as Dr. may lead; the large name skips it.
+              description: The person's full name as it should read, with its accents, such as Beatriz Okafor-Lindqvist. Printed under the large name. A title such as Dr. or initials such as J. R. may lead; the large name skips them.
               example: Priya Raman
             known_as:
               type: text
@@ -56,7 +56,7 @@ schema:
               type: enum
               values: [attendee, speaker, staff, volunteer, organizer, sponsor, exhibitor, press, guest]
               default: attendee
-              description: What the person is at the event. Every role but attendee prints a coloured bar at the foot of the badge with the role's name; staff, volunteers and organizers share orange, so people know whom to ask.
+              description: What the person is at the event. Every role but attendee prints a bar at the foot of the badge with the role's name; staff, volunteers and organizers share orange, so people know whom to ask.
               example: volunteer
             role_label:
               type: text
