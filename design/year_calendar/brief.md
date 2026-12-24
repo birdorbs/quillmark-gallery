@@ -1,0 +1,138 @@
+# Year calendar
+
+## The document's job
+
+A whole year on one sheet, for the fridge, the wall or a binder cover. One person fills it once a year; the household reads it to answer "what day is the 14th?" and "how far off is the break?". A real one carries the year, twelve months in order, weekday headings and every date in its column; the good ones mark the household's days and say what each mark means.
+
+## Convention
+
+Twelve 7-column month grids under weekday names, read left to right and down. The week starts on Sunday in the US, Canada, Japan and most of the Americas; on Monday in most of Europe and Oceania and in ISO 8601, whose week 1 holds the year's first Thursday; on Saturday in parts of the Middle East and North Africa. The marking follows the almanac's red-letter day: the day of rest (Sunday, or Friday on a Saturday week) and the holidays in red, each red mark backed by a shape so it survives a black-and-white printer.
+
+## Fields
+
+In the form's order: what everyone sets, then the days, then what most leave alone.
+
+| Field | Type | Why |
+| --- | --- | --- |
+| `year` | `integer?`, 1583 to 9998 | The year the calendar starts in; blank prints the render year. 1583 is the first full Gregorian year; 9998 is the last whose following year a calendar starting after January can still reach. |
+| `title` | text, max 40 | "The Okafor-Lind household". |
+| `week_starts` | enum `sunday`, `monday`, `saturday`, default `sunday` | `monday` carries a variant `week_numbers` (boolean, default false), since ISO weeks exist only for a Monday week. Apart from `language`, since a Spanish-speaking family in Texas starts on Sunday. |
+| `marked_days` | rows, max 60, `ui.layout: table` | `label` (text, max 30, first so a collapsed row reads as its name); `day`, a date; `kind`, enum `holiday`, `event`, `birthday`, `anniversary`, default `event`; `through`, an optional last day for a holiday or event that spans days; `show_years`, boolean, default true, for a birthday or anniversary whose year is known. |
+| `language` | enum `en`, `es`, `fr`, `de`, `it`, `pt`, `nl`, default `en` | Month, weekday and key words, and `text(lang:)`; Typst's date display is English only. |
+| `first_month` | enum `january` … `december`, default `january` | A school or fiscal year; the plate then prints "2027–28". |
+| `paper` | enum `us_letter`, `a4`, default `us_letter` | Office paper, declared last. |
+
+`day`, not `on`, which YAML 1.1 reads as `true`. No body. Left out: anything computed, a "today" marker, a picture band, moon phases and computed holidays.
+
+**Flat `through` and `show_years`.** The brief first had them as variants of `kind`, so the form would offer each only for the kinds that use it. Quillmark refuses variants on an enum inside an array row (`quill::variant_placement`), so both are plain row fields, the fallback the brief named. The plate warns when `through` is given on a birthday or anniversary and ignores it there; `show_years` on a holiday or event is ignored silently, since its default is true and a warning would fire on every such row. Their descriptions say which kinds read them.
+
+**Recurring days** keep their real date, so next year reuses the rows; the plate places each in the month shown that holds it and prints the count ("Ama (9)"; below 1, none; 29 February on the 28th in a common year). A birthday whose date falls after the months shown, such as an expected baby's, prints nothing and warns.
+
+## What the plate computes
+
+Every date's column and, with week numbers on, each row's ISO week, week 53 and the neighbouring year's included. Six week rows a month, so the blocks line up. Also the year label, and the year after the January month name ("Enero 2028") when `first_month` is not January; recurring days placed and counted; spans clipped to the months shown and cut at month edges, each month listing its part ("20–31 Vacaciones de invierno", then "1–7 Vacaciones de invierno"); lists sorted by day; and the key, naming only the kinds used.
+
+`qm.warn` fires when a one-off day or a whole span falls outside the months shown (nothing prints), when a recurring day begins after them, when `through` is before `day` (the first day prints alone), when `through` is set on a birthday or anniversary, when a row has a label but no day or a day but no label, when a list outgrows its lines (naming the first entry left out and how many follow), and when the title cannot sit on one line beside the year (it then wraps, or is cut at the measure if it is one long word).
+
+## Design
+
+**The idea: red-letter days.** One accent, vermilion #C23B22 (5.3:1 on white), for the day-of-rest column and the holidays, and every mark a shape:
+
+- **holiday**: a filled vermilion pill, 17 × 11 pt, the numeral reversed out in semibold;
+- **birthday** or **anniversary**: the same pill as a 0.75 pt black outline;
+- **event**: a black bar, 11 × 1.2 pt, under the numeral, its foot on the pill's foot;
+- **span**: a 15% grey band behind its days, every numeral on it black, the day of rest included (vermilion on that grey is 3.8:1). A holiday span adds a 1.5 pt vermilion rule along the band's foot; an event span is the band alone. A band is one shape per week row, so no seam shows between days. Its ends are round where the span starts or ends, inset to the pill's edge, so a one-day band is a pill in grey; they are square where it runs on into the next row, the next month or a year outside the calendar, so "continues" reads at a glance (31 December of a break that ends in January is square).
+
+Where marks share a day, the band sits behind and the cell draws only the strongest shape (holiday, then birthday or anniversary, then event); the month's list names every mark, led by its kind's shape, a span's too. On a holiday span an event's bar would lie on the vermilion foot rule, at the same height and nearly the same grey in mono, so the span counts as the stronger holiday mark and the bar is left off; the list still names the event. A birthday's outline on a holiday span keeps the rule visible inside its foot. The key draws each kind used with its shape, and beside it the band (with its foot rule for a holiday) when that kind has a span, under the same word. Nothing else is coloured; the week numbers are grey #767676 (4.5:1).
+
+**Greyscale.** Checked with the example and the `spans` fixture converted to grey: the holiday pill prints as a mid-dark grey pill with a white numeral, the event bar as a black line, the day-of-rest numerals as a mid grey. The pill beside the bar (Independence Day observed on Monday 5 July beside the Sunday block party) reads as two different marks by shape alone. The holiday span's foot rule beside an event's bar is told apart by the band under it and by running unbroken across days, which a bar never does, with 10 pt of white between a bar and the round end of a band in the next cell; the one place they would coincide is handled above.
+
+**Type.** Inter, with Inter Display for the year: tabular figures on the dates and week numbers only (Inter's `tnum` also widens the hyphen, which spoilt "Okafor-Lind"), and open forms that tell 1 from 7 when small. Four sizes: the year, 40 pt Display semibold; month names and the title, 12 pt semibold; dates, 9.5 pt; weekday names, week numbers, lists and key, 7.5 pt medium. Weekday names are CLDR's stand-alone short forms without periods, in tracked caps (SU MO; LU MA; SEG TER QUA); the three-letter Italian and Portuguese names lose most of their tracking in the 21 and 22 pt cells of a week-numbered month, where "MER" would otherwise nearly touch "GIO". Month names are CLDR's stand-alone wide forms, capitalised, since es, fr, it, pt and nl give them in lower case.
+
+**Grid.** Half-inch margins; three by four months, portrait; 18 pt between columns and 15 pt between rows, more than any space inside a month. Each month is a table with its weekday row as header, under its name as a level-2 heading, so the PDF reads month by month; the year is the level-1 heading. Year and title share one baseline on the top line; the key sits at the foot.
+
+**Width.** Three blocks and two gutters fill the measure, 540 pt on Letter and 523 pt on A4, so a block is 168 or 162 pt and a date cell 24 or 23.2 pt. Week numbers come out of the date cells: 7 × 22 + 14 pt on Letter, 7 × 21 + 15.4 pt on A4.
+
+**Height.** Header 58 pt, key 22 pt, three row gutters 45 pt:
+
+| | Letter | A4 |
+| --- | --- | --- |
+| Height inside margins | 720 pt | 770 pt |
+| Room per month | 148.75 pt | 161.2 pt |
+| Month name and weekday row, with gaps | 30 pt | 30 pt |
+| Six date rows | 6 × 13 = 78 pt | 6 × 14 = 84 pt |
+| Gap and list lines at 9.5 pt leading | 6 + 3 lines = 34.5 pt | 6 + 4 lines = 44 pt |
+| Block | 142.5 pt | 158 pt |
+| Spare | 6.25 pt | 3.2 pt |
+
+**Letter's spare height.** The plate does not trust the sum. Each month is a box of exactly the room above, laid from its top, and the number of list lines is computed from that room (`floor((room − 114 pt) / 9.5 pt)`: 3 on Letter, 4 on A4), so a list can never push a row down; what does not fit warns instead. The key is placed at the foot outside the flow, and a title within its 40 characters cannot grow the header past its 58 pt. The 6.25 pt left over sits under each list, so a full list stands 21 pt clear of the next month's name, three and a half times the 6 pt between grid and list. The `maximal` fixture, every list full, prints on one page, and the Word file holds to one sheet in LibreOffice.
+
+**The month list.** Entries run in, sorted by day and separated by a middle dot, and no entry breaks across a line: the plate packs the lines itself, so a dot never starts or ends a line. An entry is day, shape, label ("21 ▬ Block party"). A line holds about 40 characters, so an entry at the 30-character cap fits on one; an over-long label wraps onto lines of its own. Letter's three lines hold three entries at the cap and about six of typical length; A4's four hold four and about eight. An entry that does not fit, and every entry after it, warns; its mark stays on the grid. Every block keeps its full height, marked or not, so date rows never change size and lists line up across a row of months: unused list lines are writing room, and with nothing marked the key's 22 pt is left as foot margin.
+
+## The blank
+
+A **document**. Blank, it prints the render year's twelve months, Sunday first, in English, with three (A4: four) empty lines under each month to write on: a useful page in itself. No title, list or key prints until something is typed.
+
+## Paper sizes
+
+US Letter and A4, portrait; A4 gets narrower cells, taller rows and a fourth list line. The dates read at about half a metre; across a room needs tabloid or A3, which the owner leaves to the print shop's scaling for 0.1.
+
+## Fonts and scripts
+
+Inter and Inter Display 4.1 (SIL OFL 1.1, no Reserved Font Name), four static instances from the release's `extras/ttf`: Inter Regular, Medium and SemiBold, and Inter Display SemiBold. `tnum` confirmed. Latin, Greek and Cyrillic. Month and weekday names are CLDR 49 data (Unicode License v3), held as tables in the plate and recorded in `provenance.yaml`.
+
+## The key's words
+
+The owner asked for all seven languages in 0.1, with the 28 words listed for checking. They are the gallery's own.
+
+| | holiday | birthday | anniversary | event |
+| --- | --- | --- | --- | --- |
+| en | Holiday | Birthday | Anniversary | Event |
+| es | Festivo | Cumpleaños | Aniversario | Evento |
+| fr | Jour férié | Anniversaire | Commémoration | Événement |
+| de | Feiertag | Geburtstag | Jahrestag | Termin |
+| it | Festività | Compleanno | Anniversario | Evento |
+| pt | Feriado | Aniversário | Comemoração | Evento |
+| nl | Feestdag | Verjaardag | Jubileum | Evenement |
+
+French and Portuguese use one word, *anniversaire* and *aniversário*, for both a birthday and an anniversary, so birthday takes it and anniversary takes the nearest single word for a day remembered, *commémoration* and *comemoração*. Those two, and German *Termin* (an appointment, the word German calendars use for an entry) for an event, are the ones most worth a native speaker's look.
+
+## Word
+
+`npm run check` reports one Word note: Word shows Inter's regular weight as medium (`docx::font_weight_flattened`), since a Word family holds only a regular and a bold, so the dates print a shade heavier. The grids become Word tables; the pills, bars, bands and foot rules come through as drawn shapes, and the page holds to one sheet in LibreOffice. Row heights are minimums in Word, so a month's list may sit a little higher or lower than in the PDF.
+
+## Fields no click reaches
+
+In the example, `paper` (it sets the page) and `show_years` on every holiday and event row (the plate ignores it there) and on Grandma Adaeze's row (off, so no count prints) print nothing to click. `show_years` is reached through the count wherever one prints. Everything else is claimed: the year label opens `year`, a month name `first_month`, a weekday heading `week_starts`, a week number `week_starts.week_numbers`, the key `language`; on the grid a pill or bar opens its row's `day` and a band its row's `through`; in a list the date opens `day`, the shape `kind`, the label `label` and the count `show_years`.
+
+## Fixtures
+
+`minimal` (two birthdays), `maximal` (Letter, a 40-character title, 60 rows with labels to the 30-character cap, so every month's list overflows and warns), `a4` (pt, A4), `week-numbers` (de, A4, Monday with ISO weeks, week 53 in January), `monday-letter` (it, Letter, Monday with weeks in the narrow 22 pt cells, a leap 29 February), `saturday` (fr, A4, a Saturday week with Friday as the day of rest, a break running into the next year), `school-year` (es, September to August, "2027–28" and "Enero 2028", a winter break across the year end, a 29 February birthday) and `spans` (nl, Monday, holiday spans before the window, across months and across the year end, overlapping holiday and event spans, a birthday and an event on a holiday span, a reversed span, a day outside the window and a birthday after it).
+
+## Check notes
+
+`npm run check -- year_calendar` prints the warnings the `maximal` and `spans` fixtures exist to raise, the Word note and the regions note above, and nothing else.
+
+## Example
+
+The Okafor-Lind household's 2027, Sunday first, in English. Twelve holidays, each on the day off: the eleven US federal holidays, with Juneteenth (18 June), Independence Day (5 July) and Christmas Day (24 December) labelled "observed", plus New Year's Day 2028 observed on 31 December. Three birthdays (Grandma Adaeze's with `show_years` off), a wedding anniversary, spring break from 29 March to 2 April as a holiday span (school is out), Camp Tamarack from 19 to 23 July as an event span, and a block party on Sunday 4 July beside the observed holiday: nineteen marks, at most three in a month.
+
+## The owner's answers
+
+1. **A month per page:** neither, in 0.1; a planner is its own quill.
+2. **Computed holidays:** no; a set right for three countries is wrong by omission for the rest.
+3. **Wall sizes:** left to scaling; a new `paper` value is a PATCH.
+4. **The key's words:** all seven languages ship, listed above for checking.
+5. **A Home and hobby kit:** no; the language tables stay in this quill.
+
+## Sources
+
+- https://en.wikipedia.org/wiki/ISO_week_date
+- https://www.timeanddate.com/calendar/days/first-day-of-the-week.html
+- https://www.unicode.org/reports/tr35/tr35-69/tr35-info.html
+- https://github.com/unicode-org/cldr-json (cldr-dates-full 49.0.0, ca-gregorian.json)
+- https://www.fedtools.com/holidays/2027
+- https://www.core77.com/blog/consumer_product/organizing_the_year_designing_calendars_and_planners_27713.asp
+- https://forum.typst.app/t/can-i-display-the-long-form-of-a-month-in-datetime-display-in-a-language-other-than-english/1070/2
+- https://knightadrc.wustl.edu/professionals-clinicians/poster-printing/fonts-posters/
+- https://github.com/rsms/inter/releases/tag/v4.1

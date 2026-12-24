@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: year_calendar
+  version: "0.1.0"
+  backend: typst
+  description: A whole year on one sheet, twelve months with the household's holidays, birthdays and events marked in red and in shape
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Year calendar
+    description: Twelve months on one page, for the fridge or the wall. Pick the year and the day the week starts on, then list the days to mark, one to a row; the page draws every month, marks each day in its square, names it under its month and prints a key. Birthdays and anniversaries keep their real date and come round every year with their count.
+    fields:
+      year:
+        type: integer?
+        min: 1583
+        max: 9998
+        example: 2027
+        description: The year the calendar starts in, such as 2027. Leave blank for the year of the day it is printed. A calendar that starts after January runs into the next year.
+
+      title:
+        type: text
+        max: 40
+        example: The Okafor-Lind household
+        description: A name printed beside the year, such as the household's or the club's. Leave blank for none.
+
+      week_starts:
+        type: enum
+        values: [sunday, monday, saturday]
+        default: sunday
+        description: The day each week's row starts on. Sunday is usual in the US, Canada and Japan, Monday in most of Europe and in ISO 8601, Saturday in parts of the Middle East and North Africa. The day of rest, Sunday or on a Saturday week Friday, prints in red.
+        variants:
+          monday:
+            week_numbers:
+              type: boolean
+              default: false
+              description: Print each row's ISO 8601 week number in a narrow column at the left of every month.
+
+      marked_days:
+        type: array
+        max: 60
+        description: The days to mark, one to a row, in any order. Each prints as a mark in its square and by name under its month; the page sorts them by day.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            label:
+              type: text
+              max: 30
+              description: What the day is, as it prints under the month, such as Labor Day or Ama. A birthday's count is added after it.
+            day:
+              type: date
+              description: The day, as YYYY-MM-DD. For a birthday or an anniversary give the real date it began, such as the date of birth; the page places it in the year shown and counts the years.
+            kind:
+              type: enum
+              values: [holiday, event, birthday, anniversary]
+              default: event
+              description: What kind of day it is. A holiday prints as a red pill, a birthday or an anniversary as an outlined pill, an event as a bar under the date. Birthdays and anniversaries come round every year; holidays and events print only on the date given.
+            through:
+              type: date
+              description: For a holiday or an event that runs over several days, such as a school break, the last day it runs, as YYYY-MM-DD. The days between print on a grey band. Leave blank for a single day; a birthday or an anniversary ignores it.
+            show_years:
+              type: boolean
+              default: true
+              description: For a birthday or an anniversary, print how many years it marks after the name, such as Ama (9). Turn it off when the year is not known. Holidays and events ignore it.
+        example:
+          - { label: New Year’s Day, day: 2027-01-01, kind: holiday }
+          - { label: Martin Luther King Jr. Day, day: 2027-01-18, kind: holiday }
+          - { label: Washington’s Birthday, day: 2027-02-15, kind: holiday }
+          - { label: Spring break, day: 2027-03-29, kind: holiday, through: 2027-04-02 }
+          - { label: Ama, day: 2018-05-14, kind: birthday }
+          - { label: Memorial Day, day: 2027-05-31, kind: holiday }
+          - { label: Juneteenth (observed), day: 2027-06-18, kind: holiday }
+          - { label: Block party, day: 2027-07-04, kind: event }
+          - { label: Independence Day (observed), day: 2027-07-05, kind: holiday }
+          - { label: Camp Tamarack, day: 2027-07-19, kind: event, through: 2027-07-23 }
+          - { label: Grandma Adaeze, day: 1951-08-21, kind: birthday, show_years: false }
+          - { label: Labor Day, day: 2027-09-06, kind: holiday }
+          - { label: Wedding anniversary, day: 2013-09-14, kind: anniversary }
+          - { label: Jonas, day: 2015-10-02, kind: birthday }
+          - { label: Columbus Day, day: 2027-10-11, kind: holiday }
+          - { label: Veterans Day, day: 2027-11-11, kind: holiday }
+          - { label: Thanksgiving Day, day: 2027-11-25, kind: holiday }
+          - { label: Christmas Day (observed), day: 2027-12-24, kind: holiday }
+          - { label: New Year’s Day (observed), day: 2027-12-31, kind: holiday }
+
+      language:
+        type: enum
+        values: [en, es, fr, de, it, pt, nl]
+        default: en
+        description: The language of the month and weekday names and of the key, as English (en), Spanish (es), French (fr), German (de), Italian (it), Portuguese (pt) or Dutch (nl). It does not change the day the week starts on.
+
+      first_month:
+        type: enum
+        values: [january, february, march, april, may, june, july, august, september, october, november, december]
+        default: january
+        description: The month the calendar opens on. Choose another for a school or fiscal year, such as september; the twelve months then run into the next year and the page prints the year as 2027–28.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size, portrait. A4 gives each month a fourth line for its names.
