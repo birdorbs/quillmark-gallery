@@ -32,6 +32,7 @@
 #let dot-gap = 0.2em
 #let monogram-size = 28pt
 #let monogram-spaced = 0.04em
+#let okina-close = 0.14em
 
 // Space, baseline to baseline: the organisation to the name, the name to the title, the rule
 // to the first contact line, and the least air between the title and the rule.
@@ -134,7 +135,17 @@
   calc.round(measure(block(width: width, { set par(leading: leading); body })).height / leading) + 1
 }
 
-#let name-text(body, size) = text(font: serif, weight: "medium", size: size, body)
+// Both faces draw the ʻokina (U+02BB) with wide side bearings, so "Kaʻaihue" read as
+// "Ka ʻ aihue". Closing them by `okina-close` on each side sets it as a letter of its word.
+// Only spacing is added, no character, so the text still copies out as typed. Not in the
+// tracked capitals of the organisation's line: a rule that splits a tracked run there makes it
+// copy out of pypdf with a space before the ʻokina, so it keeps the face's own spacing.
+#let okina-closed(body) = {
+  show "ʻ": it => h(-okina-close) + it + h(-okina-close)
+  body
+}
+
+#let name-text(body, size) = text(font: serif, weight: "medium", size: size, okina-closed(body))
 
 #let words-of(name) = qm.str(name).split(regex("\s+")).filter(word => word != "")
 
@@ -172,9 +183,11 @@
 
 // The lines set by `setting`, one under the next, in a block `width` wide or as wide as the
 // widest, so that none can wrap again (at a hyphen) inside it. `wrap` takes the set lines.
+// Each break keeps the typed space before it: Typst drops a space at a line's end, so the page
+// is the same, but the heading's text, and so the PDF's bookmark, reads the name as typed.
 #let set-lines(lines, setting, width, wrap: body => body) = {
   let widest = lines.map(line => measure(setting(line)).width).fold(width, calc.max)
-  block(width: widest, wrap(setting(lines.map(line => [#line]).join(linebreak()))))
+  block(width: widest, wrap(setting(lines.map(line => [#line]).join([ #linebreak()]))))
 }
 
 // The narrowest width at which `body` still takes as many lines as at `width`, so that a
@@ -272,11 +285,11 @@
   // only where the card holds nothing else, its lines joined as far as each line allows.
   let address = lines-of(org.address)
   let joined = address.join(", ", default: "")
-  let typed = if address.len() == 0 { () } else if measure(joined).width <= measure-width { (joined,) } else { address }
-  let packed = address.fold((), (lines, line) => if lines.len() > 0 and measure(lines.at(-1) + ", " + line).width <= measure-width {
+  let typed = if address.len() == 0 { () } else if measure(okina-closed(joined)).width <= measure-width { (joined,) } else { address }
+  let packed = address.fold((), (lines, line) => if lines.len() > 0 and measure(okina-closed(lines.at(-1) + ", " + line)).width <= measure-width {
     lines.slice(0, -1) + (lines.at(-1) + ", " + line,)
   } else { lines + (line,) })
-  let contacts-with(address) = base + address.map(line => qm.region("organization.address", line))
+  let contacts-with(address) = (base + address.map(line => qm.region("organization.address", line))).map(okina-closed)
   // The rule rides over the contact lines; with none, where it would stand over three.
   let rule-over(contacts) = {
     let lines = contacts.map(line => line-count(line, measure-width)).sum(default: 0)
@@ -294,6 +307,8 @@
   } else if mark != none {
     name-at = calc.max(name-at, measure(mark).height + name-ascent + under-logo)
   }
+  let title = if title != none { okina-closed(title) }
+  let pronouns = if pronouns != none { okina-closed(pronouns) }
   let title-block(width) = if title != none {
     let title = text(weight: "medium", title)
     let joined = if pronouns != none { separated(title, pronouns) }
@@ -375,8 +390,9 @@
   while (
     parts.len() > 1 and lower(parts.last().trim(",")) in kinds and parts.slice(0, -1).any(word => not small(word))
   ) { parts = parts.slice(0, -1) }
-  // A word's first letter or figure, past any quote or bracket before it.
-  let first(word) = word.clusters().find(cluster => cluster.match(regex("^[\\p{L}\\p{N}]")) != none)
+  // A word's first letter or figure, past any quote or bracket before it, and past an ʻokina or
+  // other modifier letter, so "ʻIolani" gives I.
+  let first(word) = word.clusters().find(cluster => cluster.match(regex("^[\\p{L}\\p{N}--\\p{Lm}]")) != none)
   let pieces = parts.join(" ", default: "").split(regex("[\\s-]+")).filter(word => word != "")
   let letters = pieces.filter(word => not small(word)).map(first).filter(letter => letter != none)
   if letters.len() == 0 { letters = pieces.map(first).filter(letter => letter != none) }
@@ -467,12 +483,12 @@
       // falls to the serif that prints it on the front. A word too wide for the column is set
       // smaller to fit, as a long email is on the front.
       let size = small
-      let widest = widest-word(name, word => text(font: (sans, serif), weight: "medium", word))
+      let widest = widest-word(name, word => text(font: (sans, serif), weight: "medium", okina-closed(word)))
       if widest > width {
         size = small * (width / widest)
         qm.warn(name-field, "A word of this name is too long for its line beside the contact code, so it prints there smaller than the 8 pt a print shop asks for. Shorten it if you can.")
       }
-      let setting = line => text(font: (sans, serif), weight: "medium", size: size, line)
+      let setting = line => text(font: (sans, serif), weight: "medium", size: size, okina-closed(line))
       let lines = lines-at-spaces(name, setting, width)
       place(top + left, dx: column, dy: room - (lines.len() - 1) * step - after-rule, qm.region("accent", line(length: rule-length, stroke: rule-weight + accent)))
       place(bottom + left, dx: column, qm.region(name-field, set-lines(lines, setting, width)))

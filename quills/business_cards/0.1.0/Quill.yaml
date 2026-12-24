@@ -26,7 +26,7 @@ schema:
             name:
               type: text
               max: 40
-              description: The person's name as it should read on the card. Put credentials after a comma, such as Dana Whitcombe, PE. A Jr., Sr., II, III or IV at the end is read as a suffix, with a comma or without. A long name prints on two lines. The typefaces print Latin and Cyrillic letters, not Greek, Chinese or Japanese.
+              description: The person's name as it should read on the card. Put credentials after a comma, such as Dana Whitcombe, PE. A Jr., Sr., II, III or IV at the end is read as a suffix, with a comma or without. A long name prints on two lines. The typefaces print Latin and Cyrillic letters, not Greek, Chinese or Japanese. An ʻokina prints as a letter of its word, so type it as the name is spelled.
               example: Ines Calloway
             job_title:
               type: text
