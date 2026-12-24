@@ -42,7 +42,7 @@
   for card in d.at("$cards", default: ()) {
     if card.at("$kind") != "phase" { continue }
     let body = card.at("$body", default: "")
-    if card.name == "" and card.minutes == none and body == "" and card.check_for_understanding == "" { continue }
+    if card.name == "" and card.minutes == none and card.grouping == "" and body == "" and card.check_for_understanding == "" { continue }
     number += 1
     let times = if running != none and card.minutes != none { (running, running + card.minutes) }
     running = if times != none { times.last() }
@@ -122,7 +122,7 @@
 ))
 
 #kit.section("Essential question", qm.ink(d, "essential_question"))
-#kit.section("Assessment", qm.ink(d, "assessment"))
+#kit.section("Assessment", kit.written(qm.ink(d, "assessment")))
 
 // Each term keeps the dot after it, so no line starts or ends on a dot.
 #let terms = range(d.vocabulary.len()).filter(i => d.vocabulary.at(i) != "")
@@ -245,10 +245,10 @@
   }
 }
 
-#kit.section("Support and scaffolds", qm.ink(d, "support"))
-#kit.section("Extension", qm.ink(d, "extension"))
-#kit.section("Accommodations", qm.ink(d, "accommodations"))
+#kit.section("Support and scaffolds", kit.written(qm.ink(d, "support")))
+#kit.section("Extension", kit.written(qm.ink(d, "extension")))
+#kit.section("Accommodations", kit.written(qm.ink(d, "accommodations")))
 #kit.section("Homework", qm.ink(d, "homework"))
-#kit.section("Reflection", qm.ink(d, "reflection"))
+#kit.section("Reflection", kit.written(qm.ink(d, "reflection")))
 
 #kit.section("Notes", kit.written(d.at("$body", default: ""), under: 2))

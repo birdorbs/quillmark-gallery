@@ -1,7 +1,7 @@
 ~~~
 $quill: invoice@0.1
 $kind: main
-number: INV-2026-021
+number: INV-2026-024
 issued: 2026-06-01
 terms: due_on_receipt
 items:
@@ -10,7 +10,7 @@ items:
     quantity: 1
     rate: 680000
   - description: Tote bag artwork
-    detail: Two colourways
+    detail: Two colorways
     quantity: 2
     rate: 45000
   - description: Interpreter

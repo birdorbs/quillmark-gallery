@@ -33,6 +33,9 @@
   }
 }
 
+// A period in days, with the word that agrees with its count.
+#let days(count, printed) = [#kit.value(printed, width: 28pt) #if count == 1 [day] else [days]]
+
 // A term answered in the parties' own words.
 #let written(field, lines: 1, hint: [Write None if there are none.]) = kit.value(qm.ink(d, field), lines: lines, hint: hint)
 
@@ -60,7 +63,7 @@
   let due = qm.ink(row, "due", kit.date)
   if (name, requirements, due).any(filled) {
     block(above: 9pt, below: 0pt, breakable: false, {
-      strong(name)
+      if denied(row.name) { name } else { strong(name) }
       if filled(due) [#if filled(name) [, ]due #due]
       if filled(requirements) { block(above: 5pt, below: 0pt, text(weight: "regular", requirements)) }
     })
@@ -84,6 +87,11 @@
     qm.warn(row.at("$path") + "due", "This deliverable is due outside the SOW Term.")
   }
 }
+#for row in sow.deliverables {
+  if denied(row.name) and (row.requirements != "" or row.due != none) {
+    qm.warn(row.at("$path") + "name", "This row names no deliverable but describes one. Name it, or clear the rest of the row.")
+  }
+}
 #if sow.acceptance.value == "required" and sow.deliverables.any(row => denied(row.name)) {
   qm.warn("statement_of_work.acceptance.value", "There is no deliverable to accept. Choose not required, or list what the provider hands over.")
 }
@@ -95,12 +103,17 @@
   }
   let general = d.key_terms.general_cap
   // Multiples compare with each other, and with an amount once the fee is a fixed one.
-  let fee = if general.value == increased.value { 1 } else if sow.fees.value == "fixed" { sow.fees.amount }
+  let alike = general.value == increased.value
+  let fee = if alike { 1 } else if sow.fees.value == "fixed" { sow.fees.amount }
   let (least, most) = (general, increased).map(held => {
     if held.value == "fixed_amount" { held.amount } else if held.value == "multiple_of_fees" and none not in (held.multiple, fee) { held.multiple * fee }
   })
   if none not in (least, most) and most <= least {
-    qm.warn("key_terms.increased_claims.value", "The Increased Cap Amount is not more than the General Cap Amount.")
+    let figure(cap) = if alike and increased.value == "multiple_of_fees" { money-kit.quantity(cap) + "× the Fees" } else { money(cap) }
+    qm.warn(
+      "key_terms.increased_claims." + if increased.value == "fixed_amount" { "amount" } else { "multiple" },
+      "The Increased Cap Amount, " + figure(most) + ", is not more than the General Cap Amount, " + figure(least) + ". Raise it, or choose None under Increased Claims.",
+    )
   }
 }
 
@@ -108,8 +121,7 @@
   paper: d.paper,
   title: "Professional Services Agreement",
   author: (d.customer, d.provider).map(party => qm.str(party.company)),
-  // The space after it keeps the title on one line in Word.
-  running-title: [Professional Services Agreement#h(12pt)],
+  running-title: [Professional Services Agreement],
   running-note: (d.customer, d.provider).map(party => qm.ink(party, "company")).filter(filled).join[ · ],
 )
 
@@ -154,10 +166,13 @@
     note: used([Whether Customer may reject a Deliverable, and how long each party has], [Section 1.4]),
     anchor: <acceptance>,
     {
-      let days(name) = kit.value(answer("statement_of_work.acceptance", "required", name), width: 28pt)
+      let period(name) = days(
+        if sow.acceptance.value == "required" { sow.acceptance.at(name) },
+        answer("statement_of_work.acceptance", "required", name),
+      )
       kit.options(
         choice("statement_of_work.acceptance", "required")[
-          Deliverables are subject to Section 1.4 (Acceptance).#open("statement_of_work.acceptance", "required")[ The *Rejection Period* is #days("rejection_days") days from each delivery, resubmissions included. The *Resubmission Period* is #days("resubmission_days") days from Customer’s notice of rejection.]
+          Deliverables are subject to Section 1.4 (Acceptance).#open("statement_of_work.acceptance", "required")[ The *Rejection Period* is #period("rejection_days") from each delivery, resubmissions included. The *Resubmission Period* is #period("resubmission_days") from Customer’s notice of rejection.]
         ],
         choice("statement_of_work.acceptance", "not_required")[Deliverables are not subject to Section 1.4 (Acceptance).],
       )
@@ -202,7 +217,7 @@
     kit.value(qm.ink(sow, "invoicing"), lines: 2),
   ),
   kit.term([Payment Period], whole: true, note: used([How long Customer has to pay], [Sections 4.2, 4.4]), anchor: <payment-period>)[
-    #kit.value(qm.ink(sow, "payment_days"), width: 28pt) days from the date of the invoice.
+    #days(sow.payment_days, qm.ink(sow, "payment_days")) from the date of the invoice.
   ],
   kit.term(
     [Customer Obligations],

@@ -11,13 +11,18 @@
 #let refunded = d.settlement.value == "refunded"
 
 #let amounts = kit.line-amounts(d.items, currency: currency)
-#let credit = kit.sums(
+#let sums(settled) = kit.sums(
   amounts,
   currency: currency,
   discount-rate: d.discount_rate,
   tax-rate: d.tax_rate,
-  settled: refunded,
+  settled: settled,
 )
+#let credit = sums(refunded)
+
+#if d.issued != none and d.invoice_issued != none and d.invoice_issued > d.issued {
+  qm.warn("invoice_issued", "This day is after the credit note is issued.")
+}
 
 #let sender = qm.str(d.from.name)
 #let itemised = d.items.len() > 0
@@ -68,7 +73,7 @@
   )
 })
 
-#let totals = kit.totals(..kit.sum-rows(credit, money, claims: (settled: "settlement"), labels: (
+#let totals(sums) = kit.totals(..kit.sum-rows(sums, money, claims: (settled: "settlement"), labels: (
   tax: if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" },
   total: "Total credit",
   settled: "Refunded",
@@ -93,7 +98,11 @@
   kit.quantity-column(),
   kit.money-column("Rate", "rate", money, exact: true),
   kit.amount-column(amounts, money, heading: "Credit"),
-  closing: kit.closing(note: d.at("$body", default: ""), totals: if itemised { totals }),
+  closing: kit.closing(
+    note: d.at("$body", default: ""),
+    totals: if itemised { totals(credit) },
+    room: if itemised { totals(sums(true)) },
+  ),
   foot: kit.foot(
     kit.fact[How the credit is given][#qm.region("settlement", given)],
     kit.fact[Questions][#kit.lines(qm.ink(d, "from.email"), qm.ink(d, "from.phone"), qm.ink(d, "from.website"))],

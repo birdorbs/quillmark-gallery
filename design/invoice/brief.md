@@ -20,7 +20,7 @@ There is no governing standard for a general invoice in the United States, so th
 | `currency` | enum of 19 ISO 4217 codes, default `USD` | The kit holds each currency's symbol and decimal places (JPY has none). A symbol shared by several currencies prints bare, and the code prints once beside the amount due. |
 | `discount_rate` | number 0–100 | A percentage off the subtotal before tax. A fixed amount is a negative line item. |
 | `tax_label`, `tax_rate` | text, number 0–100 | One tax on the discounted subtotal, called what it is called locally. Per-line tax belongs to `eu_invoice`. |
-| `amount_paid` | number ≥ 0 | A deposit or part payment, taken off the total. |
+| `amount_paid` | number ≥ 0 | A deposit or part payment, taken off the total. Bounded at a thousand million, as a rate is. |
 | `status` | enum `draft`, `sent`, `paid`; `paid` carries `paid_on` | Drives the stamp. `paid` zeroes the balance without the writer retyping the total. Default `sent`, so a document made by code that never mentions status prints clean. |
 | `payment_details` | richtext, lines | How to pay. Free lines, since bank details differ by country. |
 | `paper` | enum `us_letter`, `a4` | Declared last among the ungrouped fields; the engine warns (`quill::field_after_object`) when an ungrouped field follows a group, so it cannot be the very last key. |
@@ -36,7 +36,7 @@ Left out on purpose: a stored due date, subtotal or total (computed); per-line t
 
 Each line's amount (quantity × rate, rounded to the currency's minor unit), the subtotal, the discount, the tax on the discounted subtotal, the total, the balance, and the due date from `issued` and `terms`. All of it is the kit's (`line-amounts`, `sums`, `due-date`), so every billing quill computes alike. Rounding is half away from zero at each step, so the column adds up as printed. The totals block prints only the rows that say something: a subtotal only when a discount or a tax follows it, a balance only when something has been paid.
 
-A rate and a quantity print to as many decimal places as they have, up to six, so the factors a reader multiplies are the factors the page multiplied. A balance below zero, from credits or an overpayment, is labelled "Credit balance" and printed without its sign, in the band and in the totals. "Paid in full" prints only under a balance of exactly zero. A paid invoice whose deposit exceeds its total prints the PAID stamp beside the credit balance: the stamp is the writer's own answer to `status`, and hiding it would lose that answer.
+A rate and a quantity print to as many decimal places as they have, up to six, so the factors a reader multiplies are the factors the page multiplied. A balance below zero, from credits or an overpayment, is labelled "Credit balance" and printed without its sign, in the band and in the totals, and no due date prints, since nothing is owed. "Paid in full" prints only under a balance of exactly zero. A paid invoice whose deposit exceeds its total prints the PAID stamp beside the credit balance: the stamp is the writer's own answer to `status`, and hiding it would lose that answer.
 
 ## Design
 
@@ -58,13 +58,13 @@ The grid. The page has one left edge, the margin: the monogram, the sender's add
 - The last row, the totals, the note and the foot always share a page, so no page holds a total or a foot alone.
 - Number columns grow when a cell is wider than the column, the totals and the foot follow them, the amount due shrinks to its cell, and a long sender name wraps without touching the address.
 
-The blank is a **document**: with nothing typed, the page prints the word "Invoice" and the facts its defaults determine (issued, due and terms) at the left margin, and no table, total or foot. The kit's `fact` prints no label over a blank value, a claimed one included, so "Due" and "Terms" go while `terms` is `other` with no `days`, and the rule holds without a guard in the plate.
+The blank is a **document**: with nothing typed, the page prints the word "Invoice" and the facts its defaults determine (issued, due and terms) at the left margin, and no table, total or foot. The kit's `fact` prints no label over a blank value, a claimed one included, so "Due" and "Terms" go while `terms` is `other` with no `days`, which warns at `terms.days`, and the rule holds without a guard in the plate.
 
 Print. The band is a pale tint and prints as a faint grey or as white on an office laser printer; nothing depends on it, since the labels and the muted address are dark enough (4.5:1 or better on the cream) to read on white. The example was checked converted to grey; it has not been run through a real printer.
 
 ## Fonts and scripts
 
-Figtree and Instrument Serif cover the Latin of western, central and northern Europe. A name in Greek, Cyrillic or CJK draws the engine's `typst::missing_glyph` warning. INR prints its code because Instrument Serif has no `₹`; CHF has no symbol and prints its code; the kronor and the złoty print their code before the number in the English style (`SEK 1,234.50`), where `kr` and `zł` are only ever written after it.
+Figtree and Instrument Serif cover the Latin of western, central and northern Europe. Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and CJK draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`, and of nothing for the Greek that prints. INR prints its code because Instrument Serif has no `₹`; CHF has no symbol and prints its code; the kronor and the złoty print their code before the number in the English style (`SEK 1,234.50`), where `kr` and `zł` are only ever written after it.
 
 ## What Word cannot hold
 
@@ -81,8 +81,8 @@ In the example, `discount_rate` (0 prints no discount line), `status` (`sent` pr
 
 ## Fixtures
 
-`minimal`, `maximal` (35 rows over three pages, paid), `paid`, `draft` (JPY, a discount), `a4` (GBP), `logo` (a square mark), `wordmark` (a wide logo, `terms: other`, a heading in the note), `credit` (a net credit in SEK), `full-page` (ten detailed rows on one Letter page), `unbroken` (long tokens in the reference and the items, and `terms: other` with no days yet).
+`minimal`, `maximal` (35 rows over three pages, paid), `paid`, `draft` (JPY, a discount), `a4` (GBP), `logo` (a square mark), `wordmark` (a wide logo, `terms: other`, a heading in the note), `credit` (a net credit in SEK), `full-page` (ten detailed rows on one Letter page), `unbroken` (long tokens in the reference and the items, and `terms: other` with no days yet, which warns on purpose).
 
 ## Check notes
 
-`npm run check -- invoice` prints the Word notes and the regions note above and nothing else.
+`npm run check -- invoice` prints the Word notes, the regions note above and the warning `unbroken` draws on purpose, and nothing else.

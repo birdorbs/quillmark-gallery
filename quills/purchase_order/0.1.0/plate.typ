@@ -5,7 +5,7 @@
 
 #let line-column = 0.35in
 // The band's first column, of a fixed width so that a blank fact moves none of the others off the grid.
-#let party-column = 100% - kit.aside - kit.widths.fact - 2 * kit.unit
+#let party-column = kit.tracks.party-fixed
 
 #let currency = if d.currency != "" { d.currency } else { "USD" }
 #let money = kit.money.with(currency: currency)
@@ -56,11 +56,14 @@
   )
 })
 
+#if d.terms.value == "other" and d.terms.days == none {
+  qm.warn("terms.days", "Type the number of days, or the page prints no terms.")
+}
 #if d.issued != none and d.deliver_by != none and d.deliver_by < d.issued {
   qm.warn("deliver_by", "This day is before the order is issued.")
 }
 #for row in d.items.filter(row => row.rate == 0) {
-  qm.warn(row.at("$path") + "rate", "This line is ordered at no price. Type the agreed price of one unit.")
+  qm.warn(row.at("$path") + "rate", "This line is ordered at no price. Type the agreed price of one unit, or leave it if the line is free.")
 }
 #if itemised and sums.total <= 0 and d.items.all(row => row.rate != 0) {
   qm.warn("items", "The order comes to nothing or less. Check the quantities and the reductions.")

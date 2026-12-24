@@ -134,7 +134,7 @@ schema:
 
       assessment:
         type: richtext
-        shape: lines
+        shape: blocks
         max: 600
         example: >-
           An exit ticket: each student predicts, in a sentence, what happens to the blue crabs if
@@ -158,32 +158,32 @@ schema:
           max: 80
         example:
           - Species cards, a set of 12 per group
-          - Yarn in two colours, cut to 40 cm
+          - Yarn in two colors, cut to 40 cm
           - Butcher paper and markers
           - Exit-ticket half-sheets
         description: What you need to have ready, one thing to a line. The page prints them as a list to tick off.
 
       support:
         type: richtext
-        shape: lines
+        shape: blocks
         title: Support and scaffolds
         max: 600
         example: >-
-          English learners new to the school work with a bilingual partner and get cards labelled
+          English learners new to the school work with a bilingual partner and get cards labeled
           in English and Spanish. Every table has a word bank of the six terms, and the board a
           starter for the prediction: "If the … disappear, then …"
         description: How you will support students who need it, including language support, such as partners, sentence starters or a word bank.
 
       extension:
         type: richtext
-        shape: lines
+        shape: blocks
         max: 400
         example: Groups that finish early add the decomposers (fiddler crabs, marsh bacteria) and decide where their arrows lead back into the mud.
         description: What students who finish early or want more will do.
 
       accommodations:
         type: richtext
-        shape: lines
+        shape: blocks
         max: 400
         example: >-
           Large-print cards for students with visual-access plans. Extra time on the exit ticket,
@@ -202,7 +202,7 @@ schema:
 
       reflection:
         type: richtext
-        shape: lines
+        shape: blocks
         max: 800
         description: Written after the lesson, what worked, what didn't and what to change next time. Leave blank until then.
 

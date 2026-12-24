@@ -26,7 +26,7 @@ Left out on purpose: prices and totals of money; a "to follow" number to type (c
 
 ## What the plate computes
 
-What is to follow (ordered less sent earlier less shipped, never below zero), and the total of each number column. A row with no count ordered and nothing shipped adds nothing to the Ordered total. The code, ordered, sent-earlier and to-follow columns print only where some row has something for them, so a simple parcel is a two-column list. A row with nothing shipped and no count ordered cannot say what is to follow, so it leaves the cell empty and warns.
+What is to follow (ordered less sent earlier less shipped, never below zero), and the total of each number column. A row with no count ordered and nothing shipped adds nothing to the Ordered total. The code, ordered, sent-earlier and to-follow columns print only where some row has something for them, so a simple parcel is a two-column list. A row with nothing shipped and no count ordered cannot say what is to follow, so it leaves the cell empty and warns. A row that ships more than was left of the order prints as typed, since extra goods are sometimes sent, and warns, since the usual cause is a count typed in the wrong column.
 
 ## Design
 
@@ -58,4 +58,4 @@ In the example, `paper` (it sets the page).
 
 ## Fixtures
 
-`minimal`; `maximal` (40 rows over five pages, some sent earlier, some to follow); `a4`; `simple` (no codes, no orders, a fraction); `remainder` (a second shipment, and an item with no count ordered, which warns on purpose); `unbroken` (long tokens and very large counts, more shipped than ordered).
+`minimal`; `maximal` (40 rows over five pages, some sent earlier, some to follow); `a4`; `simple` (no codes, no orders, a fraction); `remainder` (a second shipment, and an item with no count ordered, which warns on purpose); `unbroken` (long tokens and very large counts, more shipped than ordered, which warns on purpose).

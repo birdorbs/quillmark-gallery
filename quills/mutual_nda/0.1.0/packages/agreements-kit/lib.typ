@@ -96,7 +96,8 @@
         columns: (auto, 1fr),
         column-gutter: 2em,
         align: (left + bottom, right + bottom),
-        running-title, running-note,
+        // Word sets the column a little narrower; the space keeps the title on one line there.
+        running-title + h(12pt), running-note,
       ))
     },
     background: _continued-name,
@@ -156,6 +157,7 @@
   if not _blank(body) {
     show heading: set text(size: size.body, weight: "bold")
     set table(stroke: rule.light)
+    show raw: set text(font: sans, size: 1.25em)
     let filled = text(font: sans, size: 1.04em, weight: "medium", fill: pen, _trimmed(body))
     if lines == none { filled } else { layout(region => _fitted(region.width, filled)) }
   } else { context if _declined.get() {

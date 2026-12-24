@@ -31,10 +31,10 @@ Both files end with the licence line too, and the quill prints it in both places
 | `mnda_term` | enum `fixed_term`, `until_terminated`; `fixed_term` carries `years` | The form's two checkboxes. |
 | `term_of_confidentiality` | enum `fixed_term`, `in_perpetuity`; `fixed_term` carries `years` | The same shape, so the two read alike. |
 | `years` | integer?, 1 to 99 | Optional, so an unanswered count prints a rule and not "0 years". "[1 year(s)]" is one blank in the source, so a filled count agrees in number: "1 year", "2 years". |
-| `governing_law`, `jurisdiction` | text | Two blanks under one term. Governing law is text and not an enum of states: the form does not limit it, and a modification can change what Section 9 says around it. |
+| `governing_law`, `jurisdiction` | text | Two blanks under one term. Governing law is text and not an enum of states: the form does not limit it, and a modification can change what Section 9 says around it. It holds the state's name alone, because Section 9 supplies "the laws of the State of"; `services_agreement` has no such sentence and holds the whole phrase. A value that says "law" or "state" itself warns, since the sentence would read twice. |
 | `modifications` | richtext, blocks | Lawyers list changes, so it takes paragraphs and lists. The one field that can push the cover page to a second page. |
 | `paper` | enum | The gallery's shared field. |
-| `party_1`, `party_2` | objects: `name`, `title`, `company`, `notice_address`, `signed` | The two signature blocks, labelled as the form labels them ("Print Name", "Date"). The order is the form's. |
+| `party_1`, `party_2` | objects: `name`, `title`, `company`, `notice_address`, `signed` | The two signature blocks, labelled on the page as the form labels them ("Print Name", "Date"). The order is the form's. A person signing for themselves writes their own name under `company` and None under `title`, so no blank is left open; where `company` is blank, the header and the PDF's author take `name`, so loose pages of terms still say whose they are. |
 
 There is no field the cover page does not have, `paper` aside. No signature image: a picture of a signature on a contract invites pasting one in.
 

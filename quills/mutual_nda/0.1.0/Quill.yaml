@@ -64,7 +64,7 @@ schema:
         title: Governing Law
         max: 60
         example: Maine
-        description: The U.S. state whose law governs the agreement, by name alone, such as Delaware. Section 9 reads it as "the laws of the State of" that name.
+        description: The U.S. state whose law governs the agreement. Write its name alone, such as Maine, since Section 9 already says "the laws of the State of" before it.
 
       jurisdiction:
         type: text
@@ -93,7 +93,7 @@ schema:
         properties:
           name:
             type: text
-            title: Print Name
+            title: Print name
             max: 80
             example: Imogen Achterberg
             description: The full name of the person signing.
@@ -101,12 +101,12 @@ schema:
             type: text
             max: 80
             example: Chief Operating Officer
-            description: The signer's title at the company. Leave blank for a person signing for themselves.
+            description: The signer's title at the company. A person signing for themselves writes None, so no blank is left on a signed page.
           company:
             type: text
             max: 100
             example: Halden Buoy Works, Inc.
-            description: The company's full legal name, such as Halden Buoy Works, Inc. Leave blank for a person signing for themselves.
+            description: The company's full legal name, such as Halden Buoy Works, Inc. A person signing for themselves writes their own name.
           notice_address:
             type: text
             title: Notice Address
@@ -126,7 +126,7 @@ schema:
         properties:
           name:
             type: text
-            title: Print Name
+            title: Print name
             max: 80
             example: Desmond Oyelaran
             description: The full name of the person signing.
@@ -134,12 +134,12 @@ schema:
             type: text
             max: 80
             example: Managing Member
-            description: The signer's title at the company. Leave blank for a person signing for themselves.
+            description: The signer's title at the company. A person signing for themselves writes None, so no blank is left on a signed page.
           company:
             type: text
             max: 100
             example: Larkmoor Instruments LLC
-            description: The company's full legal name, such as Larkmoor Instruments LLC. Leave blank for a person signing for themselves.
+            description: The company's full legal name, such as Larkmoor Instruments LLC. A person signing for themselves writes their own name.
           notice_address:
             type: text
             title: Notice Address

@@ -17,7 +17,11 @@
   settled: settled,
 )
 #let owed = sums(paid)
-#let due = kit.due-date(d.issued, d.terms)
+#let credited = owed.balance < 0
+#let due = if not credited { kit.due-date(d.issued, d.terms) }
+#if d.terms.value == "other" and d.terms.days == none {
+  qm.warn("terms.days", "Type the number of days, or the page prints no due date.")
+}
 
 #let sender = qm.str(d.from.name)
 #let itemised = d.items.len() > 0

@@ -34,7 +34,13 @@
 // the totals, the second cell of the foot and the facts of the band all start on its left edge.
 #let widths = (date: 0.9in, quantity: 0.7in, rate: 1.1in, amount: 1.3in, fact: 1.2in)
 #let aside = widths.quantity + widths.rate + widths.amount
-#let tracks = (party: 1fr, fact: widths.fact - _gutter, figure: aside - widths.fact)
+// `party-fixed` is the width `party` has beside a figure, for a row of facts without one.
+#let tracks = (
+  party: 1fr,
+  party-fixed: 100% - aside - widths.fact - _gutter,
+  fact: widths.fact - _gutter,
+  figure: aside - widths.fact,
+)
 
 // The address window of DIN 5008 form B: 85 by 45 mm, 20 mm from the paper's left edge and
 // 45 mm from its top, the address `inset` 5 mm inside it under a `lead` of 17.7 mm kept for
@@ -218,16 +224,22 @@
   upper(body),
 )
 
-// Lets a run of characters too long for its line break anywhere, such as an order number or a
-// link with no space in it. A run that fits its line is left whole. The run itself is printed, never
-// a copy of its characters, since a click follows the run back to its field.
-#let _breaking(body) = layout(cell => {
-  show regex("\S{10,}"): run => context {
-    if measure(run).width > cell.width {
-      show regex(".\p{M}*[/.,:;-]*"): part => part + box()
-      run
-    } else { run }
-  }
+/// Lets a run of characters too long for its line break, such as an order number or a link with no
+/// space in it: after a mark of its own, such as a hyphen, and anywhere in a part that is still too
+/// long. A run that fits its line is left whole. The run itself is printed, never a copy of its
+/// characters, since a click follows the run back to its field.
+#let breaking(body) = layout(cell => {
+  let wide(run) = measure(run).width > cell.width
+  show regex("\S{10,}"): run => context if wide(run) {
+    show regex("[^/.,:;-]*[/.,:;-]+|[^/.,:;-]+"): part => context {
+      if wide(part) {
+        show regex(".\p{M}*[/.,:;-]*"): letter => letter + box()
+        part
+      } else { part }
+      box()
+    }
+    run
+  } else { run }
   body
 })
 
@@ -235,7 +247,7 @@
 /// value is blank, so a label never prints over nothing.
 #let fact(name, body) = if not _blank(body) {
   block(above: 0pt, below: unit, caps(name))
-  block(above: 0pt, below: 0pt, _breaking(body))
+  block(above: 0pt, below: 0pt, breaking(body))
 }
 
 /// Facts one under another in a single cell of `facts`. The blank ones are left out.
@@ -286,7 +298,7 @@
 #let headline(name, body, note: none) = if not _blank(body) {
   block(above: 0pt, below: unit, caps(name))
   block(above: 0pt, below: 0pt, _fit(text(font: font.serif, size: size.figure, fill: palette.accent, body)))
-  if not _blank(note) { block(above: unit, below: 0pt, text(size: size.small, fill: palette.muted, note)) }
+  if not _blank(note) { block(above: 1.5 * unit, below: 0pt, text(size: size.small, fill: palette.muted, note)) }
 }
 
 /// The headline for what is owed. A balance below zero prints as a credit, without its sign.
@@ -409,7 +421,7 @@
     show text: set text(size: size)
     body
   }
-  _breaking(if widest(name) <= cell.width { name } else {
+  breaking(if widest(name) <= cell.width { name } else {
     let share = cell.width / widest(forced(size.name, name))
     forced(calc.max(size.body, calc.floor(size.name.pt() * share * 2) / 2 * 1pt), name)
   })
@@ -468,7 +480,7 @@
     block(height: seat, align(bottom, title)),
     ..if not _blank(details) or not _blank(number) {
       (
-        grid.cell(colspan: 2, align: left + top, text(size: size.small, fill: palette.muted, if not _blank(details) { _breaking(details) })),
+        grid.cell(colspan: 2, align: left + top, text(size: size.small, fill: palette.muted, if not _blank(details) { breaking(details) })),
         number,
       )
     },
@@ -520,7 +532,7 @@
     let x = window.left + window.inset - page.margin.left
     let width = window.width - window.inset
     let depth = window.height - window.lead
-    let at(factor) = block(width: width / factor, _breaking(address))
+    let at(factor) = block(width: width / factor, breaking(address))
     let fits(factor) = measure(at(factor)).height * factor <= depth
     let factor = (1, 0.95, 0.9, 0.85, 0.8, 0.75).find(fits)
     let warned = factor == none and not fits(0.7)
@@ -556,7 +568,7 @@
 #let description-column(heading: "Description", key: "description", detail: "detail", width: 1fr) = column(
   heading,
   width: width,
-  (row, i) => _breaking({
+  (row, i) => breaking({
     set par(leading: 0.5em)
     text(weight: "medium", qm.ink(row, key))
     if row.at(detail, default: "") != "" {
@@ -642,7 +654,7 @@
       row-gutter: unit,
       grid.cell(inset: (bottom: unit / 2), stroke: (bottom: rule.signature), block(height: 5.5 * unit)),
       grid.cell(inset: (bottom: unit / 2), stroke: (bottom: rule.signature), align(bottom, date)),
-      if _blank(signer) { small(labels.name) } else { _breaking(signer) },
+      if _blank(signer) { small(labels.name) } else { breaking(signer) },
       small(labels.date),
     )
   })
@@ -767,6 +779,11 @@
 /// discount), `total` (the sum, in the serif under a strong rule) or `due` (what is owed,
 /// under a hairline).
 #let total-row(name, value, kind: "plain") = (name: name, value: value, kind: kind)
+
+/// Draws `draw(width)`, where `width` is what `totals` and `foot` take: `aside`, or the last three
+/// number columns of the table above where they have grown past that. For a part of the plate's own
+/// that stands on their line.
+#let on-aside(draw) = context draw(_aside.get())
 
 /// The totals block: `total-row`s, top to bottom. A `none` row is left out. At `width: auto`
 /// it is `aside` wide, or as wide as the last three number columns of the table above it where

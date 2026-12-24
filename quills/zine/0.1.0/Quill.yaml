@@ -21,7 +21,7 @@ schema:
         type: text
         max: 40
         example: Small Birds of Alder Street
-        description: The zine's name, printed large on the front cover at the largest size that sets it in three lines, or four if it must. Also the PDF's title.
+        description: The zine's name, printed large on the front cover at the largest size that sets it in three lines, or four if it must. Also the PDF's title. Here and on every page, only Latin letters print in the zine's own typefaces; Greek prints in others, and Cyrillic, Chinese or Japanese letters and emoji print as empty boxes.
 
       number:
         type: text
@@ -138,7 +138,7 @@ schema:
         type: text
         max: 60
         example: The house sparrow
-        description: The page's heading, printed at its top. Leave blank for none.
+        description: The page's heading, printed large at its top. A heading typed among the page's words prints at the size of the words. Leave blank for none.
       by:
         type: text
         max: 48
@@ -155,7 +155,7 @@ schema:
       description: >-
         The page's words. A mini page holds about 500 characters and a booklet page about 2,000; a
         page that runs past its foot warns, and the excess is cut off. Leave a blank line between
-        paragraphs.
+        paragraphs. A footnote prints under the words of its own page.
       example: |
         **Seen:** most days, all spring, in the hedge behind the bus shelter. Eleven at once on the 3rd of April.
 

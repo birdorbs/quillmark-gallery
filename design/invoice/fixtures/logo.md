@@ -30,4 +30,4 @@ from:
   email: accounts@lumenandpine.example
 ~~~
 
-Received with thanks.
+Thank you for the holiday order.

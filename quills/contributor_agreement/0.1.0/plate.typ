@@ -6,6 +6,7 @@
 #let contributor = d.contributor
 // Keeps the title on one line on A4.
 #let title-size = 23pt
+#let mailbox = regex("^[^\s@]+@[^\s@]+$")
 #let nonprofit-promise = regex(" In return, [^.]+\.")
 
 // Wording that stands in the right column with the terms, outside any row.
@@ -17,7 +18,7 @@
   let body = qm.ink(steward, field)
   if body == none { return kit.value(none, ..blank) }
   let typed = qm.str(steward.at(field))
-  let target = if typed.starts-with("https://") { typed } else if typed.contains(regex("^[^\s@]+@[^\s@]+$")) { "mailto:" + typed }
+  let target = if typed.starts-with("https://") { typed } else if typed.contains(mailbox) { "mailto:" + typed }
   context {
     let shown = kit.value(body)
     let long = measure(shown).width > page.width - 2 * kit.margins.x - kit.aside - kit.gutter
@@ -39,11 +40,17 @@
 
 #let begun(group) = group.pairs().any(((key, value)) => key != "$path" and value not in ("", none, false, ()))
 #let started = d.project != "" or begun(steward) or begun(contributor)
+#if started and d.project == "" {
+  qm.warn("project", "Name the project. Its blank cannot be typed in on screen, so a contributor would find it empty.")
+}
 #if started and steward.name == "" {
   qm.warn("steward.name", "Name the steward. Without one the agreement licenses contributions to nobody.")
 }
 #if started and steward.email == "" {
   qm.warn("steward.email", "Give the address for signed forms. Without one a contributor cannot tell where to send the agreement.")
+}
+#if steward.email != "" and not qm.str(steward.email).contains(mailbox) {
+  qm.warn("steward.email", "Write one email address, such as cla@project.example. As it stands, a contributor cannot send a form to it.")
 }
 #if steward.privacy_policy != "" and not qm.str(steward.privacy_policy).starts-with("https://") {
   qm.warn("steward.privacy_policy", "Start the address with https://. Without it the address prints but is not a link.")

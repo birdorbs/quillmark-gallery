@@ -8,15 +8,15 @@
 #let count-columns = (ordered: 0.7in, sent_earlier: 0.95in, quantity: 0.7in, following: 0.85in)
 #let measure-width = 5.4in
 // The band's first column, of a fixed width so that a blank fact moves none of the others off the grid.
-#let party-column = 100% - kit.aside - kit.widths.fact - 2 * kit.unit
+#let party-column = kit.tracks.party-fixed
 
 // A row with nothing in the parcel and no count ordered cannot say what is to follow.
 #let unknown(row) = row.ordered == none and row.quantity == 0
 #let sent(row) = if row.sent_earlier != none { row.sent_earlier } else { 0 }
 #let ordered(row) = if row.ordered != none { row.ordered } else if not unknown(row) { sent(row) + row.quantity }
-#let following(row) = if unknown(row) { 0 } else {
-  calc.max(0, calc.round(ordered(row) - sent(row) - row.quantity, digits: 6))
-}
+// Below zero where the row ships more than the order still called for.
+#let left(row) = if unknown(row) { 0 } else { calc.round(ordered(row) - sent(row) - row.quantity, digits: 6) }
+#let following(row) = calc.max(0, left(row))
 #let count(of) = kit.quantity(d.items.map(of).filter(number => number != none).sum(default: 0))
 
 #let listed = d.items.len() > 0
@@ -27,6 +27,10 @@
 
 #for row in d.items.filter(unknown) {
   qm.warn(row.at("$path") + "ordered", "Type how many were ordered, so the page can say what is to follow.")
+}
+
+#for row in d.items.filter(row => left(row) < 0) {
+  qm.warn(row.at("$path") + "quantity", "This is more than was left of the order. Type only what is in this shipment, or leave it if you sent extra.")
 }
 
 #let sender = qm.str(d.from.name)

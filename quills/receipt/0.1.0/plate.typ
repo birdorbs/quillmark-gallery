@@ -20,10 +20,21 @@
 #if received == none and d.bill_to.name != "" {
   qm.warn("amount_received", "Type the amount received, or list what was paid for.")
 }
+#let covered = itemised and earlier > 0 and earlier >= sums.total
+#if received == 0 and not covered {
+  qm.warn("amount_received", "The amount received comes to nothing. Type what was paid, or check the line items.")
+}
+#if not itemised {
+  for (field, name) in (tax_rate: "tax", discount_rate: "discount") {
+    if d.at(field) > 0 {
+      qm.warn(field, "The " + name + " applies to line items, and there are none. List what was paid for to print it.")
+    }
+  }
+}
 #if earlier > 0 and not itemised {
   qm.warn("paid_earlier", "An earlier payment counts against the line items, and there are none.")
 }
-#if itemised and earlier > 0 and earlier >= sums.total {
+#if covered {
   qm.warn("paid_earlier", "What was paid before covers the whole total, so nothing was left for this payment. Do not count this payment here.")
 }
 #let settled = itemised and balance <= 0 and received > 0
@@ -68,7 +79,7 @@
       )
       if settled { v(stamp-room) }
     },
-    stamp: if settled { move(dy: -stamp-room, qm.region("amount_received", kit.stamp("Paid", detail: "In full"))) },
+    stamp: if settled { move(dy: -stamp-room, qm.region("amount_received", kit.stamp("Paid", detail: if balance == 0 { "In full" }))) },
   )
 })
 

@@ -51,7 +51,7 @@ schema:
         max: 9999
         default: 1
         example: 3
-        description: How many boxes, tubes or pallets the shipment is in, printed large. Set to 0 to print none.
+        description: How many boxes, tubes or pallets the shipment is in, printed large once there are items. Set to 0 to print none.
         ui:
           compact: true
 
@@ -159,7 +159,7 @@ schema:
         title: Signature line
         default: false
         example: true
-        description: Print a line for the receiver to sign and date, so a signed copy proves delivery.
+        description: Print a line for the receiver to sign and date, so a signed copy proves delivery. It prints once there are items.
 
       paper:
         type: enum

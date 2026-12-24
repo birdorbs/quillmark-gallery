@@ -47,7 +47,7 @@ The streets, the bank and the people are invented. Addresses in other countries 
 | `rule` | `strong`, `light`, `accent` and `signature`, the four strokes |
 | `widths` | Where a column starts: `date` 0.9 in, `quantity` 0.7 in, `rate` 1.1 in, `amount` 1.3 in, `fact` 1.2 in |
 | `aside` | 3.1 in, the three number columns together. The totals, the foot's second cell and the band's facts start on its left edge, so the page has one line down its right half |
-| `tracks` | The band's columns on that grid: `party` (the space left), `fact`, `figure` |
+| `tracks` | The band's columns on that grid: `party` (the space left), `fact`, `figure`. `party-fixed` is the width `party` has beside a figure, for a row of facts without one |
 | `dates` | Date patterns, below |
 
 Use a size, a colour or a measure by name. A plate that writes `9pt` or `rgb(..)` has left the design.
@@ -115,7 +115,7 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
 
 **`caps(body)`** is the tracked small-cap label.
 
-**`fact(name, body)`** is a label over its value. It is `none` when the value is blank. A run of characters too long for its cell, such as an order number with no space in it, breaks across lines, here and in `description-column`. It still opens its field on a click and copies out as typed: the break is offered by an empty box, never by an added character.
+**`fact(name, body)`** is a label over its value. It is `none` when the value is blank. A run of characters too long for its cell, such as an order number with no space in it, breaks across lines, here and in `description-column`: after a hyphen or another mark of its own, and anywhere in a part that is still too long. It still opens its field on a click and copies out as typed: the break is offered by an empty box, never by an added character. **`breaking(body)`** does the same for a cell of the plate's own.
 
 **`stacked(..cells)`** sets facts one under another in a single cell.
 
@@ -180,11 +180,14 @@ Say so in the field's description ("The price credited for one unit, as a positi
 
 ## Terms and the due date
 
-**`terms-words(term, receipt: "Due on receipt", net: days => "Net " + str(days))`** and **`due-date(issued, term)`** read the shared `terms` field. A term is an id (`due_on_receipt`, `net_7`, `net_10`, `net_14`, `net_15`, `net_30`, `net_45`, `net_60`, `net_90`), a count of days, or the field's own value where its `other` variant carries `days`. Each is `none` while the answer is blank. Never store a due date beside the terms.
+**`terms-words(term, receipt: "Due on receipt", net: days => "Net " + str(days))`** and **`due-date(issued, term)`** read the shared `terms` field. A term is an id (`due_on_receipt`, `net_7`, `net_10`, `net_14`, `net_15`, `net_30`, `net_45`, `net_60`, `net_90`), a count of days, or the field's own value where its `other` variant carries `days`. Each is `none` while the answer is blank. Never store a due date beside the terms. `other` with no `days` prints neither, so a plate that has the field warns of it.
 
 ```typst
 #let due = kit.due-date(d.issued, d.terms)
 #kit.fact[Due][#qm.region("terms", if due != none { due.display(kit.dates.short) })]
+#if d.terms.value == "other" and d.terms.days == none {
+  qm.warn("terms.days", "Type the number of days, or the page prints no due date.")
+}
 ```
 
 ## Line items
@@ -216,7 +219,7 @@ kit.column("Charge", align: right, width: kit.widths.rate,
 
 ## Totals and the closing
 
-**`totals(..rows, width: auto)`** stacks **`total-row(name, value, kind: "plain")`** rows. `kind` is `plain`, `credit` (in the accent, for a discount or a payment), `total` (the sum, in the serif under a strong rule) or `due` (what is owed, under a hairline). A `none` row is left out. The block is `aside` wide, and follows the table's number columns when they grow. Under a table that ends in more than three number columns, such as a timesheet's days, it counts the last three, so the totals and the foot keep to the right half of the page; `width` sets it by hand.
+**`totals(..rows, width: auto)`** stacks **`total-row(name, value, kind: "plain")`** rows. `kind` is `plain`, `credit` (in the accent, for a discount or a payment), `total` (the sum, in the serif under a strong rule) or `due` (what is owed, under a hairline). A `none` row is left out. The block is `aside` wide, and follows the table's number columns when they grow. Under a table that ends in more than three number columns, such as a timesheet's days, it counts the last three, so the totals and the foot keep to the right half of the page; `width` sets it by hand. **`on-aside(draw)`** calls `draw` with that width, for a part of the plate's own that stands on the same line; put it in the table's `closing`.
 
 **`sum-rows(sums, format, style: "en", labels: (:), claims: (:))`** returns the rows for what `sums` returned, and prints only those that say something: a subtotal where a discount or a tax follows, a balance where something was paid, "Credit balance" where the balance is below zero. `labels` replaces any of `subtotal`, `discount`, `tax`, `total`, `paid`, `settled`, `balance`, `credit`. `claims` names the field a click on each row opens: `amounts` (default `"items"`), `discount` (`"discount_rate"`), `tax` (`"tax_rate"`), `paid` (`"amount_paid"`), `settled` (`"status"`); pass `none` for one your schema lacks.
 

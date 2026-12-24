@@ -26,11 +26,11 @@ Left out on purpose: a due date and payment details (nothing is asked for); a li
 
 ## What the plate computes
 
-The total through the kit; this payment, where it is not typed; the balance. "Paid earlier", "This payment" and the balance print only when there is an earlier payment or a balance, so a shop's receipt ends at its total. An earlier payment with no line items to count against warns, and so does one that covers the whole total and leaves nothing for this payment: the usual slip is to count this payment in it. With a payment and no items the page is a receipt on account: the amount and the note, no table.
+The total through the kit; this payment, where it is not typed; the balance. "Paid earlier", "This payment" and the balance print only when there is an earlier payment or a balance, so a shop's receipt ends at its total. An earlier payment with no line items to count against warns, and so does one that covers the whole total and leaves nothing for this payment: the usual slip is to count this payment in it. With a payment and no items the page is a receipt on account: the amount and the note, no table. A discount and a tax apply to line items, so they do not print there, and each warns; a deposit that should show its tax is one line item. A receipt that comes to nothing warns.
 
 ## Design
 
-The kit's page turned from asking to confirming. The large figure is the amount **received**, not the total, and the green PAID · IN FULL stamp hangs under it whenever nothing is left to pay. The stamp follows from the figures and is never a choice of its own. A part payment has no stamp and says what is "left to pay" under the amount; an overpayment says what is "in credit". The one way to a false stamp is to leave the amount of a part payment blank, which the field's help warns of and the plate cannot detect. The band keeps room for the stamp, so it never touches the table under a short address.
+The kit's page turned from asking to confirming. The large figure is the amount **received**, not the total, and the green PAID · IN FULL stamp hangs under it whenever nothing is left to pay. The stamp follows from the figures and is never a choice of its own. A part payment has no stamp and says what is "left to pay" under the amount; an overpayment says what is "in credit", and its stamp says PAID alone. The one way to a false stamp is to leave the amount of a part payment blank, which the field's help warns of and the plate cannot detect. The band keeps room for the stamp, so it never touches the table under a short address.
 
 The blank is a **document**: the word and today's date.
 

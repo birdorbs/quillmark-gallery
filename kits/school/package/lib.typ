@@ -244,6 +244,8 @@
   show link: underline.with(stroke: 0.5pt + palette.accent, offset: 2pt)
   set list(marker: text(fill: palette.accent, [•]), indent: 0pt, body-indent: 2 * unit, spacing: leading + unit / 2)
   set enum(indent: 0pt, body-indent: 2 * unit, spacing: leading + unit / 2)
+  set footnote.entry(indent: 0pt)
+  show footnote.entry: it => { show super: mark => mark + h(0.3em); it }
   show heading: set text(hyphenate: false)
   show heading.where(level: 2): it => block(above: 5 * unit, below: 0pt, width: rail.measure, text(
     size: body-size,
@@ -361,7 +363,8 @@
 /// A writer's Markdown body, set under a heading of level `under`: the body's shallowest
 /// heading, whether typed `#` or `##`, nests one level below it in the outline and the rest
 /// follow, so no level is skipped. They print as a semibold line at the body's size, a
-/// paragraph's space below it and more above, kept with what follows.
+/// paragraph's space below it and more above, kept with what follows. A table prints as
+/// `rows-table` does, its header in `caps`.
 #let written(body, under: 2) = {
   let depths = _depths(body)
   let top = if depths.len() > 0 { calc.min(..depths) } else { 1 }
@@ -372,6 +375,13 @@
     sticky: true,
     text(weight: "semibold", hyphenate: false, it.body),
   )
+  set table(
+    stroke: (_, y) => (bottom: if y == 0 { rule.strong } else { rule.light }),
+    inset: (left: 0pt, right: 3 * unit, y: 1.5 * unit),
+  )
+  show table: set text(size: size.small, number-width: "tabular")
+  show table: set par(leading: _leading(size.small, size.small + 3pt))
+  show table.cell.where(y: 0): it => caps(it)
   body
 }
 

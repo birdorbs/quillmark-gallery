@@ -122,7 +122,7 @@ Every part of the page after its head is a row of the rail: its heading on the l
 
 A level-3 heading, as a phase's or a policy's title, sets in 14 pt Vollkorn SemiBold and stays with the lines after it.
 
-**`written(body, under: 2)`** sets a writer's Markdown body, a card's or the document's, under the heading of level `under` that holds it. Pass every body through it. Its shallowest heading, typed `#` or `##`, nests one level below `under` in the PDF's outline, so no level is skipped, and the body's headings print as a semibold line at the body size with a paragraph's space below. Without it, a `##` in a body would take the rail's level-2 style.
+**`written(body, under: 2)`** sets a writer's Markdown body, a card's or the document's, under the heading of level `under` that holds it. Pass every body through it. Its shallowest heading, typed `#` or `##`, nests one level below `under` in the PDF's outline, so no level is skipped, and the body's headings print as a semibold line at the body size with a paragraph's space below. A Markdown table prints as `rows-table` does, its first row in tracked capitals. Without it, a `##` in a body would take the rail's level-2 style.
 
 ```typst
 #kit.section("Notes", kit.written(d.at("$body", default: ""), under: 2))

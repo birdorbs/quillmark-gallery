@@ -28,11 +28,11 @@ Left out on purpose: balances and totals (computed); a due date for each invoice
 - The running balance after each entry, and the four figures of the summary.
 - How late the balance is. Payments and credits clear the oldest amount first, which is how a running account is ordinarily settled, and the page says so beside the figures. Each amount left is due its date plus the terms, and is late by the days from then to the statement date. The opening balance is aged by its `opening_invoices`. Whatever part of it they do not explain has no known age, so while unpaid it prints in a column of its own, "Brought forward", and is never called late or not yet due; the line under the balance then says "or more is past due". Where the opening invoices come to more than the opening balance, the difference was credit already on the account, and it clears the oldest amounts like any other, so the ages always add up to the balance; the field warns, since it may also be a forgotten opening balance. An undated entry prints under "No date" and warns. So do an entry dated after the statement and an opening invoice dated within the period.
 
-A balance below zero prints as "Credit balance", unsigned. The ages print only while something is owed. Dates carry their year only where the entries cross one.
+A balance below zero prints as "Credit balance", unsigned. The ages print only while something is owed. `terms: other` with no days leaves no ages, and warns. Dates carry their year only where the entries cross one.
 
 ## Design
 
-**A ledger, then an answer.** The three money columns stand on the kit's `aside`, so the summary sits under them, and so do the last three ages, until a sum of seven figures widens the columns. Credits are the one column in the accent, the kit's color for money coming in, and a scan down the page tells invoices from payments. The large figure is the balance, with what is past due in small type under it, and the ages close the page between two hairlines, empty ones muted. In the rare case of seven ages they share the whole width evenly.
+**A ledger, then an answer.** The three money columns stand on the kit's `aside`, so the summary sits under them, and so do the last three ages, also where a large sum widens the columns. Credits are the one column in the accent, the kit's color for money coming in, and a scan down the page tells invoices from payments. The large figure is the balance, with what is past due in small type under it, and the ages close the page between two hairlines, empty ones muted. Where an amount is too wide for that, the ages stand in equal columns over two lines, or as many as they need.
 
 The word at the head is "Statement"; the full name is the PDF's title.
 
@@ -56,4 +56,4 @@ In the example, `paper` (it sets the page).
 
 ## Fixtures
 
-`minimal` (one entry, no period); `maximal` (49 entries over a year, four pages); `a4` (GBP, all late); `credit` (opens and closes in credit, EUR); `late` (every age, entries typed out of order, an opening balance of unknown age); `carried` (the month after `late`, its opening balance aged by its invoices); `held` (opening invoices that come to more than the opening balance, which warns on purpose); `unbroken` (long tokens, an undated entry, terms not answered).
+`minimal` (one entry, no period); `maximal` (49 entries over a year, four pages); `a4` (GBP, all late); `credit` (opens and closes in credit, EUR); `late` (every age, entries typed out of order, an opening balance of unknown age); `carried` (the month after `late`, its opening balance aged by its invoices); `held` (opening invoices that come to more than the opening balance, which warns on purpose); `large` (six ages of seven figures in SEK, on two lines); `unbroken` (long tokens, an undated entry and terms with no days, which both warn on purpose).

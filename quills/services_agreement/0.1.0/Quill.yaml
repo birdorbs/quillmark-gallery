@@ -33,7 +33,7 @@ schema:
         properties:
           name:
             type: text
-            title: Signer's Name
+            title: Print name
             max: 80
             example: Imogen Achterberg
             description: The full name of the person signing.
@@ -41,7 +41,7 @@ schema:
             type: text
             max: 80
             example: Chief Operating Officer
-            description: The signer's title at the company. Leave blank for a person signing for themselves.
+            description: The signer's title at the company. A person signing for themselves writes None, so no blank is left on a signed page.
           company:
             type: text
             max: 100
@@ -66,7 +66,7 @@ schema:
         properties:
           name:
             type: text
-            title: Signer's Name
+            title: Print name
             max: 80
             example: Desmond Oyelaran
             description: The full name of the person signing.
@@ -74,7 +74,7 @@ schema:
             type: text
             max: 80
             example: Managing Member
-            description: The signer's title at the company. Leave blank for a person signing for themselves.
+            description: The signer's title at the company. A person signing for themselves writes None, so no blank is left on a signed page.
           company:
             type: text
             max: 100
@@ -282,7 +282,7 @@ schema:
             title: Governing Law
             max: 120
             example: The laws of the State of Maine
-            description: The law that governs the agreement, named in full, such as The laws of the State of Maine.
+            description: The law that governs the agreement, written out in full, such as The laws of the State of Maine. A state's name alone is not enough, since the standard terms add no words to it.
 
           chosen_courts:
             type: text

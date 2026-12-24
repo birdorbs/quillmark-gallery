@@ -23,12 +23,12 @@ assessment: "An exit ticket: each student draws the chain through the marsh peri
 vocabulary: [producer, primary consumer, secondary consumer, decomposer, food chain, food web, energy pyramid]
 materials:
   - Species cards, a set of 12 per group
-  - Yarn in two colours, cut to 40 cm
+  - Yarn in two colors, cut to 40 cm
   - Butcher paper and markers
   - Projector and the marsh photo
   - Exit-ticket half-sheets
   - Timer
-support: "English learners new to the school work with a bilingual partner and get cards labelled in English and Spanish. Every table has a word bank of the seven terms, and the board a starter for the prediction: \"If the … disappear, then …\""
+support: "English learners new to the school work with a bilingual partner and get cards labeled in English and Spanish. Every table has a word bank of the seven terms, and the board a starter for the prediction: \"If the … disappear, then …\""
 extension: Groups that finish early add the decomposers (fiddler crabs, marsh bacteria) and decide where their arrows lead back into the mud.
 accommodations: Large-print cards for students with visual-access plans. Extra time on the exit ticket, finished at lunch, where a plan allows it. Seats near the front for any preferential-seating plan.
 homework: Find a food chain three links long on your way home, and write it down with an arrow for each link.

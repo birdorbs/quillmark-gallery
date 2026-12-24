@@ -49,6 +49,7 @@
 #let half-line = body-pitch / 2
 #let rule-lift = 4pt
 #let label-gap = 5pt
+#let kicker-gap = 8pt
 #let entry-gap = 8pt
 #let stack-gap = 10pt
 #let notice-foot = 11pt
@@ -71,7 +72,7 @@
 #let byline-gap(size) = within-part + size * 0.22
 #let text-gap(size) = within-part + size * 0.5
 
-#let papers = (us_letter: (name: "us-letter", width: 8.5in), a4: (name: "a4", width: 210mm))
+#let papers = (us_letter: (name: "us-letter", width: 8.5in, day-first: false), a4: (name: "a4", width: 210mm, day-first: true))
 #let paper = papers.at(d.paper, default: papers.us_letter)
 #let two-column = d.layout != "one_column"
 #let text-width = paper.width - 2 * margin
@@ -124,24 +125,6 @@
   block(width: wide, body)
 })
 
-// A mark is an empty box in a line; `room-at` reads from the last layout how much of its column is left below that
-// line's baseline. On a balanced first page the columns end at the height the balance gave them.
-#let mark(name, live) = if live { box[#metadata(name)#label(name)] }
-#let column-bottom(at) = {
-  let balance = query(<newsletter-balance>)
-  if at.page == 1 and balance.len() > 0 and type(balance.first().value.height) == length {
-    balance.first().value.top + balance.first().value.height
-  } else {
-    page.height - margin
-  }
-}
-#let room-at(name) = {
-  let found = query(label(name))
-  if found.len() == 0 { return none }
-  let at = found.first().location().position()
-  (room: column-bottom(at) - at.y, full: page.height - margin - at.y, page: at.page, left: two-column and at.x < page.width / 2)
-}
-
 #let name = if present(d.title) { qm.str(d.title) } else { "Newsletter" }
 
 #set document(title: name, author: if present(d.from.name) { qm.str(d.from.name) } else { () })
@@ -181,6 +164,14 @@
 #show regex("\\d ((am|pm)\\b|a\\.m\\.|p\\.m\\.)"): it => it.text.replace(" ", "\u{a0}")
 #show list: set block(above: half-line + sans-cap, below: half-line + sans-cap)
 #show enum: set block(above: half-line + sans-cap, below: half-line + sans-cap)
+#set table(stroke: (_, y) => (bottom: if y == 0 { rule + slate } else { hairline + hairline-color }), inset: (left: 0pt, right: label-columns, y: rule-lift))
+#show table: set par(leading: pitch(event-pitch))
+#show table.cell.where(y: 0): set text(weight: "bold", fill: slate)
+#show quote.where(block: true): it => block(inset: (left: stack-gap), stroke: (left: rule + slate), it.body)
+#show footnote.entry: set text(size: small-size)
+#show footnote.entry: set par(leading: pitch(small-pitch, cap: small-cap))
+#set footnote.entry(indent: 0pt)
+#show footnote.entry: it => { show super: mark => mark + h(0.3em); it }
 
 #let issue-date = if present(d.edition) { qm.ink(d, "edition") } else if d.issued != none {
   qm.ink(d, "issued", "[month repr:long] [year]")
@@ -282,6 +273,7 @@
   block(above: 0pt, below: 0pt, line(length: 100%, stroke: heavy-rule + slate))
 }
 
+#let range-end = if paper.day-first { "[day padding:none] [month repr:short]" } else { "[month repr:short] [day padding:none]" }
 #let weekday(day) = day.display("[weekday]")
 #let calendar-row(row) = {
   let path = row.at("$path")
@@ -295,22 +287,23 @@
   let when = if first == none { none } else if last == none {
     qm.region(path + "date", weekday(first))
   } else {
-    let end = last.display(if last.year() == first.year() { "[month repr:short] [day padding:none]" } else { "[month repr:short] [day padding:none], [year]" })
-    [#qm.region(path + "date", weekday(first)) to #qm.region(path + "until")[#weekday(last), #end]]
+    let end = last.display(if last.year() == first.year() { range-end } else { range-end + if paper.day-first { " [year]" } else { ", [year]" } })
+    [#qm.region(path + "date", weekday(first)) to #qm.region(path + "until")[#weekday(last)#if not paper.day-first [,] #end]]
   }
   block(breakable: false, grid(
     columns: (tile-size, 1fr),
     column-gutter: tile-gap,
     block(height: row-height, if first != none { tile(first, region: path + "date") }),
     {
-      block(below: pitch(small-pitch, cap: small-cap), {
-        set par(leading: pitch(event-pitch))
-        qm.ink(row, "event")
-      })
+      if present(row.event) {
+        block(below: pitch(small-pitch, cap: small-cap), {
+          set par(leading: pitch(event-pitch))
+          qm.ink(row, "event")
+        })
+      }
       set par(leading: pitch(small-pitch, cap: small-cap))
       small({
-        run-on((when, qm.ink(row, "time")), calendar-text-width)
-        if present(row.place) { linebreak(); qm.ink(row, "place") }
+        joined((run-on((when, qm.ink(row, "time")), calendar-text-width), qm.ink(row, "place")), sep: linebreak())
       })
     },
   ))
@@ -388,32 +381,44 @@
 }
 #let is-prose(group) = group.all(child => child.func() not in (heading, list.item, enum.item, terms.item, image, figure, table))
 
-// The photo goes under the headline when headline, photo and two lines of text fit in the column, otherwise after the
-// first paragraph that leaves room for it. Its slots leave out the last paragraph when another article follows,
-// where the photo would seem to belong to that one.
-#let photo-place(key, slots, top-need, need) = {
-  let top = room-at(key + "-top")
-  if slots.len() == 0 { return "top" }
-  if top == none { return slots.first() }
-  if top.room >= top-need { return "top" }
-  for i in slots {
-    let here = room-at(key + "-p" + str(i))
-    if here != none and here.room >= need { return i }
+// The columns are filled by arithmetic, from the measured height of each piece of the flow, before anything is set. No
+// choice reads a position from the last layout, so the page cannot fail to settle.
+//
+// A piece is `body`, its `height`, the `gap` above it, whether it `keep`s with the next piece, and whether it is
+// `whole` or breaks between lines. `at` is how far the columns are filled: a column's index, the depth reached in it,
+// and the `white` left at the feet of columns before it. `tall` gives a column's height from its index.
+#let height(body) = measure(block(width: column-width, body)).height
+#let piece(body, gap: between-parts, keep: false, whole: true) = (body: body, height: height(body), gap: gap, keep: keep, whole: whole)
+#let start = (column: 0, y: 0pt, white: 0pt)
+
+// Sets `size` of text or a whole block, under `lead` of pieces that stay with it. Text keeps two lines at the foot of
+// a column and two at the head of the next.
+#let put(at, tall, gap, lead, size, whole) = {
+  let y = if at.y == 0pt { 0pt } else { at.y + gap }
+  let room = tall(at.column) - y - lead + 0.1pt
+  if size <= room { return (..at, y: y + lead + size) }
+  let lines = calc.round((size - body-cap) / body-pitch) + 1
+  let kept = if whole { 0 } else { calc.min(calc.floor((room - body-cap) / body-pitch) + 1, lines - 2) }
+  let next = (column: at.column + 1, y: 0pt, white: at.white)
+  if kept >= 2 { return put(next, tall, 0pt, 0pt, size - kept * body-pitch, whole) }
+  if at.y == 0pt and tall(at.column + 1) <= tall(at.column) { return (..at, y: y + lead + size) }
+  put((..next, white: at.white + calc.max(tall(at.column) - at.y - 2 * body-pitch, 0pt)), tall, gap, lead, size, whole)
+}
+#let fill(at, tall, pieces) = {
+  let (gap, lead) = (none, 0pt)
+  for (i, piece) in pieces.enumerate() {
+    if gap == none { gap = piece.gap } else { lead += piece.gap }
+    if piece.keep and i < pieces.len() - 1 { lead += piece.height } else {
+      at = put(at, tall, gap, lead, piece.height, piece.whole)
+      (gap, lead) = (none, 0pt)
+    }
   }
-  "top"
+  at
 }
 
-// The pull quote goes at the first of its places that has room for it, or at the first place if none has.
-#let quote-place(key, places, need, photo-at, photo-need) = {
-  for i in places {
-    let here = room-at(key + "-p" + str(i))
-    if here == none { return places.first() }
-    if here.room - (if photo-at == i { photo-need } else { 0pt }) >= need { return i }
-  }
-  places.first()
-}
-
-#let article(card, key, live, lead: false, last: true) = {
+// An article as every order its pieces may take, best first. `space` is the height of the first page's columns.
+#let article(card, space, lead: false, last: true) = {
+  let path = card.at("$path")
   let size = if lead { lead-size } else { headline-size }
   let body = card.at("$body", default: "")
   let parts = if body == "" { () } else { paragraphs(body) }
@@ -421,21 +426,26 @@
   let has-kicker = present(card.section)
   let has-head = present(card.headline)
   let has-byline = present(card.byline)
-  let top-mark = mark(key + "-top", live)
-  show: addresses-within.with(column-width)
+  let wrapped(body) = addresses-within(column-width, body)
+  // A short paragraph that ends in a colon stays with the list after it.
+  let opens(i) = {
+    let words = plain(parts.at(i).join())
+    i in prose and i < parts.len() - 1 and i + 1 not in prose and words.len() < 240 and words.trim().ends-with(":")
+  }
 
   // The pull quote's places, after paragraphs of text, best first: after the second paragraph (the first, of two),
   // or the nearest place not beside the paragraph the quote is taken from; then the later such places.
   let places = ()
+  let notes = none
   if present(card.pull_quote) {
     let count = prose.len()
     let usual = if count >= 3 { 1 } else if count == 2 { 0 } else { none }
     if usual == none {
-      qm.warn(card.at("$path") + "pull_quote", "A pull quote prints after the article's second paragraph, and this article has fewer than two, so it prints none. Write a second paragraph or leave the quote blank.")
+      notes += qm.warn(path + "pull_quote", "A pull quote prints after the article's second paragraph, and this article has fewer than two, so it prints none. Write a second paragraph or leave the quote blank.")
     } else {
       let wanted = words-of(card.pull_quote)
       let source = range(count).find(j => wanted != "" and words-of(parts.at(prose.at(j)).join()).contains(wanted))
-      let open(j) = prose.at(j) < parts.len() - 1
+      let open(j) = prose.at(j) < parts.len() - 1 and not opens(prose.at(j))
       let apart = range(count).filter(j => open(j) and (source == none or (j != source and j + 1 != source)))
       let first = if apart.len() > 0 { apart.sorted(key: j => calc.abs(j - usual) * 100 - j).first() } else if open(usual) { usual }
       if first != none {
@@ -443,80 +453,82 @@
       }
     }
   }
+  let overwide = plain(body).split(regex("\\s+")).filter(word => word != "" and widest-piece(word) > column-width)
+  if overwide.len() > 0 {
+    notes += qm.warn(path + "$body", "A word in this article, such as an email or web address, is wider than the column, so it runs past the column's edge. Shorten it.")
+  }
 
-  let head = {
-    if has-kicker {
-      block(below: label-gap, sticky: true, label-text[#top-mark#qm.ink(card, "section")])
-    }
-    if has-head {
-      set par(leading: pitch(size * headline-pitch, cap: serif-cap))
-      let words = qm.str(card.headline).split(" ")
-      context {
-        let widest = calc.max(..words.map(word => measure(text(font: serif, size: size, word)).width))
+  let has-any = has-kicker or has-head or has-byline
+  let after-head = if not has-any { between-parts } else if has-byline or not has-head { stack-gap } else { text-gap(size) }
+  let head = if has-any {
+    piece(keep: true, wrapped(block(above: between-parts, below: after-head, sticky: true, {
+      if has-kicker { block(below: kicker-gap, sticky: true, label-text(qm.ink(card, "section"))) }
+      if has-head {
+        set par(leading: pitch(size * headline-pitch, cap: serif-cap))
+        let widest = calc.max(..qm.str(card.headline).split(" ").map(word => measure(text(font: serif, size: size, word)).width))
         set text(hyphenate: true) if widest > column-width
-        balanced(heading(level: 2, text(font: serif, size: size)[#if not has-kicker { top-mark }#qm.ink(card, "headline")]))
+        balanced(heading(level: 2, text(font: serif, size: size, qm.ink(card, "headline"))))
       }
+      if has-byline { block(above: byline-gap(size), sticky: true, small(qm.ink(card, "byline"))) }
+    })))
+  }
+
+  let texts = ()
+  for (i, part) in parts.enumerate() {
+    let part = part.join()
+    let part = wrapped(if opens(i) { block(sticky: true, part) } else if i == 0 and head == none { block(above: between-parts, part) } else { part })
+    let before = if i > 0 { texts.last() } else { head }
+    let own = height(part)
+    texts.push((
+      body: part,
+      height: own,
+      gap: if before == none { between-parts } else { height(before.body + parbreak() + part) - before.height - own },
+      keep: opens(i) or parts.at(i).all(child => child.func() in (heading, [ ].func())),
+      whole: false,
+    ))
+  }
+
+  let photo = none
+  let picture = qm.image(card, "photo", width: 100%)
+  if picture != none {
+    let natural = height(picture)
+    let photo-of(shown, above: para-gap) = wrapped(block(above: above, below: para-gap, breakable: false, sticky: true, {
+      if shown < natural { block(width: column-width * (shown / natural), picture) } else { picture }
+      if present(card.caption) {
+        block(above: label-gap, {
+          set par(leading: pitch(small-pitch, cap: small-cap))
+          small(qm.ink(card, "caption"))
+        })
+      }
+    }))
+    let shown = calc.min(natural, photo-tallest)
+    // The first page's columns stand under the dates, so a photo too tall for them prints smaller, down to half the
+    // column's width, with its headline above it and two lines below.
+    let around = after-head + para-gap + 2 * body-pitch + if head != none { head.height } else { 0pt }
+    let room = space - (height(photo-of(shown)) - shown) - around
+    if lead and room < shown and room >= photo-smallest {
+      shown = room
+      notes += qm.warn(path + "photo", "This photo prints smaller than the column so that its article can start on the first page, under the dates. Crop it wider, or list fewer dates, to print it across the column.")
+    } else if natural > photo-tallest {
+      notes += qm.warn(path + "photo", "This photo is taller than the column is wide, so it prints smaller and narrower than the column. Crop it wider to fill the column.")
     }
-    if has-byline {
-      block(above: byline-gap(size), sticky: true, small[#if not (has-kicker or has-head) { top-mark }#qm.ink(card, "byline")])
+    photo = above => piece(photo-of(shown, above: above), gap: above, keep: true)
+  }
+  let quote = if places.len() > 0 { piece(wrapped(pull-quote(card)), gap: quote-above) } else { places = (none,) }
+
+  // The photo goes under the headline, or else after a paragraph; not after the last when another article follows,
+  // where it would seem to belong to that one.
+  let photo-places = if photo == none { (none,) } else { ("top",) + (if last or prose.len() < 2 { prose } else { prose.slice(0, -1) }).filter(i => not opens(i)) }
+  let order(photo-at, quote-at) = {
+    if head != none { (head,) }
+    if photo-at == "top" { (photo(after-head),) }
+    for (i, part) in texts.enumerate() {
+      (if i == 0 and photo-at == "top" { (..part, gap: para-gap) } else { part },)
+      if photo-at == i { (photo(para-gap),) }
+      if quote-at == i { (quote,) }
     }
   }
-  let after-head = if has-byline or not has-head { stack-gap } else { text-gap(size) }
-  block(above: between-parts, below: 0pt, sticky: true, head)
-
-  context {
-    let overwide = plain(body).split(regex("\\s+")).filter(word => word != "" and widest-piece(word) > column-width)
-    if overwide.len() > 0 {
-      qm.warn(card.at("$path") + "$body", "A word in this article, such as an email or web address, is wider than the column, so it runs past the column's edge. Shorten it.")
-    }
-    let picture = qm.image(card, "photo", width: 100%)
-    let photo = none
-    let photo-need = 0pt
-    let top-need = 0pt
-    if picture != none {
-      let path = card.at("$path") + "photo"
-      let natural = measure(block(width: column-width, picture)).height
-      let photo-of(height) = block(above: after-head, below: 0pt, breakable: false, sticky: true, {
-        if height < natural { block(width: column-width * (height / natural), picture) } else { picture }
-        if present(card.caption) {
-          block(above: label-gap, {
-            set par(leading: pitch(small-pitch, cap: small-cap))
-            small(qm.ink(card, "caption"))
-          })
-        }
-      })
-      let shown = calc.min(natural, photo-tallest)
-      let caption-height = measure(block(width: column-width, photo-of(shown))).height - shown
-      let first-cap = if has-kicker or not has-head { small-cap } else { size * serif-cap-ratio }
-      let around = measure(block(width: column-width, head)).height - first-cap + after-head + caption-height + para-gap + 2 * body-pitch
-      // On the first page the columns stand under the dates, so a photo that would push its headline off the page
-      // prints smaller under the headline instead, down to half the column's width.
-      let top = room-at(key + "-top")
-      let squeezed = top != none and top.page == 1 and top.full < around + shown and top.full >= around + photo-smallest
-      if squeezed {
-        shown = top.full - around - 1pt
-        qm.warn(path, "This photo prints smaller than the column so that its article can start on the first page, under the dates. Crop it wider, or list fewer dates, to print it across the column.")
-      } else if natural > photo-tallest {
-        qm.warn(path, "This photo is taller than the column is wide, so it prints smaller and narrower than the column. Crop it wider to fill the column.")
-      }
-      photo = photo-of(shown)
-      photo-need = para-gap + shown + caption-height
-      top-need = around + shown
-    }
-    let slots = if last or prose.len() < 2 { prose } else { prose.slice(0, -1) }
-    let photo-at = if photo == none { none } else { photo-place(key, slots, top-need, photo-need) }
-    if photo-at == "top" { photo }
-    let quote-need = quote-above + measure(block(width: column-width, pull-quote(card))).height
-
-    block(above: if photo-at == "top" { para-gap } else { after-head }, below: 0pt, {
-      for (i, part) in parts.enumerate() {
-        if i in prose { (part + (mark(key + "-p" + str(i), live),)).join() } else { part.join() }
-        parbreak()
-        if photo-at == i { block(above: para-gap, below: para-gap, photo) }
-        if i in places and quote-place(key, places, quote-need, photo-at, photo-need) == i { pull-quote(card) }
-      }
-    })
-  }
+  (notes: notes, orders: photo-places.map(photo-at => places.map(quote-at => order(photo-at, quote-at))).join())
 }
 
 // A notice with a reply-by date carries its tile beside the text. When a word of it (an address, say) is wider than the
@@ -534,7 +546,7 @@
     }
     set par(leading: pitch(body-pitch))
     if body != "" { ranked(body).join() }
-    if present(card.action) { block(above: half-line, balanced(text(weight: "bold", qm.ink(card, "action")))) }
+    if present(card.action) { block(above: half-line + sans-cap, balanced(text(weight: "bold", qm.ink(card, "action")))) }
   }
   let reply = if dated { tile(card.reply_by, region: path + "reply_by") }
   let edge = tile-rule + slate
@@ -585,32 +597,27 @@
   }
 }
 
-// The contact box stays whole where it fits, and where breaking it would carry its last entries over a page. It
-// breaks between entries only from a left column into the right, its head kept with the first entry and the last two
-// entries kept together. Ending a left column on a later page, it moves to the empty right one if that evens them.
-#let contact-box(live) = {
+#let contact-box() = {
   let from = d.from
-  let people = d.contacts.filter(person => present(person.name) or present(person.role))
+  let people = d.contacts.filter(person => (person.name, person.role, person.email, person.phone).any(present))
   let reach = (qm.ink(from, "email"), qm.ink(from, "phone"), qm.ink(from, "website"))
   let address = trimmed(qm.ink(from, "address"))
   let group = present(from.name) or address != none or reach.any(part => part != none)
   if not (group or people.len() > 0) { return }
-  let entry(i, person) = block(above: if i == 0 { stack-gap } else { entry-gap }, below: 0pt, breakable: false, sticky: i == 0 or i == people.len() - 2, {
+  let entry(i, person) = block(above: if i == 0 { stack-gap } else { entry-gap }, below: 0pt, {
     set par(leading: pitch(small-pitch, cap: small-cap))
-    joined((
+    let who = (
       if present(person.role) { box(label-text(qm.ink(person, "role"))) },
       if present(person.name) { box(qm.ink(person, "name")) },
-    ), sep: h(role-gap))
-    let ways = (qm.ink(person, "email"), qm.ink(person, "phone"))
-    if ways.any(part => part != none) { linebreak(); small(run-on(ways, column-width)) }
+    )
+    let ways = run-on((qm.ink(person, "email"), qm.ink(person, "phone")), column-width)
+    joined((joined(who, sep: h(role-gap)), if ways != none { small(ways) }), sep: linebreak())
   })
-  let contents(whole) = block(above: between-parts, below: 0pt, width: 100%, breakable: not whole, {
-    block(below: 0pt, sticky: true, {
-      line(length: 100%, stroke: heavy-rule + slate)
-      block(above: stack-gap, below: 0pt, heading(level: 2, text(font: serif, size: quote-size)[Contact us]))
-    })
+  block(above: between-parts, below: 0pt, width: 100%, breakable: false, {
+    line(length: 100%, stroke: heavy-rule + slate)
+    block(above: stack-gap, below: 0pt, heading(level: 2, text(font: serif, size: quote-size)[Contact us]))
     if group {
-      block(above: entry-gap, below: 0pt, breakable: false, sticky: people.len() > 0, {
+      block(above: entry-gap, below: 0pt, {
         if present(from.name) { block(below: within-part, strong(qm.ink(from, "name"))) }
         set par(leading: pitch(small-pitch, cap: small-cap))
         small(fill: ink-color, joined((address, run-on(reach, column-width)), sep: linebreak()))
@@ -618,70 +625,79 @@
     }
     for (i, person) in people.enumerate() { entry(i, person) }
   })
-  if live { block(above: 0pt, below: 0pt, height: 0pt)[#metadata("contact")<newsletter-before-contact>] }
-  context {
-    let height = measure(block(width: column-width, contents(true))).height
-    let found = query(<newsletter-before-contact>)
-    if found.len() == 0 { return contents(false) }
-    let at = found.first().location().position()
-    let left = two-column and at.x < page.width / 2
-    let fits = between-parts + height <= column-bottom(at) - at.y
-    let even = left and at.page > 1 and at.y - margin >= height / 2
-    if even { colbreak() }
-    if not (fits or left) {
-      qm.warn(if people.len() > 0 { "contacts" } else { "from" }, "The contact box does not fit under the issue's last article or notice, so it prints alone on a page of its own. Shorten an article or a notice, or list fewer contacts, to bring it onto the page before.")
-    }
-    contents(fits or even or not left)
-  }
 }
 
 #let cards = d.at("$cards", default: ())
 #let first-article = cards.position(card => card.at("$kind") == "article")
-#let flow(live) = {
-  for (i, card) in cards.enumerate() {
-    let kind = card.at("$kind")
-    let next = cards.at(i + 1, default: none)
-    if kind == "article" {
-      article(card, "newsletter-" + str(i), live, lead: i == first-article, last: next == none or next.at("$kind") != "article")
+#let per-page = if two-column { 2 } else { 1 }
+
+// Sets the flow into columns of the heights `tall` gives, each article in its first order that leaves the least white.
+#let arrange(tall, items) = {
+  let at = start
+  let out = ()
+  for item in items {
+    let best = none
+    for order in item.orders {
+      let end = fill(at, tall, order)
+      if best == none or end.white < best.end.white - body-pitch { best = (end: end, order: order) }
+      if end.white == at.white { break }
     }
-    else if kind == "notice" { notice(card) }
+    at = best.end
+    out += (item.notes,) + best.order.map(piece => piece.body)
   }
-  addresses-within(column-width, contact-box(live))
+  (at: at, body: out.join(parbreak()))
 }
 
-// A one-page issue is balanced: the columns take half the flow's length, raised by what overflowed in the last layout,
-// and are left unbalanced if that would pass the foot of the page.
-#let balanced-columns = context {
-  let top = here().position().y
-  let space = page.height - margin - top
-  let before = query(<newsletter-end>)
-  let height = none
-  if before.len() > 0 and before.first().value == "off" {
-    height = "off"
-  } else {
-    let single = measure(block(width: column-width, flow(false))).height
-    if single <= 2 * space - 4 * body-pitch {
-      height = single / 2 + body-pitch
-      if before.len() > 0 and type(before.first().value) == length {
-        let last = before.first().value
-        let end = before.first().location().position()
-        let over = if end.page > 1 { space } else if end.x < page.width / 2 { 0pt } else { end.y - top - last }
-        height = if over > 1pt { last + over / 2 + body-pitch } else { last }
-      }
-      if height > space { height = "off" }
-    }
-  }
-  let balance = if type(height) == length { height } else { none }
-  [#metadata((top: top, height: balance))<newsletter-balance>]
-  block(height: if balance == none { auto } else { balance }, width: 100%, columns(2, gutter: gutter, {
-    flow(true)
-    block(above: 0pt, below: 0pt, height: 0pt)[#metadata(height)<newsletter-end>]
-  }))
+#let opening = {
+  addresses-within(text-width, nameplate())
+  addresses-within(calendar-text-width, dates-band())
 }
 
-#addresses-within(text-width, nameplate())
-#addresses-within(calendar-text-width, dates-band())
+#let flow = context {
+  let page-tall = page.height - 2 * margin
+  let space = page-tall - measure(block(width: text-width, opening)).height - band-below
+  let items = for (i, card) in cards.enumerate() {
+    if card.at("$kind") == "article" {
+      let next = cards.at(i + 1, default: none)
+      (article(card, space, lead: i == first-article, last: next == none or next.at("$kind") != "article"),)
+    } else if card.at("$kind") == "notice" {
+      let box = notice(card)
+      if box != none { ((notes: none, orders: ((piece(box),),)),) }
+    }
+  }
+  if items == none { items = () }
+  let contact = {
+    let box = contact-box()
+    if box != none { piece(addresses-within(column-width, box)) }
+  }
 
-#block(above: band-below, {
-  if two-column { balanced-columns } else { pad(x: one-column-inset, flow(true)) }
-})
+  // An issue that fits one page is balanced: its columns take the least height that holds it all. Two lines at the
+  // page's foot are left for what the arithmetic cannot see, such as a footnote.
+  if two-column {
+    let all = items + if contact != none { ((notes: none, orders: ((contact,),)),) }
+    let least = all.map(item => item.orders.first().map(piece => piece.height).sum(default: 0pt)).sum(default: 0pt) / 2
+    let tall = least
+    while tall <= space - 2 * body-pitch {
+      let (at, body) = arrange(column => if column < 2 { tall } else { 0pt }, all)
+      if at.column < 2 and at.y <= tall { return block(height: tall, width: 100%, columns(2, gutter: gutter, body)) }
+      tall += body-pitch / 2
+    }
+  }
+
+  let tall(column) = if column < per-page { space } else { page-tall }
+  let (at, body) = arrange(tall, items)
+  if contact != none {
+    let end = fill(at, tall, (contact,))
+    let left = two-column and calc.even(at.column)
+    // On a last page whose right column would be empty, the box moves there from the foot of the left one.
+    if left and end.column == at.column and at.column > 0 and at.y >= contact.height / 2 { body += colbreak() }
+    if end.column > at.column and calc.rem(end.column, per-page) == 0 {
+      body += qm.warn(if d.contacts.len() > 0 { "contacts" } else { "from" }, "The contact box does not fit under the issue's last article or notice, so it prints alone on a page of its own. Shorten an article or a notice, or list fewer contacts, to bring it onto the page before.")
+    }
+    body += parbreak() + contact.body
+  }
+  if two-column { columns(2, gutter: gutter, body) } else { body }
+}
+
+#opening
+#block(above: band-below, if two-column { flow } else { pad(x: one-column-inset, flow) })

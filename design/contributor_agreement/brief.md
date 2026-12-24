@@ -99,7 +99,7 @@ In the app a blank document opens on the steward's group, and one with the stewa
 - **The terms run on from the form**, as in the source, so "the license terms below" is literally true. Everything a contributor fills in is still on page 1, the signature and date aside. The agreement is three pages either way; a break after the form left page 1 almost half empty. The definitions may split across two pages.
 - **("Agreement") stands under the title**, which it finishes, small and muted. In the left column it read as the label of the opening paragraph.
 - **The blanks are form fields**, as they are in the ASF's PDF. See below.
-- **An unfinished form warns.** Once anything but the paper size is filled in, a blank steward's name or address for signed forms warns, since the agreement would license to nobody or be sent nowhere. The untouched blank stays silent. A privacy policy without `https://` warns too, since it prints with no link.
+- **An unfinished form warns.** Once anything but the paper size is filled in, a blank project, steward's name or address for signed forms warns, since the agreement would name no project, license to nobody or be sent nowhere. The project's rule is no form field, so a contributor could not fill it on screen. The untouched blank stays silent. An address for signed forms that is no email address warns, and so does a privacy policy without `https://`, since each prints with no link.
 - **The header names the contributor** on pages 2 and 3, or the project while there is none, so a loose page finds its way back.
 - **Straight quotation marks** are the source's and are kept.
 - **The line-end hyphen in "NON-INFRINGEMENT"** is the word's own, so the two halves are joined without a space.
@@ -128,7 +128,7 @@ What it lacks, which the `contributor` help tells the maintainer where it matter
 ## What Word cannot hold
 
 - The form fields, which Word export leaves out.
-- `docx::font_weight_flattened`: the medium weight of the filled-in words becomes regular.
+- `docx::font_weight_flattened`: the small notes, set in Schibsted Grotesk's regular weight, become medium. The filled-in words keep theirs.
 - Word joins the hairlines across the gutter, since a Word table has none. On the blank form the first rule of a row sits close to the hairline above it, and the one for the full name falls under its checkbox. A rule inside the opening paragraph that begins a line, as those for the steward and the email address do, is missing in LibreOffice. Print the blank from the PDF.
 
 ## Fields no click reaches

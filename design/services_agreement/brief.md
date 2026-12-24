@@ -64,6 +64,7 @@ SOW Term and Insurance Minimums carry the source's key-terms class, but the text
 | `rejection_days`, `resubmission_days`, `payment_days` | integer?, 1 to 365 | Optional, so an unanswered count prints a rule and not "0 days". |
 | amounts | number?, through `kits/money` | Whole amounts print without cents, as in a contract; an hourly rate of 92.5 prints €92.50. A cap starts above zero, since a cap of nothing is a slip. |
 | `currency` | the gallery's enum, no default | A currency nobody chose prints a rule, with Section 4.1's own default beside it: "U.S. dollars if left blank". Amounts then print without a symbol. |
+| `governing_law` | text | The whole phrase, "The laws of the State of Maine", since Section 12.3 adds no words to it. `mutual_nda` holds the state alone, because its Section 9 supplies the rest. |
 | The "if any" terms | text, lines | Their help says to write None, so a signed page leaves nothing open. |
 
 ## Decisions
@@ -76,7 +77,7 @@ SOW Term and Insurance Minimums carry the source's key-terms class, but the text
 - **Notes under each name** say what the term is for and where the standard terms use it. A reader who meets "Resubmission Period" can go to Section 1.4; from the PDF's terms, the blue words link back to the rows.
 - **A choice not taken** prints muted and short, with nothing left to fill in.
 - **An hourly rate with no limit** prints none. On the blank form both blanks print.
-- **Contradictions warn at the field and still render**: an SOW that ends before it starts, or starts before the Effective Date; a Deliverable due outside the SOW Term; acceptance required where Deliverables is None; a cap on Increased Claims that read "None"; an Increased Cap Amount no higher than the general one, a multiple being compared with an amount where the fee is fixed.
+- **Contradictions warn at the field and still render**: an SOW that ends before it starts, or starts before the Effective Date; a Deliverable due outside the SOW Term; a Deliverable named None that has requirements or a date; acceptance required where Deliverables is None; a cap on Increased Claims that read "None"; an Increased Cap Amount no higher than the general one, a multiple being compared with an amount where the fee is fixed.
 - **A claim listed as both Increased and Unlimited does not warn.** Section 8.3 settles it, no cap applies, and listing both is how the parties lift the cap and the damages waiver together.
 - **A row stays whole** unless what it holds is taller than a third of a page. Services and Deliverables always may continue, with their names repeated.
 

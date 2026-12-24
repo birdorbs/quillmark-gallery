@@ -91,6 +91,11 @@
 #show heading: set text(..display)
 #show heading.where(level: 2): set text(size: f.heading)
 #show strong: set text(weight: "bold")
+#set table(stroke: hair + ink)
+// Typst's own notes land at the foot of the sheet, not of the zine page: each inside page prints
+// its own (`notes-here`), and Typst's take no room.
+#show footnote.entry: none
+#set footnote.entry(separator: none, clearance: 0pt, gap: 0pt)
 
 // Whether a line of `body` runs past the content box: a paragraph measured in the box's width
 // comes back the box's full width only when a line overruns it.
@@ -190,7 +195,7 @@
   let natural = measure(qm.image(dict, key, width: auto, height: auto))
   if natural.width == 0pt or height <= 0pt { return none }
   let scale = calc.min(width / natural.width, height / natural.height)
-  align(center, qm.image(dict, key, width: natural.width * scale))
+  block(width: width, align(center, qm.image(dict, key, width: natural.width * scale)))
 }
 
 #let stacked(..parts) = {
@@ -201,13 +206,14 @@
 #let fits(body, height) = measure(block(width: box-width, body)).height <= height + 0.1pt
 
 // A box that holds what fits and cuts off the rest by whole lines: what overruns flows into a
-// second column, outside the box. Its foot reaches far enough down for the descenders of a line
-// set on it. Call it in a context.
+// second column, outside the box. It opens a gap above, for the ascenders and accents that rise
+// over the first line's cap height, and far enough below for the descenders of a line set on its
+// foot. Call it in a context.
 #let framed(height, body) = block(
   width: box-width,
   height: height,
   clip: true,
-  outset: (bottom: descent),
+  outset: (top: f.gap, bottom: descent),
   if fits(body, height) { body } else {
     block(width: 2 * box-width + overflow-gutter, height: height, columns(2, gutter: overflow-gutter, body))
   },
@@ -308,6 +314,17 @@
   })
 }
 
+// The notes marked in the inside page that starts here, to print under its words. A second mark
+// for the same note holds only its label.
+#let notes-here() = {
+  let end = query(selector(<page-end>).after(here()))
+  if end.len() == 0 { return none }
+  let marked = query(selector(footnote).after(here()).before(end.first().location()))
+  let notes = marked.filter(note => type(note.body) != label)
+  if notes.len() == 0 { return none }
+  notes.map(note => par[#super(counter(footnote).display(at: note.location())) #note.body]).join()
+}
+
 // An inside page: its heading and credit, then the picture, then the words, set from the top.
 #let inside-page(card) = context {
   let path = card.at("$path")
@@ -328,6 +345,7 @@
     show heading: set text(size: f.words)
     show heading: set block(above: 2 * f.line - cap-of.typewriter * f.words, below: f.line - cap-of.display * f.words)
     qm.region(path + "$body", body)
+    notes-here()
   }
   let head-room = if head != none { measure(block(width: box-width, head)).height + f.gap } else { 0pt }
   let room = height - head-room
@@ -347,6 +365,8 @@
     if shown != none { place(dy: head-room, shown) }
     if words != none { place(dy: words-from, framed(height - words-from, words)) }
   })
+  // Each page numbers its notes from 1, since a booklet's sheets are not in reading order.
+  [#metadata(none)<page-end>#counter(footnote).update(0)]
 }
 
 // One zine page at its own size, its content box set in from the spine and fore-edge.

@@ -15,6 +15,9 @@
 #let extras = kit.line-amounts(d.options, currency: currency)
 #let sums = kit.sums(amounts, currency: currency, discount-rate: d.discount_rate, tax-rate: d.tax_rate)
 #let deposit = kit.round-money(d.deposit, currency: currency)
+#if d.terms.value == "other" and d.terms.days == none {
+  qm.warn("terms.days", "Type the number of days, or the page prints no terms.")
+}
 #let until = if d.valid_for > 0 { kit.due-date(d.issued, d.valid_for) }
 
 #let sender = qm.str(d.from.name)
@@ -45,7 +48,7 @@
     details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
   )
   kit.facts(
-    columns: (kit.tracks.party, kit.tracks.fact, kit.tracks.fact),
+    columns: (if itemised { kit.tracks.party } else { kit.tracks.party-fixed }, kit.tracks.fact, kit.tracks.fact),
     kit.fact[Prepared for][#kit.party(d.bill_to)],
     kit.stacked(
       kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)],
@@ -71,6 +74,9 @@
 
 #if itemised and deposit > sums.total {
   qm.warn("deposit", "The deposit is more than the total. Lower it, or check the line items.")
+}
+#for row in d.items.filter(row => row.rate == 0) {
+  qm.warn(row.at("$path") + "rate", "This line is offered at no price. Type the price of one unit, or leave it if the line is free.")
 }
 #if offered and not itemised and d.discount_rate > 0 {
   qm.warn("discount_rate", "The discount applies to line items, and there are none.")
@@ -119,14 +125,15 @@
   )
 }
 
-#let extras-part = {
-  block(above: 3.5 * kit.unit, below: 2.5 * kit.unit, sticky: true, grid(
+#let part-gap = 3.5 * kit.unit
+#let extras-part(above: part-gap) = {
+  block(above: above, below: 2.5 * kit.unit, sticky: true, grid(
     columns: (auto, 1fr),
     column-gutter: 2 * kit.unit,
     align: bottom,
     section(if itemised [Optional extras] else [Options]),
     text(size: kit.size.small, fill: kit.palette.muted)[
-      #if itemised [Not in the total.]
+      #if itemised [Not in the total.] else [Prices in #qm.region("currency", currency).]
       #if d.tax_rate > 0 [Before #qm.region("tax_rate", kit.percent(d.tax_rate)) tax.]
       #if itemised and d.discount_rate > 0 [The discount does not apply.]
       #if itemised [Tick any you would like to add.] else [Tick what you would like.]
@@ -156,19 +163,18 @@
   let described = kit.description-column().cell
   let column = width - tick-column - kit.aside - 4 * kit.unit
   let rows = d.options.enumerate().map(((i, row)) => tall(described(row, i), width: column) + 2.5 * kit.unit)
-  let heads = tall(section[Extras]) + tall(kit.caps[Add]) + 7.5 * kit.unit
+  let heads = tall(section[Extras]) + tall(kit.caps[Add]) + 4 * kit.unit
   heads + rows.sum() + 5.5 * kit.unit + calc.max(tall(questions, width: width - kit.aside), tall(acceptance, width: kit.aside))
 }
 
-#if offered {
-  if itemised {
-    context {
-      let height = claimed(page.width - (page.margin.left + page.margin.right).length)
-      if height < together {
-        block(above: 0pt, below: 0pt, breakable: false, height: height)
-        v(-height)
-      }
+#if offered and itemised {
+  context {
+    let height = claimed(page.width - (page.margin.left + page.margin.right).length)
+    let kept = part-gap + height < together
+    if kept {
+      block(above: part-gap, below: 0pt, breakable: false, height: height)
+      v(-height)
     }
+    extras-part(above: if kept { 0pt } else { part-gap })
   }
-  extras-part
-}
+} else if offered { extras-part() }

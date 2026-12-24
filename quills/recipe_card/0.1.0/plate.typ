@@ -60,7 +60,7 @@
 #let amount-gap = 0.4em // an amount and its words
 #let item-indent = 0.8em // an ingredient's second line
 #let numeral-gap = 4pt // a step's numeral and its text
-#let source-gap = 0.3 * s.title // the title and its source
+#let source-gap = 0.42 * s.title // the title and its source
 #let head-gap = 0.9em // the source and the facts strip
 #let fact-gap = 1.6em // facts side by side
 #let fact-rise = 0.45em // a fact's label and its value
@@ -324,7 +324,7 @@
     layout(size => {
       let row = grid(columns: shown.len(), column-gutter: fact-gap, ..shown)
       if measure(row).width <= size.width { row } else {
-        par(leading: fact-leading, shown.join([#sym.zws#h(fact-gap, weak: true)]))
+        par(leading: fact-leading, shown.join(box() + h(fact-gap, weak: true)))
       }
     })
   }
@@ -378,7 +378,7 @@
   {
     text(font: font.sans, weight: "semibold", fill: palette.accent, qm.ink(d.ingredients.at(groups.at(i).last()), "group"))
     // CONTINUED holds to the heading's last word, so a long heading wraps before it.
-    if continued { sym.wj + box(h(word-gap) + label[continued]) }
+    if continued { hide(sym.wj) + box(h(word-gap) + label[continued]) }
   },
 )
 
@@ -417,9 +417,28 @@
 }
 
 #let body = d.at("$body", default: "")
+// The note keeps apart from the method and the ingredients: its lists count in plain figures, its
+// headings are the size of its words, and its tables are ruled as the card is. Its footnotes follow it, so they are measured with it and
+// never spill onto a back of their own; a second mark for the same one holds only its label.
+#show footnote.entry: none
+#set footnote.entry(separator: none, clearance: 0pt, gap: 0pt)
 #let note = if qm.str(body).trim() != "" {
   set par(spacing: step-gap)
-  text(fill: palette.muted, body)
+  set block(spacing: step-gap)
+  set enum(numbering: "1.", body-indent: 0.5em, spacing: auto)
+  set heading(offset: 1)
+  show heading: set text(size: s.body)
+  set table(
+    inset: (x, _) => (left: if x > 0 { gutter } else { 0pt }, right: 0pt, y: row-gap),
+    stroke: (x: none, top: none, bottom: hairline),
+  )
+  show table: set text(font: font.sans)
+  show table.cell.where(y: 0): set text(weight: "semibold")
+  set text(fill: palette.muted)
+  body
+  context for one in query(footnote).filter(one => type(one.body) != label) {
+    par[#super(counter(footnote).display(at: one.location())) #one.body]
+  }
 }
 
 // The blank's ruled columns, one rule to a written line. As a grid's row borders, they stay

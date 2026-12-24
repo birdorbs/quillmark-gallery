@@ -25,7 +25,7 @@ Left out on purpose: line numbers to type (computed from the order of the rows);
 
 ## What the plate computes
 
-The line numbers, each amount, the discount, the tax and the order total. A line with no price warns, since a signed order for $0.00 is a commitment nobody meant, and so do an order that comes to nothing or less and a delivery date before the issue date.
+The line numbers, each amount, the discount, the tax and the order total. A line with no price warns, since a signed order for $0.00 is a commitment nobody meant, and so do an order that comes to nothing or less, a delivery date before the issue date, and `terms: other` with no days.
 
 ## Design
 
@@ -54,4 +54,4 @@ In the example, `discount_rate` (0 prints no line) and `paper` (it sets the page
 
 ## Fixtures
 
-`minimal`; `maximal` (35 lines, three pages); `a4` (GBP); `services` (no delivery address or date, an unnamed approver); `unbroken` (long tokens, `terms: other` with no days).
+`minimal`; `maximal` (35 lines, three pages); `a4` (GBP); `services` (no delivery address or date, an unnamed approver); `unbroken` (long tokens, and `terms: other` with no days, which warns on purpose).

@@ -18,7 +18,7 @@ Shared with the invoice, key for key: `number`, `issued`, `reference`, `items`, 
 | `project` | text | What the job is called. A quote sells one thing, and its name is the heading over the offer. |
 | body | richtext | The offer in prose, above the prices, where a reader wants it. |
 | `options` | rows, the shape of `items`, at most 12 | Extras the client may add. They are priced and never counted, so the total stays the price of the job as offered. Rates and quantities start at 0: an extra that lowers the price is a discount, which is a line item. A blank rate prints "On request", so an unpriced extra never reads as free. No discount applies to an extra, and the line over the table says so when there is one. With no line items for it to apply to, a discount warns at its field. |
-| `deposit` | number, an amount | What is due on accepting. An amount and not a percentage, since it becomes the invoice's `amount_paid` unchanged. |
+| `deposit` | number, an amount, at most a thousand million | What is due on accepting. An amount and not a percentage, since it becomes the invoice's `amount_paid` unchanged. |
 | `terms` | enum, default `net_30` | How long the client has to pay the invoices that follow. No due date prints, since nothing is due yet. |
 | `conditions` | richtext, blocks | What the price rests on: exclusions and what changes it. Beside the total, because it qualifies the total. |
 
@@ -26,15 +26,15 @@ Left out on purpose: an expiry date to type (computed); a status or a stamp (a q
 
 ## What the plate computes
 
-Each amount, the subtotal, discount, tax and total through the kit; each extra's amount; the last day the price holds; the balance after the deposit. A deposit larger than the total warns at the field and prints no negative balance. A percentage typed by mistake (30 for 30%) cannot be told from a small deposit, so the field's help and the printed amount are the guard.
+Each amount, the subtotal, discount, tax and total through the kit; each extra's amount; the last day the price holds; the balance after the deposit. A deposit larger than the total warns at the field and prints no negative balance. A percentage typed by mistake (30 for 30%) cannot be told from a small deposit, so the field's help and the printed amount are the guard. A line item with no price warns, since the client signs for the total, and so does `terms: other` with no days.
 
 ## Design
 
-The kit's band, table and foot, with one device of its own: **the page is made to be answered**. The offer sits under the project's name in the serif. The extras follow the total in a second table whose first column is a box to tick, with a line that says they are not in the total, what tax is still to come and whether a discount applies. The line to sign says what is being signed, "Accepted at $17,534.10 plus extras ticked", so it stands on a second page as well as on the first, and the contact beside it is for "Questions and signed copies". It starts on the totals' line, unless an extra's amount is wider than any in the total.
+The kit's band, table and foot, with one device of its own: **the page is made to be answered**. The offer sits under the project's name in the serif. The extras follow the total in a second table whose first column is a box to tick, with a line that says they are not in the total, what tax is still to come and whether a discount applies. The line to sign says what is being signed, "Accepted at $17,534.10 plus extras ticked", so it stands on a second page as well as on the first, and the contact beside it is for "Questions and signed copies". It starts on the totals' line, unless one of the two tables has a sum that widens its number columns and the other has not.
 
 - The offer is held to 5.4 in, about 85 characters, so it reads as prose above a full-width table.
 - With no `options` the first table carries the foot; with them the second does, so the signature is always last.
-- A quote may be options alone: the second table is headed "Options", there is no total, the deposit and the conditions follow the options, and the line to sign reads "Accepted by".
+- A quote may be options alone: the second table is headed "Options", there is no total, the line over the table names the currency, the deposit and the conditions follow the options, and the line to sign reads "Accepted by".
 - An extra "On request" has no price to sign for. The offer says how it will be settled, as `options_only` does; the page promises nothing the writer did not.
 - Alone in the foot, the signature keeps its place and width at the right.
 - Capacity: the example fills its US Letter page. One more row, in either table, moves the extras and the signature to a second page together: while the extras need less than 6 in they are kept with the signature, so the boxes ticked are on the sheet that is signed. Longer lists break between rows, and so do options with no line items before them, which would leave page 1 empty. Rates from a million up can widen the number columns enough to part a table that only just fitted.
@@ -62,4 +62,4 @@ In the example, `discount_rate` (0 prints no line) and `paper` (it sets the page
 
 ## Fixtures
 
-`minimal`; `maximal` (35 rows, 12 extras, four pages); `a4` (GBP, no extras or conditions); `plain` (JPY, no expiry, a reduction, no offer); `options_only` (no line items, a deposit, an extra priced on request, and a discount with nothing to apply to, which warns on purpose); `unbroken` (long tokens, `terms: other` with no days, a deposit above the total, which warns on purpose).
+`minimal`; `maximal` (35 rows, 12 extras, four pages); `a4` (GBP, no extras or conditions); `plain` (JPY, no expiry, a reduction, no offer); `options_only` (no line items, a deposit, an extra priced on request, and a discount with nothing to apply to, which warns on purpose); `unbroken` (long tokens, `terms: other` with no days and a deposit above the total, which both warn on purpose).

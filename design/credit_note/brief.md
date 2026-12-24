@@ -25,7 +25,7 @@ Left out on purpose: a refund of only part of the credit (issue two notes, or re
 
 ## What the plate computes
 
-Each line's credit, the discount, the tax and the total credit. A refund adds "Refunded" and "Credit remaining" to the totals. That can move a page break on a full page, which is accepted: the kit's `closing(room: ..)` would prevent it and lets a long note print over the foot, the worse fault.
+Each line's credit, the discount, the tax and the total credit. A refund adds "Refunded" and "Credit remaining" to the totals. The closing keeps room for both at every settlement (`closing(room: ..)`), so recording a refund moves no page break. An invoice dated after the note warns.
 
 ## Design
 

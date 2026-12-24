@@ -92,7 +92,7 @@ schema:
               type: number
               min: -1000000000
               max: 1000000000
-              description: The price of one unit, before tax, in the invoice's currency. Negative for a credit. Up to six decimal places print.
+              description: The price of one unit, before tax, in the invoice's currency. Negative for a credit, 0 for a line at no charge. Up to six decimal places print.
               example: 8400
         example:
           - description: Brand identity system
@@ -153,6 +153,7 @@ schema:
       amount_paid:
         type: number
         min: 0
+        max: 1000000000
         default: 0
         example: 5000
         description: What the client has already paid toward this invoice, such as a deposit. It is taken off the total. Leave at 0 if nothing has been paid.

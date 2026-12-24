@@ -11,7 +11,7 @@ entries:
   - date: 2025-04-03
     kind: invoice
     number: INV-2025-100
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 2450.5
   - date: 2025-04-10
     kind: payment
@@ -21,7 +21,7 @@ entries:
   - date: 2025-04-17
     kind: invoice
     number: INV-2025-102
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 2525.0
   - date: 2025-04-25
     kind: credit_note
@@ -31,7 +31,7 @@ entries:
   - date: 2025-05-02
     kind: invoice
     number: INV-2025-104
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 2599.5
   - date: 2025-05-10
     kind: payment
@@ -50,7 +50,7 @@ entries:
   - date: 2025-06-01
     kind: invoice
     number: INV-2025-108
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 2748.5
   - date: 2025-06-08
     kind: payment
@@ -60,7 +60,7 @@ entries:
   - date: 2025-06-16
     kind: invoice
     number: INV-2025-110
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 2823.0
   - date: 2025-06-23
     kind: credit_note
@@ -70,7 +70,7 @@ entries:
   - date: 2025-06-30
     kind: invoice
     number: INV-2025-112
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 2897.5
   - date: 2025-07-08
     kind: payment
@@ -89,7 +89,7 @@ entries:
   - date: 2025-07-30
     kind: invoice
     number: INV-2025-116
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 3046.5
   - date: 2025-08-06
     kind: payment
@@ -99,7 +99,7 @@ entries:
   - date: 2025-08-14
     kind: invoice
     number: INV-2025-118
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 3121.0
   - date: 2025-08-21
     kind: credit_note
@@ -114,7 +114,7 @@ entries:
   - date: 2025-08-29
     kind: invoice
     number: INV-2025-120
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 3195.5
   - date: 2025-09-05
     kind: payment
@@ -133,7 +133,7 @@ entries:
   - date: 2025-09-27
     kind: invoice
     number: INV-2025-124
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 3344.5
   - date: 2025-10-05
     kind: payment
@@ -143,7 +143,7 @@ entries:
   - date: 2025-10-12
     kind: invoice
     number: INV-2025-126
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 3419.0
   - date: 2025-10-19
     kind: credit_note
@@ -153,7 +153,7 @@ entries:
   - date: 2025-10-27
     kind: invoice
     number: INV-2025-128
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 3493.5
   - date: 2025-11-03
     kind: payment
@@ -172,7 +172,7 @@ entries:
   - date: 2025-11-25
     kind: invoice
     number: INV-2025-132
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 3642.5
   - date: 2025-12-03
     kind: payment
@@ -182,7 +182,7 @@ entries:
   - date: 2025-12-10
     kind: invoice
     number: INV-2025-134
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 3717.0
   - date: 2025-12-18
     kind: credit_note
@@ -192,7 +192,7 @@ entries:
   - date: 2025-12-25
     kind: invoice
     number: INV-2025-136
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 3791.5
   - date: 2026-01-01
     kind: payment
@@ -211,7 +211,7 @@ entries:
   - date: 2026-01-24
     kind: invoice
     number: INV-2026-140
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 3940.5
   - date: 2026-01-31
     kind: payment
@@ -221,7 +221,7 @@ entries:
   - date: 2026-02-07
     kind: invoice
     number: INV-2026-142
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 4015.0
   - date: 2026-02-15
     kind: credit_note
@@ -231,7 +231,7 @@ entries:
   - date: 2026-02-22
     kind: invoice
     number: INV-2026-144
-    detail: Packaging, signage and artwork for the month, as itemised on the invoice
+    detail: Packaging, signage and artwork for the month, as itemized on the invoice
     amount: 4089.5
   - date: 2026-03-02
     kind: payment

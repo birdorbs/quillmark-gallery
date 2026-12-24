@@ -24,6 +24,10 @@
 #let closing = balances.last()
 #let charged = round(entries.filter(adds).map(signed).sum(default: 0))
 #let credited = -round(entries.filter(row => not adds(row)).map(signed).sum(default: 0))
+#if d.terms.value == "other" and d.terms.days == none {
+  qm.warn("terms.days", "Type the number of days, or the page prints no terms and cannot say what is late.")
+}
+
 #let used = entries.len() > 0 or opening != 0
 
 // What is still owed, by how late it is: every payment and credit clears the oldest amount first.
@@ -122,7 +126,7 @@
         qm.region("entries", money(calc.abs(closing))),
         note: if closing == 0 { qm.region("entries")[Nothing is owed] } else if aged {
           if overdue > 0 {
-            qm.region("terms")[#money(overdue) #if ageing.at(brought) > 0 [or more ]is past due]
+            qm.region("terms")[#money(overdue) #if ageing.at(brought) > 0 [or more ]is~past~due]
           } else if ageing.at(brought) > 0 {
             qm.region("opening_balance")[#money(ageing.at(brought)) brought forward]
           }
@@ -136,39 +140,56 @@
 #let running = if opening != 0 { balances } else { balances.slice(1) }
 #let opens(row) = row.kind == "opening"
 
-// Lets a long run of characters, such as a transfer reference, break to stay in its column.
-#let breaking(body) = {
-  show regex("\S{24,}"): run => run.text.clusters().join(box())
-  body
-}
-
 #let strip = if aged {
+  let gutter = 2 * kit.unit
+  let named(name) = text(size: kit.size.small, fill: kit.palette.muted, name)
+  let figure(name, amount) = text(
+    weight: if amount == 0 { "regular" } else { "semibold" },
+    fill: if amount == 0 { kit.palette.muted } else { kit.palette.text },
+    qm.region(if name == brought { "opening_balance" } else if name == undated { "entries" } else { "terms" }, money(amount)),
+  )
   let cell((name, amount)) = {
-    let quiet = amount == 0
-    block(below: 0.75 * kit.unit, text(size: kit.size.small, fill: kit.palette.muted, name))
-    text(
-      size: if shown.len() > 6 { kit.size.small } else { kit.size.body },
-      weight: if quiet { "regular" } else { "semibold" },
-      fill: if quiet { kit.palette.muted } else { kit.palette.text },
-      qm.region(if name == brought { "opening_balance" } else if name == undated { "entries" } else { "terms" }, money(amount)),
-    )
+    block(above: 0pt, below: 0.75 * kit.unit, named(name))
+    figure(name, amount)
   }
-  block(above: 4 * kit.unit, below: 0pt, breakable: false, grid(
-    // The last three stand under the money columns, until seven ages need the whole width.
-    columns: if shown.len() > 6 { (1fr,) * shown.len() } else { (1fr,) * (shown.len() - 3) + (kit.aside / 3,) * 3 },
-    row-gutter: 1.25 * kit.unit,
-    grid.cell(colspan: shown.len() - 3, kit.caps[How late it is]),
-    grid.cell(colspan: 3, text(size: kit.size.small, fill: kit.palette.muted)[Payments and credits clear the oldest first.]),
+  let rows(columns, ages) = grid(
+    columns: columns,
+    column-gutter: gutter,
+    inset: (y: 1.25 * kit.unit),
+    ..ages.map(cell),
     grid.hline(stroke: kit.rule.light),
-    ..shown.map(pair => pad(top: 1.25 * kit.unit, bottom: 1.25 * kit.unit, cell(pair))),
-    grid.hline(stroke: kit.rule.light),
-  ))
+  )
+  block(above: 4 * kit.unit, below: 0pt, breakable: false, layout(region => kit.on-aside(aside => {
+    grid(
+      columns: (1fr, aside),
+      inset: (bottom: 1.25 * kit.unit),
+      kit.caps[How late it is],
+      named[Payments and credits clear the oldest first.],
+      grid.hline(stroke: kit.rule.light),
+    )
+    set block(spacing: 0pt)
+    let widths = shown.map(age => measure(cell(age)).width)
+    let count = shown.len()
+    let third = (aside - 2 * gutter) / 3
+    let rest = (region.width - aside) / (count - 3) - gutter
+    // The last three stand under the money columns.
+    let columns = (rest,) * (count - 3) + (third,) * 3
+    if widths.zip(columns).all(((width, column)) => width <= column) {
+      rows(columns, shown)
+    } else {
+      // In equal columns, over as many lines as the widest amount asks for.
+      let widest = calc.max(..widths)
+      let fitting = calc.max(1, calc.floor((region.width + gutter) / (widest + gutter)))
+      let across = calc.ceil(count / calc.ceil(count / fitting))
+      for line in shown.chunks(across) { rows((1fr,) * across, line) }
+    }
+  })))
 }
 
 #kit.items-table(
   rows,
   kit.column("Date", width: kit.widths.date, (row, i) => if opens(row) { qm.ink(d, "period_start", ledger) } else { qm.ink(row, "date", ledger) }),
-  kit.column("Entry", width: 1fr, (row, i) => {
+  kit.column("Entry", width: 1fr, (row, i) => kit.breaking({
     set par(leading: 0.5em)
     if opens(row) { return text(weight: "medium", qm.region("opening_balance")[Opening balance]) }
     text(weight: "medium", {
@@ -177,9 +198,9 @@
     })
     if row.detail != "" {
       linebreak()
-      text(size: kit.size.small, fill: kit.palette.muted, kit.claim(row, "detail", breaking(qm.ink(row, "detail"))))
+      text(size: kit.size.small, fill: kit.palette.muted, kit.claim(row, "detail", qm.ink(row, "detail")))
     }
-  }),
+  })),
   kit.column("Charges", width: money-column, align: right, (row, i) => if adds(row) { kit.claim(row, "amount", money(row.amount)) }),
   kit.column("Credits", width: money-column, align: right, (row, i) => if not opens(row) and not adds(row) {
     text(fill: kit.palette.accent, kit.claim(row, "amount", money(row.amount)))

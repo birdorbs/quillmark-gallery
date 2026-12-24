@@ -91,7 +91,7 @@ schema:
               type: number
               min: -1000000000
               max: 1000000000
-              description: The price of one unit, before tax, in the quote's currency. Negative for a reduction. Up to six decimal places print.
+              description: The price of one unit, before tax, in the quote's currency. Negative for a reduction, 0 for a line at no charge. Up to six decimal places print.
               example: 8400
         example:
           - description: Brand identity system
@@ -196,6 +196,7 @@ schema:
       deposit:
         type: number
         min: 0
+        max: 1000000000
         default: 0
         example: 5000
         description: What the client pays on accepting, before work starts, as an amount and not a percentage. The page prints it and the balance under the total. Leave at 0 for none.
