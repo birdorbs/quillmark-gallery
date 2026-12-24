@@ -97,20 +97,56 @@
 #let overruns(body) = measure(block(body), width: box-width).width >= box-width - 0.01pt
 
 // A run that no space breaks and that is wider than the content box, such as an email, a web
-// address or a long compound word, breaks rather than running off the page: an address after
-// its marks, a word where it hyphenates, and failing both, anywhere. A break is an empty box,
-// which adds no character, so the text copied out of the PDF is the text typed.
+// address or a long compound word, breaks rather than running off the page: an address at its
+// marks, a word where it hyphenates, and failing both, anywhere. A break is an empty box, which
+// adds no character, so the text copied out of the PDF is the text typed.
+//
+// An address breaks as Chicago (14.18) has it, after `@` and `//` and before every other mark,
+// so a line never ends in a dot or hyphen that a reader copying it by hand takes for a full stop
+// or a hyphenation: "alder.street.birdwatchers" / ".collective@post.example". Each part is set
+// in boxes, so the line breaks only where the plate chose, but for its hyphens: Word turns a
+// hyphen inside a box into a non-breaking hyphen (U+2011), which copies out as another
+// character, so a hyphen stays outside, between boxes, and the line can still break after it
+// as Typst breaks after any hyphen. A word that is no address breaks after its own hyphens and
+// marks, as a compound word does.
+#let address-marks = "@/?&=#%~._-"
 #show regex("[\\p{Latin}\\p{Greek}\\p{Cyrillic}\\p{N}\\p{P}\\p{S}]{8,}"): it => context {
   let fits(part) = measure(text(part)).width <= box-width
   if fits(it.text) { return it }
-  let split(marks) = it.text.matches(regex("(?:\\w+://)?[^" + marks + "]*[" + marks + "]+|[^" + marks + "]+$")).map(found => found.text)
   let address = it.text.trim(regex("\\p{P}+"), at: end).contains(regex("[@/:.?&=#_]"))
+  let chars = it.text.clusters()
+  let worded(from) = chars.slice(from).join().contains(regex("\\w"))
+  // The parts of the run broken at `marks`: for an address before a mark (after `@`, and after
+  // the second slash of `//`), never inside a run of marks, nor so that a part holds no letter or
+  // digit, such as a full stop that ends the sentence; for a word, after a run of marks.
+  let split(marks) = {
+    let parts = ("",)
+    for (i, c) in chars.enumerate() {
+      let prev = if i > 0 { chars.at(i - 1) } else { "" }
+      let next = chars.at(i + 1, default: "")
+      let here = parts.last().contains(regex("\\w"))
+      let before = (
+        address and here and c in marks and c != "@" and prev not in address-marks
+          and not (c == "/" and next == "/") and worded(i)
+      )
+      if before { parts.push("") }
+      parts.at(-1) += c
+      let after = if address {
+        c in marks and (c == "@" or (c == "/" and prev == "/")) and worded(i + 1)
+      } else {
+        c in marks and next not in address-marks and next != "" and here
+      }
+      if after { parts.push("") }
+    }
+    parts.filter(part => part != "")
+  }
   let by-marks(sets) = sets.map(split).find(parts => parts.all(fits))
-  let parts = if address { by-marks(("@", "@/", "@/?&=#", "@/?&=#._-")) }
-  if parts != none { return parts.join(box()) }
+  let parts = if address { by-marks(("@", "@/", "@/?&=#%~", address-marks)) }
+  let boxed(part) = part.split("-").map(piece => if piece == "" { [] } else { box(piece) }).join("-")
+  if parts != none { return parts.map(boxed).join() }
   if not address and not overruns(text(hyphenate: true, it.text)) { return text(hyphenate: true, it.text) }
-  parts = by-marks(("@/?&=#._-",))
-  (if parts != none { parts } else { it.text.clusters() }).join(box())
+  parts = if not address { by-marks((address-marks,)) }
+  (if parts != none { parts } else { chars }).join(box())
 }
 
 // The inside pages, in reading order. A card that holds nothing prints as an empty page.
@@ -260,7 +296,8 @@
     if d.contact != "" { qm.ink(d, "contact") },
     licence-line(),
   ).filter(part => part != none)
-  let foot = if facts.len() > 0 { stack(dir: ttb, spacing: f.line - cap-of.typewriter * f.words, ..facts.map(fact => block(width: box-width, fact))) }
+  // Half a line between the facts, so that a contact or licence that wraps still reads apart.
+  let foot = if facts.len() > 0 { stack(dir: ttb, spacing: 1.5 * f.line - cap-of.typewriter * f.words, ..facts.map(fact => block(width: box-width, fact))) }
   let foot-height = if foot != none { measure(block(width: box-width, foot)).height + f.gap } else { 0pt }
   if words != none and not fits(words, box-height - foot-height) {
     qm.warn("back_cover", "The back cover's words run into the date, contact and licence at its foot, and the last of them are cut off. Shorten them.")

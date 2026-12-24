@@ -17,12 +17,17 @@ Each inside page is found by its heading and again by its folio stamp, so a stam
 from its page fails too. With --strip DIR it also cuts each mini sheet into its panels, turns them
 as read and lays them out in reading order, as a picture of the folded zine to look at.
 
-Usage, from the repository root:  python3 -I design/zine/impose-check.py [--strip DIR]
+With --mutate it checks itself: it copies the quill, swaps mini pages 3 and 4 and each booklet
+back's two pages in the copy's plate, runs every case on the copy, and passes only if every
+print-sheet case fails and every reading-order case still passes.
+
+Usage, from the repository root:  python3 -I design/zine/impose-check.py [--strip DIR] [--mutate]
 Needs pdfplumber, and Pillow and pdftoppm for --strip. Exits 1 on any failure.
 """
 
 import math
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -32,6 +37,13 @@ import pdfplumber
 
 ROOT = Path(__file__).resolve().parents[2]
 QUILL = ROOT / "quills" / "zine" / "0.1.0"
+# The mutation --mutate makes in a copy of the plate: mini pages 3 and 4 trade cells, and each
+# booklet back's two pages trade halves.
+MUTATION = [
+    ("    (2, 0, true),\n    (1, 0, true),\n", "    (1, 0, true),\n    (2, 0, true),\n"),
+    ("    at-cell(0, 0, false, zine-page(2 + 2 * k))\n    at-cell(1, 0, false, zine-page(total - 1 - 2 * k))\n",
+     "    at-cell(1, 0, false, zine-page(2 + 2 * k))\n    at-cell(0, 0, false, zine-page(total - 1 - 2 * k))\n"),
+]
 BIN = ROOT / "node_modules" / ".bin" / "quillmark"
 
 PT = 1.0
@@ -69,7 +81,7 @@ def render(case, markdown, work):
     source = work / f"{case}.md"
     pdf = work / f"{case}.pdf"
     source.write_text(markdown)
-    run = subprocess.run([str(BIN), "render", str(QUILL), str(source), "-o", str(pdf), "--today", "2026-12-23"],
+    run = subprocess.run([str(BIN), "render", str(PLATE), str(source), "-o", str(pdf), "--today", "2026-12-23"],
                          capture_output=True, text=True)
     if run.returncode != 0:
         raise SystemExit(f"{case} did not render:\n{run.stdout}{run.stderr}")
@@ -149,15 +161,15 @@ def check_inset(case, number, inset, fmt, size):
         fail(case, f"page {number} starts {inset[1] / MM:.2f} mm under its head, not just under {head / MM:.2f} mm")
 
 
-def pages_of(marks, stamps, total):
+def pages_of(case, marks, stamps, total):
     """Each page's find: the marker for the covers and the written pages, else the stamp."""
     found = {}
     for number in range(1, total + 1):
         key = "BACK" if number == total else str(number)
         if key in marks:
-            found[number] = one(CASE, marks, key)
+            found[number] = one(case, marks, key)
         elif number not in (1, total):
-            found[number] = one(CASE, stamps, number)
+            found[number] = one(case, stamps, number)
     return found
 
 
@@ -179,7 +191,7 @@ def mini(case, paper, inside):
     if len(sizes) != 1 or max(abs(sizes[0][0] - sheet_w), abs(sizes[0][1] - sheet_h)) > TOL:
         fail(case, f"the sheet is {sizes}, not one {sheet_w:.1f} x {sheet_h:.1f} pt page")
     cell_w, cell_h = sheet_w / 4, sheet_h / 2
-    found = pages_of(marks, stamps, 8)
+    found = pages_of(case, marks, stamps, 8)
     placed = {}
     for number, find in sorted(found.items()):
         if find is None:
@@ -224,7 +236,7 @@ def booklet(case, paper, inside):
         if max(abs(size[0] - sheet_w), abs(size[1] - sheet_h)) > TOL:
             fail(case, f"a sheet side is {size}, not {sheet_w:.1f} x {sheet_h:.1f} pt")
     cell_w = sheet_w / 2
-    found = pages_of(marks, stamps, total)
+    found = pages_of(case, marks, stamps, total)
     where = {}
     for number, find in sorted(found.items()):
         if find is None:
@@ -268,7 +280,7 @@ def reading(case, fmt, paper, inside):
     for size in sizes:
         if max(abs(size[0] - want[0]), abs(size[1] - want[1])) > TOL:
             fail(case, f"a page is {size[0]:.1f} x {size[1]:.1f} pt, not {want[0]:.1f} x {want[1]:.1f}")
-    for number, find in sorted(pages_of(marks, stamps, total).items()):
+    for number, find in sorted(pages_of(case, marks, stamps, total).items()):
         if find is None:
             continue
         if find["side"] != number - 1 or find["turn"] != 0:
@@ -301,36 +313,72 @@ def strip(pdf, out):
     folded.save(out / f"{pdf.stem}-folded.png")
 
 
-CASE = ""
+PLATE = QUILL
+
+
+def run_cases(out):
+    """Every case, in order; returns each case's name and whether it passed."""
+    cases = []
+    for paper in SHEETS:
+        for inside in (6, 2):
+            cases.append((f"mini-{paper}-{inside}", lambda c, p=paper, i=inside: mini(c, p, i)))
+        for inside in (6, 3, 38):
+            cases.append((f"booklet-{paper}-{inside}", lambda c, p=paper, i=inside: booklet(c, p, i)))
+        cases.append((f"pages-mini-{paper}", lambda c, p=paper: reading(c, "mini", p, 6)))
+        cases.append((f"pages-booklet-{paper}", lambda c, p=paper: reading(c, "booklet", p, 7)))
+    results = []
+    for case, check in cases:
+        before = len(failures)
+        print(case)
+        pdf = check(case)
+        if out is not None and case.startswith("mini-") and case.endswith("-6"):
+            strip(pdf, out)
+        passed = len(failures) == before
+        print(f"  {'ok' if passed else 'FAILED'}")
+        results.append((case, passed))
+    return results
+
+
+def mutated(work):
+    """A copy of the quill whose plate carries MUTATION."""
+    copy = work / "mutated"
+    shutil.copytree(QUILL, copy)
+    plate = copy / "plate.typ"
+    text = plate.read_text()
+    for old, new in MUTATION:
+        if text.count(old) != 1:
+            raise SystemExit(f"--mutate: the plate no longer holds, once, the lines it swaps:\n{old}")
+        text = text.replace(old, new)
+    plate.write_text(text)
+    return copy
 
 
 def main():
-    global WORK
+    global WORK, PLATE
     out = None
     if "--strip" in sys.argv:
         out = Path(sys.argv[sys.argv.index("--strip") + 1])
         out.mkdir(parents=True, exist_ok=True)
+    mutate = "--mutate" in sys.argv
     with tempfile.TemporaryDirectory() as work:
         WORK = Path(work)
-        cases = []
-        for paper in SHEETS:
-            for inside in (6, 2):
-                cases.append((f"mini-{paper}-{inside}", lambda c=None, p=paper, i=inside: mini(c, p, i)))
-            for inside in (6, 3, 38):
-                cases.append((f"booklet-{paper}-{inside}", lambda c=None, p=paper, i=inside: booklet(c, p, i)))
-            cases.append((f"pages-mini-{paper}", lambda c=None, p=paper: reading(c, "mini", p, 6)))
-            cases.append((f"pages-booklet-{paper}", lambda c=None, p=paper: reading(c, "booklet", p, 7)))
-        for case, check in cases:
-            before = len(failures)
-            print(case)
-            global CASE
-            CASE = case
-            pdf = check(case)
-            if out is not None and case.startswith("mini-") and case.endswith("-6"):
-                strip(pdf, out)
-            print(f"  {'ok' if len(failures) == before else 'FAILED'}")
-    print(f"\n{len(cases)} cases, {len(failures)} failures")
-    sys.exit(1 if failures else 0)
+        if mutate:
+            PLATE = mutated(WORK)
+        results = run_cases(out)
+    failed = [case for case, passed in results if not passed]
+    print(f"\n{len(results)} cases, {len(failures)} failures")
+    if not mutate:
+        sys.exit(1 if failures else 0)
+    # The mutation moves pages on the print sheet and nothing in reading order.
+    missed = [case for case, passed in results if passed and not case.startswith("pages-")]
+    wrong = [case for case in failed if case.startswith("pages-")]
+    sheets = sum(1 for case, _ in results if not case.startswith("pages-"))
+    print(f"mutated plate: {sheets - len(missed)} of {sheets} print-sheet cases failed, as they must")
+    for case in missed:
+        print(f"  MISSED {case} passed on the mutated plate")
+    for case in wrong:
+        print(f"  WRONG {case} failed, though the mutation leaves reading order alone")
+    sys.exit(1 if missed or wrong else 0)
 
 
 if __name__ == "__main__":

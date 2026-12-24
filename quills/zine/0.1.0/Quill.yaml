@@ -15,7 +15,7 @@ schema:
     description: >-
       A zine of a few pages, from the cover in. Fill in the covers here, then add one Page card for
       each inside page, in reading order. Every word goes on a page or a cover: there is no other
-      place for it. The page prints the sheet already laid out, so it folds into the zine.
+      place for it. It prints the sheet already laid out, ready to fold (see Output).
     fields:
       title:
         type: text

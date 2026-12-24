@@ -18,7 +18,7 @@ heading: Rotkehlchenbeobachtung
 by: "drawings: alder.street.birdwatchers@post.example"
 ~~~
 
-A heading of one long compound word breaks where it hyphenates, and an address in the credit breaks after its marks, so nothing runs past the edge of the page.
+A heading of one long compound word breaks where it hyphenates, and an address in the credit breaks at its marks, so nothing runs past the edge of the page.
 
 ~~~
 $kind: page
