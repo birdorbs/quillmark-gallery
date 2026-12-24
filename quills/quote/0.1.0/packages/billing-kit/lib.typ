@@ -850,10 +850,10 @@
 /// The totals under several tax rates, for what `sums-by-rate` returned: the subtotal and the
 /// discount where there is one, a line for each rate with its taxable amount and its tax, then the
 /// total and what was paid. `label` prints a group's rate. `none-taxed` stands in the tax column
-/// for a group no tax is added to. `headings` words the three columns (`rate`, `base`, `tax`),
-/// `labels` and `claims` are those of `sum-rows`, and `..rows` are further `total-row`s after them.
+/// for a group no tax is added to. `headings` words the three columns (`rate`, `base`, `tax`) and,
+/// with `sum`, labels the row that adds up several rates. `labels` and `claims` are those of `sum-rows`, and `..rows` are further `total-row`s after them.
 #let taxed-totals(sums, format, ..rows, style: "en", label: auto, none-taxed: "–", headings: (:), labels: (:), claims: (:)) = {
-  let headings = (rate: "Tax rate", base: "Taxable amount", tax: "Tax") + headings
+  let headings = (rate: "Tax rate", base: "Taxable amount", tax: "Tax", sum: none) + headings
   let label = if label == auto { group => percent(group.rate, style: style) } else { label }
   let opens = (amounts: "items") + claims
   let printed = sum-rows(sums + (tax-rate: 0, settlement: 0), format, style: style, labels: labels, claims: claims).filter(row => row != none)
@@ -877,7 +877,7 @@
         ..if sums.groups.len() > 1 {
           (
             grid.cell(colspan: 3, line(length: 100%, stroke: rule.light)),
-            none,
+            if headings.sum != none { text(size: size.small, fill: palette.muted, headings.sum) },
             _region(opens.amounts, format(sums.base)),
             _region(opens.amounts, format(sums.tax)),
           )

@@ -48,7 +48,7 @@ schema:
         shape: blocks
         max: 1200
         title: The offer in brief
-        example: The autumn pilot cut missed connections by more than half on three routes. We propose to bring the same hold light to six more transfer points, and to have all six working when the timetable changes on March 14.
+        example: A rider who steps off a late bus finds the next one still waiting. On three routes this autumn, that cut missed connections by more than half. We propose it for six more points, all in service by March 14.
         description: The offer for a reader who stops here, in two or three sentences. State the result the client gets. The price, the dates and the deliverables print beside it, so leave them out. Leave blank for none.
 
       problem:
@@ -190,7 +190,7 @@ schema:
               type: number?
               min: -1000000000
               max: 1000000000
-              description: The price of one unit, before tax. Write 0 for something included at no charge.
+              description: The price of one unit, before tax. Write 0 for something included at no charge. While it is blank, the page says the price is not complete and states no total.
         example:
           - { description: Transfer points configured and tested, quantity: 6, rate: 8500 }
           - { description: "Hold consoles, supplied and installed", quantity: 42, rate: 640 }
@@ -200,8 +200,8 @@ schema:
       options:
         type: array
         title: Optional extras
-        max: 20
-        description: What the client may add, one row each, with a box to tick. They are totalled apart and never counted in the price. Leave empty for none.
+        max: 12
+        description: What the client may add, one row each, with a box to tick. They are totalled apart and never counted in the price. A proposal may have options and no price of its own. Leave empty for none.
         ui:
           layout: table
         items:
@@ -219,14 +219,14 @@ schema:
             quantity:
               type: number
               default: 1
-              min: -1000000000
+              min: 0
               max: 1000000000
               description: How many units, hours or days. Leave at 1 for a fixed price.
             rate:
               type: number?
-              min: -1000000000
+              min: 0
               max: 1000000000
-              description: The price of one unit, before tax. Write 0 for something free on request.
+              description: The price of one unit, before tax. Write 0 for something free. Leave blank to print On request, with no box to tick.
         example:
           - { description: Countdown displays for riders, detail: "Two at each point, showing that the bus will wait", quantity: 12, rate: 1350 }
           - { description: "Monthly results report, April to September", quantity: 6, rate: 950 }
@@ -253,7 +253,7 @@ schema:
         min: 0
         max: 100
         default: 0
-        description: A percentage added to the price and to the options, such as 5.5. Leave at 0 for no tax line.
+        description: A percentage added to the price and to each option, such as 5.5. Leave at 0 for no tax line, and say in the price note why there is none.
         ui:
           compact: true
 
@@ -262,30 +262,31 @@ schema:
         shape: lines
         max: 600
         example: The price is fixed and includes travel and delivery. No sales tax applies to the authority.
-        description: What the price covers and leaves out, such as expenses, travel or taxes, printed under it. Leave blank for none.
+        description: What the price covers and leaves out, such as expenses and travel, printed under it. Where the tax rate is 0, say here whether tax is included, comes on top or does not apply.
 
-      terms:
+      conditions:
         type: richtext
+        title: Terms
         shape: blocks
         max: 6000
         example: |
-          - **Payment.** We invoice as five milestones are met, the first when you sign and the last when you accept the report. Each invoice is due in 30 days.
-          - **Consoles.** The supplier needs eight weeks, so the March 14 date holds only if you release the console order by December 18, ahead of the rest.
+          - **Payment.** We invoice as five milestones are met, the first when you sign the statement of work and the last when you accept the report. Each invoice is due in 30 days.
+          - **Consoles.** We order them the day you accept. The supplier needs eight weeks, so to be ready by March 14 this offer closes on December 18.
           - **Changes.** Work beyond this proposal starts once we have both agreed its price in writing.
-          - **Agreement.** The work falls under our Master Services Agreement of August 14, 2026. A statement of work with the acceptance criteria follows your signature.
+          - **Agreement.** The work falls under our Master Services Agreement of August 14, 2026. A statement of work follows in January.
         description: The conditions the offer is made on, such as when you invoice, what you need from the client, how changes are agreed and which contract applies. Leave blank for none.
 
       issued:
         type: date
         default: today
         example: 2026-12-11
-        description: The day the proposal is made, as YYYY-MM-DD, or today.
+        description: The day the proposal is made, as YYYY-MM-DD, or today. The client signs for the proposal of this day, so write the day itself once you send it. The word today changes each time the page is made.
         ui:
           compact: true
 
       valid_until:
         type: date
-        example: 2027-01-08
+        example: 2026-12-18
         description: The last day the client can accept at this price, as YYYY-MM-DD. Printed on the first page and above the signatures. Leave blank for an offer with no end.
         ui:
           compact: true
@@ -418,6 +419,11 @@ schema:
             max: 40
             example: (360) 555-0164
             description: A telephone number for questions, printed under the address. Leave blank for none.
+          tax_id:
+            type: text
+            title: Tax ID
+            max: 40
+            description: Your tax registration with its own label, such as VAT GB 123 4567 89, for a client who has to see it before paying tax. Leave blank for none.
           signer:
             type: text
             max: 80

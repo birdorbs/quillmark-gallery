@@ -229,7 +229,7 @@ kit.column("Charge", align: right, width: kit.widths.rate,
 )
 ```
 
-**`taxed-totals(sums, format, ..rows, style: "en", label: auto, none-taxed: "–", headings: (:), labels: (:), claims: (:))`** draws the totals for what `sums-by-rate` returned: the subtotal and the discount where there is one, a small table of each rate with its taxable amount and its tax, summed where there are several, then the total and what was paid. `label` is a function of a group that prints its rate, for a plate that names an untaxed supply; `none-taxed` stands in that supply's tax column. `headings` words the three columns (`rate`, `base`, `tax`), and `labels` and `claims` are those of `sum-rows`. Any `total-row`s passed as `..rows` follow the rest.
+**`taxed-totals(sums, format, ..rows, style: "en", label: auto, none-taxed: "–", headings: (:), labels: (:), claims: (:))`** draws the totals for what `sums-by-rate` returned: the subtotal and the discount where there is one, a small table of each rate with its taxable amount and its tax, summed where there are several, then the total and what was paid. `label` is a function of a group that prints its rate, for a plate that names an untaxed supply; `none-taxed` stands in that supply's tax column. `headings` words the three columns (`rate`, `base`, `tax`), and its `sum` labels the row that adds up several rates, which has no label without it; `labels` and `claims` are those of `sum-rows`. Any `total-row`s passed as `..rows` follow the rest.
 
 ```typst
 #let owed = kit.sums-by-rate(amounts, d.items.map(row => row.vat_rate), currency: "CHF")

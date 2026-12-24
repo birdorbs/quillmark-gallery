@@ -45,7 +45,7 @@ schema:
       jobs:
         type: array
         title: Hours by job
-        description: One row for each job or task, with the hours spent on it each day. Type no totals. With no hours at all the page is a form to fill in by hand, with any jobs you name already on it.
+        description: One row for each job or task, with the hours spent on it each day. Type no totals. With no hours at all the page is a form to fill in by hand, with any jobs you name already on it; about seventeen short ones fit on one page.
         max: 30
         ui:
           layout: table

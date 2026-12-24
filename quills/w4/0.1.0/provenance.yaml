@@ -23,11 +23,12 @@ licence:
 attribution: Form W-4 is published by the Internal Revenue Service. This quill is not affiliated with or endorsed by the IRS.
 changes: >-
   form.pdf is the IRS's file as `quillmark adopt` of quillmark 0.207.0 writes it, because the engine refuses a PDF that still has fields. Taken off are the form fields, the XFA copy of the form, its JavaScript, its usage-rights signature, its document metadata and its accessibility tags. The page content is kept, and all eight pages picture identically to the IRS's file at 150 ppi (`node scripts/form-mapping.mjs w4`).
-  The quill puts its own fields where the IRS's were, in the same boxes, the worksheets' included.
+  The quill puts its own fields where the IRS's were, the worksheets' included. The box for the employer's name and address is less tall than the IRS's, and the least tall boxes are 0.6 pt taller, so that text is of a size.
 third_party_files:
   - path: form.pdf
     source: https://www.irs.gov/pub/irs-pdf/fw4.pdf
     licence: public domain in the United States (17 U.S.C. 105)
 fonts: []
 packages: []
+reissued: every December, for the next calendar year
 recheck: quarterly

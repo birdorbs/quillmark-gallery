@@ -3,12 +3,11 @@ $quill: project_proposal@0.1
 $kind: main
 title: Shelves for the Reading Room
 items:
-  - description: Oak shelving, built and fitted
+  - description: Five oak bookcases, built to our sketch and fitted
     rate: 4200
+price_note: Wood, fittings and delivery are included. No tax is added.
 to:
   name: Friends of Alder Street Library
 from:
   name: Mairead Coyle Joinery
 ~~~
-
-I will build five oak bookcases to the sketch we agreed and fit them over two Mondays, when the library is closed.

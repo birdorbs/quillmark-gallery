@@ -30,7 +30,7 @@ attribution: Form I-9 is published by U.S. Citizenship and Immigration Services.
 changes: >-
   form.pdf is USCIS's file as `quillmark adopt` of quillmark 0.207.0 writes it, because the engine refuses a PDF that still has fields. Taken off are the form fields, their JavaScript, the document metadata and the accessibility tags. The page content and the links are kept. The black frames of the four boxes for an alternative procedure belonged to the fields, so they are drawn onto the page.
   At 150 ppi pages 2 and 3 picture identically to USCIS's file; page 1 differs in 19 pixels and page 4 in 20, all along the left edge of one such frame and by at most 89 of 255 levels, which the eye does not see (`node scripts/form-mapping.mjs i9`).
-  The quill puts its own fields where USCIS's were. The digit box of the social security number is narrower, taller boxes are trimmed so that text is one size, and the nine signature lines have no box.
+  The quill puts its own fields where USCIS's were. The digit box of the social security number is narrower, taller boxes are trimmed and the four least tall made 0.4 pt taller so that text is one size, and the nine signature lines have no box.
 third_party_files:
   - path: form.pdf
     source: https://www.uscis.gov/sites/default/files/document/forms/i-9.pdf

@@ -20,12 +20,12 @@ fields:
   - { name: employee_status, schema_field: section_1.status.value, option: us_citizen, tooltip: "1. A citizen of the United States", page: 0, rect: { x: 181.68, y: 259.2, w: 9.48, h: 9.48 } }
   - { name: noncitizen_national, schema_field: section_1.status.value, option: noncitizen_national, tooltip: "2. A noncitizen national of the United States", page: 0, rect: { x: 181.68, y: 271.2, w: 9.48, h: 9.48 } }
   - { name: lawful_permanent_resident, schema_field: section_1.status.value, option: lawful_permanent_resident, tooltip: "3. A lawful permanent resident", page: 0, rect: { x: 181.68, y: 283.2, w: 9.48, h: 9.48 } }
-  - { name: resident_a_number, schema_field: section_1.status.resident_a_number, page: 0, rect: { x: 390.6, y: 282.6, w: 184.92, h: 11.16 } }
+  - { name: resident_a_number, schema_field: section_1.status.resident_a_number, page: 0, rect: { x: 390.6, y: 282.38, w: 184.92, h: 11.6 } }
   - { name: authorized_to_work, schema_field: section_1.status.value, option: authorized_to_work, tooltip: "4. An alien authorized to work", page: 0, rect: { x: 181.96, y: 295.64, w: 9.2, h: 9.04 } }
   - { name: authorized_until, schema_field: section_1.status.authorized_until, page: 0, rect: { x: 390.19, y: 294.97, w: 59.33, h: 12.92 } }
-  - { name: uscis_a_number, schema_field: section_1.status.uscis_a_number, page: 0, rect: { x: 180.6, y: 336.6, w: 82.8, h: 11.16 } }
-  - { name: i94_admission_number, schema_field: section_1.status.i94_admission_number, page: 0, rect: { x: 276.6, y: 336.6, w: 106.8, h: 11.16 } }
-  - { name: foreign_passport, schema_field: section_1.status.foreign_passport, page: 0, rect: { x: 396.6, y: 336.6, w: 178.8, h: 11.16 } }
+  - { name: uscis_a_number, schema_field: section_1.status.uscis_a_number, page: 0, rect: { x: 180.6, y: 336.38, w: 82.8, h: 11.6 } }
+  - { name: i94_admission_number, schema_field: section_1.status.i94_admission_number, page: 0, rect: { x: 276.6, y: 336.38, w: 106.8, h: 11.6 } }
+  - { name: foreign_passport, schema_field: section_1.status.foreign_passport, page: 0, rect: { x: 396.6, y: 336.38, w: 178.8, h: 11.6 } }
 
   - { name: list_a_1_title, schema_field: section_2.documents.document_1.title, page: 0, rect: { x: 126.84, y: 434.34, w: 136.44, h: 13.8 } }
   - { name: list_a_1_issuing_authority, schema_field: section_2.documents.document_1.issuing_authority, page: 0, rect: { x: 126.84, y: 452.34, w: 136.44, h: 13.8 } }
