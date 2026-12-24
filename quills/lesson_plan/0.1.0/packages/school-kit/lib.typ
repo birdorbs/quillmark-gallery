@@ -161,16 +161,33 @@
   body
 }
 
-// Greek in capitals drops its accents but keeps its diaeresis and its iota subscript. The match
-// takes a whole stretch of Greek words, since tracking stops at each end of a match.
+// Greek in capitals drops its accents but keeps its diaeresis and its iota subscript, as ICU's
+// Greek upper-casing and a browser's `text-transform: uppercase` do. An accent on a vowel before
+// ι or υ, where the pair would otherwise read as one sound (αι, ει, οι, υι, αυ, ευ, ου), becomes
+// a diaeresis on the ι or υ (`Μάιος` prints `ΜΑΪΟΣ`), and the disjunctive `ή` ("or"), a word on
+// its own, keeps its accent (`Ή`), unlike the article `Η`. The match takes a whole stretch of
+// Greek words, since tracking stops at each end of a match.
 #let _greek-run = regex("\p{Greek}[\p{Greek}\p{M}]*(?:\s+\p{Greek}[\p{Greek}\p{M}]*)*")
 #let _greek-accent = regex("[\x{300}-\x{36F}--[\x{308}\x{345}]]")
+#let _greek-pair = regex("([αεηιουωΑΕΗΙΟΥΩ])(\p{M}+)([ιυΙΥ])(\p{M}*)")
+#let _greek-strip = regex("\\b([ηΗ])[\x{313}\x{314}]?[\x{300}\x{301}]\\b|[\x{300}-\x{36F}--[\x{308}\x{345}]]")
+#let _greek-caps(run) = {
+  let pairs = run.text.normalize(form: "nfd").replace(_greek-pair, pair => {
+    let (vowel, marks, second, after) = pair.captures
+    if marks.contains(_greek-accent) and not after.contains("\u{308}") { vowel + marks + second + "\u{308}" + after } else { pair.text }
+  })
+  pairs.replace(_greek-strip, mark => if mark.captures.first() != none { mark.captures.first() + "\u{301}" } else { "" }).normalize(form: "nfc")
+}
+// Upper case, with Greek as Greek capitals have it.
+#let _upper(body) = {
+  show _greek-run: _greek-caps
+  upper(body)
+}
 
 /// Tracked capitals, the kit's label.
-#let caps(body, fill: palette.muted) = {
-  show _greek-run: run => run.text.normalize(form: "nfd").replace(_greek-accent, "").normalize(form: "nfc")
-  text(size: size.label, weight: "medium", tracking: 0.08em, fill: fill, number-width: "proportional", upper(body))
-}
+#let caps(body, fill: palette.muted) = text(
+  size: size.label, weight: "medium", tracking: 0.08em, fill: fill, number-width: "proportional", _upper(body),
+)
 
 // The characters of content, for cutting it short: its words and the spaces between them.
 #let _plain(body) = {
@@ -521,19 +538,23 @@
         }
         let labels = if piece.label == none { () } else if type(piece.label) == array { piece.label } else { (piece.label,) }
         let set-label(label, fill) = text(
-          size: size.label, weight: "medium", tracking: 0.08em, fill: fill, number-width: "tabular", upper(label),
+          size: size.label, weight: "medium", tracking: 0.08em, fill: fill, number-width: "tabular", _upper(label),
         )
         let label = labels.map(label => set-label(label, fore)).find(label => measure(label).width + 6pt <= solid)
         let hatched = drawn - solid
+        // Each label sits in a block, never a box: Word gets text in a box as one unbreakable
+        // run, its spaces turned into U+00A0 and its hyphens into U+2011.
         if label != none {
-          place(top + left, dx: x, dy: reach, box(width: solid, height: height, align(center + horizon, label)))
+          place(top + left, dx: x, dy: reach, block(width: solid, height: height, align(center + horizon, label)))
         } else if hatched > 0.1pt {
           // A segment that runs past the tick, too short before it for its label, labels its
           // hatched part, in the accent on a white ground.
-          let chip = labels.map(label => box(fill: white, inset: (x: 3pt), outset: (y: 1pt), set-label(label, palette.accent)))
-            .find(chip => measure(chip).width + 6pt <= hatched)
+          let chip = labels.map(label => {
+            let body = set-label(label, palette.accent)
+            block(width: measure(body).width + 6pt, fill: white, inset: (x: 3pt), outset: (y: 1pt), body)
+          }).find(chip => measure(chip).width + 6pt <= hatched)
           if chip != none {
-            place(top + left, dx: x + solid, dy: reach, box(width: hatched, height: height, align(center + horizon, chip)))
+            place(top + left, dx: x + solid, dy: reach, block(width: hatched, height: height, align(center + horizon, chip)))
           }
         }
       }
