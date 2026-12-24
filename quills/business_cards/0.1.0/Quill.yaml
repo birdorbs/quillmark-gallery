@@ -26,13 +26,8 @@ schema:
             name:
               type: text
               max: 40
-              description: The person's name as it should read on the card. Put credentials or a suffix after a comma, such as Dana Whitcombe, PE or Martin Ruiz, Jr. A long name prints on two lines. The typefaces print Latin and Cyrillic letters, not Greek, Chinese or Japanese.
+              description: The person's name as it should read on the card. Put credentials after a comma, such as Dana Whitcombe, PE. A Jr., Sr., II, III or IV at the end is read as a suffix, with a comma or without. A long name prints on two lines. The typefaces print Latin and Cyrillic letters, not Greek, Chinese or Japanese.
               example: Ines Calloway
-            family_name:
-              type: text
-              max: 40
-              default: ""
-              description: Only where the family name is not the name's last word, such as García Márquez in Lucía García Márquez, or Kobayashi in Kobayashi Hana, typed as it appears in the name. It files the person correctly in a phone's contacts when the QR code is scanned, and is never printed. Leave blank to file under the last word before any comma.
             job_title:
               type: text
               max: 60
@@ -56,6 +51,11 @@ schema:
               default: ""
               description: The person's direct number, with its area code, such as (541) 555-0128. Leave blank to print the organisation's phone instead.
               example: (541) 555-0128
+            family_name:
+              type: text
+              max: 40
+              default: ""
+              description: Only where the family name is not the name's last word, such as García Márquez in Lucía García Márquez, or Kobayashi in Kobayashi Hana, typed as it appears in the name. It files the person correctly in a phone's contacts when the QR code is scanned, and is never printed. Leave blank to file under the last word, before any credentials or Jr.
         example:
           - name: Ines Calloway
             job_title: Founder and Lead Joiner
@@ -78,7 +78,7 @@ schema:
         type: enum
         values: [blank, logo, contact_qr]
         default: blank
-        description: What the back of each card prints. Blank prints no backs, for one-sided cards. Logo centres the organisation's logo, or its initials where it has none. Contact QR prints a code that a phone scans to save the person's name, title, phone, email, website and address to its contacts, with the website under it.
+        description: What the back of each card prints. Blank prints no backs, for one-sided cards. Logo centres the organisation's logo, or its initials where it has none. Contact QR prints a code that a phone scans to save the person's name, title, phone, email, website and address to its contacts, with the person's name beside it.
         example: contact_qr
         ui:
           compact: true
@@ -107,7 +107,7 @@ schema:
           name:
             type: text
             max: 40
-            description: The organisation's name, printed in capitals at the top of every card, beside a square logo. A wordmark logo prints in its place. Leave blank where the logo already says it.
+            description: The organisation's name, printed in capitals at the top of every person's card, beside a square logo. A wordmark logo prints in its place. Leave blank where the logo already says it.
             example: Fernhollow Joinery
           logo:
             type: image

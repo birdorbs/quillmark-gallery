@@ -1,8 +1,10 @@
 """Tests of the business cards' contact code.
 
 1. The rules in quills/business_cards/0.1.0/vcard.typ, case by case, compiled on their own.
-2. Each fixture whose rows carry `# N:` and `# FN:` comments (the naming cases and the scripts)
-   rendered by the quill, each QR code read back from the PNG and compared with them.
+2. The quill's example rendered, and each QR code read back from the PNG and compared whole.
+3. Each fixture whose rows carry `# N:` and `# FN:` comments (the naming cases, the scripts and
+   the maximal file) rendered by the quill, each QR code read back from the PNG, checked to be a
+   whole vCard and compared with them; for the maximal file, every property must be kept.
 
 Run from the repository root: python3 -I design/business_cards/tests/vcard_test.py
 It needs the quillmark CLI on PATH, and numpy and Pillow for the second part.
@@ -46,6 +48,14 @@ NAMES = [
     ("found only as whole words", ("Anna Bergström", "Berg"), "Berg", "Anna Bergström", [], False),
     ("not found", ("Lucía García", "Márquez"), "Márquez", "Lucía García", [], False),
     ("a family name and a suffix", ("Kobayashi Hana, PhD", "Kobayashi"), "Kobayashi", "Hana", ["PhD"], True),
+    ("a generation needs no comma", ("Martin Ruiz Jr.",), "Ruiz", "Martin", ["Jr."], True),
+    ("a numeral generation", ("Christopher Montgomery-Abernathy III",), "Montgomery-Abernathy", "Christopher", ["III"], True),
+    ("a generation before a credential", ("Martin Ruiz Sr, PE",), "Ruiz", "Martin", ["Sr", "PE"], True),
+    ("a generation and a family name", ("Kobayashi Hana Jr.", "Kobayashi"), "Kobayashi", "Hana", ["Jr."], True),
+    ("a family name that ends with the generation", ("Henry Ford II", "Ford II"), "Ford II", "Henry", [], True),
+    ("two words keep their last", ("Sammy Jr.",), "Jr.", "Sammy", [], True),
+    ("a closing V is an initial", ("Anand Kumar V",), "V", "Anand Kumar", [], True),
+    ("a generation only as a whole word", ("Ines Calloway Junior",), "Junior", "Ines Calloway", [], True),
     ("Cyrillic", ("Олена Коваленко",), "Коваленко", "Олена", [], True),
     ("no name", ("",), "", "", [], True),
 ]
@@ -115,6 +125,38 @@ CARDS = [
         "N:B;A;;;", "FN:A B", "ADR;TYPE=WORK:;;Hood River;;;;",
     )),
 ]
+
+
+ADDRESS = "ADR;TYPE=WORK:;;41 Mill Race Lane\\nHood River\\, OR 97031;;;;"
+
+# The codes of the quill's example, read back whole, back by back.
+EXAMPLE = [
+    card(
+        "N:Calloway;Ines;;;",
+        "FN:Ines Calloway",
+        "ORG:Fernhollow Joinery",
+        "TITLE:Founder and Lead Joiner",
+        "TEL;TYPE=WORK,VOICE:(541) 555-0128",
+        "EMAIL;TYPE=INTERNET:ines@fernhollow.example",
+        "URL:https://fernhollow.example",
+        ADDRESS,
+    ),
+    card(
+        "N:Ndiaye-Brooks;Rafael;;;",
+        "FN:Rafael Ndiaye-Brooks",
+        "ORG:Fernhollow Joinery",
+        "TITLE:Workshop Manager",
+        "TEL;TYPE=WORK,VOICE:(541) 555-0127",
+        "EMAIL;TYPE=INTERNET:rafael@fernhollow.example",
+        "URL:https://fernhollow.example",
+        ADDRESS,
+    ),
+]
+
+# Properties every code of a fixture must keep, beyond its `# N:` and `# FN:` comments.
+KEPT = {
+    "maximal": ["ORG", "TITLE", "TEL;TYPE=WORK,VOICE", "EMAIL;TYPE=INTERNET", "URL", "ADR;TYPE=WORK"],
+}
 
 
 def typ(value):
@@ -191,38 +233,87 @@ def expectations(path):
     return rows
 
 
+def codes(work, stem, document, count):
+    """The text of each of the first `count` codes of a rendered document, one back after each
+    front, or a reason it could not be read."""
+    args = ["render", QUILL] + ([document] if document else [])
+    report = run(args + ["-o", os.path.join(work, stem + ".png"), "--ppi", "300", "--today", "2026-12-23"])
+    if not report.get("ok"):
+        return "did not render"
+    texts = []
+    for i in range(count):
+        page = os.path.join(work, f"{stem}-{2 * i + 2}.png")
+        if not os.path.exists(page):
+            page = os.path.join(work, f"{stem}.png")
+        try:
+            texts.append(read_qr(page).decode("utf-8"))
+        except Exception as error:  # a page with no readable code
+            return f"row {i + 1}: no code read ({error})"
+    return texts
+
+
+def plural(count, word):
+    return f"{count} {word}" + ("" if count == 1 else "s")
+
+
+def well_formed(text):
+    return text.startswith("BEGIN:VCARD" + CRLF + "VERSION:3.0" + CRLF) and text.endswith(CRLF + "END:VCARD" + CRLF)
+
+
+def test_example():
+    with tempfile.TemporaryDirectory() as work:
+        texts = codes(work, "example", None, len(EXAMPLE))
+    if isinstance(texts, str):
+        print(f"fail  example: {texts}")
+        return False
+    ok = True
+    for i, (got, want) in enumerate(zip(texts, EXAMPLE)):
+        if got != want:
+            print(f"fail  example, row {i + 1}: read {got!r}, expected {want!r}")
+            ok = False
+    if ok:
+        print(f"pass  example: {plural(len(texts), 'code')} read back whole")
+    return ok
+
+
 def test_fixtures():
     names = sorted(
         name for name in os.listdir(FIXTURES)
         if name.endswith(".md") and "# N:" in open(os.path.join(FIXTURES, name), encoding="utf-8").read()
     )
-    ok = True
+    passed = True
     with tempfile.TemporaryDirectory() as work:
         for name in names:
             stem = name[:-3]
-            report = run(["render", QUILL, os.path.join(FIXTURES, name), "-o", os.path.join(work, stem + ".png"), "--ppi", "300", "--today", "2026-12-23"])
-            if not report.get("ok"):
-                print(f"fail  {stem}: did not render")
-                ok = False
-                continue
             rows = expectations(os.path.join(FIXTURES, name))
-            for i, row in enumerate(rows):
-                page = os.path.join(work, f"{stem}-{2 * i + 2}.png")
-                if not os.path.exists(page):
-                    page = os.path.join(work, f"{stem}.png")
-                text = read_qr(page).decode("utf-8")
+            texts = codes(work, stem, os.path.join(FIXTURES, name), len(rows))
+            if isinstance(texts, str):
+                print(f"fail  {stem}: {texts}")
+                passed = False
+                continue
+            ok = True
+            for i, (row, text) in enumerate(zip(rows, texts)):
                 lines = dict(line.split(":", 1) for line in text.split(CRLF) if ":" in line)
+                if not well_formed(text):
+                    print(f"fail  {stem}, row {i + 1}: not a whole vCard: {text!r}")
+                    ok = False
                 for key, want in row.items():
                     got = lines.get(key)
                     if got != want:
                         print(f"fail  {stem}, row {i + 1}: {key} read {got!r}, expected {want!r}")
                         ok = False
+                for key in KEPT.get(stem, []):
+                    if key not in lines:
+                        print(f"fail  {stem}, row {i + 1}: {key} left out")
+                        ok = False
             if ok:
-                print(f"pass  {stem}: {len(rows)} codes read back")
-    return ok
+                print(f"pass  {stem}: {plural(len(rows), 'code')} read back")
+            passed = passed and ok
+    return passed
 
 
 if __name__ == "__main__":
     passed = test_rules()
+    passed = test_example() and passed
     passed = test_fixtures() and passed
     sys.exit(0 if passed else 1)

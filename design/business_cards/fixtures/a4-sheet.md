@@ -14,7 +14,7 @@ print_on: a4_sheet
 organization:
   name: Lindenhof Conservation
   logo:
-    src: images/logo.png
+    src: images/linden.png
     alt: Lindenhof Conservation
   website: lindenhof-conservation.example
   address: |-

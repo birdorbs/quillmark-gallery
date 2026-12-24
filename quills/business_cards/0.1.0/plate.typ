@@ -1,11 +1,12 @@
 #import "@local/quillmark-helper:0.2.0" as qm
 #import "@local/cards-kit:0.1.0" as cards
 #import "vcard.typ"
+#import "letters.typ": sans-letters, serif-letters
 
 #let d = qm.data
 #let org = d.organization
 
-// Palette: black for every word, one accent for the rule and the monogram.
+// Palette: black for every word and mark, one accent for the short rule alone.
 #let black = rgb("#1b1b1d")
 #let inks = (
   teal: rgb("#1d5c63"),
@@ -25,7 +26,7 @@
 #let step = 9.6pt
 #let name-size = 12.5pt
 #let name-step = 14.4pt
-#let name-shrunk = 11pt
+#let name-shrunk = 12pt
 #let name-floor = 9.5pt
 #let spaced = 0.09em
 #let monogram-size = 28pt
@@ -58,13 +59,10 @@
 #let rule-length = 12mm
 #let rule-weight = 1pt
 #let code-side = 96pt
+#let code-gap = 4mm
 #let least-module = 0.34mm
 #let papers = (print_shop: none, letter_sheet: "us_letter", a4_sheet: "a4")
 #let paper = papers.at(d.print_on, default: none)
-
-// The letters each face prints.
-#let sans-letters = regex("[\u{0020}-\u{007E}\u{00A0}-\u{017F}\u{018F}\u{0192}\u{01A0}-\u{01A1}\u{01AF}-\u{01B0}\u{01CD}-\u{01DC}\u{01FA}-\u{01FF}\u{0218}-\u{021B}\u{0237}\u{0259}\u{02BB}-\u{02BC}\u{02C6}-\u{02C7}\u{02D8}-\u{02DD}\u{0300}-\u{0304}\u{0306}-\u{030C}\u{0312}\u{0315}\u{031B}\u{0323}\u{0326}-\u{0328}\u{03C0}\u{0E3F}\u{1E80}-\u{1E85}\u{1E9E}\u{1EA0}-\u{1EF9}\u{2013}-\u{2014}\u{2018}-\u{201A}\u{201C}-\u{201E}\u{2020}-\u{2022}\u{2026}\u{2030}\u{2032}-\u{2033}\u{2039}-\u{203A}\u{2044}\u{2070}\u{2074}-\u{2079}\u{2080}-\u{2089}\u{20A1}\u{20A4}\u{20A6}\u{20A8}-\u{20AE}\u{20B1}-\u{20B2}\u{20B4}-\u{20B5}\u{20B8}-\u{20BA}\u{20BD}\u{20BF}\u{2113}\u{2116}\u{2122}\u{2126}\u{212E}\u{2150}-\u{2151}\u{2153}-\u{215E}\u{2190}-\u{2199}\u{21A9}-\u{21AA}\u{21B0}-\u{21B3}\u{21B6}-\u{21B7}\u{21BA}-\u{21BB}\u{21C4}\u{21C6}\u{2202}\u{2206}\u{220F}\u{2211}-\u{2212}\u{2215}\u{221A}\u{221E}\u{222B}\u{2248}\u{2260}\u{2264}-\u{2265}\u{25CA}\u{2713}\u{274C}\u{2B0E}-\u{2B11}\u{FB01}-\u{FB02}]")
-#let serif-letters = regex("[\u{0020}-\u{007E}\u{00A0}-\u{017E}\u{018F}\u{0192}\u{01A0}-\u{01A1}\u{01AF}-\u{01B0}\u{01FA}-\u{01FF}\u{0218}-\u{021B}\u{0237}\u{0259}\u{02BB}-\u{02BC}\u{02C6}-\u{02C7}\u{02D8}-\u{02DD}\u{0300}-\u{0304}\u{0306}-\u{030C}\u{0312}\u{0315}\u{031B}\u{0323}\u{0326}-\u{0328}\u{03C0}\u{0400}-\u{045F}\u{0472}-\u{0473}\u{0490}-\u{049D}\u{04A0}-\u{04A5}\u{04AA}-\u{04AB}\u{04AE}-\u{04B3}\u{04B6}-\u{04BB}\u{04C0}-\u{04C2}\u{04CF}-\u{04D9}\u{04DC}-\u{04DF}\u{04E2}-\u{04E9}\u{04EE}-\u{04F5}\u{04F8}-\u{04F9}\u{0E3F}\u{1E80}-\u{1E85}\u{1E9E}\u{1EA0}-\u{1EF9}\u{2013}-\u{2014}\u{2018}-\u{201A}\u{201C}-\u{201E}\u{2020}-\u{2022}\u{2026}\u{2030}\u{2032}-\u{2033}\u{2039}-\u{203A}\u{2044}\u{2070}\u{2074}-\u{2079}\u{2080}-\u{2089}\u{20A1}\u{20A4}\u{20A6}\u{20A8}-\u{20AE}\u{20B1}-\u{20B2}\u{20B4}-\u{20B5}\u{20B8}-\u{20BA}\u{20BD}\u{20BF}\u{2113}\u{2116}\u{2122}\u{2126}\u{212E}\u{2150}-\u{2151}\u{2153}-\u{215E}\u{2190}-\u{2199}\u{21A9}-\u{21AA}\u{21B0}-\u{21B3}\u{21B6}-\u{21B7}\u{21BA}-\u{21BB}\u{21C4}\u{21C6}\u{2202}\u{2206}\u{220F}\u{2211}-\u{2212}\u{221A}\u{221E}\u{222B}\u{2248}\u{2260}\u{2264}-\u{2265}\u{25CA}\u{2713}\u{274C}\u{2B0E}-\u{2B11}\u{FB01}-\u{FB02}]")
 
 #let words(field) = qm.str(field).trim()
 #let lines-of(field) = qm.str(field).split("\n").map(line => line.trim()).filter(line => line != "")
@@ -80,7 +78,6 @@
   fill: black,
   lang: "en",
   hyphenate: false,
-  number-width: "tabular",
   top-edge: "baseline",
   bottom-edge: "baseline",
 )
@@ -134,18 +131,26 @@
   calc.round(measure(block(width: width, { set par(leading: leading); body })).height / leading) + 1
 }
 
-// A name breaks only at its spaces, never at a hyphen inside a word.
-#let name-text(body, size) = {
-  show regex("\S+"): box
-  text(font: serif, weight: "medium", size: size, body)
+// A name breaks only at its spaces, never at a hyphen inside a word: each word is a box as wide
+// as the word, which cannot wrap inside itself.
+#let whole-words(body) = {
+  show regex("\S+"): it => context box(width: measure(it).width, it)
+  body
+}
+#let name-text(body, size) = whole-words(text(font: serif, weight: "medium", size: size, body))
+
+// The widest word of `name` set by `setting`.
+#let widest-word(name, setting) = {
+  qm.str(name).split(regex("\s+")).map(word => measure(setting(word)).width).fold(0pt, calc.max)
 }
 
 // The narrowest width at which `body` still takes as many lines as at `width`, so that a
-// heading of two lines breaks into two of about the same length.
-#let balanced(body, width, leading: step) = {
+// heading of two lines breaks into two of about the same length; never narrower than `least`,
+// its widest unbreakable part.
+#let balanced(body, width, leading: step, least: 0pt) = {
   let lines = line-count(body, width, leading: leading)
   if lines < 2 { return width }
-  let (low, high) = (width / lines, width)
+  let (low, high) = (calc.max(width / lines, least), width)
   for _ in range(10) {
     let middle = (low + high) / 2
     if line-count(body, middle, leading: leading) > lines { low = middle } else { high = middle }
@@ -155,8 +160,9 @@
 
 #let named(body, size) = heading(level: 1, bookmarked: paper == none, outlined: false, name-text(body, size))
 
-// The ways to set a name, best first: one line, shrinking a little; two lines; one line
-// shrinking to the floor. Each is (size, lines).
+// The ways to set a name, best first: one line, shrinking half a point at most; two lines; one
+// line shrinking to the floor. So a team's names print at 12.5 or 12 pt, one line or two, and
+// smaller only where two lines do not fit. Each is (size, lines).
 #let name-settings(name, width) = {
   let found = ()
   let fits(size) = measure(name-text(name, size)).width <= width
@@ -169,8 +175,7 @@
     size -= 0.5pt
   }
   let wrapped = line-count(name-text(name, name-size), width, leading: name-step)
-  let widest = qm.str(name).split(" ").map(word => measure(name-text(word, name-size)).width).fold(0pt, calc.max)
-  if wrapped == 2 and widest <= width { found.push((name-size, 2)) }
+  if wrapped == 2 and widest-word(name, word => name-text(word, name-size)) <= width { found.push((name-size, 2)) }
   let size = name-shrunk - 0.5pt
   while size >= name-floor {
     if fits(size) {
@@ -189,6 +194,7 @@
   let mark-width = if mark != none and not wordmark { measure(mark).width + logo-gap } else { 0pt }
   let org-cap = measure(text(weight: "semibold", top-edge: "cap-height", "H")).height
   let name-ascent = measure(text(font: serif, weight: "medium", size: name-size, top-edge: "ascender", "Hl")).height
+  let name-cap(size) = measure(text(font: serif, weight: "medium", size: size, top-edge: "cap-height", "H")).height
 
   // The organisation, in tracked capitals beside the logo. A wordmark takes its place, and on
   // the organisation's own card its name takes the person's.
@@ -232,12 +238,18 @@
     contacts += shown.map(line => qm.region("organization.address", line))
   }
   let contact-lines = contacts.map(line => line-count(line, measure-width)).sum(default: 0)
-  let rule-at = room - (calc.max(contact-lines, 3) - 1) * step - after-rule
-  if contact-lines > 0 { rule-at = room - (contact-lines - 1) * step - after-rule }
+  // The rule rides over the contact lines; with none, where it would stand over three.
+  let rule-at = room - ((if contact-lines > 0 { contact-lines } else { 3 }) - 1) * step - after-rule
 
-  // The name and the title, set the first way that leaves air above the rule.
+  // The name and the title, set the first way that leaves air above the rule. With no line of
+  // the organisation above it (on the organisation's own card, or with no name and no wordmark)
+  // the name takes the top line, beside the logo as the organisation's capitals would.
+  let on-top = heading-line == none and not wordmark
+  let name-width = if on-top { heading-width } else { measure-width }
   let name-at = org-cap + (heading-lines - 1) * step + after-organization
-  if wordmark { name-at = measure(mark).height + after-organization } else if mark != none {
+  if on-top { name-at = name-cap(name-size) } else if wordmark {
+    name-at = measure(mark).height + after-organization
+  } else if mark != none {
     name-at = calc.max(name-at, measure(mark).height + name-ascent + 2.4pt)
   }
   let title-block(width) = if title != none {
@@ -247,12 +259,12 @@
       (title,) + if pronouns != none { (pronouns,) } else { () }
     }
   } else if pronouns != none { (pronouns,) } else { () }
-  let titles = title-block(measure-width)
-  let title-lines = titles.map(line => line-count(line, measure-width)).sum(default: 0)
-  if title != none and line-count(text(weight: "medium", title), measure-width) > 2 {
+  let titles = title-block(name-width)
+  let title-lines = titles.map(line => line-count(line, name-width)).sum(default: 0)
+  if title != none and line-count(text(weight: "medium", title), name-width) > 2 {
     qm.warn(cards.cell-path(row, "job_title"), "This title takes more than two lines. Shorten it.")
   }
-  let settings = if name != none { name-settings(name, measure-width) } else { () }
+  let settings = if name != none { name-settings(name, name-width) } else { () }
   let ends(setting) = {
     let (size, lines) = setting
     name-at + (lines - 1) * name-step + if title-lines > 0 { after-name + (title-lines - 1) * step } else { 0pt }
@@ -273,11 +285,12 @@
   }
   if name != none {
     let (size, lines) = setting
-    let width = balanced(name-text(name, size), measure-width, leading: name-step)
+    if on-top { name-at = name-cap(size) }
+    let width = balanced(name-text(name, size), name-width, leading: name-step, least: widest-word(name, word => name-text(word, size)))
     place(top + left, dy: name-at, block(width: width, { set par(leading: name-step); named(name, size) }))
     if titles.len() > 0 {
       let below = name-at + (lines - 1) * name-step + after-name
-      let width = balanced(titles.first(), measure-width)
+      let width = balanced(titles.first(), name-width)
       place(top + left, dy: below, block(width: width, titles.join(linebreak())))
     }
   }
@@ -291,17 +304,28 @@
 
 // The back
 
+// The monogram: the first letter of each word of the organisation's name, but the small words
+// and a closing word that says what kind of firm it is ("Saltmarsh & Reed Architects" is SR);
+// at most three.
 #let initials(name) = {
   let small-words = ("and", "of", "the", "for", "&", "+")
+  let kinds = (
+    "architects", "associates", "co", "co.", "company", "corp", "corp.", "engineers", "gmbh", "group",
+    "inc", "inc.", "llc", "llp", "ltd", "ltd.", "limited", "partners", "plc", "studio", "studios",
+  )
+  let parts = words(name).split(regex("\s+")).filter(word => word != "")
+  while parts.len() > 1 and lower(parts.last().trim(",")) in kinds { parts = parts.slice(0, -1) }
   let letters = (
-    words(name).split(regex("[\s-]+")).filter(word => word != "" and lower(word) not in small-words)
+    parts.join(" ").split(regex("[\s-]+")).filter(word => word != "" and lower(word) not in small-words)
   ).map(word => upper(word.clusters().first()))
   letters.slice(0, calc.min(letters.len(), 3)).join()
 }
 
-#let contact-code(row) = {
+// What a contact code holds for `row` (the organisation's for `none`), as the arguments of
+// `vcard.vcard`.
+#let contact-of(row) = {
   let field(key) = if row != none { words(row.at(key)) } else { "" }
-  let card(leave-out) = vcard.vcard(
+  (
     name: field("name"),
     family: field("family_name"),
     organization: words(org.name),
@@ -310,8 +334,19 @@
     email: field("email"),
     website: words(org.website),
     address: lines-of(org.address),
-    leave-out: leave-out,
   )
+}
+
+// Whether a code for `row` would say anything: a name, or a way to reach someone.
+#let says-anything(row) = {
+  let of = contact-of(row)
+  ("name", "organization", "phone", "email", "website").any(key => of.at(key) != "") or of.address.len() > 0
+}
+
+// The code, and the white its four quiet modules add round it, or `none`.
+#let contact-code(row) = {
+  if not says-anything(row) { return none }
+  let card(leave-out) = vcard.vcard(..contact-of(row), leave-out: leave-out)
   let fits(payload) = {
     let across = cards.qr-modules(payload)
     across != none and code-side / across >= least-module
@@ -324,42 +359,73 @@
     payload = card(left)
   }
   let owner = if row != none { cards.cell-path(row, "name") } else { "organization.name" }
+  let notes = []
   if left.len() > 0 {
     let what = (ADR: "address", TITLE: "job title")
-    qm.warn(owner, "The contact code leaves out the " + left.map(key => what.at(key)).join(" and ") + " to stay large enough for a phone to scan.")
+    notes += qm.warn(owner, "The contact code leaves out the " + left.map(key => what.at(key)).join(" and ") + " to stay large enough for a phone to scan.")
   }
   if row != none and words(row.family_name) != "" {
     let parts = vcard.name-parts(words(row.name), family: words(row.family_name))
     if not parts.found {
-      qm.warn(cards.cell-path(row, "family_name"), "This family name is not in the name, so a phone files the contact under it with the whole name as the given names. Type it exactly as it appears in the name.")
+      notes += qm.warn(cards.cell-path(row, "family_name"), "This family name is not in the name, so a phone files the contact under it with the whole name as the given names. Type it exactly as it appears in the name.")
     }
   }
-  let who = if row != none and field("name") != "" { field("name") } else { words(org.name) }
-  cards.qr(payload, side: code-side, alt: "QR code: the contact card of " + who, least: least-module, field: owner)
+  let who = if row != none and words(row.name) != "" { words(row.name) } else { words(org.name) }
+  let across = cards.qr-modules(payload)
+  let code = cards.qr(payload, side: code-side, alt: "QR code: the contact card of " + who, least: least-module, field: owner)
+  if across == none { return (code: notes + code, quiet: none) }
+  (code: notes + code, quiet: 4 * code-side / across)
 }
 
-#let back(row) = context qm.region("back", align(center + horizon, if d.back == "logo" {
+// A logo back centres the logo, or the monogram over the rule. A contact back keeps the front's
+// idea: the code stands on the foot at the left edge (its quiet white falls in the clear zone),
+// and beside it the rule rides over whose contact it is, on the same foot.
+#let back(row) = context qm.region("back", if d.back == "logo" {
   let mark = logo(height: back-logo-height, width: back-logo-width)
-  if mark != none { mark } else if org.name != "" {
+  align(center + horizon, if mark != none { mark } else if org.name != "" {
     let letters = text(font: serif, weight: "medium", size: monogram-size, tracking: 0.04em, top-edge: "cap-height", initials(org.name))
     stack(
       spacing: after-monogram,
       qm.region("organization.name", letters),
       qm.region("accent", line(length: rule-length, stroke: rule-weight + accent)),
     )
-  }
+  })
 } else if d.back == "contact_qr" {
-  let code = contact-code(row)
-  let website = qm.ink(d, "organization.website")
-  if website != none and code != none {
-    block(height: code-side + after-name, { code; place(bottom + center, website) })
-  } else { code }
-}))
+  let made = contact-code(row)
+  if made != none and made.quiet == none { made.code } else if made != none {
+    let (code, quiet) = made
+    let side = code-side - 2 * quiet
+    place(top + left, dx: -quiet, dy: room - side - quiet, code)
+    let name = if row != none { cards.cell(row, "name") } else { qm.ink(d, "organization.name") }
+    if name != none {
+      let column = side + code-gap
+      let width = measure-width - column
+      // In the sans, condensed to keep a long name to two lines; Cyrillic, which the sans lacks,
+      // falls to the serif that prints it on the front.
+      let caption = text(font: (sans, serif), weight: "medium", name)
+      let widest = widest-word(name, word => text(font: (sans, serif), weight: "medium", word))
+      if widest <= width { caption = whole-words(caption) }
+      let lines = line-count(caption, width)
+      place(top + left, dx: column, dy: room - (lines - 1) * step - after-rule, qm.region("accent", line(length: rule-length, stroke: rule-weight + accent)))
+      place(bottom + left, dx: column, block(width: balanced(caption, width, least: calc.min(widest, width)), caption))
+    }
+  }
+})
+
+// A back with nothing to print is no back: the cards print one-sided, and the form says why.
+#let has-back = if d.back == "logo" { org.logo != none or words(org.name) != "" } else if d.back == "contact_qr" {
+  (if d.people.len() > 0 { d.people } else { (none,) }).any(says-anything)
+} else { false }
+#if d.back == "logo" and not has-back {
+  qm.warn("back", "There is no logo or organisation name to print on the backs, so the cards print one-sided. Add a logo or the organisation's name, or choose Blank.")
+} else if d.back == "contact_qr" and not has-back {
+  qm.warn("back", "There is nothing to put in a contact code, so the cards print one-sided. Write a name or the organisation's details, or choose Blank.")
+}
 
 #cards.each-card(
   d.people,
   row => block(width: 100%, height: 100%, inset: clear, front(row)),
-  back: if d.back in ("logo", "contact_qr") { row => block(width: 100%, height: 100%, inset: clear, back(row)) },
+  back: if has-back { row => block(width: 100%, height: 100%, inset: clear, back(row)) },
   width: card.width,
   height: card.height,
   paper: paper,

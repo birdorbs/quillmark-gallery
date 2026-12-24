@@ -1,5 +1,6 @@
 ~~~
-# A family name of more than one word, typed in family_name as it appears in the name.
+# A family name of more than one word, typed in family_name as it appears in the name. The
+# third name also takes two lines on the card, breaking at its space, never at its hyphen.
 $quill: business_cards@0.1
 $kind: main
 people:
@@ -15,6 +16,12 @@ people:
     # FN: Ludwig van der Berg\, RA
     job_title: Architect
     email: ludwig@taller-marquez.example
+  - name: Siobhán Ní Mhaoldomhnaigh-O’Shaughnessy
+    family_name: Ní Mhaoldomhnaigh-O’Shaughnessy
+    # N: Ní Mhaoldomhnaigh-O’Shaughnessy;Siobhán;;;
+    # FN: Siobhán Ní Mhaoldomhnaigh-O’Shaughnessy
+    job_title: Partner
+    email: siobhan@taller-marquez.example
 back: contact_qr
 organization:
   name: Taller Márquez
