@@ -3,7 +3,7 @@ quill:
   name: eu_invoice
   version: "0.1.0"
   backend: typst
-  description: A printed VAT invoice for a seller in the European Union, in English, German or French, with several VAT rates, a window-envelope address and a SEPA payment QR code. It is a page, not a structured e-invoice (EN 16931, ZUGFeRD, Factur-X), which some member states require between businesses
+  description: A printed VAT invoice for a seller in the European Union, in English, German or French, with several VAT rates, a window-envelope address and a SEPA payment QR code. It sets the Latin alphabet, not Greek or Cyrillic. It is a page, not a structured e-invoice (EN 16931, ZUGFeRD, Factur-X), which some member states require between businesses
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
@@ -12,7 +12,7 @@ quill:
 schema:
   main:
     title: EU invoice
-    description: One VAT invoice from a seller in the European Union, with the details Article 226 of the VAT Directive (2006/112/EC) asks for. Write what was sold, when, and at which VAT rate; the page computes every amount, the VAT of each rate, the total, the due date and the payment code. This is a printed invoice, not a structured e-invoice, so check whether your country requires one of those. Goods or travel sold under a VAT margin scheme need an invoice of another kind, since theirs may not state the VAT.
+    description: One VAT invoice from a seller in the European Union, with the details Article 226 of the VAT Directive (2006/112/EC) asks for. Write what was sold, when, and at which VAT rate; the page computes every amount, the VAT of each rate, the total, the due date and the payment code. Write in the Latin alphabet, since the page has no Greek or Cyrillic letters. This is a printed invoice, not a structured e-invoice, so check whether your country requires one of those. Goods or travel sold under a VAT margin scheme need an invoice of another kind, since theirs may not state the VAT.
     body:
       description: A note to the customer, printed beside the totals. Keep it to a few sentences, or leave it blank.
       example: |
@@ -60,7 +60,7 @@ schema:
               type: date
               title: Payment received
               example: 2026-02-10
-              description: The day the advance payment arrived, as YYYY-MM-DD. Leave blank if it has not arrived yet; the page then says only that it bills an advance payment.
+              description: The day the advance payment arrived, as YYYY-MM-DD. Type what arrived as the amount paid. Leave blank if it has not arrived yet; the page then says only that it bills an advance payment.
 
       terms:
         type: enum
@@ -128,7 +128,7 @@ schema:
               title: VAT (%)
               min: 0
               max: 100
-              description: The VAT rate as a percentage, such as 19. Leave blank where the VAT treatment is not taxable. Type 0 only for goods or services your country taxes at a zero rate; a sale that is exempt, exported or billed without VAT takes its VAT treatment instead.
+              description: The VAT rate as a percentage, such as 19 and not 0.19. Leave blank where the VAT treatment is not taxable. Type 0 only for goods or services your country taxes at a zero rate; a sale that is exempt, exported or billed without VAT takes its VAT treatment instead.
               example: 19
             vat_treatment:
               type: enum
@@ -186,6 +186,7 @@ schema:
       amount_paid:
         type: number
         min: 0
+        max: 1000000000
         default: 0
         description: What the customer has already paid toward this invoice, VAT included. It is taken off the total. Where you invoiced a deposit with VAT, deduct it as a negative line item at its VAT rate instead. Leave at 0 for none.
         ui:

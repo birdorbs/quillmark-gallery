@@ -17,6 +17,8 @@ schema:
       and date, the dates coming up and who to contact; then add an article card for each story and a
       notice card for each call for help or announcement, in the order they should print. The first
       article is the lead. Every word of the issue goes in an article or a notice.
+      The typefaces cover the accented letters of Western European languages; Greek prints in a plainer
+      fallback, and Cyrillic, Japanese and letters such as Vietnamese ơ and ư print as empty boxes.
     fields:
       volume:
         type: text
@@ -135,9 +137,7 @@ schema:
         max: 6
         description: >-
           The people readers can ask, one row each, printed in the contact box at the end of the issue.
-          Include the editor. Six at most; leave empty to list none. The typefaces cover the accented
-          letters of Western European languages: Greek prints in a plainer fallback, and Cyrillic, Japanese
-          and letters such as Vietnamese ơ and ư print as empty boxes.
+          Include the editor. Six at most; leave empty to list none.
         ui:
           layout: table
         items:
@@ -262,7 +262,7 @@ schema:
         type: text
         max: 64
         example: Dr. Imani Castellanos, Principal
-        description: Who wrote it, such as Dr. Imani Castellanos, Principal. Printed under the headline. Letters outside Western European Latin, such as Vietnamese ơ and ư, may print as empty boxes. Leave blank for none.
+        description: Who wrote it, such as Dr. Imani Castellanos, Principal. Printed under the headline. Leave blank for none.
       photo:
         type: image
         description: A photograph for the article, printed across the column under the byline, or after a paragraph when the column has no room for it there. A photo taller than it is wide prints smaller, at most as tall as the column is wide, and on the first page under a long list of dates a square one may print smaller too, so crop to landscape where you can. Describe it in the alt text for readers who cannot see it. Use a JPEG under about 2 MB so the PDF stays small enough to email. Leave blank for none.

@@ -85,7 +85,7 @@ The maintainer's come first, then the contributor's in one group to leave blank.
 | `steward.email` | text | Where signed forms go. |
 | `steward.privacy_policy` | text | Optional; its sentence comes and goes with it. |
 | `steward.nonprofit_promise` | enum `included`, `left_out` | No default, and a warning until it is answered. |
-| `contributor.name`, `.public_name` | text | The form's two names. |
+| `contributor.name`, `.public_name` | text | The form's two names. The first is titled "Print name" in the editor, as the signer's name is in every member of the kit; the page keeps the source's "Full name:". |
 | `contributor.family_name_first` | boolean | The form's one checkbox. |
 | `contributor.address`, `.country`, `.email` | text | |
 | `contributor.account_ids` | array of text, up to 4 | People commit from more than one account. Each names its site, since a bare username does not say where. |

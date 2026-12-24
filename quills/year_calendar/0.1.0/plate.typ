@@ -142,7 +142,7 @@
       if name != "" { notices.push(qm.warn(path + "day", name + " has no day, so it does not print.")) }
       continue
     }
-    if name == "" { notices.push(qm.warn(path + "label", "A marked day has no label, so the list under its month shows only its date.")) }
+    if name == "" { notices.push(qm.warn(path + "label", "A marked day has no label, so only the grid marks it.")) }
     if kind in recurring {
       if row.through != none {
         notices.push(qm.warn(path + "through", (if kind == "birthday" { "A birthday" } else { "An anniversary" }) + " comes round on one day each year, so the last day is ignored."))
@@ -348,7 +348,7 @@
   let offset = column(first-day.weekday())
   let name = month-names.at(lang).at(m - 1)
   let entries = ()
-  for mark in marks {
+  for mark in marks.filter(mark => qm.str(mark.row.label) != "") {
     let from = if mark.start < first-day { first-day } else { mark.start }
     let to = if mark.end > date(y, m, last-day) { date(y, m, last-day) } else { mark.end }
     if from <= to and from.month() == m and from.year() == y {

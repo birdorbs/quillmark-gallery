@@ -114,7 +114,7 @@ Every part of the page after its head is a row of the rail: its heading on the l
 **`rail-row(side, body, above: 3 * unit, sticky: false, keep: 30 * unit, foot: none)`** is a row with anything in the rail: a phase's number, minutes and clock times; a schedule's week. A row less than `keep` high (by default about eight lines) never breaks across pages; a longer one breaks between lines, Typst keeping two lines together at each end of a paragraph, and its first lines stay with `side`. `foot` is set under the row across the rail and the column, such as the lesson plan's total under its strong rule, and never opens a page alone: a short row goes over with it whole, and a long one sets it at the end of its column, after the body's last block, so a body that ends in a `block(sticky: true, ..)` carries that block's lines over with it. `section` keeps its rows the same way. The lesson plan keeps a phase whole up to about twelve lines (`keep: 50 * kit.unit`), since a teacher glances at a phase mid-lesson.
 
 ```typst
-#kit.section("Assessment", qm.ink(d, "assessment"))
+#kit.section("Assessment", kit.written(qm.ink(d, "assessment")))
 
 #kit.section-head("Sequence")
 #for phase in phases { kit.rail-row(rail-of(phase), body-of(phase), above: 4 * kit.unit) }
@@ -122,7 +122,7 @@ Every part of the page after its head is a row of the rail: its heading on the l
 
 A level-3 heading, as a phase's or a policy's title, sets in 14 pt Vollkorn SemiBold and stays with the lines after it.
 
-**`written(body, under: 2)`** sets a writer's Markdown body, a card's or the document's, under the heading of level `under` that holds it. Pass every body through it. Its shallowest heading, typed `#` or `##`, nests one level below `under` in the PDF's outline, so no level is skipped, and the body's headings print as a semibold line at the body size with a paragraph's space below. A Markdown table prints as `rows-table` does, its first row in tracked capitals. Without it, a `##` in a body would take the rail's level-2 style.
+**`written(body, under: 2)`** sets a writer's Markdown body, a card's or the document's, under the heading of level `under` that holds it. Pass every body, and every `richtext` field of `shape: blocks`, through it. Its shallowest heading, typed `#` or `##`, nests one level below `under` in the PDF's outline, so no level is skipped, and the body's headings print as a semibold line at the body size with a paragraph's space below. A Markdown table prints as `rows-table` does, its first row in tracked capitals. Without it, a `##` in a body would take the rail's level-2 style.
 
 ```typst
 #kit.section("Notes", kit.written(d.at("$body", default: ""), under: 2))
@@ -164,7 +164,7 @@ Print a field with `qm.ink`, as `fact`, `email` and `website` do, and claim what
 
 ## A complete sibling
 
-The lesson plan, `quills/lesson_plan/0.1.0/plate.typ`, is the worked example: about 220 lines, top to bottom as the page reads. A sibling copies its opening; here is the syllabus's, as a sibling writes it:
+The lesson plan, `quills/lesson_plan/0.1.0/plate.typ`, is the worked example, top to bottom as the page reads. A sibling copies its opening; here is the syllabus's, shortened:
 
 ```typst
 #import "@local/quillmark-helper:0.2.0" as qm
@@ -206,7 +206,7 @@ recheck: none
 
 ## Word
 
-Word keeps the rail as a two-column table, the facts, the tables with their repeating header, the bar (its tick too) and the page count. Word holds one weight of Fira Sans where Typst uses both Regular and Medium (`docx::font_weight_flattened`): mostly Regular, so the labels' Medium shows as Regular, as in every syllabus fixture; in some short lesson plans, such as the `minimal` and `overrun` fixtures, Medium, so their Regular text shows as Medium. It does not keep a `section-head` with the row after it, so a heading can stand alone at a page's foot, and the gaps around the vocabulary's middle dots close up. A rail row never splits across pages in Word (`w:cantSplit`), but a `rows-table` row can, since its unbreakable cells do not reach Word as such. The bar's segments are placed at their position on the PDF's page, so where Word's text runs longer or shorter than Typst's the bar can land away from its table. The bar's hatched overrun becomes a picture (`docx::rasterized`); the rest of the bar stays drawn. Each bar label sits in a text box of its segment's width, centred, and holds its text with the spaces and hyphens it was given: the kit sets a label in a block, not a box, since Word gets the text of a box as one unbreakable run, its spaces turned into U+00A0 and its hyphens into U+2011. A label fits its segment in Typst with 6 pt to spare, so Word keeps it on one line unless its font sets it that much wider.
+Word keeps the rail as a two-column table, the facts, the tables with their repeating header, the bar (its tick too) and the page count. Word holds one weight of Fira Sans where Typst uses both Regular and Medium (`docx::font_weight_flattened`): mostly Regular, so the labels' Medium shows as Regular, as in every syllabus fixture; in some short lesson plans, such as the `minimal` and `overrun` fixtures, Medium, so their Regular text shows as Medium. It does not keep a `section-head` with the row after it, so a heading can stand alone at a page's foot. A rail row never splits across pages in Word (`w:cantSplit`), but a `rows-table` row can, since its unbreakable cells do not reach Word as such. The bar's segments are placed at their position on the PDF's page, so where Word's text runs longer or shorter than Typst's the bar can land away from its table. The bar's hatched overrun becomes a picture (`docx::rasterized`); the rest of the bar stays drawn. Each bar label sits in a text box of its segment's width, centred, and holds its text with the spaces and hyphens it was given: the kit sets a label in a block, not a box, since Word gets the text of a box as one unbreakable run, its spaces turned into U+00A0 and its hyphens into U+2011. A label fits its segment in Typst with 6 pt to spare, so Word keeps it on one line unless its font sets it that much wider.
 
 ## Fonts
 

@@ -100,7 +100,7 @@ Picture books, chapter books and comics are always the first to go, so if you ha
 
 Last spring 1,140 books changed hands, and not one went to waste. Anything left at the end goes to the Hawthorne Street little free libraries and to the waiting room at the dental clinic on Morrison.
 
-Drop-offs start on Monday, March 1, in the box outside the library. *Please no textbooks, encyclopedias or magazines.*
+Drop-offs start on Monday, March 1, in the box outside the library.
 
 ~~~
 $kind: article

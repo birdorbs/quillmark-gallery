@@ -28,6 +28,9 @@ It keeps, sealed:[^jars]
 | Plums | Sugar | Jars |
 |:------|------:|-----:|
 | 500 g | 350 g | 2 |
-| 2 kg  | 1.4 kg | 8 |
+| 2 kg  | 1.4 kg | 8, *just* |
+
+> Skim it before you pot it, and never after.[^skim] Keep it dark.[^jars]
 
 [^jars]: In jars scalded first.
+[^skim]: The scum sets in it.

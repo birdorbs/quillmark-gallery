@@ -98,7 +98,7 @@
       if ("attention", "street", "building_number", "postal_code", "town").any(key => not blank(d.bill_to.at(key))) {
         ("bill_to.name", "Type the customer's name. Without it the payment part leaves the payer to write their address.")
       } else if d.from.tax_id != "" and owed.total > 400 {
-        ("bill_to.name", "A VAT invoice of more than CHF 400 names the customer.")
+        ("bill_to.name", "A VAT invoice names the customer, unless it is for CHF 400 or less.")
       }
     },
     if d.terms.value == "other" and d.terms.days == none { ("terms.days", "Type the number of days, or the page prints no due date.") },
@@ -207,7 +207,7 @@
     if place-name(d.bill_to) != none and abroad { upper(country(d.bill_to)) },
   ),
   return-line: if d.bill_to.name != "" {
-    let place = run(if not long(seated) { road(d.from) }, place-name(d.from))
+    let place = run(if not long(seated) { road(d.from) }, place-name(d.from), if place-name(d.from) != none { country(d.from) })
     if two-lined { kit.lines(qm.ink(d, "from.name"), place) } else { run(qm.ink(d, "from.name"), place) }
   },
   window: window + (lead: if two-lined { 11mm } else { 8mm }, left: address-at.at(d.window, default: address-at.right) - window.inset),
@@ -232,14 +232,14 @@
   )),
 )
 
-// The VAT column lends the price's longer heading some room.
+// The VAT column lends the price's heading some room.
 #let shift = if taxed { 0.1in } else { 0in }
 
 #kit.items-table(
   d.items,
   kit.description-column(heading: words.description),
   kit.quantity-column(heading: words.quantity, style: style),
-  kit.money-column(if taxed { words.price-taxed } else { words.price }, "rate", money, exact: true, width: kit.widths.rate + shift),
+  kit.money-column(words.price, "rate", money, exact: true, width: kit.widths.rate + shift),
   ..if taxed {
     (kit.column(words.vat, width: kit.widths.quantity - shift, align: right, (row, i) => kit.claim(row, "vat_rate", vat-cell(rates.at(i)))),)
   },
@@ -255,7 +255,7 @@
     ),
     if itemised {
       let labels = (
-        subtotal: words.subtotal, discount: words.discount, total: [#(if taxed { words.total-taxed } else { words.total }) #currency],
+        subtotal: words.subtotal, discount: words.discount, total: [#(if rates.any(rate => rate != "" and rate > 0) { words.total-taxed } else { words.total }) #currency],
         paid: words.paid, balance: [#words.balance #currency], credit: [#words.credit #currency],
       )
       if taxed and owed.groups.len() > 1 {

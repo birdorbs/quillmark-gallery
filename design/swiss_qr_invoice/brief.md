@@ -70,7 +70,7 @@ An advance payment without a date prints "Advance payment" under the date of sup
 
 ### Languages
 
-The payment part's words are Annex C's, in German, French, Italian and English, and the invoice's own words come in the same four from one table, `words.typ`. Annex C also gives Romansh since January 2026. It is not offered, because no one here can vouch for the invoice's own words in it. The French, German and Italian were written by the maker and not read by a native speaker. Dates outside English are numeric, since Typst prints month names in English only. The wording follows Swiss use (MWST, TVA, IVA; "Zwischentotal", "Rabais") with the choices made for `eu_invoice` where they hold in Switzerland too: "Acompte reçu le", "Prix unitaire HT", "Montant HT", "Total TTC", "Anzahlung erhalten am". One label covers goods and services, a day and a period: "Liefer-/Leistungsdatum", "Livraison ou prestation", "Consegna o prestazione". Annex C prints "A détacher"; the slip gives the capital its accent.
+The payment part's words are Annex C's, in German, French, Italian and English, and the invoice's own words come in the same four from one table, `words.typ`. Annex C also gives Romansh since January 2026. It is not offered, because no one here can vouch for the invoice's own words in it. The French, German and Italian were written by the maker and not read by a native speaker. Dates outside English are numeric, since Typst prints month names in English only. The wording follows Swiss use (MWST, TVA, IVA; "Zwischentotal", "Rabais") with the choices made for `eu_invoice` where they hold in Switzerland too: "Acompte reçu le", "Montant HT", "Total TTC", "Anzahlung erhalten am". The last column's heading says that the amounts are without VAT; the unit price beside it does not repeat it. One label covers goods and services, a day and a period: "Liefer-/Leistungsdatum", "Livraison ou prestation", "Consegna o prestazione". Annex C prints "A détacher"; the slip gives the capital its accent.
 
 ## Computation
 
@@ -84,11 +84,11 @@ The code's dark squares fill 46 mm, with its white border outside them. The guid
 
 A word processor's quotation marks, dashes and ellipsis are outside the code's character set, so they become the keyboard's, in the code and on the slip alike. An accent that is a character of its own joins its letter, and characters nobody sees are dropped. Any other foreign character is refused.
 
-**Addresses.** The postal code goes without a country (4.2.2). Where the letters typed before it name the country beside it, as in CH-1003, FL-9490 or D-78462, they are left out of the code; other letters are warned about. A code in Switzerland or Liechtenstein has four digits. The country is checked against the 249 codes of ISO 3166-1, with the right one named for UK, EL and FL. Kosovo's XK is not among them and is refused. A house number typed in the street is warned about and accepted, as in 4.3.1. A hyphen in an IBAN is ignored.
+**Addresses.** The postal code goes without a country (4.2.2). Where the letters typed before it name the country beside it, as in CH-1003, FL-9490 or D-78462, they are left out of the code; other letters are warned about. A code in Switzerland or Liechtenstein has four digits. The number of digits is checked for the neighbors too, and for other countries whose codes can begin with 0: a document file that gives 01067 without quotes hands the plate 1067, which would send the letter and the payment to the wrong place. The country is checked against the 249 codes of ISO 3166-1, with the right one named for UK, EL and FL. Kosovo's XK is not among them and is refused. A house number typed in the street is warned about and accepted, as in 4.3.1. A hyphen in an IBAN is ignored.
 
 **When it does not print.** With nothing to pay, there is none and no warning. Where the code would be unusable there is none either, and the field at fault says why: the IBAN's check digits, length, country, or a QR-IBAN in EUR; the reference's check digits, or the wrong kind for the account; a missing or overlong part of the seller's address; a foreign character; an amount over 999 999 999.99; more data than version 25 holds. A customer's address that is incomplete does not stop the payment: the payer's box is printed empty, and the field is warned about.
 
-**Where it stands.** At the foot of the invoice's last page where there is room, else at the foot of a page of its own. Tried with 1 to 40 rows in five shapes, 200 documents: the last baseline of the invoice stands at least 9 mm above the slip.
+**Where it stands.** At the foot of the invoice's last page where there is room, else at the foot of a page of its own, whose number stands in the running head since the slip leaves no room for a footer. Tried with 1 to 40 rows in five shapes, 200 documents: the last baseline of the invoice stands at least 9 mm above the slip.
 
 **Capacity.** With the slip on the same page: eight one-line items at one rate, five with a detail line, four with a detail line at two rates, two with three rates, a discount, a deposit and a long note. From a left window, seven one-line items.
 
@@ -106,7 +106,7 @@ Not done: the code was not put through SIX's online validation portal, and none 
 
 The payment part's text begins 118 mm from the paper's left edge. So does the address in a Swiss right-hand window. The right margin is chosen so that the kit's totals start there as well, and one line runs down the whole page: address, totals, payee. The facts stand beside the address, which leaves the table enough room that a small invoice and its slip share one sheet.
 
-Amounts print without their currency, which stands beside the amount due and the total. An address prints its country only where the letter crosses a border.
+Amounts print without their currency, which stands beside the amount due and the total. An address prints its country only where the letter crosses a border, in the return line as well, which is the one the post reads.
 
 The blank is a **document**: the word and the date.
 
@@ -121,6 +121,6 @@ In the example `discount_rate`, `amount_paid`, `open_amount` and `perforated` pr
 
 ## Fixtures
 
-`minimal` (a seller without VAT); `maximal` (40 items, every part of both addresses near its limit); `german` (three rates, a discount, a deposit, perforated paper, the slip on its own page); `french` (EUR, a creditor reference, a customer in Germany, an advance payment partly settling the bill); `advance` (German, an advance not yet received, a discount at one rate, a customer in Liechtenstein); `paid` (French, an advance that settled it all, so no slip); `italian` (a Liechtenstein seller, the left window, another account holder); `open-amount` (no amount, no payer); `credit` (overpaid, so no slip); `unusable` (a QR-IBAN in EUR and a customer without a postal code).
+`minimal` (a seller without VAT); `maximal` (40 items, every part of both addresses near its limit); `german` (three rates, a discount, a deposit, perforated paper, the slip on its own page); `french` (EUR, a creditor reference, a customer in Germany, an advance payment partly settling the bill); `advance` (German, an advance not yet received, a discount at one rate, a customer in Liechtenstein); `paid` (French, an advance that settled it all, so no slip); `italian` (a Liechtenstein seller, the left window, another account holder); `open-amount` (no amount, no payer); `credit` (overpaid, so no slip); `unusable` (a QR-IBAN in EUR and a customer without a postal code); `dresden` (a German postal code that lost its 0).
 
-`npm run check` prints two warning notes on `unusable`. They are there on purpose.
+`npm run check` prints two warning notes on `unusable` and one on `dresden`. They are there on purpose.

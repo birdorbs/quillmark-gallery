@@ -93,7 +93,7 @@
 #show strong: set text(weight: "bold")
 #set table(stroke: hair + ink)
 // Typst's own notes land at the foot of the sheet, not of the zine page: each inside page prints
-// its own (`notes-here`), and Typst's take no room.
+// its own, and Typst's take no room.
 #show footnote.entry: none
 #set footnote.entry(separator: none, clearance: 0pt, gap: 0pt)
 
@@ -314,15 +314,13 @@
   })
 }
 
-// The notes marked in the inside page that starts here, to print under its words. A second mark
-// for the same note holds only its label.
-#let notes-here() = {
-  let end = query(selector(<page-end>).after(here()))
-  if end.len() == 0 { return none }
-  let marked = query(selector(footnote).after(here()).before(end.first().location()))
-  let notes = marked.filter(note => type(note.body) != label)
-  if notes.len() == 0 { return none }
-  notes.map(note => par[#super(counter(footnote).display(at: note.location())) #note.body]).join()
+// The footnotes in a page's words, read from the words themselves, so that each page numbers its
+// own from 1 in whatever order the sheet lays the pages out.
+#let notes-in(part) = {
+  if type(part) == array { part.map(notes-in).flatten() }
+  else if type(part) != content { () }
+  else if part.func() == footnote { (part,) }
+  else { notes-in(part.fields().values()) }
 }
 
 // An inside page: its heading and credit, then the picture, then the words, set from the top.
@@ -341,11 +339,14 @@
     )
   }
   let words = if body != "" {
+    let notes = notes-in(body)
     set heading(offset: page-level)
     show heading: set text(size: f.words)
     show heading: set block(above: 2 * f.line - cap-of.typewriter * f.words, below: f.line - cap-of.display * f.words)
+    // A second mark for the same note holds only its label.
+    show footnote: it => super(str(1 + notes.position(one => it.body in (one.body, one.at("label", default: none)))))
     qm.region(path + "$body", body)
-    notes-here()
+    for (i, one) in notes.enumerate() { par[#super(str(i + 1)) #one.body] }
   }
   let head-room = if head != none { measure(block(width: box-width, head)).height + f.gap } else { 0pt }
   let room = height - head-room
@@ -365,8 +366,6 @@
     if shown != none { place(dy: head-room, shown) }
     if words != none { place(dy: words-from, framed(height - words-from, words)) }
   })
-  // Each page numbers its notes from 1, since a booklet's sheets are not in reading order.
-  [#metadata(none)<page-end>#counter(footnote).update(0)]
 }
 
 // One zine page at its own size, its content box set in from the spine and fore-edge.

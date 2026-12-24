@@ -168,6 +168,7 @@ schema:
       amount_paid:
         type: number
         min: 0
+        max: 1000000000
         default: 0
         description: What the customer has already paid toward this invoice, VAT included. It is taken off the total, and the payment part asks for the rest. Where you invoiced a deposit with VAT, deduct it as a negative line item at its VAT rate instead. Leave at 0 for none.
         ui:
@@ -224,7 +225,7 @@ schema:
             type: text
             max: 16
             example: "8001"
-            description: The postal code alone, such as 8001, without a country before it.
+            description: The postal code alone, such as 8001, without a country before it. In a document file, put it in quotes, so that one beginning with 0 keeps it.
             ui:
               compact: true
           town:
@@ -274,7 +275,7 @@ schema:
             type: text
             max: 16
             example: "1201"
-            description: The postal code alone, such as 1201, without a country before it.
+            description: The postal code alone, such as 1201, without a country before it. In a document file, put it in quotes, so that one beginning with 0 keeps it.
             ui:
               compact: true
           town:

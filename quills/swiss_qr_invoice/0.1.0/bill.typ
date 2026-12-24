@@ -31,6 +31,10 @@
 // The letters people set before a postal code, where they are not the country's own code.
 #let _before-code = (D: "DE", A: "AT", F: "FR", I: "IT", L: "LU", B: "BE", FL: "LI")
 
+// How many digits a postal code has, where it is digits alone: at home, next door, and in the
+// countries whose codes can begin with 0, which a document file drops from a code without quotes.
+#let _digits = (CH: 4, LI: 4, NO: 4, DE: 5, EE: 5, ES: 5, FI: 5, FR: 5, IT: 5, MC: 5)
+
 // 4.1.1: the characters a code may hold.
 #let _foreign = regex("[^\u{20}-\u{7E}\u{A0}-\u{17F}\u{218}-\u{21B}\u{20AC}]")
 
@@ -96,8 +100,8 @@
   if "postal_code" not in faults {
     if party.postal_code.find(regex("^[A-Za-z]{1,3}-[0-9]")) != none {
       faults.insert("postal_code", "Type the postal code alone, and the country in its own field.")
-    } else if party.country in ("CH", "LI") and party.postal_code.find(regex("^[0-9]{4}$")) == none {
-      faults.insert("postal_code", "A postal code in Switzerland or Liechtenstein has four digits. For another country, change the country's code.")
+    } else if party.country in _digits and party.postal_code.find(regex("^[0-9]{" + str(_digits.at(party.country)) + "}$")) == none {
+      faults.insert("postal_code", "A postal code in " + party.country + " has " + str(_digits.at(party.country)) + " digits. Check it and the country's code." + if party.country not in ("CH", "LI") { " In a document file, put a code that begins with 0 in quotes." })
     }
   }
   if party.country in _mistaken {

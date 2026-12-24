@@ -84,9 +84,10 @@
 
 #let pitch(size, cap: sans-cap) = size - cap
 #let para-gap = pitch(1.5 * body-pitch, cap: body-cap)
+#let label(body, fill: slate) = text(size: small-size, weight: "bold", tracking: tracking, fill: fill, upper(body))
 #let label-text(body, fill: slate) = if body != none {
   set par(leading: pitch(small-pitch, cap: small-cap))
-  text(size: small-size, weight: "bold", tracking: tracking, fill: fill, upper(body))
+  label(body, fill: fill)
 }
 #let small(body, fill: muted) = text(size: small-size, fill: fill, body)
 #let joined(parts, sep: [ #sym.dot.c ]) = parts.filter(part => part != none).join(sep)
@@ -100,16 +101,16 @@
   children.join()
 }
 
-// The parts kept whole and joined by dots, as many to a line as fit in `width`, with no dot at a line's end.
-#let run-on(parts, width) = {
-  let parts = parts.filter(part => part != none).map(box)
+// The parts joined by `sep`, as many to a line as fit in `width`, with no `sep` at a line's end.
+#let run-on(parts, width, sep: [ #sym.dot.c ]) = {
+  let parts = parts.filter(part => part != none)
   if parts.len() == 0 { return none }
   context {
     let lines = ((parts.first(),),)
     for part in parts.slice(1) {
-      if measure((lines.last() + (part,)).join([ #sym.dot.c ])).width <= width { lines.last().push(part) } else { lines.push((part,)) }
+      if measure((lines.last() + (part,)).join(sep)).width <= width { lines.last().push(part) } else { lines.push((part,)) }
     }
-    lines.map(line => line.join([ #sym.dot.c ])).join(linebreak())
+    lines.map(line => line.join(sep)).join(linebreak())
   }
 }
 
@@ -146,9 +147,15 @@
 // wide even so may break at a hyphen of its own. No character is ever added. Each part of the page sets its own width.
 #let address-pattern = regex("\\S+@\\S+|\\S*://\\S+|[\\w-]+(\\.[\\w-]+)+/\\S*")
 #let notice-inner = column-width - 2 * stack-gap
+// Its hyphens stay out of the boxes, since Word prints one in a box as U+2011.
+#let whole(address) = {
+  show "-": hyphen => hide(sym.wj) + hyphen + hide(sym.wj)
+  show regex("[^-]+"): box
+  address
+}
 #let address-fit(word, width) = {
-  if measure(word).width <= width { box(word) }
-  else if measure(text(weight: "regular", word)).width <= width { box(text(weight: "regular", word)) }
+  if measure(word).width <= width { whole(word) }
+  else if measure(text(weight: "regular", word)).width <= width { text(weight: "regular", whole(word)) }
   else { word }
 }
 #let addresses-within(width, body) = {
@@ -161,13 +168,13 @@
   calc.max(..pieces.enumerate().map(((i, part)) => measure(style(if i < pieces.len() - 1 { part + "-" } else { part })).width))
 }
 // A time's "am" or "pm" stays on the line with its number.
-#show regex("\\d ((am|pm)\\b|a\\.m\\.|p\\.m\\.)"): it => it.text.replace(" ", "\u{a0}")
+#show regex("\\d ((am|pm)\\b|a\\.m\\.|p\\.m\\.)"): it => it.text.split(" ").join([ ] + hide(sym.wj))
 #show list: set block(above: half-line + sans-cap, below: half-line + sans-cap)
 #show enum: set block(above: half-line + sans-cap, below: half-line + sans-cap)
 #set table(stroke: (_, y) => (bottom: if y == 0 { rule + slate } else { hairline + hairline-color }), inset: (left: 0pt, right: label-columns, y: rule-lift))
 #show table: set par(leading: pitch(event-pitch))
 #show table.cell.where(y: 0): set text(weight: "bold", fill: slate)
-#show quote.where(block: true): it => block(inset: (left: stack-gap), stroke: (left: rule + slate), it.body)
+#show quote.where(block: true): it => block(inset: (left: stack-gap), stroke: (left: rule + slate), outset: (y: rule-lift), it.body)
 #show footnote.entry: set text(size: small-size)
 #show footnote.entry: set par(leading: pitch(small-pitch, cap: small-cap))
 #set footnote.entry(indent: 0pt)
@@ -379,17 +386,18 @@
   }
   groups.filter(group => group.any(child => child.func() != [ ].func()))
 }
-#let is-prose(group) = group.all(child => child.func() not in (heading, list.item, enum.item, terms.item, image, figure, table))
+#let is-prose(group) = group.all(child => child.func() not in (heading, list.item, enum.item, terms.item, image, figure, table, quote, raw))
 
 // The columns are filled by arithmetic, from the measured height of each piece of the flow, before anything is set. No
 // choice reads a position from the last layout, so the page cannot fail to settle.
 //
 // A piece is `body`, its `height`, the `gap` above it, whether it `keep`s with the next piece, and whether it is
 // `whole` or breaks between lines. `at` is how far the columns are filled: a column's index, the depth reached in it,
-// and the `white` left at the feet of columns before it. `tall` gives a column's height from its index.
+// the `white` left at the feet of columns before it, and whether any piece ran `over` a column's foot. `tall` gives a
+// column's height from its index.
 #let height(body) = measure(block(width: column-width, body)).height
 #let piece(body, gap: between-parts, keep: false, whole: true) = (body: body, height: height(body), gap: gap, keep: keep, whole: whole)
-#let start = (column: 0, y: 0pt, white: 0pt)
+#let start = (column: 0, y: 0pt, white: 0pt, over: false)
 
 // Sets `size` of text or a whole block, under `lead` of pieces that stay with it. Text keeps two lines at the foot of
 // a column and two at the head of the next.
@@ -399,9 +407,9 @@
   if size <= room { return (..at, y: y + lead + size) }
   let lines = calc.round((size - body-cap) / body-pitch) + 1
   let kept = if whole { 0 } else { calc.min(calc.floor((room - body-cap) / body-pitch) + 1, lines - 2) }
-  let next = (column: at.column + 1, y: 0pt, white: at.white)
+  let next = (..at, column: at.column + 1, y: 0pt)
   if kept >= 2 { return put(next, tall, 0pt, 0pt, size - kept * body-pitch, whole) }
-  if at.y == 0pt and tall(at.column + 1) <= tall(at.column) { return (..at, y: y + lead + size) }
+  if at.y == 0pt and tall(at.column + 2) <= tall(at.column) { return (..at, y: y + lead + size, over: true) }
   put((..next, white: at.white + calc.max(tall(at.column) - at.y - 2 * body-pitch, 0pt)), tall, gap, lead, size, whole)
 }
 #let fill(at, tall, pieces) = {
@@ -432,6 +440,8 @@
     let words = plain(parts.at(i).join())
     i in prose and i < parts.len() - 1 and i + 1 not in prose and words.len() < 240 and words.trim().ends-with(":")
   }
+
+  let heads(i) = parts.at(i).all(child => child.func() in (heading, [ ].func()))
 
   // The pull quote's places, after paragraphs of text, best first: after the second paragraph (the first, of two),
   // or the nearest place not beside the paragraph the quote is taken from; then the later such places.
@@ -479,12 +489,15 @@
     let part = wrapped(if opens(i) { block(sticky: true, part) } else if i == 0 and head == none { block(above: between-parts, part) } else { part })
     let before = if i > 0 { texts.last() } else { head }
     let own = height(part)
+    // A list, a table or a quotation is kept whole unless it is long.
+    let whole = i not in prose and not heads(i) and own <= page.height / 4
+    let part = if whole { block(breakable: false, part) } else { part }
     texts.push((
       body: part,
       height: own,
       gap: if before == none { between-parts } else { height(before.body + parbreak() + part) - before.height - own },
-      keep: opens(i) or parts.at(i).all(child => child.func() in (heading, [ ].func())),
-      whole: false,
+      keep: opens(i) or heads(i),
+      whole: whole,
     ))
   }
 
@@ -503,8 +516,15 @@
     }))
     let shown = calc.min(natural, photo-tallest)
     // The first page's columns stand under the dates, so a photo too tall for them prints smaller, down to half the
-    // column's width, with its headline above it and two lines below.
-    let around = after-head + para-gap + 2 * body-pitch + if head != none { head.height } else { 0pt }
+    // column's width, with its headline above it and the text that has to stay under it below.
+    let under = 0pt
+    for (i, part) in texts.enumerate() {
+      let short = part.whole or part.keep or part.height < 3 * body-pitch
+      under += if i == 0 { para-gap } else { part.gap }
+      under += if short { part.height } else { 2 * body-pitch }
+      if not part.keep { break }
+    }
+    let around = after-head + under + if head != none { head.height } else { 0pt }
     let room = space - (height(photo-of(shown)) - shown) - around
     if lead and room < shown and room >= photo-smallest {
       shown = room
@@ -520,6 +540,7 @@
   // where it would seem to belong to that one.
   let photo-places = if photo == none { (none,) } else { ("top",) + (if last or prose.len() < 2 { prose } else { prose.slice(0, -1) }).filter(i => not opens(i)) }
   let order(photo-at, quote-at) = {
+    ()
     if head != none { (head,) }
     if photo-at == "top" { (photo(after-head),) }
     for (i, part) in texts.enumerate() {
@@ -607,11 +628,11 @@
   let entry(i, person) = block(above: if i == 0 { stack-gap } else { entry-gap }, below: 0pt, {
     set par(leading: pitch(small-pitch, cap: small-cap))
     let who = (
-      if present(person.role) { box(label-text(qm.ink(person, "role"))) },
-      if present(person.name) { box(qm.ink(person, "name")) },
+      if present(person.role) { label(qm.ink(person, "role")) },
+      if present(person.name) { qm.ink(person, "name") },
     )
     let ways = run-on((qm.ink(person, "email"), qm.ink(person, "phone")), column-width)
-    joined((joined(who, sep: h(role-gap)), if ways != none { small(ways) }), sep: linebreak())
+    joined((run-on(who, column-width, sep: h(role-gap)), if ways != none { small(ways) }), sep: linebreak())
   })
   block(above: between-parts, below: 0pt, width: 100%, breakable: false, {
     line(length: 100%, stroke: heavy-rule + slate)
@@ -679,7 +700,7 @@
     let tall = least
     while tall <= space - 2 * body-pitch {
       let (at, body) = arrange(column => if column < 2 { tall } else { 0pt }, all)
-      if at.column < 2 and at.y <= tall { return block(height: tall, width: 100%, columns(2, gutter: gutter, body)) }
+      if at.column < 2 and not at.over { return block(height: tall, width: 100%, columns(2, gutter: gutter, body)) }
       tall += body-pitch / 2
     }
   }

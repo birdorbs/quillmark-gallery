@@ -19,7 +19,7 @@ schema:
         min: 1583
         max: 9998
         example: 2027
-        description: The year the calendar starts in, such as 2027. Leave blank for the calendar in use two months after the day it is printed, so one printed in November or December shows the coming year. A calendar that starts after January runs into the next year.
+        description: The year the calendar starts in, such as 2027. Leave blank for this year, or from November on for next year; a calendar that starts in another month also moves on two months before it starts. A calendar that starts after January runs into the next year.
 
       title:
         type: text
@@ -62,7 +62,7 @@ schema:
               description: What kind of day it is. A holiday, a day off, prints as a red pill, a birthday or an anniversary as an outlined pill, an event as a bar under the date; birthdays and anniversaries come round every year, holidays and events print only on the date given.
             through:
               type: date
-              description: For a break or an event that runs over several days, the last day it runs, as YYYY-MM-DD; a school break is a holiday, a week of camp an event. The days print on a grey band, with a red rule under a holiday's; a public holiday of two days is two rows instead, so each prints red. Leave blank for a single day; a birthday or an anniversary ignores it.
+              description: For a break or an event that runs over several days, the last day it runs, as YYYY-MM-DD; a school break is a holiday, a week of camp an event. The days print on a grey band, with a red rule under a holiday's; a public holiday of two days is two rows instead, so each prints red. Where two overlap, the grid draws one at a time and the list gives both dates. Leave blank for a single day; a birthday or an anniversary ignores it.
             show_years:
               type: boolean
               default: true

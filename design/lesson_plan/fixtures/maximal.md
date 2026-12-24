@@ -1,7 +1,7 @@
 ~~~
 $quill: lesson_plan@0.1
 $kind: main
-title: "Tides, moons and the pull of gravity: modelling the rise and fall of the sea"
+title: "Tides, moons and the pull of gravity: modeling the rise and fall of the sea"
 subject: Earth and space science (integrated)
 grade: Grade 8, accelerated
 section: Periods 5 and 6 (block), Room 118 lab

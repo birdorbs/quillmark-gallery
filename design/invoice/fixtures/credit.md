@@ -10,7 +10,7 @@ items:
     quantity: 1
     rate: 420
   - description: Credit for the first print run
-    detail: Agreed on 9 April
+    detail: Agreed on April 9
     quantity: 1
     rate: -600
 currency: SEK

@@ -143,7 +143,7 @@ items:
     quantity: 1
     rate: 173.18
   - description: "Returning client credit"
-    detail: "Agreed on 9 January"
+    detail: "Agreed on January 9"
     quantity: 1
     rate: -500
 currency: USD
@@ -182,6 +182,6 @@ from:
 
 Thank you for trusting us with the *Harbor Light* rebrand. This invoice closes the first phase: identity, packaging for six roasts, the new storefront and everything for launch week.
 
-The returning client credit and the 7.5% discount we agreed in January are both applied above. The deposit you paid in November is shown as paid to date, and the remainder arrived on 2 April, so **nothing further is owed**.
+The returning client credit and the 7.5% discount we agreed in January are both applied above. The deposit you paid in November is shown as paid to date, and the remainder arrived on April 2, so **nothing further is owed**.
 
 Source files and the guidelines are in the shared folder. Phase two (the wholesale program) will be quoted separately once the catalog is approved.

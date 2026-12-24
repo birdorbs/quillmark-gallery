@@ -95,7 +95,7 @@ The engine's example document holds one card of each kind and no picture, so the
 
 - `docx::rasterized`: on the mini's print sheet, each upside-down panel becomes a picture (five groups in the example). The sheet still reads as the same page, but the turned pages' words are not Word text. Imposition cannot survive in a word processor in any case.
 - The booklet's sheets and `pages` export as Word pages with no rotation, so their words stay Word text. An inside page's heading, picture and words are placed each on its own at the depth the parts above leave, and the cover's picture apart from its type, because the export lifted a stack that held a picture by up to an inch and LibreOffice cut its heading off. Placed apart, every heading and picture of `booklet.md` stands where the page has it in LibreOffice's rendering; Word proper has not been tried.
-- `docx::footnote_frozen`: a page's footnotes print as their marks and the text under the words, as on the page, not as Word footnotes. The warning says their text ends the section; it is under the page's words.
+- `docx::footnote_frozen`: a page's footnotes print as their marks and the text under the words, as on the page, not as Word footnotes. The warning says their text ends the section; it is under the page's words. In `pages` and the booklet the export counts the marks through the whole zine, so a second page's notes are marked 2 and 3 over texts numbered 1 and 2; the PDF numbers them alike.
 - `docx::columns_flattened`: only on a page that overruns, where the cut-off words flow into a hidden second column; Word shows them as one column, under the page.
 
 ## Fields no click reaches

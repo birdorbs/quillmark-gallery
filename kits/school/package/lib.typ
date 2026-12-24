@@ -154,7 +154,6 @@
   body
 })
 
-
 // Vollkorn draws ? and ! with a wide left side; a typesetter closes the gap.
 #let _closed(body) = {
   show regex("[?!]"): mark => h(-0.08em) + mark

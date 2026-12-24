@@ -61,7 +61,7 @@
 #let item-indent = 0.8em // an ingredient's second line
 #let numeral-gap = 4pt // a step's numeral and its text
 #let source-gap = 0.42 * s.title // the title and its source
-#let head-gap = 0.9em // the source and the facts strip
+#let head-gap = 0.7em // the source and the facts strip
 #let fact-gap = 1.6em // facts side by side
 #let fact-rise = 0.45em // a fact's label and its value
 #let fact-leading = 0.8em // rows of a wrapped facts strip
@@ -417,28 +417,41 @@
 }
 
 #let body = d.at("$body", default: "")
-// The note keeps apart from the method and the ingredients: its lists count in plain figures, its
-// headings are the size of its words, and its tables are ruled as the card is. Its footnotes follow it, so they are measured with it and
-// never spill onto a back of their own; a second mark for the same one holds only its label.
+// Typst's own footnotes land at the foot of the card, outside what the split below measures, so
+// they print nothing and take no room; the note prints its own after its words.
 #show footnote.entry: none
 #set footnote.entry(separator: none, clearance: 0pt, gap: 0pt)
+
+// The footnotes in a body, read from the body itself: a query for them would have to settle
+// against the split that measures them.
+#let notes-in(part) = {
+  if type(part) == array { part.map(notes-in).flatten() }
+  else if type(part) != content { () }
+  else if part.func() == footnote { (part,) }
+  else { notes-in(part.fields().values()) }
+}
+
+// The note keeps apart from the method and the ingredients: its lists count in plain figures, its
+// headings are the size of its words, and its tables are ruled as the card is.
 #let note = if qm.str(body).trim() != "" {
+  let notes = notes-in(body)
   set par(spacing: step-gap)
   set block(spacing: step-gap)
   set enum(numbering: "1.", body-indent: 0.5em, spacing: auto)
   set heading(offset: 1)
   show heading: set text(size: s.body)
+  show quote: set block(spacing: step-gap)
   set table(
     inset: (x, _) => (left: if x > 0 { gutter } else { 0pt }, right: 0pt, y: row-gap),
     stroke: (x: none, top: none, bottom: hairline),
   )
-  show table: set text(font: font.sans)
+  show table: set text(number-width: "tabular")
   show table.cell.where(y: 0): set text(weight: "semibold")
+  // A second mark for the same note holds only its label.
+  show footnote: it => super(str(1 + notes.position(one => it.body in (one.body, one.at("label", default: none)))))
   set text(fill: palette.muted)
   body
-  context for one in query(footnote).filter(one => type(one.body) != label) {
-    par[#super(counter(footnote).display(at: one.location())) #one.body]
-  }
+  for (i, one) in notes.enumerate() { par[#super(str(i + 1)) #one.body] }
 }
 
 // The blank's ruled columns, one rule to a written line. As a grid's row borders, they stay

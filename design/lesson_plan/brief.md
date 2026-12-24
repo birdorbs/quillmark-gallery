@@ -63,7 +63,7 @@ The idea is the **period ruler**: a bar under the header, the full text width (5
 - **Little and a lot.** Unfilled sections print nothing, so a short plan (`minimal`) fills half a page and looks finished. The five-phase lesson (`five_e`) takes two pages on Letter and on A4. The maximal fixture, every field at its cap and eight phases, runs to four, with a running header (title, date, page), no phase split from its heading, no short phase split at all, the ruler on page one only.
 - **Materials** print as a tick list in two columns, read down, where more than three items each take at most two lines of half the column and the pair comes out shorter than one column; the split is the one that balances the columns' heights. Otherwise one column.
 - **Standards** print in a table with the code in a fixed 96 pt column, semibold, breaking after its dots where it is long ("CCSS.MATH." / "CONTENT.8.F.B.5"), as printed standards lists set it, and after a hyphen only within a part too wide for the column, so a grade band such as "6-8" or "11-12" never parts, so one long code does not push every summary aside.
-- **Vocabulary.** Each term carries the dot after it in one box, so no line starts or ends on a dot.
+- **Vocabulary.** One run, the terms joined by accent middle dots. Each dot stays on the line of the term before it, so no line starts on one. No term is boxed, because Word turns the spaces and hyphens of a box into U+00A0 and U+2011.
 
 ## The blank
 
@@ -83,11 +83,11 @@ Latin, Greek and Cyrillic. Other scripts draw `typst::missing_glyph`; the main d
 
 ## The kit
 
-The owner approved a shared kit: this quill founds `kits/school/` with `syllabus`. The kit holds what both briefs share: the typefaces, palette, type scale, the rail (`section`, `section-head`, `rail-row`), the head (`school-line`, `title`, `facts`), `outcomes`, `rows-table`, the segmented `bar` (this quill's ruler, the syllabus's grading bar), live `email` and `website` links, and the date patterns by paper. The clock arithmetic, the phases and the tick list stay in this quill. The person who teaches is `teacher` in both members, settled before the syllabus was built: the syllabus brief's `instructor` becomes `teacher` with the title Instructor. A paper-form variant is not in 0.1.
+The owner approved a shared kit: this quill founds `kits/school/` with `syllabus`. The kit holds what both briefs share: the typefaces, palette, type scale, the rail (`section`, `section-head`, `rail-row`), the head (`school-line`, `title`, `facts`), `outcomes`, `rows-table`, the segmented `bar` (this quill's ruler, the syllabus's grading bar), live `email` and `website` links, and the date patterns by paper. The clock arithmetic, the phases and the tick list stay in this quill. The person who teaches is `teacher` in both members, titled Instructor in the syllabus. A paper-form variant is not in 0.1.
 
 ## What Word cannot hold
 
-Word keeps the rail as a table, the header cells, the ruler with its tick, the standards table and the running header with its page count. An overrun's hatching becomes a picture (`docx::rasterized`, on `overrun` only). It shows Fira Sans Medium (the labels) as Regular (`docx::font_weight_flattened`), lets "Sequence" stand alone at a page's foot, since it does not keep a row with the next, and closes up the spaces around the vocabulary's middle dots.
+Word keeps the rail as a table, the header cells, the ruler with its tick, the standards table and the running header with its page count. An overrun's hatching becomes a picture (`docx::rasterized`, on `overrun` only). It shows Fira Sans Medium (the labels) as Regular (`docx::font_weight_flattened`), and lets "Sequence" stand alone at a page's foot, since it does not keep a row with the next.
 
 ## Fields no click reaches
 

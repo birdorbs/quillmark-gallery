@@ -124,15 +124,11 @@
 #kit.section("Essential question", qm.ink(d, "essential_question"))
 #kit.section("Assessment", kit.written(qm.ink(d, "assessment")))
 
-// Each term keeps the dot after it, so no line starts or ends on a dot.
+// The joiner keeps each term's dot on its line, so no line starts on a dot.
 #let terms = range(d.vocabulary.len()).filter(i => d.vocabulary.at(i) != "")
 #kit.section("Vocabulary", terms
-  .enumerate()
-  .map(((n, i)) => box({
-    qm.ink(d, "vocabulary." + str(i))
-    if n < terms.len() - 1 [#h(0.45em)#text(fill: kit.palette.accent)[·]]
-  }))
-  .join(h(0.45em)))
+  .map(i => qm.ink(d, "vocabulary." + str(i)))
+  .join([ #hide(sym.wj)#text(fill: kit.palette.accent)[·] ]))
 
 // A list to tick off, in two columns, read down, where every item takes at most two lines of
 // half the column and the pair comes out shorter than one column; else in one.

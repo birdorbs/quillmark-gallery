@@ -12,7 +12,7 @@ Article 226 of Council Directive 2006/112/EC, point by point.
 
 | Point | Requires | Where |
 | --- | --- | --- |
-| 1 | Date of issue | `issued` |
+| 1 | Date of issue | `issued`; warned about when blank |
 | 2 | A sequential number that identifies the invoice | `number`. The quill cannot see the sequence, so the description asks for it. Warned about when blank. |
 | 3 | The seller's VAT number | `from.tax_id`; its absence is warned about, except where every item is `exempt`, `small_business` or `outside_scope`, whose seller may have none |
 | 4 | The customer's VAT number, where they owe the VAT or the supply is an intra-Community one | `bill_to.tax_id`; warned about where an item is `reverse_charge` or `intra_community_supply` and it is blank |
@@ -28,10 +28,12 @@ Article 226 of Council Directive 2006/112/EC, point by point.
 | 11a | "Reverse charge" | `vat_treatment: reverse_charge` |
 | 12 | The particulars of a new means of transport | `items.detail`, typed by the writer; no field of its own. The help of `vat_treatment` says so. |
 | 13, 14 | The margin schemes' four mentions | Not offered; see below |
-| 15 | The tax representative's VAT number, name and address | `tax_representative`; a name without an address or a VAT number is warned about |
-| Art. 230 | VAT in the member state's currency where the invoice is in another | `national_vat`, a currency and a rate; the plate computes the amount |
+| 15 | The tax representative's VAT number, name and address | `tax_representative`; where one of the three is typed, a blank one of the others is warned about |
+| Art. 230 | VAT in the member state's currency where the invoice is in another | `national_vat`, a currency and a rate; the plate computes the amount, and either without the other is warned about |
 
-The warnings begin once there is an item to bill, so the blank and a stored letterhead stay quiet.
+An advance that has arrived with `amount_paid` still 0 is warned about too, since the page would ask for all of it again, and so are terms that give no due date.
+
+These warnings begin once there is an item to bill, so the blank and a stored letterhead stay quiet.
 
 **No margin schemes.** Under Articles 312 to 325 the VAT lies on the seller's margin, inside the price, and the invoice may not state it separately. This page heads its prices "excl. VAT" and sums a taxable amount, both untrue of such an item, and one page cannot say both things clearly. `main.description` sends those sellers elsewhere.
 
@@ -67,7 +69,7 @@ Shared fields keep the invoice's keys, order and descriptions. Those that differ
 | `items.vat_rate` | `number?` | Zero is a real rate, so a blank must be told from it. A taxable item with none is warned about, and prints none. |
 | `items.vat_treatment` | enum, default `taxable` | One invoice can mix taxed, exempt and reverse-charged items. The writer picks the case and the page prints the prescribed words, so nobody types them. A rate typed beside a treatment that ignores it is warned about. |
 | `discount_rate` | number | Taken off each rate's items alike, so each taxable amount is right. |
-| `amount_paid` | number | Includes VAT. A deposit already invoiced with VAT is a negative item at its own rate, as the description says, or its VAT would be charged twice. |
+| `amount_paid` | number | Includes VAT, and is bounded at a thousand million, as a price is. A deposit already invoiced with VAT is a negative item at its own rate, as the description says, or its VAT would be charged twice. |
 | `exemption_reference` | text | Titled "Reason for no VAT". One for the invoice, printed after the first of `exempt`, `small_business` and `outside_scope` on the page, since one provision cannot carry two cases; a second goes in `items.detail`. Warned about when no item uses it, which catches the exporter who typed a rate of 0. |
 | `language` | enum | Switches the words, the dates and the number style together. |
 | `from.tax_id`, `bill_to.tax_id` | text | The shared key. Unlike the invoice's, the page prints the label, since it changes with the language. |
@@ -75,11 +77,15 @@ Shared fields keep the invoice's keys, order and descriptions. Those that differ
 | `payment` | object | The invoice's free `payment_details` cannot fill a code. |
 | `payment.account_holder` | text, max 70 | Only where the account is not in the seller's name. 70 is the code's limit, and `from.name` has it too. |
 
-There is no `paper`: the page's size is its format, A4 for a DIN envelope. There is no `status`: nothing owed prints no code, and the stamp's place belongs to the address window. The nineteen currencies are the kit's list, so CZK, HUF and RON can state the national VAT but not price the invoice.
+There is no `paper`: the page's size is its format, A4 for a DIN envelope. There is no `status`: nothing owed prints no code and no account to pay into, a bill paid to the cent says "Paid in full", and the stamp's place belongs to the address window. The nineteen currencies are the kit's list, so CZK, HUF and RON can state the national VAT but not price the invoice.
 
 ### Languages
 
 It is clean, so all three are offered. `words.typ` is one table with a column of terms for each language, and the plate never branches on the language. Typst prints month names in English only, so German and French dates are numeric.
+
+### Letters
+
+Figtree and Instrument Serif cover the Latin alphabet of every official language of the Union that uses it, and no other alphabet. A Bulgarian name prints as empty boxes. Greek prints in part, in the engine's fallback face, and as boxes elsewhere. The engine warns of every box, and `quill.description` and `main.description` say it beforehand.
 
 ## Computation and rounding
 
@@ -103,7 +109,9 @@ An untaxed item prints a dash and a raised number; the VAT table spells the case
 
 Measured from the PDF: address from 25 mm across and 62 mm down, in a window that spans 20 to 105 mm and 45 to 90 mm; return line from 46.5 mm; folds at 105 and 210 mm, punch mark at 148.5. The kit's window is narrowed by 4 mm, so an address and the return line end 101 mm across, clear of the edge when the sheet slides.
 
-The four facts under the window keep to the page's grid: the third starts on the line of the amount due, whichever facts are filled.
+The four facts under the window keep to the page's grid: the third starts on the line of the amount due, whichever facts are filled. The VAT table lists its rates from the highest down, then the untaxed supplies.
+
+"Unit price excl. VAT" takes two lines at the head of its column. Point 8 asks for that price without VAT, so the heading says so.
 
 **Capacity.** With one rate and a short letterhead, twelve one-line items fit on one page; thirteen take two. The table, the kit's rule, keeps the last item with the totals and the foot. So the foot is kept low: the account holder prints only where it is not the seller, and a long letterhead hands its e-mail address and telephone number to the payment's column, under "Questions". Four two-line items with a seven-line letterhead, a discount and three rates then still fit; five do not.
 
@@ -116,7 +124,7 @@ The blank is a **document**: the word, the date and the fold marks, which belong
 - `docx::spacing_dropped`: the foot follows the totals instead of the page's bottom edge.
 - `docx::rasterized`: the code is a picture.
 - `docx::font_weight_flattened`: medium weight prints regular.
-- The window is placed by measure and belongs to the PDF. Through LibreOffice the band starts lower, the monogram is missing, and the return line and the top of the address lie over the band's lower part. All of it can be read, but the page does not fit a window. Post the PDF.
+- Through LibreOffice the band, the monogram, the return line and the address stand in their places (`placed-band`). Word itself has not been tried, so post the PDF.
 
 ## Fields no click reaches
 
@@ -124,6 +132,6 @@ In the example `discount_rate`, `amount_paid`, `self_billed` and `cash_accountin
 
 ## Fixtures
 
-`minimal`; `maximal` (German, 40 items over four pages, a 70-character name, everything filled); `german` (a discount, two rates and an exemption); `long-letterhead` (the same with a tall foot, one page); `french` (cash accounting); `reverse-charge`; `outside-scope` (a French studio, a client in Boston, an advance not yet received); `small-business` (French, no VAT number and no warning); `every-treatment` (all six treatments, an advance payment, a tax representative, VAT in SEK, a British account without a BIC, so no code); `other-currency` (PLN, overpaid, so no code).
+`minimal`; `maximal` (German, 40 items over four pages, a 70-character name, everything filled); `german` (a discount, two rates and an exemption); `long-letterhead` (the same with a tall foot, one page); `french` (cash accounting); `reverse-charge`; `outside-scope` (a French studio, a client in Boston, an advance not yet received); `small-business` (French, no VAT number and no warning); `every-treatment` (all six treatments, an advance payment, a tax representative, VAT in SEK, a British account without a BIC, so no code); `other-currency` (PLN, overpaid, so no code); `paid` (German, an advance that settled it all, so no account and no code); `unfinished` (no invoice date, `other` terms with no days, an advance received and not entered as paid, an item with no rate, half a tax representative, an exchange rate with no currency).
 
-`npm run check` prints a warning note on `every-treatment` about the missing BIC. It is there on purpose.
+`npm run check` prints a warning note on `every-treatment` about the missing BIC, and one for each gap in `unfinished`. They are there on purpose.

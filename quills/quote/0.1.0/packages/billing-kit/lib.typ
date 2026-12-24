@@ -136,16 +136,20 @@
 /// What amounts under several tax rates come to. `rates` names the rate of each amount in order: a
 /// percentage, or any string that names a supply no tax is added to. The discount is taken off each
 /// rate's amounts, the tax is computed on what remains of them, and every figure is rounded as it
-/// prints. `groups` holds one record for each rate, in the order they first occur: `rate`, `base`
-/// (the taxable amount) and `tax`. The rest are the figures `sums` returns, with `base` and `tax`
-/// for all the rates together and no `tax-rate`. For `taxed-totals`.
+/// prints. `groups` holds one record for each rate, the percentages from the highest down and then the
+/// strings in the order they first occur: `rate`, `base` (the taxable amount) and `tax`. The rest
+/// are the figures `sums` returns, with `base` and `tax` for all the rates together and no
+/// `tax-rate`. For `taxed-totals`.
 #let sums-by-rate(amounts, rates, currency: "USD", discount-rate: 0, paid: 0) = {
   let round = round-money.with(currency: currency)
-  let groups = rates.dedup().map(rate => {
+  let numeric(rate) = type(rate) in (int, float)
+  let distinct = rates.dedup()
+  let ordered = distinct.filter(numeric).sorted().rev() + distinct.filter(rate => not numeric(rate))
+  let groups = ordered.map(rate => {
     let gross = round(amounts.zip(rates).filter(pair => pair.last() == rate and pair.first() != none).map(pair => pair.first()).sum(default: 0))
     let discount = round(gross * discount-rate / 100)
     let base = round(gross - discount)
-    let tax = if type(rate) in (int, float) { round(base * rate / 100) } else { 0 }
+    let tax = if numeric(rate) { round(base * rate / 100) } else { 0 }
     (rate: rate, gross: gross, discount: discount, base: base, tax: tax)
   })
   let over(key) = round(groups.map(group => group.at(key)).sum(default: 0))
@@ -221,6 +225,7 @@
   tracking: 0.12em,
   fill: palette.muted,
   number-width: "proportional",
+  overhang: false,
   upper(body),
 )
 
@@ -337,7 +342,8 @@
 
 /// Sets the page, the text and the document's title. Use it as `#show: kit.sheet.with(..)`.
 /// `sender` and `running-title` print in the footer of every page, and in a header from the
-/// second page on. `page-label` words the page count, which prints once there is a second page.
+/// second page on. `page-label` words the page count, which prints once there is a second page: in the
+/// footer, or in the header of a page whose `slip` leaves it no footer.
 /// `footer: false` prints no footer. `margin` overrides any side of the kit's margins.
 #let sheet(
   paper: "us_letter",
@@ -351,6 +357,8 @@
   margin: (:),
   body,
 ) = {
+  let slipped() = query(<billing-kit-slip>).any(mark => mark.location().page() == here().page())
+  let count() = page-label(counter(page).display("1"), [#counter(page).final().first()])
   set document(title: title, author: if author == none or author == "" { () } else { author })
   set page(
     paper: _papers.at(paper, default: _papers.us_letter),
@@ -364,16 +372,14 @@
         column-gutter: 4 * unit,
         align: (left + bottom, right + bottom),
         _fit(text(font: font.serif, size: size.lead, fill: palette.text, sender)),
-        running-title,
+        if slipped() [#running-title · #count()] else { running-title },
       )
       v(-unit / 2)
       line(length: 100%, stroke: rule.light)
     },
     footer: context {
-      let slipped = query(<billing-kit-slip>).any(mark => mark.location().page() == here().page())
-      if not footer or slipped { return }
+      if not footer or slipped() { return }
       set text(size: size.label, fill: palette.muted)
-      let pages = counter(page).final().first()
       line(length: 100%, stroke: rule.light)
       v(-2pt)
       grid(
@@ -381,7 +387,7 @@
         column-gutter: 2 * unit,
         align: (left, center, right),
         _fit(sender),
-        if pages > 1 { page-label(counter(page).display("1"), [#pages]) },
+        if counter(page).final().first() > 1 { count() },
         align(right, _fit(running-title)),
       )
     },

@@ -62,7 +62,7 @@ schema:
         properties:
           name:
             type: text
-            title: Full name
+            title: Print name
             max: 100
             example: Desmond Oluwaseun Oyelaran
             description: The contributor's full legal name.
