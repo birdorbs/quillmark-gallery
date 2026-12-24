@@ -40,6 +40,11 @@ cast:
     deposit: 5000
     paid_on: 2026-03-02
     tax: Sales tax, 5.5%
+  launch:
+    name: The launch, ordered after the rebrand
+    reference: PO HL-2304
+    holds: Launch support by the hour (TS-2026-07) and the printed goods (PS-2026-011)
+    invoiced: INV-2026-016 for the hours, INV-2026-019 for the goods
   numbers:
     quote: QUO-2026-009
     invoice: INV-2026-014
