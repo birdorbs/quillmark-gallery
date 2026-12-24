@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { stringify } from 'yaml';
 import { openForm, paintPage } from './acroform.mjs';
 import { exampleMarkdown, picturesOf } from './example.mjs';
-import { BIN, REPO, ROOT, SITE, TODAY, catalogue, leads, quillmark, quills, readYaml, showcase, titleOf, useCommands, version } from './lib.mjs';
+import { BIN, REPO, ROOT, SITE, TODAY, catalogue, leads, notes, quillmark, quills, readYaml, showcase, titleOf, useCommands, version } from './lib.mjs';
 import { readPng, shrink, smallPng } from './picture.mjs';
 
 const strict = process.argv.includes('--strict');
@@ -34,27 +34,23 @@ const AMONG = 416 / 612;
 /** Where Quillmark App keeps a picture: `client/images.ts` of quillmark-js. `npm run site:check` opens one. */
 const IMAGE_DATABASE = 'quillmark-images:';
 const IMAGE_STORE = 'images';
+/** A document longer than this shows its first pages, a row on a wide screen, and folds the rest. */
+const PAGES_AT_ONCE = 4;
+const PAGES_FIRST = 3;
 const RESERVED = ['app', 'quills'];
-const ORIGIN = {
-	original: 'Original to this gallery',
-	'built-from-standard': 'Built from a published standard',
-	'ported-wording': 'Carries the wording of its source',
-	'official-form': 'An official form, filled in place',
-	derived: 'Derived from another work'
-};
 
 const escape = (value) =>
 	String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 /** Escaped text, with `backticked` words as code. */
 const prose = (value) => escape(value).replace(/`([^`]+)`/g, '<code>$1</code>');
 const sentence = (text) => (/[.!?]$/.test(text) ? text : `${text}.`);
-/** The first sentence of a description, and the caveats after it. */
-const parted = (text) => {
+/** The first sentence of a description. */
+const opening = (text) => {
 	const open = (part) => part.split('(').length > part.split(')').length;
 	const parts = text.split(/(?<=[a-z\d)][.!?])\s+(?=[A-Z\d])/);
 	let first = parts.shift();
 	while (open(first) && parts.length > 0) first += ` ${parts.shift()}`;
-	return { first, rest: parts.join(' ') };
+	return first;
 };
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -220,7 +216,7 @@ function openingPage({ quill, title, link, carried }) {
 </head>
 <body>
 <main class="wrap intro">
-<p class="lede">Opening the example ${escape(title)} in <a href="../${escape(link)}">the live editor</a>.</p>
+<p class="lede">Opening <a href="../${escape(link)}">${escape(title)}</a>…</p>
 </main>
 <script type="module">
 const pictures = ${JSON.stringify(pictures)};
@@ -288,8 +284,8 @@ function page({ up, path, title, description, image, main }) {
 ${main}
 </main>
 <footer class="wrap foot">
-<p>Made with <a href="${QUILLMARK}">Quillmark</a>, which turns a document into a form people fill in. <a href="${QUILLMARK_REPO}">Its source is on GitHub.</a></p>
-<p><a href="${REPO}#use-these-in-your-app">Use these in your app</a> · <a href="${REPO}">The gallery's source</a> · <a href="${up}llms.txt">llms.txt</a></p>
+<p>Made with <a href="${QUILLMARK}">Quillmark</a>, <a href="${QUILLMARK_REPO}">open source on GitHub</a>.</p>
+<p><a href="${REPO}#use-these-in-your-app">Use these in your app</a> · <a href="${up}llms.txt">llms.txt</a></p>
 </footer>
 ${COPY_SCRIPT}
 </body>
@@ -303,7 +299,6 @@ function provenanceList(quill) {
 	const link = (url, text = url) => `<a href="${escape(url)}">${escape(text)}</a>`;
 	if (provenance) {
 		const licence = provenance.licence ?? {};
-		rows.push(['Origin', escape(ORIGIN[provenance.origin] ?? provenance.origin ?? 'Not recorded')]);
 		if (provenance.source?.name) {
 			const { name, url, version: edition, retrieved } = provenance.source;
 			const detail = [edition && `version ${edition}`, retrieved && `retrieved ${retrieved}`].filter(Boolean).join(', ');
@@ -321,16 +316,14 @@ function provenanceList(quill) {
 				.filter(Boolean)
 				.join(', ') || 'Not recorded'
 		]);
-		if (provenance.kit) rows.push(['Kit', `${escape(provenance.kit)}, the design and fields it shares with its family`]);
 		if ((provenance.fonts ?? []).length > 0) {
 			rows.push(['Typefaces', provenance.fonts.map((font) => `${escape(font.family)} (${escape(font.licence)})`).join(', ')]);
 		}
 	} else {
 		rows.push(['Licence', escape(meta.license ?? 'Not recorded')]);
-		rows.push(['Origin', 'Not recorded: this quill carries no <code>provenance.yaml</code> yet']);
 	}
-	if (meta.author && meta.author !== 'Unknown') rows.push(['Author', escape(meta.author)]);
-	rows.push(['Version', `${escape(quill.version)}, for the ${escape(meta.backend ?? 'typst')} backend${meta.requires ? `, on Quillmark ${escape(meta.requires)}` : ''}`]);
+	if (meta.author && !['Unknown', 'Quillmark Gallery'].includes(meta.author)) rows.push(['Author', escape(meta.author)]);
+	rows.push(['Version', `${escape(quill.version)}${meta.requires ? `, on Quillmark ${escape(meta.requires)}` : ''}`]);
 	const source = `${REPO}/tree/HEAD/quills/${quill.name}/${quill.version}`;
 	rows.push(['Source files', link(source, `quills/${quill.name}/${quill.version}`)]);
 	return `<dl>\n${rows.map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join('\n')}\n</dl>`;
@@ -339,18 +332,18 @@ function provenanceList(quill) {
 function quillPage(entry) {
 	const { quill, title, description, pages, markdown, category, shown, carried, link } = entry;
 	const scale = pages.length === 1 ? ALONE : AMONG;
+	const [first, more] = pages.length > PAGES_AT_ONCE ? [PAGES_FIRST, pages.length - PAGES_FIRST] : [pages.length, 0];
 	const sheets = pages
 		.map((image, i) => {
 			const width = Math.max(Math.round((image.width / PAGE_PPI) * 72 * scale), 256);
 			const alt = `${pages.length === 1 ? '' : `Page ${i + 1} of ${pages.length} of `}${pages.length === 1 ? 'The' : 'the'} example ${title}: ${sentence(description)}`;
 			return `<li class="sheet" style="width:${width}px"><a href="${image.file}"><img src="${image.file}" width="${image.width}" height="${image.height}" alt="${escape(alt)}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}></a></li>`;
-		})
-		.join('\n');
+		});
 	const kinds = Object.entries(quill.schema).filter(([kind]) => kind !== 'main');
 	const [download, serve, ...others] = useCommands(quill, SITE);
 	const editor = carried.length > 0 ? 'open/' : link;
-	const { first, rest } = parted(description);
-	const caveat = [rest && sentence(rest), quill.meta.backend === 'acroform' && 'Downloads as PDF.'].filter(Boolean).join(' ');
+	const lead = sentence(leads()[quill.name] ?? opening(description));
+	const note = notes()[quill.name];
 	const count = fieldRows(quill.schema.main?.fields).filter((row) => row.prefix === '').length;
 	const fold = (id, title, body) => `<details id="${id}">
 <summary><h2>${title}</h2></summary>
@@ -363,18 +356,18 @@ ${body}
 		? fold(
 				'example',
 				'Example document',
-				`<p>The document pictured above, as the Markdown file Quillmark reads.${
+				`<p>The Markdown behind the pages above.${
 					carried.length > 0
-						? ` It reads its pictures from the folder it is in: ${carried.map(({ path }) => `<a href="example/${escape(path)}" download><code>${escape(path)}</code></a>`).join(', ')}.`
+						? ` Its pictures: ${carried.map(({ path }) => `<a href="example/${escape(path)}" download><code>${escape(path)}</code></a>`).join(', ')}.`
 						: ''
-				}${shown ? ' The example inside the <code>.quill</code> file is a shorter one.' : ''}</p>
+				}</p>
 ${copyBlock(markdown)}`
 			)
 		: '';
 	const fields = fold(
 		'fields',
 		count > 1 ? `All ${count} fields` : 'Fields',
-		`<p>${prose(quill.schema.main?.description ?? `What a ${title} holds.`)} A program or a model reads the same fields as <a href="schema.json">a JSON Schema</a>.</p>
+		`<p>Also as <a href="schema.json">a JSON Schema</a>.</p>
 ${fieldTable(quill.schema.main ?? {}, `The fields of ${title}`)}
 ${kinds
 	.map(
@@ -388,15 +381,25 @@ ${fieldTable(card, `The fields of a ${kind} card`)}`
 	const main = `<div class="wrap intro">
 <p class="crumb"><a href="../">Gallery</a>${category ? ` / <a href="../#${category.id}">${escape(category.title)}</a>` : ''}</p>
 <h1>${escape(title)}</h1>
-<p class="lede">${prose(sentence(leads()[quill.name] ?? first))}</p>
+<p class="lede">${prose(lead)}</p>
 <p class="actions">
-<a class="button primary" href="${editor}">Open in the live editor</a>
-</p>${caveat ? `\n<p class="caveat">${prose(caveat)}</p>` : ''}
+<a class="button primary" href="${editor}">Fill it in</a>
+</p>${note ? `\n<p class="caveat">${prose(note)}</p>` : ''}
 </div>
 <div class="desk">
-<ul class="wrap sheets${pages.length > 4 ? ' many' : ''}" aria-label="The example document, page by page">
-${sheets}
+<ul class="wrap sheets${more > 0 ? ' many' : ''}" aria-label="The example document, page by page">
+${sheets.slice(0, first).join('\n')}
+</ul>${
+		more > 0
+			? `
+<details class="wrap rest">
+<summary>Show ${plural(more, 'more page')}</summary>
+<ul class="sheets many" aria-label="The pages after the first ${first}">
+${sheets.slice(first).join('\n')}
 </ul>
+</details>`
+			: ''
+	}
 </div>
 <div class="wrap parts">
 <section class="part" aria-labelledby="use">
@@ -417,8 +420,8 @@ ${fold('about', 'Licence and source', provenanceList(quill))}
 	return page({
 		up: '../',
 		path: `${quill.name}/`,
-		title: `${title}: a Quillmark quill`,
-		description: sentence(description),
+		title: `${title} | Quillmark Gallery`,
+		description: lead,
 		image: { path: `${quill.name}/${pages[0].file}`, ...pages[0], alt: `The first page of the example ${title}.` },
 		main
 	});
@@ -443,11 +446,11 @@ ${category.entries
 		)
 		.join('\n');
 	const first = categories[0]?.entries[0];
-	const description = 'Documents you fill in like a form, then download as PDF or Word.';
+	const description = 'Pick a document, type in your details, and download it as PDF or Word. Nothing leaves your browser.';
 
 	const main = `<div class="wrap intro">
-<h1>Quillmark Gallery</h1>
-<p class="lede">${escape(description)}</p>
+<h1>Fill in a form. Get a finished document.</h1>
+<p class="lede">Download it as PDF or Word. Nothing leaves your browser.</p>
 <nav aria-label="Categories">
 <ul class="contents">
 ${categories.map((category) => `<li><a href="#${category.id}">${escape(category.title)}</a></li>`).join('\n')}
@@ -461,7 +464,7 @@ ${sections}
 	return page({
 		up: '',
 		path: '',
-		title: 'Quillmark Gallery: everyday documents as typed forms',
+		title: 'Quillmark Gallery: documents you fill in like a form',
 		description,
 		image: first && { path: `${first.quill.name}/${first.pages[0].file}`, ...first.pages[0], alt: `The first page of the example ${first.title}.` },
 		main

@@ -133,6 +133,9 @@ const titles = () => (named ??= readYaml(join(ROOT, 'gallery.yaml')).titles ?? {
 /** The line gallery.yaml opens each quill's page with, by name. */
 export const leads = () => readYaml(join(ROOT, 'gallery.yaml')).leads ?? {};
 
+/** What gallery.yaml says a reader must know before they fill a quill in, by name. */
+export const notes = () => readYaml(join(ROOT, 'gallery.yaml')).notes ?? {};
+
 /**
  * gallery.yaml over the quills given: its categories in order, each with the quills it names
  * that exist. A quill no category names falls under a last category of its own, and an empty

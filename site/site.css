@@ -365,6 +365,27 @@ pre {
 		max-width: 100%;
 	}
 }
+.rest {
+	margin-top: clamp(1rem, 3vw, 2rem);
+	border: 0;
+	background: none;
+}
+.rest summary {
+	width: fit-content;
+	margin-inline: auto;
+}
+.rest .sheets {
+	margin-top: 1rem;
+	padding-inline: 0;
+}
+.rest .sheets.many .sheet:first-child {
+	max-width: calc((100% - 2 * clamp(1rem, 3vw, 2rem)) / 3);
+}
+@media (max-width: 40rem) {
+	.rest .sheets.many .sheet:first-child {
+		max-width: calc((100% - clamp(1rem, 3vw, 2rem)) / 2);
+	}
+}
 .sheet a {
 	display: block;
 }
