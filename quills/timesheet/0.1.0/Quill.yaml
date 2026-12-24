@@ -16,21 +16,21 @@ schema:
     body:
       description: A note on the week, printed under the hours, such as what held a job up. Leave blank for none.
       example: |
-        Friday's posts wait on the menu photographs, which arrive Monday.
+        The posts due on Friday are waiting for the menu photographs, which arrive on Monday.
     fields:
       number:
         type: text
         title: Timesheet number
         max: 24
         example: TS-2026-07
-        description: Your own number for this timesheet, such as TS-2026-07. Leave blank if you do not number them.
+        description: Your own number for this timesheet, such as TS-2026-07. Leave blank if you do not number them; the pages then carry the name and the week.
         ui:
           compact: true
 
       week_starting:
         type: date
         example: 2026-02-09
-        description: The first day of the week, as YYYY-MM-DD. The day columns start on it, so a Sunday gives a week from Sunday to Saturday.
+        description: The first day of the week, as YYYY-MM-DD. Leave blank only on a form to fill in by hand. The day columns start on it, so a Sunday gives a week from Sunday to Saturday.
         ui:
           compact: true
 
@@ -112,7 +112,7 @@ schema:
           - { description: Menu boards, detail: Layouts and printed proofs, tue: 3, wed: 7 }
           - { description: Press checks, detail: On site at the printer, thu: 6.5 }
           - { description: Launch posts, detail: Templates for twelve posts, wed: 1, thu: 1.5, fri: 5 }
-          - { description: Client calls, detail: Weekly review with Dana, mon: 1, fri: 1 }
+          - { description: Client calls, detail: Planning and review with Dana, mon: 1, fri: 1 }
 
       rate:
         type: number?
