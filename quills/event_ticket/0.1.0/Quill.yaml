@@ -1,0 +1,183 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: event_ticket
+  version: "0.1.0"
+  backend: typst
+  description: Numbered admission tickets with a tear-off stub, as a run or one for each seat on a list, eight to a sheet or one to a page for a print shop
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Event ticket
+    description: Admission tickets for one event, each with a numbered stub that the door tears off and keeps. Print a run of general-admission tickets, or one ticket for each seat on a list. The page numbers every ticket and prints the weekday, the door time and the prices.
+    fields:
+      event:
+        type: text
+        max: 48
+        example: The Wind in the Willows
+        description: The name of the show, concert or fundraiser, as the audience knows it. The largest line on the ticket, on two lines at most.
+
+      starts:
+        type: datetime
+        example: 2027-03-12T19:00
+        description: The day and time the event starts, as YYYY-MM-DDThh:mm on a 24-hour clock, such as 2027-03-12T19:00 for 7 pm. The page prints the weekday.
+        ui:
+          compact: true
+
+      doors_open:
+        type: integer?
+        title: Doors open (minutes before)
+        min: 0
+        max: 240
+        example: 30
+        description: How many minutes before the start the doors open, such as 30. The page prints the time. Type 0 if the doors open at the start, or leave blank to print no door time.
+        ui:
+          compact: true
+
+      tickets:
+        type: enum
+        values: [numbered_run, seat_list]
+        default: numbered_run
+        example: numbered_run
+        description: How the tickets are made. A numbered run prints a number of identical tickets, for general admission. A seat list prints one ticket for each row of Seats.
+        variants:
+          numbered_run:
+            count:
+              type: integer
+              title: How many tickets
+              min: 1
+              max: 400
+              default: 8
+              example: 8
+              description: How many tickets to print, from 1 to 400. A sheet holds eight.
+            tier:
+              type: text
+              max: 20
+              default: General admission
+              example: General admission
+              description: What every ticket in the run admits to, such as General admission, Balcony or Student. Leave blank to print none.
+
+      seats:
+        type: array
+        max: 400
+        example: []
+        description: One row for each seat, printed only when Tickets is a seat list; leave it empty for a numbered run. The tickets print, and are numbered, in the order of the rows.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            section:
+              type: text
+              max: 10
+              description: The part of the house, such as Orchestra, Balcony or Table 4. Leave blank for none.
+              example: Orchestra
+            row:
+              type: text
+              max: 3
+              description: The row, such as F or AA. Leave blank for none.
+              example: F
+            seat:
+              type: text
+              max: 4
+              description: The seat number, such as 12.
+              example: "12"
+            price:
+              type: number?
+              min: 0
+              max: 100000
+              description: This seat's price, where it differs from the event's. Leave blank to print the event's price.
+              example: 12
+
+      first_number:
+        type: integer
+        min: 1
+        max: 99000
+        default: 1
+        example: 101
+        description: The number the first ticket prints. The rest count up from it. To continue an earlier run, type the number after its last ticket.
+        ui:
+          compact: true
+
+      number_prefix:
+        type: text
+        max: 4
+        example: WW-
+        description: Letters printed before every number, such as WW- for WW-101. Leave blank for numbers alone.
+        ui:
+          compact: true
+
+      price:
+        type: number?
+        min: 0
+        max: 100000
+        example: 8
+        description: The price of one ticket, such as 8 or 12.50. Type 0 to print Free, or leave blank to print no price.
+        ui:
+          compact: true
+
+      currency:
+        type: enum
+        values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+        default: USD
+        description: The ISO 4217 code of the currency the prices are in. The page prints its symbol, or its code where the currency has no symbol of its own.
+        ui:
+          compact: true
+
+      terms:
+        type: text
+        max: 64
+        example: All sales final. Proceeds fund the spring trip.
+        description: A line of small print, such as All sales final. No late seating. Leave blank for none.
+
+      qr_text:
+        type: text
+        title: QR code
+        max: 80
+        example: "https://maplewooddrama.example/in/{number}"
+        description: A web address or number for a QR code on the stub, to scan at the door. {number} is replaced by each ticket's printed number. Leave blank for no code. A numbered code speeds check-in, but a copied ticket scans as well as the real one.
+
+      print_on:
+        type: enum
+        values: [letter_sheet, a4_sheet, print_shop]
+        default: letter_sheet
+        description: "How the tickets reach paper. Letter sheet: eight 5.5 × 2.125 in tickets edge to edge on landscape US Letter, to cut apart. A4 sheet: eight 148.5 × 52.5 mm tickets on landscape A4. Print shop: one 5.5 × 2 in ticket to a page with 0.125 in of white bleed. Most shops take one ticket and number the run themselves, so ask first; ask them to perforate 2 in from the right, and expect a note that the 7 pt type is small."
+
+      venue:
+        type: object
+        description: Where the event is held.
+        properties:
+          name:
+            type: text
+            max: 32
+            example: Maplewood Middle School
+            description: The name of the hall, theatre or building.
+          address:
+            type: text
+            shape: lines
+            max: 32
+            example: 1420 Orchard Road
+            description: The street address, one line each. The ticket prints it on one line after the name. Leave blank for none.
+
+      organizer:
+        type: object
+        description: Who puts on the event. The name prints above the event's; the website and phone close the small print.
+        properties:
+          name:
+            type: text
+            max: 40
+            example: Maplewood Middle School Drama Club
+            description: The club, school, church or company presenting the event.
+          website:
+            type: text
+            max: 32
+            example: maplewooddrama.example
+            description: A website for the event, without https://. Leave blank for none.
+          phone:
+            type: text
+            max: 16
+            example: (503) 555-0142
+            description: A telephone number for questions. Leave blank for none.
