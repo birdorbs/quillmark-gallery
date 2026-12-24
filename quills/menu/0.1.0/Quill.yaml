@@ -236,7 +236,7 @@ schema:
       venue:
         type: object
         title: Venue
-        description: Where the menu is served, printed as one line at the foot of the last side. Leave it all blank for a dinner at home.
+        description: Where the menu is served, printed in a short line or two at the foot of the last side, its parts joined by dots. Leave it all blank for a dinner at home.
         properties:
           name:
             type: text

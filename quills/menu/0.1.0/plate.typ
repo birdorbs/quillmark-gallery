@@ -125,12 +125,18 @@
 // Parts of a foot line, joined by middle dots. The parts are packed whole into centred lines
 // of near equal length, as `balanced` sets a paragraph, and the dots stand only between parts
 // on one line, so no line starts or ends on a dot. A part wider than the measure (a long
-// address or website) takes lines of its own and wraps where it may.
+// address or website) takes lines of its own and wraps where it may. No part is boxed: each
+// line is set at least `slack` short of the measure, so Typst never breaks inside a part that
+// fits, and a box would reach Word with its hyphens and spaces made non-breaking (U+2011,
+// U+00A0), which then copy out as characters the writer did not type.
 #let dot = [#h(0.45em)\u{B7}#h(0.45em)]
 #let dot-lines(parts) = layout(region => {
-  let widths = parts.map(part => measure(part).width)
+  let sizes = parts.map(part => measure(part))
+  let widths = sizes.map(size => size.width)
   let joint = measure(dot).width
-  let wide(i) = widths.at(i) + slack > region.width
+  // A part already set over lines of its own (a long website) is as wide as the measure.
+  let one-line = 2 * measure(dot).height
+  let wide(i) = widths.at(i) + slack > region.width or sizes.at(i).height > one-line
   // The lines a greedy fill makes at `limit`, as arrays of part indices.
   let fill(limit) = {
     let lines = ((0,),)
@@ -155,22 +161,25 @@
   align(center, par(fill(wide-limit).map(line => line.map(i => parts.at(i)).join(dot)).join(linebreak())))
 })
 
-// Each entry of the key is kept whole, so a mark never ends a line apart from its word.
+// Each entry of the key is a part of `dot-lines`, kept whole, so a mark never ends a line
+// apart from its word.
 #let key(ids, raw) = {
-  let entries = ids.map(id => box[#mark-glyph(id)#h(0.3em)#mark-words.at(id).word])
-  if raw and advisory == "none" { entries.push(box(qm.region("raw_food_advisory")[\*#h(0.2em)#advisories.at("none")])) }
+  let entries = ids.map(id => [#mark-glyph(id)#h(0.3em)#mark-words.at(id).word])
+  if raw and advisory == "none" { entries.push(qm.region("raw_food_advisory")[\*#h(0.2em)#advisories.at("none")]) }
   if entries.len() > 0 { dot-lines(entries) }
   if raw and advisory == "us_food_code" {
     qm.region("raw_food_advisory", balanced(par[\*#h(0.15em)#advisories.us_food_code]))
   }
 }
 
-// A website kept whole where it fits the measure. One longer than the measure breaks only
-// before a dot or a single slash, never at its own hyphens, which a reader would take for
-// hyphenation; each piece is a box, so no character is added to what copies out.
+// A website kept whole where it fits the measure. One longer than the measure is packed, piece
+// by piece, into lines that fit, joined by explicit line breaks: it breaks only before a dot or
+// a single slash, never at its own hyphens, which a reader would take for hyphenation, and
+// nothing but the break is added to what copies out.
 #let website(v) = context {
   let site = qm.ink(v, "website")
-  if measure(site).width <= measure-width { return box(site) }
+  let room = measure-width - slack
+  if measure(site).width <= room { return site }
   let pieces = ()
   for c in qm.str(v.website).clusters() {
     let after-slash = pieces.len() > 0 and pieces.last().ends-with("/")
@@ -178,8 +187,13 @@
     else if pieces.len() > 0 { pieces.last() += c }
     else { pieces.push(c) }
   }
-  if pieces.any(piece => measure(piece).width > measure-width) { return site }
-  qm.region("venue.website", pieces.map(box).join())
+  if pieces.any(piece => measure(piece).width > room) { return site }
+  let lines = ("",)
+  for piece in pieces {
+    if lines.last() != "" and measure(lines.last() + piece).width > room { lines.push(piece) }
+    else { lines.last() += piece }
+  }
+  qm.region("venue.website", lines.join(linebreak()))
 }
 
 // The venue's filled parts, for one dotted foot line.
@@ -189,8 +203,8 @@
   (
     qm.ink(v, "name"),
     if address.len() > 0 { qm.region("venue.address", address.join(", ")) },
-    // A number keeps its own hyphens off a line end, where they would read as hyphenation.
-    if v.phone != "" { box(qm.ink(v, "phone")) },
+    // A part of `dot-lines`, so the number is never broken at its own hyphens or spaces.
+    if v.phone != "" { qm.ink(v, "phone") },
     if v.website != "" { website(v) },
     qm.ink(v, "hours"),
   ).filter(part => part != none and part != "")
