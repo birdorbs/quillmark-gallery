@@ -37,7 +37,18 @@ npx quillmark@latest serve --watch --open invoice
 
 A `.quill` file is a zip of the quill's directory, so any unzip tool unpacks it. To render a document of your own, pass it after the quill: `npx quillmark@latest render <name>-<version>.quill document.md -o document.pdf`.
 
-An app that renders in the browser loads every quill at once from the gallery's packed quiver with `Quiver.fromBuiltUrl('https://quillmark.dev/gallery/app/quiver/')`, from [`@quillmark/quiver`](https://www.npmjs.com/package/@quillmark/quiver).
+## Use these in your app
+
+An app that renders in the browser loads every quill at once with [`@quillmark/quiver`](https://www.npmjs.com/package/@quillmark/quiver):
+
+```js
+import { Quiver } from '@quillmark/quiver';
+
+const quiver = await Quiver.fromBuiltUrl('https://quillmark.dev/gallery/app/quiver/');
+const quill = await quiver.getQuill('invoice');
+```
+
+[`quiver.json`](https://quillmark.dev/gallery/app/quiver/quiver.json) lists the quills and versions it holds. [`llms.txt`](https://quillmark.dev/gallery/llms.txt) indexes the gallery for a model: each quill with its page, its schema and its file.
 
 ## Catalogue
 
