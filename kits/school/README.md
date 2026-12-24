@@ -23,16 +23,16 @@ What the kit does not supply, and a sibling writes itself: its schema; what it c
 
 ## The cast
 
-One invented town, Saltmeadow, on the Atlantic coast, held in `kit.yaml` under `cast`. A lesson plan and a syllabus come from different schools, so the cast holds two: the town's middle school and its community college.
+Two schools, held in `kit.yaml` under `cast`, since a lesson plan and a syllabus come from different ones: an elementary school and a university.
 
 | Part | Value |
 | --- | --- |
-| The middle school | Saltmeadow Middle School, `saltmeadow-ms.example` |
-| Its teacher | Dana Okafor, `d.okafor@saltmeadow-ms.example`, Grade 7 life science, Period 3, Room 214 |
+| The elementary school | Birdorbs Elementary School, `school.birdorbs.example` |
+| Its teacher | Dana Okafor, `d.okafor@school.birdorbs.example`, Grade 5 life science, Period 3, Room 214 |
 | The lesson | "Who eats whom? Building a food web", Tue, Mar 9, 2027, 9:05 to 9:55, in five 5E phases (Engage 5, Explore 15, Explain 12, Elaborate 12, Evaluate 6 minutes) |
-| The college | Ferncliff Community College, `ferncliff.example`, Department of Horticulture and Food Systems |
+| The university | University of Birdorbs, `university.birdorbs.example`, Department of Horticulture and Food Systems |
 | Its instructor | Priya Halvorsen: HORT 120, Growing Food in Small Spaces, Spring 2027, Section 02, Tuesdays from Mar 30 to Jun 1, 2027, revised Apr 12 |
-| The access office | the Accessibility Resource Center, `access@ferncliff.example`, 555-0147 |
+| The access office | the Accessibility Resource Center, `access@university.birdorbs.example`, 555-0147 |
 
 ## The page's grid
 
@@ -87,7 +87,7 @@ Lines run 4 pt deeper than their type on body text (11 on 15, 12 on 16) and 3 pt
 
 ## Facts
 
-**`fact(name, body)`** is a label in tracked capitals over its value at `size.small`. It is `none` where the value is blank. A run with no space too long for the cell breaks without adding a character, so the value copies out as typed and a click still reaches its field. An address breaks as the Chicago Manual has it (14.18): after `//`, `:` or `@`, and before every other mark, so a line opens with the dot, slash or hyphen and never ends in a dot, slash or hyphen a reader takes for punctuation or for a word broken at its end (`…@ferncliff` / `.example`, `…/2027-autumn` / `/hort-120…`, `…/home-page` / `-and-weekly-modules`). A run is an address where it has `@` or `://` in it, opens `www.`, or has a lower-case dotted host followed by a slash or by nothing but punctuation (`learn.ferncliff.example/hort120`, `saltmeadow-ms.example`); everything `email` and `website` print is one too. Its parts are set in boxes. A hyphen stays bare between them, because Word turns a hyphen inside a box into U+2011, which copies out as another character; `hide(sym.wj)` after the hyphen refuses the break after it. Neither the box nor the hidden joiner reaches the text: `pdftotext` and `pypdf` read the PDF's address as typed, with no U+2060, and Word's `document.xml` holds the address as typed, with no U+2060, U+2011 or U+200B. Word lays out its own lines, though, and can still end one after a hyphen or a slash in the address. Any other run, such as a standard's code, breaks after its punctuation: first after a dot, slash, colon, `@` or the like, and after a hyphen only within a part still too wide for the cell, so `CCSS.ELA-LITERACY.WHST.6-8.1.B` sets as `CCSS.ELA-` / `LITERACY.WHST.` / `6-8.1.B` and keeps its grade band whole. Only a piece still too long breaks between its letters.
+**`fact(name, body)`** is a label in tracked capitals over its value at `size.small`. It is `none` where the value is blank. A run with no space too long for the cell breaks without adding a character, so the value copies out as typed and a click still reaches its field. An address breaks as the Chicago Manual has it (14.18): after `//`, `:` or `@`, and before every other mark, so a line opens with the dot, slash or hyphen and never ends in a dot, slash or hyphen a reader takes for punctuation or for a word broken at its end (`…@university` / `.birdorbs.example`, `…/2027-autumn` / `/hort-120…`, `…/home-page` / `-and-weekly-modules`). A run is an address where it has `@` or `://` in it, opens `www.`, or has a lower-case dotted host followed by a slash or by nothing but punctuation (`learn.university.birdorbs.example/hort120`, `school.birdorbs.example`); everything `email` and `website` print is one too. Its parts are set in boxes. A hyphen stays bare between them, because Word turns a hyphen inside a box into U+2011, which copies out as another character; `hide(sym.wj)` after the hyphen refuses the break after it. Neither the box nor the hidden joiner reaches the text: `pdftotext` and `pypdf` read the PDF's address as typed, with no U+2060, and Word's `document.xml` holds the address as typed, with no U+2060, U+2011 or U+200B. Word lays out its own lines, though, and can still end one after a hyphen or a slash in the address. Any other run, such as a standard's code, breaks after its punctuation: first after a dot, slash, colon, `@` or the like, and after a hyphen only within a part still too wide for the cell, so `CCSS.ELA-LITERACY.WHST.6-8.1.B` sets as `CCSS.ELA-` / `LITERACY.WHST.` / `6-8.1.B` and keeps its grade band whole. Only a piece still too long breaks between its letters.
 
 **`stacked(..cells)`** sets facts one under another in a single cell, leaving the blank ones out.
 

@@ -45,14 +45,14 @@ Every example is the paperwork of one project, held in full in `kit.yaml` under 
 
 | Part | Value |
 | --- | --- |
-| Author, `organization` | Brightwater Systems, a transit software consultancy, 410 Tidemark Street, Floor 6, Port Calloway, WA 98013. `hello@brightwater.example`, (360) 555-0164 |
-| Its people | Priya Raman, Director of Engineering; Tomás Okafor, Staff Engineer; Ingrid Halvorsen, Program Manager; Wen Castellane, Security Engineer. `first.last@brightwater.example` |
-| Client, `prepared_for` | Lakeshore Transit Authority, 1 Union Depot Plaza, Port Calloway, WA 98011 |
+| Author, `organization` | Birdorbs Systems, a transit software consultancy, 410 Tidemark Street, Floor 6, Port Calloway, WA 98013. `hello@systems.birdorbs.example`, (360) 555-0164 |
+| Its people | Priya Raman, Director of Engineering; Tomás Okafor, Staff Engineer; Ingrid Halvorsen, Program Manager; Wen Castellane, Security Engineer. `first@systems.birdorbs.example` |
+| Client, `prepared_for` | Birdorbs Transit, 1 Union Depot Plaza, Port Calloway, WA 98011 |
 | Its people | Lorna Beckett, Chief Operating Officer; Devon Pryce, Director of Service Planning; Amara Nwosu, Bus Operations Superintendent |
 | The project | Transfer protection: a light on the operator's console asks a bus to wait up to 90 seconds for a late connection. Its parts are the prediction service, the hold console and the vehicle location feed |
 | The pilot | Routes 4, 11 and 27, September 8 to October 31, 2026. Missed connections fell from 14.3% to 6.0% of 61,699 transfers; the mean hold was 37 seconds |
 | Dates | Debrief November 4, report November 20, steering group December 2, proposal December 11, 2026; work starts January 11, spring service change March 14, 2027 |
-| Numbers | `BW-TR-2026-014` a report, `BW-SR-` a status report, `BW-PR-` a proposal, `BW-SOW-` a statement of work, `BW-SEC-` a security report, `BW-IR-` an incident, `BW-DD-` a design document |
+| Numbers | `SYS-TR-2026-014` a report, `SYS-SR-` a status report, `SYS-PR-` a proposal, `SYS-SOW-` a statement of work, `SYS-SEC-` a security report, `SYS-IR-` an incident, `SYS-DD-` a design document |
 | The extension | Six more transfer points for $115,880; its four lines are in `kit.yaml` |
 
 Dates in prose and in tables take the American form, "November 20, 2026", on US Letter and the day-first form, "20 November 2026", on A4. `kit.dates` follows the paper by itself; words in an example do not.
@@ -81,7 +81,7 @@ schema:
       example: We read the configuration of the prediction service and tested it from the depot network.
     fields:
       title: { type: richtext, example: Prediction Service, description: What was reviewed. }
-      organization: { type: text, example: Brightwater Systems, description: Who did the review. Leave blank for none. }
+      organization: { type: text, example: Birdorbs Systems, description: Who did the review. Leave blank for none. }
       issued: { type: date, default: today, example: 2026-12-04, description: "The day the review is issued, as YYYY-MM-DD, or today." }
       actions:
         type: array

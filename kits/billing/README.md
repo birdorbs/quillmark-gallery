@@ -27,12 +27,12 @@ Every example in the kit is the paperwork of one business, held in full in `kit.
 
 | Part | Value |
 | --- | --- |
-| Seller, `from` | Lumen & Pine Studio, 214 Saltgrass Wharf, Suite 3, Portland, ME 04101. `accounts@lumenandpine.example`, (207) 555-0142, `lumenandpine.example`, EIN 01-5550142 |
-| Seller's legal name and bank | Lumen & Pine Studio LLC, Casco Bay Savings Bank, routing 000 000 000, account 0000 5550 142 |
-| Buyer, `bill_to` | Harbor Light Coffee Co., attention Dana Whitfield, Operations, 88 Lanternhouse Row, Boston, MA 02109 |
-| The job | The Harbor Light rebrand: purchase order PO HL-2291, quoted in January 2026, invoiced as INV-2026-014 on 16 February 2026 for $17,534.10, a $5,000.00 deposit paid, the balance of $12,534.10 due 18 March |
-| Services | Brand identity system, 1 × $8,400; Logo suite, 1 × $3,200; Packaging design, 6 × $450; Art direction, 14.5 h × $160; sales tax 5.5% |
-| Numbers | `QUO-2026-009`, `INV-2026-014`, `RCT-2026-031`, `CN-2026-002`, `ST-2026-03`, the client's `PO HL-2291` |
+| Seller, `from` | Birdorbs Design Studio, 214 Baseline Street, Suite 3, Serifton, PA. `accounts@design.birdorbs.example`, (570) 555-0142, `design.birdorbs.example`, EIN 00-5550142 |
+| Seller's legal name and bank | Birdorbs Design Studio LLC, First Birdorbs Savings & Loan, routing 000 000 000, account 0000 5550 142 |
+| Buyer, `bill_to` | Birdorbs Paper Company, attention Kerning Malone, Accounting, 12 Kestrel Business Park, Serifton, PA |
+| The job | The Birdorbs rebrand: purchase order PO BP-2291, quoted in January 2026, invoiced as INV-2026-014 on 16 February 2026 for $17,617.20, a $5,000.00 deposit paid, the balance of $12,617.20 due 18 March |
+| Services | Brand identity system, 1 × $8,400; Logo suite, 1 × $3,200; Ream wrapper design, 6 × $450; Art direction, 14.5 h × $160; sales tax 6% |
+| Numbers | `QUO-2026-009`, `INV-2026-014`, `RCT-2026-031`, `CN-2026-002`, `ST-2026-03`, the client's `PO BP-2291` |
 
 The streets, the bank and the people are invented. Addresses in other countries (the EU and Swiss members) are in `kit.yaml` too.
 
@@ -97,7 +97,7 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
 #kit.window-head(
   kit.masthead("Rechnung", number: qm.ink(d, "number"), name: qm.ink(d, "from.name")),
   kit.party(d.bill_to, tone: kit.palette.text),
-  return-line: [Lumen & Pine GmbH · Hafenweg 3 · 20457 Hamburg],
+  return-line: [Birdorbs Design Studio GmbH · Hafenweg 3 · 20457 Hamburg],
   beside: kit.facts(
     kit.stacked(kit.fact[Datum][#qm.ink(d, "issued", kit.dates.numeric)], kit.fact[Fällig][#due.display(kit.dates.numeric)]),
     figure: kit.amount-due(sums.balance, money, labels: (due: "Betrag")),
@@ -346,8 +346,8 @@ schema:
         min: 0
         max: 100
         default: 0
-        example: 5.5
-        description: A percentage added to the subtotal, such as 5.5. Leave at 0 for no tax line.
+        example: 6
+        description: A percentage added to the subtotal, such as 6. Leave at 0 for no tax line.
       paper:
         type: enum
         values: [us_letter, a4]
@@ -361,7 +361,7 @@ schema:
           name:
             type: text
             max: 80
-            example: Harbor Light Coffee Co.
+            example: Birdorbs Paper Company
             description: The payer's business or personal name.
           address:
             type: text
@@ -369,8 +369,8 @@ schema:
             max: 240
             description: The payer's address, one line each.
             example: |
-              88 Lanternhouse Row
-              Boston, MA 02109
+              12 Kestrel Business Park
+              Serifton, PA
       from:
         type: object
         title: From
@@ -379,7 +379,7 @@ schema:
           name:
             type: text
             max: 60
-            example: Lumen & Pine Studio
+            example: Birdorbs Design Studio
             description: Your business or personal name. Its initials draw the monogram.
           address:
             type: text
@@ -387,12 +387,12 @@ schema:
             max: 240
             description: Your address, one line each.
             example: |
-              214 Saltgrass Wharf, Suite 3
-              Portland, ME 04101
+              214 Baseline Street, Suite 3
+              Serifton, PA
           email:
             type: text
             max: 80
-            example: accounts@lumenandpine.example
+            example: accounts@design.birdorbs.example
             description: Where the payer sends questions.
 ```
 
