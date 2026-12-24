@@ -23,8 +23,8 @@
 #if earlier > 0 and not itemised {
   qm.warn("paid_earlier", "An earlier payment counts against the line items, and there are none.")
 }
-#if earlier > 0 and d.amount_received == none and received == 0 {
-  qm.warn("paid_earlier", "What was paid before covers the whole total, so nothing is left for this payment. Do not count this payment here.")
+#if itemised and earlier > 0 and earlier >= sums.total {
+  qm.warn("paid_earlier", "What was paid before covers the whole total, so nothing was left for this payment. Do not count this payment here.")
 }
 #let settled = itemised and balance <= 0 and received > 0
 
