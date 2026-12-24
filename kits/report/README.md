@@ -196,9 +196,21 @@ Print every date through `kit.dates`, for `qm.ink` or `datetime.display`:
 | Pattern | Prints | Use |
 | --- | --- | --- |
 | `dates.long` | November 20, 2026 | A fact, a sentence |
+| `dates.weekday` | Friday, November 20, 2026 | The day of a meeting |
 | `dates.short` | Nov 20, 2026 | A crowded strip of facts, a table that spans years |
 | `dates.row` | Nov 20 | A table column |
 | `dates.iso` | 2026-11-20 | A log, a timeline |
+
+**`date-span(record, from, to)`** prints two date fields of a record, named by their keys, as one range: "December 7–11, 2026", "November 30 – December 11, 2026". One of them alone prints alone, and a click on either end opens its field: `kit.date-span(d, "period_start", "period_end")`.
+
+### Times of day
+
+The engine has no type for a time of day, so a quill declares one as `text` and reads it here. Every time is a count of minutes after the midnight that starts the day; one past 1440 is on a later day and still shows its own clock time.
+
+- **`read-time(value)`** reads "9:30 AM", "2 pm", "14:30" or "14.30" into `(minutes: .., twelve-hour: ..)`, or `none` where it cannot. Warn at the field then.
+- **`read-span(from, to)`** reads a start and an end into `(start: .., end: .., twelve-hour: ..)`, with `none` for one that is blank or unread. "2:00" and "3:30 PM" are both in the afternoon, and an end that is not after the start is the next day.
+- **`clock(minutes, twelve-hour: true)`** prints one, "2:30 PM" or "14:30".
+- **`clock-span(from, to, twelve-hour: true)`** prints two, "2:00–3:30 PM", "11:00 AM – 12:30 PM" or "14:00–15:30".
 
 ## Page and body
 
@@ -234,6 +246,8 @@ Styling the body is `sheet`'s documented job, so its rules reach all content aft
 ```typst
 #kit.byline(..d.reviewers.map(person => (name: qm.ink(person, "name"), detail: (qm.ink(person, "role"), qm.ink(person, "email")))))
 ```
+
+**`people(..people, columns: 2)`** lists those at a meeting, filling its columns downwards. Each is what `byline` takes; the first detail stands beside the name and any more under it. Put it under a label: `kit.labelled[Attending][#kit.people(..)]`.
 
 ## Labels, facts and pills
 
@@ -273,11 +287,15 @@ A pill prints its word, never the colour alone, so it reads in black and white.
 }
 ```
 
+**`timed-section(title, source, time: none, note: none, detail: none, aside: none, after: none, field: none, sticky: false)`** is a section on a clock, such as an item of a meeting. `time`, with a `note` under it such as a length, stands in a column `time-width` wide on the left. Beside it are the title, numbered with the page's sections and set at `size.subsection`; a line of `detail`, such as who leads it; an `aside` at the right edge, such as a pill; and the body of `source`. `after` follows the body in the same column: a decision, a table of actions. An item stays on one page until it is half a page tall, and `sticky` keeps it with the one after. Set the page `kit.time-width + kit.text-width` wide and the body keeps the kit's measure. `quills/meeting_agenda/` is built on it.
+
 **`plain-heading(title)`** is an unnumbered section heading that still appears in the contents, such as References.
 
 **`summary(body, title: [Summary])`** is the summary that opens a report, under its own label and closed by a hairline.
 
 **`contents(title: [Contents], depth: 2)`** is the table of contents: the sections after it, to `depth` levels.
+
+**`labelled(title, body)`** is a part under a label for its heading, close over a table, a list or a few lines. It suits a page of short parts, where section headings would shout: `kit.labelled[Risks][#kit.data-table(d.risks, ..)]`. A blank body, or a table with no rows, prints nothing, heading included. The space above and below it is less than a section's.
 
 **`appendices(body, numbered: true, word: [Appendix])`** makes everything in `body` appendix matter: its sections are lettered A, B, C under `word`, the headings beneath them are numbered A.1 where `numbered`, and a reference to one reads "Appendix A".
 
@@ -293,7 +311,7 @@ A pill prints its word, never the colour alone, so it reads in black and white.
 
 A column is **`column(heading, cell, width: auto, align: left)`**, where `cell` is a function of `(row, index)`; a computed table passes rows the plate built itself. **`field-column(heading, key, width: auto, align: left, format: none)`** prints the field at `key` with `qm.ink`, and `format` is the pattern a date takes. One column of `width: 1fr` makes the table as wide as the text.
 
-A timeline is a `data-table` with a column for the time. A count by severity is one over rows the plate computes:
+A short log is a `data-table` with a column for the time; a sequence worth following is a [`timeline`](#timelines). A count by severity is one over rows the plate computes:
 
 ```typst
 #kit.data-table(
@@ -317,6 +335,26 @@ A timeline is a `data-table` with a column for the time. A count by severity is 
   kit.column([Amount], (item, i) => qm.region(item.at("$path") + "rate", money(item.quantity * item.rate)), align: right),
   foot: (([Subtotal], money(subtotal)), ([Tax], money(tax)), ([Total], money(subtotal + tax))),
 )
+```
+
+## Timelines
+
+**`timeline(..entries)`** draws events down a rail, the time to its left and what happened to its right. An entry is `(time: .., body: ..)` and takes four more keys where they apply:
+
+| Key | Does |
+| --- | --- |
+| `day` | A label, such as the date, that starts a new stretch of rail |
+| `mark` | A label over the entry in the accent, which makes its stop a turning point |
+| `aside` | A figure at the right edge, such as the time elapsed |
+| `live` | `true` draws the rail that leaves the entry in the accent, for the stretch that matters |
+
+The plate sorts the entries and words the times. An entry keeps to one page, and a day's label to its first entry.
+
+```typst
+#kit.timeline(..d.timeline.map(event => (
+  time: qm.ink(event, "at", "[hour]:[minute]"),
+  body: qm.ink(event, "event"),
+)))
 ```
 
 ## Signatures
