@@ -18,6 +18,7 @@
 
 #let sender = qm.str(d.from.name)
 #let itemised = d.items.len() > 0
+#let offered = d.options.len() > 0
 
 #show: kit.sheet.with(
   paper: d.paper,
@@ -47,7 +48,7 @@
     kit.fact[Prepared for][#kit.party(d.bill_to)],
     kit.stacked(
       kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)],
-      kit.fact[Reference][#qm.ink(d, "reference")],
+      kit.fact[Reference][#qm.region("reference", qm.ink(d, "reference"))],
     ),
     kit.stacked(
       kit.fact[Valid until][#qm.region("valid_for", if until != none { until.display(kit.dates.short) })],
@@ -61,34 +62,43 @@
 
 #let offer = d.at("$body", default: "")
 #if d.project != "" or offer != "" {
-  block(below: 4 * kit.unit, {
+  block(below: 3.5 * kit.unit, {
     if d.project != "" { section(qm.ink(d, "project")) }
     if offer != "" { block(width: measure-width, offer) }
   })
 }
 
 #if itemised and deposit > sums.total {
-  qm.warn("deposit", "The deposit is more than the total. Type an amount, not a percentage.")
+  qm.warn("deposit", "The deposit is more than the total. Lower it, or check the line items.")
 }
 
 #let totals = kit.totals(
-  ..kit.sum-rows(sums, money, labels: (tax: if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" })),
+  ..if itemised { kit.sum-rows(sums, money, labels: (tax: if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" })) },
   ..if deposit > 0 {
     (
       kit.total-row[Deposit to start][#qm.region("deposit", money(deposit))],
-      if deposit <= sums.total {
+      if itemised and deposit <= sums.total {
         kit.total-row(kind: "due")[Balance after deposit][#qm.region("items", money(sums.total - deposit))]
       },
     )
   },
 )
 
-#let foot = kit.foot(
-  kit.fact[Questions][#kit.lines(qm.ink(d, "from.email"), qm.ink(d, "from.phone"), qm.ink(d, "from.website"))],
-  if itemised { block(width: kit.aside, kit.signature("Accepted by", open: true)) },
-)
+#let contact = kit.lines(qm.ink(d, "from.email"), qm.ink(d, "from.phone"), qm.ink(d, "from.website"))
+#let acceptance = if itemised or offered {
+  kit.signature(
+    if not itemised [Accepted by] else [
+      Accepted at #qm.region("items", money(sums.total))#if offered [ plus extras ticked]
+    ],
+    open: true,
+    labels: (name: "Name and signature"),
+  )
+}
 
-#let offered = d.options.len() > 0
+#let foot = kit.foot(
+  kit.fact[Questions and signed copies][#contact],
+  if contact != none { acceptance } else if acceptance != none { align(right, block(width: kit.aside, align(left, acceptance))) },
+)
 
 #kit.items-table(
   d.items,
@@ -96,18 +106,20 @@
   kit.quantity-column(),
   kit.money-column("Rate", "rate", money, exact: true),
   kit.amount-column(amounts, money),
-  closing: kit.closing(note-title: "Conditions", note: qm.ink(d, "conditions"), totals: if itemised { totals }),
+  closing: kit.closing(note-title: "Conditions", note: qm.ink(d, "conditions"), totals: if itemised or deposit > 0 { totals }),
   foot: if not offered { foot },
 )
 
 #if offered {
-  block(above: 4 * kit.unit, below: 2 * kit.unit, sticky: true, grid(
+  block(above: 3.5 * kit.unit, below: 2.5 * kit.unit, sticky: true, grid(
     columns: (auto, 1fr),
     column-gutter: 2 * kit.unit,
     align: bottom,
-    section[Optional extras],
+    section(if itemised [Optional extras] else [Options]),
     text(size: kit.size.small, fill: kit.palette.muted)[
-      Not in the total#if d.tax_rate > 0 [, and before tax]. Tick any you would like to add.
+      #if itemised [Not in the total.]
+      #if d.tax_rate > 0 and d.discount_rate > 0 [Before tax, and the discount does not apply.] else if d.tax_rate > 0 [Before tax.] else if d.discount_rate > 0 [The discount does not apply.]
+      #if itemised [Tick any you would like to add.] else [Tick what you would like.]
     ],
   ))
   kit.items-table(
@@ -116,7 +128,11 @@
     kit.description-column(),
     kit.quantity-column(),
     kit.money-column("Rate", "rate", money, exact: true),
-    kit.amount-column(extras, money),
+    kit.column("Amount", width: kit.widths.amount, align: right, (row, i) => kit.claim(
+      row,
+      "rate",
+      if extras.at(i) == none [On request] else { money(extras.at(i)) },
+    )),
     foot: foot,
   )
 }

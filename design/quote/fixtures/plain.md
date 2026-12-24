@@ -8,10 +8,10 @@ items:
   - description: Loyalty card reprint
     detail: Corrected stamp grid
     quantity: 1
-    rate: 420
+    rate: 420000
   - description: Returning client reduction
     quantity: 1
-    rate: -60
+    rate: -60000
 currency: JPY
 bill_to:
   name: Harbor Light Coffee Co.

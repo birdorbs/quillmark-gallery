@@ -12,7 +12,7 @@ quill:
 schema:
   main:
     title: Quote
-    description: One quote, estimate or fixed-price offer, from a freelancer or small business. Write what you would do and at what price; the page computes each line's amount, the discount, the tax, the total, the balance after the deposit and the day the offer ends.
+    description: One quote for a job at a fixed price, from a freelancer or small business. Write what you would do and at what price; the page computes each line's amount, the discount, the tax, the total, the balance after the deposit and the day the offer ends.
     body:
       description: The offer in a few sentences, printed under the project's name and above the prices. Say what the client gets, or leave it blank.
       example: |
@@ -114,7 +114,7 @@ schema:
       options:
         type: array
         title: Optional extras
-        description: What the client may add, one row each, priced but never counted in the total. Each prints with a box to tick. Leave empty for none.
+        description: What the client may add, one row each. Each prints with its own price and a box to tick, is never counted in the total and takes no discount. Leave empty for none.
         max: 12
         ui:
           layout: table
@@ -140,10 +140,10 @@ schema:
               description: How many units, hours or days.
               example: 9
             rate:
-              type: number
+              type: number?
               min: 0
               max: 1000000000
-              description: The price of one unit, before tax, in the quote's currency.
+              description: The price of one unit, before tax and with any discount already taken off, in the quote's currency. Leave blank to print On request.
               example: 180
         example:
           - description: Menu boards
@@ -225,7 +225,7 @@ schema:
         max: 900
         description: What the price rests on, printed beside the total, such as what is left out and what would change it. A short list reads best. Leave blank to print none.
         example: |
-          - Printing, photography and font licences are not included.
+          - Printing, photography and font licenses are not included.
           - Extra rounds of changes are $160 an hour.
 
       paper:
