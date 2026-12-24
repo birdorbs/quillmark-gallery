@@ -117,7 +117,7 @@ export function version() {
 export const TODAY = '2026-12-23';
 
 /** Where the site is published. Only canonical links, the sitemap and llms.txt carry it. */
-export const SITE = (process.env.SITE ?? 'https://quillmark.dev/gallery/').replace(/\/*$/, '/');
+export const SITE = (process.env.SITE ?? 'https://gallery.quillmark.dev/').replace(/\/*$/, '/');
 export const REPO = 'https://github.com/birdorbs/quillmark-gallery';
 
 const humanize = (key) => key.charAt(0).toUpperCase() + key.slice(1).replaceAll('_', ' ');

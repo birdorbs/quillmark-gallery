@@ -2,22 +2,22 @@
 
 Everyday documents you fill in like a form, and download as PDF or Word.
 
-**[Browse the gallery](https://quillmark.dev/gallery/)**
+**[Browse the gallery](https://gallery.quillmark.dev/)**
 
 <p>
-<a href="https://quillmark.dev/gallery/invoice/"><img src="previews/invoice.png" width="23%" alt="An invoice"></a>
-<a href="https://quillmark.dev/gallery/resume/"><img src="previews/resume.png" width="23%" alt="A resume"></a>
-<a href="https://quillmark.dev/gallery/menu/"><img src="previews/menu.png" width="23%" alt="A menu"></a>
-<a href="https://quillmark.dev/gallery/certificate/"><img src="previews/certificate.png" width="23%" alt="A certificate"></a>
+<a href="https://gallery.quillmark.dev/invoice/"><img src="previews/invoice.png" width="23%" alt="An invoice"></a>
+<a href="https://gallery.quillmark.dev/resume/"><img src="previews/resume.png" width="23%" alt="A resume"></a>
+<a href="https://gallery.quillmark.dev/menu/"><img src="previews/menu.png" width="23%" alt="A menu"></a>
+<a href="https://gallery.quillmark.dev/certificate/"><img src="previews/certificate.png" width="23%" alt="A certificate"></a>
 </p>
 
 ## Use a quill
 
-A quill is a document template. Open any of them in the [gallery](https://quillmark.dev/gallery/) and fill it in there. To run one on your machine, with Node.js 22 or later:
+A quill is a document template. Open any of them in the [gallery](https://gallery.quillmark.dev/) and fill it in there. To run one on your machine, with Node.js 22 or later:
 
 <!-- use:start -->
 ```sh
-curl -LO https://quillmark.dev/gallery/quills/invoice-0.1.0.quill
+curl -LO https://gallery.quillmark.dev/quills/invoice-0.1.0.quill
 npx quillmark@latest serve --open invoice-0.1.0.quill
 ```
 <!-- use:end -->
@@ -31,44 +31,44 @@ An app that renders in the browser loads every quill at once with [`@quillmark/q
 ```js
 import { Quiver } from '@quillmark/quiver';
 
-const quiver = await Quiver.fromBuiltUrl('https://quillmark.dev/gallery/app/quiver/');
+const quiver = await Quiver.fromBuiltUrl('https://gallery.quillmark.dev/app/quiver/');
 const quill = await quiver.getQuill('invoice');
 ```
 
-[`quiver.json`](https://quillmark.dev/gallery/app/quiver/quiver.json) lists the quills and versions it holds. [`llms.txt`](https://quillmark.dev/gallery/llms.txt) indexes the gallery for a model: each quill with its page, its schema and its file.
+[`quiver.json`](https://gallery.quillmark.dev/app/quiver/quiver.json) lists the quills and versions it holds. [`llms.txt`](https://gallery.quillmark.dev/llms.txt) indexes the gallery for a model: each quill with its page, its schema and its file.
 
 ## Catalogue
 
 <!-- catalogue:start -->
 **Billing**<br>
-[Invoice](https://quillmark.dev/gallery/invoice/) · [Quote](https://quillmark.dev/gallery/quote/) · [Receipt](https://quillmark.dev/gallery/receipt/) · [Purchase order](https://quillmark.dev/gallery/purchase_order/) · [Packing slip](https://quillmark.dev/gallery/packing_slip/) · [Timesheet](https://quillmark.dev/gallery/timesheet/) · [Statement of account](https://quillmark.dev/gallery/statement_of_account/) · [Credit note](https://quillmark.dev/gallery/credit_note/) · [EU invoice](https://quillmark.dev/gallery/eu_invoice/) · [Swiss QR invoice](https://quillmark.dev/gallery/swiss_qr_invoice/)
+[Invoice](https://gallery.quillmark.dev/invoice/) · [Quote](https://gallery.quillmark.dev/quote/) · [Receipt](https://gallery.quillmark.dev/receipt/) · [Purchase order](https://gallery.quillmark.dev/purchase_order/) · [Packing slip](https://gallery.quillmark.dev/packing_slip/) · [Timesheet](https://gallery.quillmark.dev/timesheet/) · [Statement of account](https://gallery.quillmark.dev/statement_of_account/) · [Credit note](https://gallery.quillmark.dev/credit_note/) · [EU invoice](https://gallery.quillmark.dev/eu_invoice/) · [Swiss QR invoice](https://gallery.quillmark.dev/swiss_qr_invoice/)
 
 **Job search**<br>
-[Resume](https://quillmark.dev/gallery/resume/) · [Two-column resume](https://quillmark.dev/gallery/resume_two_column/) · [Cover letter](https://quillmark.dev/gallery/cover_letter/)
+[Resume](https://gallery.quillmark.dev/resume/) · [Two-column resume](https://gallery.quillmark.dev/resume_two_column/) · [Cover letter](https://gallery.quillmark.dev/cover_letter/)
 
 **Meetings and reports**<br>
-[Report](https://quillmark.dev/gallery/report/) · [Status report](https://quillmark.dev/gallery/status_report/) · [Minutes](https://quillmark.dev/gallery/meeting_minutes/) · [Agenda](https://quillmark.dev/gallery/meeting_agenda/) · [Project proposal](https://quillmark.dev/gallery/project_proposal/) · [Statement of work](https://quillmark.dev/gallery/statement_of_work/)
+[Report](https://gallery.quillmark.dev/report/) · [Status report](https://gallery.quillmark.dev/status_report/) · [Minutes](https://gallery.quillmark.dev/meeting_minutes/) · [Agenda](https://gallery.quillmark.dev/meeting_agenda/) · [Project proposal](https://gallery.quillmark.dev/project_proposal/) · [Statement of work](https://gallery.quillmark.dev/statement_of_work/)
 
 **Letters and office**<br>
-[Letter](https://quillmark.dev/gallery/letter/) · [Memo](https://quillmark.dev/gallery/memo/) · [Offer letter](https://quillmark.dev/gallery/offer_letter/) · [Resignation letter](https://quillmark.dev/gallery/resignation_letter/) · [Press release](https://quillmark.dev/gallery/press_release/) · [Direct deposit form](https://quillmark.dev/gallery/direct_deposit_form/)
+[Letter](https://gallery.quillmark.dev/letter/) · [Memo](https://gallery.quillmark.dev/memo/) · [Offer letter](https://gallery.quillmark.dev/offer_letter/) · [Resignation letter](https://gallery.quillmark.dev/resignation_letter/) · [Press release](https://gallery.quillmark.dev/press_release/) · [Direct deposit form](https://gallery.quillmark.dev/direct_deposit_form/)
 
 **Engineering**<br>
-[Security report](https://quillmark.dev/gallery/security_report/) · [Incident postmortem](https://quillmark.dev/gallery/incident_postmortem/) · [Design document](https://quillmark.dev/gallery/design_doc/)
+[Security report](https://gallery.quillmark.dev/security_report/) · [Incident postmortem](https://gallery.quillmark.dev/incident_postmortem/) · [Design document](https://gallery.quillmark.dev/design_doc/)
 
 **Agreements**<br>
-[Mutual NDA](https://quillmark.dev/gallery/mutual_nda/) · [Services Agreement](https://quillmark.dev/gallery/services_agreement/) · [Contributor Agreement](https://quillmark.dev/gallery/contributor_agreement/)
+[Mutual NDA](https://gallery.quillmark.dev/mutual_nda/) · [Services Agreement](https://gallery.quillmark.dev/services_agreement/) · [Contributor Agreement](https://gallery.quillmark.dev/contributor_agreement/)
 
 **Recognition and events**<br>
-[Certificate](https://quillmark.dev/gallery/certificate/) · [Award](https://quillmark.dev/gallery/award_certificate/) · [Gift certificates](https://quillmark.dev/gallery/gift_certificate/) · [Event ticket](https://quillmark.dev/gallery/event_ticket/) · [Name badges](https://quillmark.dev/gallery/name_badge/) · [Business cards](https://quillmark.dev/gallery/business_cards/)
+[Certificate](https://gallery.quillmark.dev/certificate/) · [Award](https://gallery.quillmark.dev/award_certificate/) · [Gift certificates](https://gallery.quillmark.dev/gift_certificate/) · [Event ticket](https://gallery.quillmark.dev/event_ticket/) · [Name badges](https://gallery.quillmark.dev/name_badge/) · [Business cards](https://gallery.quillmark.dev/business_cards/)
 
 **School and community**<br>
-[Lesson plan](https://quillmark.dev/gallery/lesson_plan/) · [Syllabus](https://quillmark.dev/gallery/syllabus/) · [Newsletter](https://quillmark.dev/gallery/newsletter/)
+[Lesson plan](https://gallery.quillmark.dev/lesson_plan/) · [Syllabus](https://gallery.quillmark.dev/syllabus/) · [Newsletter](https://gallery.quillmark.dev/newsletter/)
 
 **Home and hobby**<br>
-[Year calendar](https://quillmark.dev/gallery/year_calendar/) · [Recipe card](https://quillmark.dev/gallery/recipe_card/) · [Menu](https://quillmark.dev/gallery/menu/) · [Character sheet](https://quillmark.dev/gallery/character_sheet/) · [Zine](https://quillmark.dev/gallery/zine/)
+[Year calendar](https://gallery.quillmark.dev/year_calendar/) · [Recipe card](https://gallery.quillmark.dev/recipe_card/) · [Menu](https://gallery.quillmark.dev/menu/) · [Character sheet](https://gallery.quillmark.dev/character_sheet/) · [Zine](https://gallery.quillmark.dev/zine/)
 
 **Official forms**<br>
-[Form W-9](https://quillmark.dev/gallery/w9/) · [Form W-4](https://quillmark.dev/gallery/w4/) · [Form I-9](https://quillmark.dev/gallery/i9/)
+[Form W-9](https://gallery.quillmark.dev/w9/) · [Form W-4](https://gallery.quillmark.dev/w4/) · [Form I-9](https://gallery.quillmark.dev/i9/)
 <!-- catalogue:end -->
 
 ## Contribute

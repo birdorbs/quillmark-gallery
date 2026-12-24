@@ -3,6 +3,6 @@ description: Fill in a form and download the page. Nothing leaves your browser.
 quills: .
 web:
   links:
-    Gallery: https://quillmark.dev/gallery/
+    Gallery: https://gallery.quillmark.dev/
     Make your own: https://quillmark.dev/getting-started/quickstart/
     GitHub: https://github.com/birdorbs/quillmark-gallery
