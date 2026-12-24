@@ -43,6 +43,10 @@
 // Above this a float no longer holds every whole number, and `int` soon refuses it.
 #let _exact-limit = 9e15
 
+// Whether x in units of 1/scale can be counted exactly. The product is a float, since an integer
+// one stops the render where it overflows.
+#let _exact(x, scale) = float(calc.abs(x)) * scale < _exact-limit
+
 #let _marks(style) = if type(style) == dictionary { _styles.en + style } else { _styles.at(style) }
 
 #let _decimals-of(currency) = _currencies.at(currency, default: (decimals: 2)).decimals
@@ -55,7 +59,7 @@
 #let round-money(x, currency: "USD") = {
   if x == none { return }
   let scale = calc.pow(10, _decimals-of(currency))
-  if calc.abs(x) * scale >= _exact-limit { return x }
+  if not _exact(x, scale) { return x }
   let rounded = _round-half-up(x * scale) / scale
   if x < 0 { -rounded } else { rounded }
 }
@@ -64,7 +68,7 @@
 #let _digits(x, places, style) = {
   let marks = _marks(style)
   let scale = calc.pow(10, places)
-  let exact = calc.abs(x) * scale < _exact-limit
+  let exact = _exact(x, scale)
   let minor = if exact { _round-half-up(x * scale) } else { 0 }
   let whole = if exact { str(calc.quo(minor, scale)) } else { str(calc.round(calc.abs(x))).split(".").first() }
   let groups = ()
@@ -80,8 +84,8 @@
 // The fewest decimal places, from `least` to `most`, that write x as it rounds at `most`.
 #let _places-of(x, least, most) = {
   let places = most
-  while places > least and calc.abs(x) * calc.pow(10, places) >= _exact-limit { places -= 1 }
-  if calc.abs(x) * calc.pow(10, places) >= _exact-limit { return places }
+  while places > least and not _exact(x, calc.pow(10, places)) { places -= 1 }
+  if not _exact(x, calc.pow(10, places)) { return places }
   let minor = _round-half-up(x * calc.pow(10, places))
   while places > least and calc.rem(minor, 10) == 0 {
     minor = calc.quo(minor, 10)

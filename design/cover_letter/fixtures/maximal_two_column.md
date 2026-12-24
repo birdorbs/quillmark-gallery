@@ -43,7 +43,7 @@ basics:
     I write things down: every system I have led has a design record, a runbook and an **on-call rotation I am part of**.
 ~~~
 
-Eighteen years ago I learned payments from a grain elevator. The farmer stood at the window, the scale ticket was in my hand, and the check would go out a week later because three offices had to agree on what the ticket said. Everything I have built since has been an attempt to shorten that week.
+Sixteen years ago I learned payments from a grain elevator. The farmer stood at the window, the scale ticket was in my hand, and the money would go out a week later because three offices had to agree on what the ticket said. Everything I have built since has been an attempt to shorten that week.
 
 At Meridian Interbank Clearing I led the design of the instant-payments switch that now settles $2.3 billion a day for 340 banks and credit unions. The part nobody sees is the reconciliation behind it. We used to close the books in a batch that ran for 5 hours 40 minutes each night, and about 1,900 items were still open when the banks unlocked their doors. I replaced the batch with a ledger that checks itself continuously. The close takes 12 minutes, and on an ordinary morning fewer than 20 items are open.
 

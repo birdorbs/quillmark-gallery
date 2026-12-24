@@ -1,0 +1,150 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: resignation_letter
+  version: "0.1.0"
+  backend: typst
+  description: A short letter of resignation from a person to an employer, with the last working day counted from the notice
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Resignation letter
+    description: A letter telling your employer that you are leaving. Give your job and your notice, then who the letter is to and your own name. The page writes the sentences that resign and works out your last working day. That is already a complete letter; anything you add under it is up to you.
+    body:
+      description: Anything you want to say after the formal sentences, in a few lines, such as thanks or how you will hand over your work. You owe no reason, and you can leave this blank. The page prints the resignation, the last day, the greeting and the sign-off itself, so leave those out.
+      example: |
+        Thank you for the last four years. You gave me the Fenner Street windows before I was sure I was ready for them, and I have been proud of that job since the day the scaffold came down.
+
+        Marguerite and I have started on the handover. Before I go I will close out the punch list at the meeting house and leave the glass log in good order. If a question turns up later, please call me.
+    fields:
+      position:
+        type: text
+        max: 80
+        example: Job Captain
+        description: The job you are leaving, as your employer writes it.
+
+      notice:
+        type: integer?
+        min: 0
+        max: 366
+        example: 2
+        description: How much notice you are giving, as a number, such as 2 for two weeks. Your contract or handbook may set it. Type 0 to leave at once, or leave blank to give only the last working day.
+        ui:
+          compact: true
+
+      notice_unit:
+        type: enum
+        title: Counted in
+        values: [days, weeks, months]
+        default: weeks
+        description: What the number of the notice counts. Days are calendar days, weekends included.
+        ui:
+          compact: true
+
+      date:
+        type: date
+        default: today
+        example: 2026-10-02
+        description: The day you hand in or send the letter, as YYYY-MM-DD, or today. The notice counts from it. US Letter prints it as October 2, 2026 and A4 as 2 October 2026.
+        ui:
+          compact: true
+
+      last_day:
+        type: date
+        title: Last working day
+        description: Leave blank to have it counted from the notice and the date of the letter. Type a day, as YYYY-MM-DD, to set it yourself; a day that does not match the notice draws a warning.
+        ui:
+          compact: true
+
+      closing:
+        type: enum
+        values: [sincerely, yours_sincerely, yours_faithfully, yours_truly, respectfully, kind_regards, best_regards, with_thanks]
+        default: sincerely
+        description: The words above your signature.
+        ui:
+          compact: true
+
+      cc:
+        type: array
+        title: Copies to
+        max: 4
+        description: Who else receives a copy, such as Human Resources, one to a row. Printed under your name. Leave empty for none.
+        items:
+          type: text
+          max: 90
+        example:
+          - Nora Haskell, Office Manager
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size. Each places the address for its own window envelope and sets how dates are written.
+
+      to:
+        type: object
+        title: To
+        description: Who you are handing the letter to, usually your manager. Leave blank what you do not need, and the page closes up.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Thea Calder
+            description: Your manager's name, or a department such as Human Resources.
+          greeted_as:
+            type: text
+            title: Greeting name
+            max: 60
+            example: Thea
+            description: What you call them, printed after "Dear" without the comma, such as Thea or Ms. Calder. Leave blank to greet them by the full name above.
+          title:
+            type: text
+            max: 60
+            example: Principal
+            description: Their job title. Leave blank for none.
+          organization:
+            type: text
+            title: Employer
+            max: 60
+            example: Calder & Wynn
+            description: The company or body you work for. The sentence that resigns names it too.
+          address:
+            type: text
+            shape: lines
+            max: 160
+            description: Your employer's postal address, one line each. It shows through a window envelope; with the names above it holds five lines on US Letter and six on A4. Leave blank for a letter you hand over or email.
+            example: |
+              118 Tannery Row, Suite 2
+              Providence, RI 02903
+
+      from:
+        type: object
+        title: From
+        description: You, with details that will still reach you after you leave.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Daniel Levesque
+            description: Your name, printed at the top and under your signature.
+          address:
+            type: text
+            shape: lines
+            max: 160
+            description: Your home address, one line each. Leave blank for none.
+            example: |
+              27 Lockwood Street, Apt 3
+              Providence, RI 02907
+          email:
+            type: text
+            max: 60
+            example: daniel@levesque.example
+            description: Your personal email address rather than your work one. Leave blank for none.
+          phone:
+            type: text
+            max: 32
+            example: (401) 555-0163
+            description: Your own telephone number. Leave blank for none.

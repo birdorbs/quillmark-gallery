@@ -1,0 +1,353 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: security_report
+  version: "0.1.0"
+  backend: typst
+  description: A penetration test or security assessment report that counts, orders and numbers its findings by severity
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Security report
+    description: >-
+      What was tested, how, and what was found. Each finding is a card of its own, in any order. The page sorts them by
+      severity, numbers them, counts them and lists them on the first page. It prints in this order: summary, list of
+      findings, scope, method, findings, what held up. It writes and numbers those headings itself and leaves out any
+      part you leave blank.
+    fields:
+      title:
+        type: richtext
+        max: 160
+        example: Hold Console Interface
+        description: What was tested, in a few words, as the reader would name it. It is the page's main heading and the PDF's title. The page adds the words "Security report".
+
+      subtitle:
+        type: richtext
+        max: 200
+        example: Penetration test before the extension to six transfer points
+        description: What kind of test it was and what it was for. Leave blank for none.
+
+      organization:
+        type: text
+        max: 80
+        example: Brightwater Systems
+        description: The company or team that did the testing, printed as a label above the title. Leave blank for none.
+
+      prepared_for:
+        type: text
+        max: 120
+        example: Lakeshore Transit Authority
+        description: The client or team the report was written for. Leave blank for none.
+
+      authors:
+        type: array
+        title: Testers
+        max: 8
+        description: Who did the testing and wrote the report, one row each. Leave empty for none.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 60
+              example: Wen Castellane
+              description: The tester's full name.
+            role:
+              type: text
+              max: 80
+              default: ""
+              example: Security Engineer
+              description: Their role, team or certification, printed in small type beside the name. Leave blank for none.
+            email:
+              type: text
+              max: 80
+              default: ""
+              example: wen.castellane@brightwater.example
+              description: An address the reader can write to with questions, printed after the role. Leave blank for none.
+        example:
+          - { name: Wen Castellane, role: Security Engineer, email: wen.castellane@brightwater.example }
+
+      period_start:
+        type: date
+        title: Testing started
+        example: 2026-11-30
+        description: The first day of testing, as YYYY-MM-DD. For a test of a single day, fill in only the last day.
+        ui:
+          compact: true
+
+      period_end:
+        type: date
+        title: Testing ended
+        example: 2026-12-04
+        description: The last day of testing, as YYYY-MM-DD. What changed in the systems after it is not covered.
+        ui:
+          compact: true
+
+      issued:
+        type: date
+        default: today
+        example: 2026-12-08
+        description: The day the report is issued, as YYYY-MM-DD, or today.
+        ui:
+          compact: true
+
+      approach:
+        type: enum
+        values: [black_box, grey_box, white_box]
+        example: grey_box
+        description: What the testers were given. black_box is nothing beyond what an outsider has; grey_box is some knowledge or an ordinary account; white_box is the source code, the design or full access. Leave blank to print none.
+        ui:
+          compact: true
+          blank_title: "(none)"
+
+      number:
+        type: text
+        title: Report number
+        max: 32
+        example: BW-SEC-2026-007
+        description: The report's own number in your series, such as BW-SEC-2026-007. Printed on the first page and at the foot of every page. Leave blank for none.
+        ui:
+          compact: true
+
+      version:
+        type: text
+        max: 16
+        example: "1.0"
+        description: The version or revision of this document, such as "1.0" or "Draft 2". Quote it in YAML, or 1.10 is read as 1.1. Leave blank for none.
+        ui:
+          compact: true
+
+      status:
+        type: enum
+        values: [draft, in_review, final]
+        example: final
+        description: Where this document stands, not the findings. Leave blank to print none.
+        ui:
+          compact: true
+          blank_title: "(none)"
+
+      marking:
+        type: text
+        max: 60
+        example: Client confidential
+        description: A confidentiality or distribution marking in your organisation's own words, such as Confidential. Printed at the foot of every page. A report of open findings should have one. Leave blank for none.
+
+      summary:
+        type: richtext
+        shape: blocks
+        max: 2500
+        description: For a reader who is not an engineer and stops after it. Say how the systems stood up, what the worst that could happen is, and what to do first. Leave out the counts and the list of findings, since the page prints both beside it. Leave blank for none.
+        example: |
+          The console interface keeps outsiders out, but it trusts its own consoles too much. A person with one bus's console can switch off the hold light on any other bus. Riders would miss connections, and nobody would see why.
+
+          Fix this before the 42 new consoles go in. The change is a small one.
+
+      scope:
+        type: array
+        max: 40
+        description: The systems that were tested, one row each. Leave empty for none.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            target:
+              type: text
+              max: 200
+              example: https://console.brightwater.example/v2
+              description: The address, network range, application or repository that was tested, exact enough to tell it from one that was not.
+            detail:
+              type: richtext
+              max: 300
+              default: ""
+              example: The interface, on the test system
+              description: What it is, and which environment, version or accounts were used. Leave blank for none.
+        example:
+          - { target: https://console.brightwater.example/v2, detail: "The interface, on the test system" }
+          - { target: Hold console 3.4, detail: "Two on the bench, buses 114 and 207" }
+
+      out_of_scope:
+        type: array
+        title: Not tested
+        max: 20
+        description: What was left out by agreement, one row each, so that nobody takes silence for a clean result. Leave empty for none.
+        items:
+          type: richtext
+          max: 300
+        example:
+          - "The vehicle location feed, which was tested in May"
+          - Physical attacks on a console fitted in a bus
+
+      methodology:
+        type: richtext
+        shape: blocks
+        max: 6000
+        description: How the testing was done, as Markdown, naming any standard it followed, what decided the severities and anything that limited the work, such as time or missing access. Use "# Heading" to divide a long one. Leave blank for none.
+        example: |
+          Testing followed the *OWASP Web Security Testing Guide*, by hand and with an intercepting proxy. The testers held one ordinary console account and no source code. The severity of a finding is a judgement of the harm to the bus service, and the CVSS score beside it describes the flaw alone.
+
+          Nothing was tested against live buses. Load and denial of service were left out, since the test system is much smaller than the real one.
+
+      strengths:
+        type: array
+        title: What held up
+        max: 20
+        description: What was tried and did not work, or is done well and should be kept, one row each. Leave empty for none.
+        items:
+          type: richtext
+          max: 400
+        example:
+          - A console cannot connect without its own certificate, and one taken from a wiped unit was refused.
+          - Every hold and release is logged with the console that asked for it.
+
+      cover_page:
+        type: boolean
+        default: false
+        description: Whether to set the title on a cover page of its own.
+        ui:
+          compact: true
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the report is printed on.
+        ui:
+          compact: true
+
+  finding:
+    title: Finding
+    description: One weakness. Add a card for each, in any order, since the page sorts them by severity and then by score.
+    body:
+      description: >-
+        What is wrong, how it can be used and what harm that would do, as Markdown. Put the proof in evidence and the fix
+        in remediation. Use "# Heading" for a part of a long description.
+      example: |
+        The server checks that a request comes from a paired console, but not that the console belongs to the bus named in the address. Bus numbers are painted on the buses, so there is nothing to guess.
+
+        Whoever holds one console, or its certificate, can clear the hold on any bus, or set one that keeps a bus waiting for the full 90 seconds at every stop.
+    fields:
+      title:
+        type: richtext
+        max: 160
+        example: One console can control the hold light of any bus
+        description: What is wrong and what it allows, in a few words and without a full stop, such as "Session cookies can be read by scripts".
+
+      severity:
+        type: enum
+        values: [critical, high, medium, low, informational]
+        example: high
+        description: How much it matters here, in your judgement. critical needs action today; high before the next release or within weeks; medium as planned work; low when convenient; informational is advice with no direct risk. Left blank, it is listed first as not rated.
+        ui:
+          compact: true
+
+      status:
+        type: enum
+        values: [open, partly_fixed, fixed, risk_accepted]
+        default: open
+        example: open
+        description: Where the finding stands when the report is issued. fixed is for a fix the testers have checked; risk_accepted is for one the owner has decided to live with.
+        ui:
+          compact: true
+
+      number:
+        type: text
+        title: Finding number
+        max: 24
+        description: Leave blank to number the findings F-01, F-02 and so on in the order of the cards, which sorting by severity does not change. Type a number to keep one from your tracker, or from an earlier version of this report after cards were removed or moved.
+        ui:
+          compact: true
+
+      retested_on:
+        type: date
+        title: Checked again on
+        description: The day a fix was tested, as YYYY-MM-DD. Leave blank if it has not been.
+        ui:
+          compact: true
+
+      cvss_score:
+        type: number?
+        title: CVSS score
+        min: 0
+        max: 10
+        example: 7.1
+        description: The score that the CVSS calculator gives for the vector below, from 0.0 to 10.0. The page prints it as typed and does not work it out. Leave blank for none.
+        ui:
+          compact: true
+
+      cvss_vector:
+        type: text
+        title: CVSS vector
+        max: 240
+        example: CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:L
+        description: The CVSS vector string, version 3.0, 3.1 or 4.0, starting with its version, such as CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:L. The page checks that it is complete and well formed. Leave blank for none.
+
+      cwe:
+        type: text
+        title: Weakness (CWE)
+        max: 160
+        example: CWE-639 Authorization Bypass Through User-Controlled Key
+        description: The weakness's number in the Common Weakness Enumeration, and its name if you like, such as "CWE-79" or "CWE-79 Cross-site Scripting". The page links the number. Leave blank for none.
+
+      affected:
+        type: array
+        title: Affected systems
+        max: 30
+        description: Where it was found, one row each, such as an address, a host or a file. Leave empty for none.
+        items:
+          type: text
+          max: 200
+        example:
+          - PUT /v2/buses/{bus}/hold
+          - DELETE /v2/buses/{bus}/hold
+
+      evidence:
+        type: richtext
+        shape: blocks
+        max: 12000
+        description: >-
+          What shows that it is real, as Markdown, such as a request and its answer, a log or a screenshot. Give enough to
+          repeat it and replace every password, token and personal detail with "[removed]". Code goes between backtick
+          fences. Up to 70 characters fit on a line at full size and 84 in smaller type, and a longer line wraps. Leave
+          blank for none.
+        example: |
+          The console paired as bus 114 clears a hold on bus 207:
+
+          ```http
+          DELETE /v2/buses/207/hold HTTP/1.1
+          Host: console.brightwater.example
+          X-Console-Certificate: CN=bus-114
+          Authorization: Bearer [removed]
+
+          HTTP/1.1 200 OK
+          Content-Type: application/json
+
+          {"bus": 207, "hold": null, "cleared_by": "bus-114"}
+          ```
+
+          The light on console 207 went out within a second.
+
+      remediation:
+        type: richtext
+        shape: blocks
+        max: 4000
+        description: What to change, as Markdown, specific enough to act on. Give the lasting fix first, then what helps until it is in place. Leave blank for none.
+        example: |
+          Take the bus from the console's certificate and refuse a request whose address names another one with `403 Forbidden`. Test it for every address that holds a bus number.
+
+          Until then, alert when `cleared_by` differs from the bus.
+
+      references:
+        type: array
+        max: 12
+        description: Further reading for whoever fixes it, one row each, as Markdown, such as [Title](https://address). Leave empty for none.
+        items:
+          type: richtext
+          max: 400
+        example:
+          - "OWASP API Security Top 10, [API1:2023 Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/)"

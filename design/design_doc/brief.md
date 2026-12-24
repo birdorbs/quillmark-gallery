@@ -16,7 +16,7 @@ The rule: a part is typed where the page does something with the structure, and 
 
 | Part | Form | Why |
 | --- | --- | --- |
-| Reviewers | rows of `name`, `role`, `state`, `reviewed` | The plate counts the approvals, and the state is an enum, so a script can fill it from a pull request. |
+| Reviewers | rows of `name`, `role`, `state`, `reviewed`, `note` | The plate counts the approvals, and the state is an enum, so a script can fill it from a pull request. `note` is what a reviewer wants changed, since "Changes requested" alone does not say what blocks the decision. |
 | Status | enum, with `review_by` and `superseded_by` beside it | The page changes with it: a deadline while in review, a notice when superseded. |
 | Summary, context | `richtext` of blocks | Prose, but each has a fixed place before the goals, so it cannot be part of the body. |
 | Goals, non-goals | arrays of `richtext` | Numbered G1 and N1 by the plate, so that the rest of the text can say "this fails G2". That is the one thing structure adds here. |
@@ -32,6 +32,7 @@ The rule: a part is typed where the page does something with the structure, and 
 - **`status` is a plain enum, not one with variants.** Variants would tie `review_by` and `superseded_by` to their choice, at the cost of a nested `status.value` and a `oneOf` in the JSON Schema. The kit's other quills hold `status` as a string, and a script that accepts a document should write one word. The plate prints each companion field only where it applies and warns where they disagree.
 - **`review_by`, not `due`.** `due` in this kit is an action's date.
 - **`issued` is titled Created.** It is the kit's key for a document's own date. A design document is revised for weeks, so `updated` stands beside it.
+- **A reviewer may be a role.** A team is often asked before a person is named. The page prints the role where the name would stand, counts the row and warns. A row that says nothing but an answer is counted too, so an objection is never lost from the tally.
 - **No `email` for a reviewer.** Reviewers need no contact line, and the table has no room for one. The other two keys agree with the kit.
 - **`severity` for a risk is one judgement**, high, medium or low, not a likelihood and an impact. Two scales invite false precision, and the table has room for one.
 - **No `numbered_sections` or `cover_page`.** Reviewers cite sections by number, and a cover on a document written to be decided puts the decision on page 2.
@@ -40,13 +41,17 @@ The rule: a part is typed where the page does something with the structure, and 
 
 ## What the plate computes
 
-The approval count; section, table, listing, figure and equation numbers; the G and N numbers; the risks in order of severity; the stage numbers. A table column that no row fills in is left out.
+The approval count; section, table, listing, figure and equation numbers; the G and N numbers; the risks in order of severity; the stage numbers. A table column that no row fills in is left out, except the owner of a question, which prints "Unassigned".
 
-It warns when a document is accepted while a reviewer has not approved, when a superseded one names no replacement, when a replacement is named for one that is not superseded, and when the body repeats the heading "Design".
+"G4" or "N1" in the text after the goals is a link to that goal, where the document has one of that number; in code it stays as typed. A design that names something else G1, such as the Java collector, and also has goals gets a link it did not ask for, which is the price.
+
+It warns when a document is accepted while a reviewer has not approved, when a superseded one names no replacement, when a replacement is named for one that is not superseded, when a review has no name, when an alternative does not say why it lost, when the document was updated before it was created, when a block is written in Mermaid, which is not drawn, and when a top heading of the body is one the page prints itself, such as "Alternatives considered" or "Risks", naming the field its text belongs in.
 
 ## Design
 
-The decision stands at the head and the argument under it. The first page answers the reviewer's questions in reading order: status, how many have approved and by when to answer; who said what; the summary. The recurring device is the numbered mark in the margin, G1 to G4 and N1, N2, in the accent. The reason against each alternative stands beside a rule in the same colour, so a reader who skims finds the reasons without reading the cases. The accent is a deep teal, which keeps clear of the four status colours. Everything else is the report kit's.
+The decision stands at the head and the argument under it. The first page answers the reviewer's questions in reading order: status, how many have approved and by when to answer; the summary, which says what is being decided; who said what. The strip already carries the tally, so the table of names loses nothing by standing after the summary, and twelve names no longer push the summary off the page. More than three authors are named on a line under the title and listed with their roles and addresses at the end, for the same reason.
+
+A short table keeps to one page, and the way back stays with the stages it undoes. The recurring device is the numbered mark in the margin, G1 to G4 and N1, N2, in the accent. The reason against each alternative stands beside a rule in the same colour, so a reader who skims finds the reasons without reading the cases. The accent is a deep teal, which keeps clear of the four status colours. Everything else is the report kit's.
 
 Every state is a word in its pill, so the page reads the same in black and white.
 
@@ -54,21 +59,24 @@ The blank is a **document**: the words "Design document" and today's date.
 
 ## The example
 
-A design for the project the kit's cast is working on: ten transfer points make chains of holds possible, which the pilot could not show, and a budget limits them. It is in review with one reviewer asking for changes, since that is the state in which most people read a design document. It holds an equation, a table, a listing and the references to them. An example holds one card of each kind, so it shows one alternative; `maximal` shows five.
+A design for the project the kit's cast is working on: ten transfer points make chains of holds possible, which the pilot could not show, and a budget limits them. It is in review with one reviewer asking for changes, since that is the state in which most people read a design document. It holds a diagram drawn in text, an equation, a table, a listing and the references to them. The diagram is text because an example cannot carry an image. An example holds one card of each kind, so it shows one alternative; `maximal` shows five.
 
 ## Fixtures
 
 | Fixture | Shows |
 | --- | --- |
 | `minimal` | A title, one author, one goal and two paragraphs |
-| `maximal` | Every field near its bound: eight authors, twelve reviewers, twelve goals, five alternatives, contents, code, a six-column table, a quotation, a footnote, four heading levels |
+| `maximal` | Every field near its bound: eight authors, twelve reviewers, one with a long note, twelve goals, five alternatives, contents, code, a six-column table, a quotation, a footnote, four heading levels |
 | `a4` | The example on A4 |
-| `superseded` | The notice, non-goals without goals, a risk with no severity, a rollback without stages, alternatives missing a part, no document number |
+| `superseded` | The notice, non-goals without goals, a risk with no severity, a rollback without stages, an alternative without a body, no document number |
+| `wide` | Diagrams of 85 and 117 characters, code and a log that wrap, a run with no space in it, a long name beside a long address, a reviewer who is only a role |
+
+`wide` prints its warnings on every run of the gate: they are what it shows.
 
 ## What Word cannot hold
 
-Checked through LibreOffice. The page breaks agree with the PDF on the example, the lists keep their G and N numbers, and the tables are Word tables. Semibold becomes bold. A pill's tint is drawn a little wider than its word. Equations are in the file as Word's own; LibreOffice without its Math component leaves them out.
+Checked through LibreOffice. The example runs to a fifth page there, since its pages are full and Word sets the summary's rule and the headings a little looser. A drawing wider than the text block wraps, as Word holds it to the margins. The lists keep their G and N numbers, and the tables are Word tables. Semibold becomes bold. A pill's tint is drawn a little wider than its word. Equations are in the file as Word's own; LibreOffice without its Math component leaves them out.
 
 ## Fields no click reaches
 
-`table_of_contents` and `paper` switch the layout and print nothing. This is the only note `npm run check -- design_doc` prints.
+`table_of_contents` and `paper` switch the layout and print nothing. This and the warnings of `wide` are all that `npm run check -- design_doc` prints.
