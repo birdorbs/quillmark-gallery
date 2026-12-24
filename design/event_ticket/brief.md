@@ -27,10 +27,10 @@ Whether a commercial perforated stock matches the Letter grid was not measured (
 | Field | Type | Why |
 | --- | --- | --- |
 | `event` | text, max 48 | Two lines at 18 pt. |
-| `starts` | datetime | A named date, with the time a ticket needs. |
-| `doors_open` | integer?, 0 to 240 | Minutes before the start. Optional: 0 ("doors at the start", printed as the start time) differs from not saying. |
+| `starts` | datetime | A named date, with the time a ticket needs. A start at 00:00 prints as midnight on the day before (2027-12-25T00:00 is "Friday, December 24, 2027 · midnight"), the way a Midnight Mass or a New Year's Eve concert is billed; the help text says so. |
+| `doors_open` | integer?, 0 to 240 | Minutes before the start. Optional: 0 (printed "doors at the start") differs from not saying. |
 | `tickets` | enum `numbered_run`, `seat_list`; default `numbered_run` | `numbered_run` carries `count` (1 to 400, default 8, one sheet) and `tier` (text, max 20, default "General admission"). `seat_list` carries nothing and reads `seats`. |
-| `seats` | rows, max 400, `ui.layout: table`: `section` (max 10), `row` (max 3), `seat` (max 4), `price` (number?, 0 to 100,000) | One ticket each under `seat_list`; a row's price overrides the event's. Under a numbered run, rows warn and do not print; a seat list with no rows warns and prints the blank run of eight. `example: []`, so the example document is a numbered run. |
+| `seats` | rows, max 400, `ui.layout: table`: `section` (max 16, for Dress Circle, Upper Grand Tier, Lower Balcony), `row` (max 3), `seat` (max 4), `price` (number?, 0 to 100,000) | One ticket each under `seat_list`; a row's price overrides the event's. Under a numbered run, rows warn and do not print; a seat list with no rows warns and prints the blank run of eight. A line with no section, row or seat warns at the line, since it still prints and numbers a ticket, and so does a line that repeats an earlier seat (compared without case or surrounding spaces). `example: []`, so the example document is a numbered run. |
 | `first_number` | integer, 1 to 99,000, default 1 | So a second run continues at 401. The empty document's blank 0 reads as 1. A list numbers in row order. |
 | `number_prefix` | text, max 4 | Printed before every number, such as "WW-". |
 | `price` | number?, 0 to 100,000 | Unanswered prints none; 0 prints "Free". |
@@ -38,8 +38,8 @@ Whether a commercial perforated stock matches the Letter grid was not measured (
 | `terms` | text, max 64 | One line of small print. 64 characters is what one 7 pt line of the narrowest body holds. |
 | `qr_text` | text, max 80 | An address or number for the stub's code; `{number}` is the printed number. Blank draws no code. The description says a sequential code speeds check-in but does not stop copying. |
 | `print_on` | enum, above | Declared last among ungrouped fields. |
-| `venue` | object: `name` (max 32), `address` (lines, max 32) | The shared party shape, printed as one line: name and address lines joined by commas. |
-| `organizer` | object: `name` (max 40), `website` (max 32), `phone` (max 16) | The name prints above the event; website and phone close the foot. |
+| `venue` | object: `name` (max 32), `address` (lines, max 32 in all, as the help text says) | The shared party shape: name and address lines joined by commas, with the address on a second line where one line cannot hold both. |
+| `organizer` | object: `name` (max 40), `website` (max 32), `phone` (max 20, so "+1 (360) 555-0187 x9" fits; the shared `phone` is 32 to 40 elsewhere, and a longer one warns as over-length) | The name prints above the event; website and phone close the foot. |
 
 `seats` sits at the top level, not inside the `seat_list` variant: the reference documents only scalar variant fields, and a model fills a flat array more reliably than one nested in a `oneOf`.
 
@@ -47,9 +47,9 @@ Left out: a subtitle and a holder's name (the height is spent); a tier on a seat
 
 ## What the plate computes
 
-Each number, `first_number` plus its index, zero-padded to the run's widest and at least three digits ("WW-101"), nine characters at most; the weekday; the door time; each price in its currency, through `money-kit`'s `money(.., whole: true)` ("$8", "€12.50", "SEK 1,500.00"), with 0 as "Free"; the QR payload; the sheets. A blank `tickets` reads as a run of 8 with no tier.
+Each number, `first_number` plus its index, zero-padded to the run's widest and at least three digits ("WW-101"), nine characters at most; the weekday; the door time; each price in its currency, through `money-kit`'s `money(.., whole: true)` ("$8", "€12.50", "SEK 1,500"), with 0 as "Free"; the QR payload; the sheets. A blank `tickets` reads as a run of 8 with no tier.
 
-Dates print in one US pattern on every output, as the invoice's do: "Friday, March 12, 2027 · 7:00 pm · doors 6:30 pm" on the body (12-hour clock, lowercase "pm") and "Fri, Mar 12, 2027 · 7:00 pm" on the stub. Day-first order needs a locale field, which waits for a later version.
+Dates print in one US pattern on every output, as the invoice's do: "Friday, March 12, 2027 · 7:00 pm · doors 6:30 pm" on the body (12-hour clock, lowercase "pm") and "Fri, Mar 12, 2027 · 7:00 pm" on the stub. 12:00 prints as "noon" and 00:00 as "midnight", since "12:00 am" is the ambiguous form. A start at midnight is dated the day before, so the ticket names the evening the audience arrives. Where the doors open on an earlier day than the ticket names, the door time takes its weekday: a 1:00 am start with doors 240 is "Saturday, January 1, 2027 · 1:00 am · doors Fri 9:00 pm". Doors at 0 print "doors at the start" rather than the start time twice. Day-first order needs a locale field, which waits for a later version.
 
 ## The QR code
 
@@ -61,21 +61,23 @@ The code's black squares, not its white margin, meet the stub's left text edge a
 
 The convention is the theatre ticket with its numbered stub. The one idea is **the numbering machine**: the number in a monospaced face in one accent, ticket red `#A6192E`, printed twice and mirrored either side of the division, top right of the body and top left of the stub, with "Admit one" to its right. All else is black on white. The red is 7.5:1 on white and prints dark grey (L* about 36), the strongest mark after the event name.
 
-The division is not drawn, since a printed line beside a real perforation reads as a misprint; on the sheets a 2 mm hairline tick (0.3 pt, 40 % grey, the kit's cut-tick stroke) marks each end that meets a cut inside the sheet. Ends at the paper edge get none, since a home printer clips them, and the shop's page gets none.
+On the shop's page the division is not drawn, since the shop perforates there and a printed line beside a real perforation reads as a misprint. The sheets print on plain paper, so there the division is a fine dashed rule (0.3 pt, 40 % grey, 1.5 pt dashes) to tear along, with a solid 2 mm tick at each end that meets a cut inside the sheet. The sheets run edge to edge and the `cards` kit draws cut ticks only in margins of 6 mm or more, so the plate marks the cuts itself: where four tickets meet, each draws its corner of a small cross (2 mm arms, 0.3 pt grey) along the two cuts, inside its own edges, so a lone ticket on a part sheet still shows its corner. Nothing is drawn at the paper's edge, which a home printer clips. The `print_on` help says to cut down the middle and across into four at the marks, then tear along the dashed line. A kit option for this (crosses at the internal corners of an edge-to-edge grid) is requested from the kit's owner.
 
 - Typefaces: Barlow Condensed SemiBold for the event, Barlow Regular and Medium for the facts, IBM Plex Mono Medium for numbers. All OFL, static TTFs from Google Fonts' `ofl/`. No other quill or kit uses Barlow or Plex Mono; `business_cards`, in progress, takes IBM Plex Serif and Plex Sans Condensed, so the pairings differ. Barlow Condensed is a width of Barlow to the engine, so the plate sets it as Barlow at 75 % stretch.
-- Type scale, four sizes: 18 pt event (shrinks a point at a time to 15 pt, then warns); 13 pt number, seat or tier, and price; 9 pt facts; 7 pt organiser and "Admit one" in capitals tracked 0.08 em, terms and contacts, the stub's event and date. Business-card shops ask for 8 pt; 7 pt is normal on tickets and reads cleanly in Barlow, a text face with no hairlines. Lines are measured from cap height to baseline, so each gap below is the white between them.
-- Body, top down: organiser and number on one baseline; 10 pt; the event (leading 0.35 em, balanced breaks); 8 pt; date line; 5 pt; venue line. Bottom up: small print on its last baseline at the clear zone; 6 pt; seat or tier left, price right. The space left falls between the two groups, so tickets of one run register and a long event takes the slack.
-- Stub, top down: number and "Admit one"; 7 pt; event at 7 pt; 4 pt; short date; 6 pt; seat or tier at 9 pt. The code sits at the foot.
+- Type scale, four sizes: 18 pt event (shrinks a point at a time to 15 pt, then warns); 13 pt number, reserved seat and price; 9 pt facts and a tier; 7 pt organiser and "Admit one" in capitals tracked 0.08 em, terms and contacts, the stub's event and date. Business-card shops ask for 8 pt; 7 pt is normal on tickets and reads cleanly in Barlow, a text face with no hairlines. Lines are measured from cap height to baseline, so each gap below is the white between them.
+- Body, top down: organiser and number on one baseline (a long organiser takes two lines beside the number, the first on its baseline); 10 pt; the event (leading 0.35 em, set to the narrowest measure that keeps its line count, so two lines come out near equal); 8 pt; date line; 5 pt; venue. Bottom up: small print on its last baseline at the clear zone; 6 pt; seat or tier left, price right at 13 pt. The space left falls between the two groups, so tickets of one run register and a long event takes the slack.
+- What a run shares is settled once, before the first ticket: the event's size and measure, the venue's form, the seat line's form and the stub's. So every ticket of a run sets its seat at the same size and its stub's seat on as many lines, whatever its own seat holds.
+- Stub, top down: number and "Admit one"; 7 pt; event at 7 pt, balanced as the body's; 4 pt; short date; 6 pt; seat or tier at 9 pt. The code sits at the foot.
+- A tier ("General admission") prints at 9 pt: on a run it says the least of any line, and at 13 pt it was the third-loudest. The price stays at 13 pt, so the line's weight sits at its right.
 
-Measured at the narrowest body (Letter, 228.8 pt) and in the A4 maximal fixture:
+Measured at the narrowest body (Letter, 228.8 pt) and in the maximal fixture on both papers (the plate measures the two groups itself):
 
-- A two-line event, date, a 7 pt venue line, seat line and two lines of small print fill about 103 pt of A4's 120.4 pt, leaving 17 pt between the two groups.
-- Organiser and number: a 40-character name in tracked capitals is about 168 pt; with a nine-character number (70 pt) it does not fit Letter, so the tracking closes to 0.02 em, and past that the name is cut at the number and warns. Six-character numbers leave room for any realistic 40-character name.
+- A4 maximal: a one-line organiser, two-line event, date, venue on one 9 pt line, the seat line and two lines of small print fill 104.6 pt of 120.5 pt. Letter maximal, whose organiser takes two lines: 113.0 of 124.6 pt.
+- Organiser and number: a 40-character name in tracked capitals is about 168 pt; with a nine-character number (70 pt) it does not fit Letter. The tracking first closes to 0.02 em; where that is still too long, the name takes two lines at 0.08 em beside the number (about 8.4 pt more), and only past two lines is it cut and warned. Nothing cuts the maximal fixture's "Riverbend Community Choral Society, Inc." any more.
 - Date: the worst line, "Wednesday, September 29, 2027 · 10:30 pm · doors 10:00 pm", is 232 pt, so on Letter it prints with weekday and month cut to three letters (it fits A4 in full).
-- Venue: at 9 pt where it fits, else 7 pt (about 68 characters), else cut and warned.
-- Seat and price: at 13 pt where both fit with 1 em between, else both at 9 pt, else the seat is cut before the price and warns at the row's section. "Grand Tier · Row AAA · Seat 1124" is 178 pt at 13 pt.
-- Stub seat: one line where it fits, else the section above the row and seat.
+- Venue, the first that fits: one 9 pt line; the name and the address on two 9 pt lines, where the body still keeps 8 pt between its two groups; one 7 pt line (about 68 characters); two 7 pt lines; else cut and warned. A second 9 pt line costs 10.8 pt. The Paris church in the hostile document takes two 9 pt lines. The maximal fixture's venue (63 characters) would leave 5.1 pt on A4 and 0.9 pt on Letter, so on both it falls to one 7 pt line: there the ticket is full, and a 9 pt second line would run the groups together.
+- Seat and price: the price at 13 pt; the seat at 13 pt where every seat of the run fits beside its price with 1 em between, else every seat at 9 pt, else every seat at 9 pt with its section on a line above, else the seat is cut before the price and the row warns at its section. "Dress Circle · Row AA · Seat 101" fits at 13 pt on Letter; "Upper Grand Tier · Row AAA · Seat 1124" beside "€99,999" puts the maximal run at 9 pt.
+- Stub seat: one line where every seat of the run fits one, else the section above the row and seat on every ticket.
 - Small print: terms and contacts on one line where they fit, else the contacts on a line of their own; more than two lines warns at `terms`. Neither a website nor a phone breaks, and nothing is inserted to break them.
 - Long unbreakable words (60 W's in the hostile document) stay inside their half of the ticket: each half clips at the division and at the card's edge, and every field that overflows warns.
 
@@ -89,7 +91,7 @@ A **document**. With nothing typed, eight tickets numbered 001 to 008 with stubs
 
 Barlow covers Latin, Latin Extended and Vietnamese, and no Greek or Cyrillic; IBM Plex Mono covers Latin and Cyrillic. Plex's Reserved Font Name ("Plex") does not touch unmodified files.
 
-Tested with a Greek venue (Θέατρο Ολύμπια), a Cyrillic address and tier (ул. Садовая, Партер) and a Japanese organiser (東京市民合唱団): Greek and Japanese print as boxes, and Cyrillic is filled in silently from Plex Mono, so the line mixes faces. The plate therefore checks every printed text field against Barlow's character set (as `fc-query` lists it, letters that decompose into covered letters and accents included) and warns at the field: "The ticket's typefaces have only Latin letters and cannot print …". A QR payload in any script encodes and scans; it is not printed.
+Tested with a Greek venue (Θέατρο Ολύμπια), a Cyrillic address and tier (ул. Садовая, Партер) and a Japanese organiser (東京市民合唱団): Greek prints, in a fallback face (`pdffonts` lists NotoSansMath-Regular beside Barlow); Cyrillic is filled in from Plex Mono; Japanese prints as boxes. Each line then mixes faces or loses letters, so the plate checks every printed text field against Barlow's character set (as `fc-query` lists it, letters that decompose into covered letters and accents included) and warns at the field, naming it, so that two fields with the same letters both warn (the engine merges warnings of the same text): "The ticket's typefaces have only Latin letters and cannot print “Θέατρο” in the section on line 2 of Seats …". `number_prefix` prints in Plex Mono, so it is checked against Plex Mono's set, which has Cyrillic: "ДВ-" prints and does not warn. A QR payload in any script encodes and scans; it is not printed.
 
 Currency symbols are the `money` kit's: CHF and INR print their codes, and every symbol it prints is in Barlow.
 
@@ -101,7 +103,7 @@ The Maplewood Middle School Drama Club presents *The Wind in the Willows*, Frida
 
 - `docx::rasterized`: the QR codes become pictures, which scan the same.
 - `docx::font_weight_flattened`: Word has no separate Medium, so Barlow's Regular and Medium print alike.
-- Through LibreOffice, the Letter sheet puts six tickets on its first page and two on a second. The sheet fills the page exactly and Word's rows are written "at least" their height, so any height LibreOffice adds to a cell pushes the fourth row over; the kit's bare grid of the same cards keeps its four rows. I could not find a ticket structure that avoids it (feedback filed). A print shop's file is the PDF in any case.
+- Through LibreOffice, the cut crosses and dashed divisions come through, broken where LibreOffice's rows grow. The Letter sheet puts six tickets on its first page and two on a second. The sheet fills the page exactly and Word's rows are written "at least" their height, so any height LibreOffice adds to a cell pushes the fourth row over; the kit's bare grid of the same cards keeps its four rows. I could not find a ticket structure that avoids it (feedback filed). A print shop's file is the PDF in any case.
 
 ## Fields no click reaches
 
@@ -113,14 +115,14 @@ The Maplewood Middle School Drama Club presents *The Wind in the Willows*, Frida
 ## Fixtures
 
 - `minimal.md`: a pancake breakfast with a name, a time, a price and a hall; no organiser, no code.
-- `maximal.md`: every field at its bound on `a4_sheet`, a seat list of ten (two sheets) with prices of €99,999, €2,500.50, Free and the event's €1,250.75, numbers GALA99000 to GALA99009.
-- `seat_list.md`: a band concert on Letter with reserved seats in four sections, three prices and two comps; nine seats, so the second sheet holds one ticket.
+- `maximal.md`: every field at its bound on `a4_sheet`, a seat list of ten (two sheets) with prices of €99,999, €2,500.50, Free and the event's €1,250.75, numbers GALA99000 to GALA99009, an "Upper Grand Tier" section and a 20-character phone. Rendered on `letter_sheet` too, where the organiser takes two lines.
+- `seat_list.md`: a band concert on Letter with reserved seats in four sections (one of them the Dress Circle), three prices and two comps; nine seats, so the second sheet holds one ticket.
 - `a4_sheet.md`: a choir concert in euros, twelve unreserved tickets, two sheets.
-- `print_shop.md`: a harvest supper, two tickets, one to a page with bleed, `doors_open: 0`.
+- `print_shop.md`: a harvest supper, two tickets, one to a page with bleed, `doors_open: 0` ("doors at the start"), no marks.
 
 ## Speed
 
-400 tickets render in about 7 s, and 14 s with 400 codes (the kit's codes take about 7 s of that). The measuring that keeps each line on one line costs about 17 ms a ticket.
+400 tickets render in about 7 s, and 12 s with 400 codes (the kit's codes take about 7 s of that); a list of 400 seats with codes takes about 18 s, as before this round, on a shared machine. What a run shares is measured once, before the first ticket; the measuring left on each ticket costs about 17 ms.
 
 ## Check notes
 

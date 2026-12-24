@@ -23,7 +23,7 @@ schema:
       starts:
         type: datetime
         example: 2027-03-12T19:00
-        description: The day and time the event starts, as YYYY-MM-DDThh:mm on a 24-hour clock, such as 2027-03-12T19:00 for 7 pm. The page prints the weekday.
+        description: The day and time the event starts, as YYYY-MM-DDThh:mm on a 24-hour clock, such as 2027-03-12T19:00 for 7 pm. The page prints the weekday. A start at midnight, such as 2027-12-25T00:00, prints as midnight on the day before, December 24.
         ui:
           compact: true
 
@@ -33,7 +33,7 @@ schema:
         min: 0
         max: 240
         example: 30
-        description: How many minutes before the start the doors open, such as 30. The page prints the time. Type 0 if the doors open at the start, or leave blank to print no door time.
+        description: How many minutes before the start the doors open, such as 30. The page prints the time, with its weekday where that is the day before. Type 0 if the doors open at the start, or leave blank to print no door time.
         ui:
           compact: true
 
@@ -72,8 +72,8 @@ schema:
           properties:
             section:
               type: text
-              max: 10
-              description: The part of the house, such as Orchestra, Balcony or Table 4. Leave blank for none.
+              max: 16
+              description: The part of the house, such as Orchestra, Dress Circle or Table 4. Leave blank for none.
               example: Orchestra
             row:
               type: text
@@ -144,7 +144,7 @@ schema:
         type: enum
         values: [letter_sheet, a4_sheet, print_shop]
         default: letter_sheet
-        description: "How the tickets reach paper. Letter sheet: eight 5.5 × 2.125 in tickets edge to edge on landscape US Letter, to cut apart. A4 sheet: eight 148.5 × 52.5 mm tickets on landscape A4. Print shop: one 5.5 × 2 in ticket to a page with 0.125 in of white bleed. Most shops take one ticket and number the run themselves, so ask first; ask them to perforate 2 in from the right, and expect a note that the 7 pt type is small."
+        description: "How the tickets reach paper. Letter sheet: eight 5.5 × 2.125 in tickets edge to edge on landscape US Letter. A4 sheet: eight 148.5 × 52.5 mm tickets on landscape A4. Cut a sheet down the middle, then across into four, at the small grey crosses and ticks, and tear each stub off along its dashed line. Print shop: one 5.5 × 2 in ticket to a page with 0.125 in of white bleed. Most shops take one ticket and number the run themselves, so ask first; ask them to perforate 2 in from the right, and expect a note that the 7 pt type is small."
 
       venue:
         type: object
@@ -160,7 +160,7 @@ schema:
             shape: lines
             max: 32
             example: 1420 Orchard Road
-            description: The street address, one line each. The ticket prints it on one line after the name. Leave blank for none.
+            description: The street address, on as many lines as you like, up to 32 characters in all. The ticket prints it after the name, joined by commas. Leave blank for none.
 
       organizer:
         type: object
@@ -178,6 +178,6 @@ schema:
             description: A website for the event, without https://. Leave blank for none.
           phone:
             type: text
-            max: 16
+            max: 20
             example: (503) 555-0142
             description: A telephone number for questions. Leave blank for none.

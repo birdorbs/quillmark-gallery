@@ -9,9 +9,9 @@ seats:
   - { section: Orchestra, row: C, seat: "7", price: 25 }
   - { section: Orchestra, row: C, seat: "8", price: 25 }
   - { section: Orchestra, row: C, seat: "9", price: 25 }
-  - { section: Mezzanine, row: AA, seat: "101" }
-  - { section: Mezzanine, row: AA, seat: "102" }
-  - { section: Mezzanine, row: AA, seat: "103" }
+  - { section: Dress Circle, row: AA, seat: "101" }
+  - { section: Dress Circle, row: AA, seat: "102" }
+  - { section: Dress Circle, row: AA, seat: "103" }
   - { section: Balcony, row: K, seat: "14", price: 0 }
   - { section: Balcony, row: K, seat: "15", price: 0 }
   - { section: Box B, seat: "2", price: 40 }

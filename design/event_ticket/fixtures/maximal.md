@@ -6,8 +6,8 @@ starts: 2027-09-29T22:30
 doors_open: 30
 tickets: seat_list
 seats:
-  - { section: Grand Tier, row: AAA, seat: "1124", price: 99999 }
-  - { section: Grand Tier, row: AAA, seat: "1125", price: 2500.5 }
+  - { section: Upper Grand Tier, row: AAA, seat: "1124", price: 99999 }
+  - { section: Upper Grand Tier, row: AAA, seat: "1125", price: 2500.5 }
   - { section: Mezzanine, row: WW, seat: "1088" }
   - { section: Mezzanine, row: WW, seat: "1089" }
   - { section: Orchestra, row: MM, seat: "1001", price: 0 }
@@ -31,5 +31,5 @@ venue:
 organizer:
   name: "Riverbend Community Choral Society, Inc."
   website: tickets.riverbendchoral.example
-  phone: "+1 (360)555-0187"
+  phone: "+1 (360) 555-0187 x9"
 ~~~
