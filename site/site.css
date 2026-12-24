@@ -88,6 +88,15 @@ pre {
 	margin-inline: auto;
 	padding-inline: var(--gutter);
 }
+/* A heading for screen readers and search, on a page whose documents open it */
+.unseen {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
 .skip {
 	position: absolute;
 	left: var(--gutter);
@@ -181,7 +190,7 @@ pre {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.6rem;
-	margin: 2rem 0 0;
+	margin: 1.25rem 0;
 	padding: 0;
 	list-style: none;
 	font-size: 0.9375rem;
@@ -203,7 +212,7 @@ pre {
 	.contents {
 		flex-wrap: nowrap;
 		overflow-x: auto;
-		margin: 1.5rem calc(-1 * var(--gutter)) 0;
+		margin: 0.5rem calc(-1 * var(--gutter));
 		padding: 0.5rem var(--gutter);
 		scrollbar-width: none;
 	}

@@ -444,15 +444,14 @@ ${entries
 	const all = categories.flatMap((category) => category.entries);
 	const start = featured().flatMap((name) => all.find((entry) => entry.quill.name === name) ?? []);
 	const sections = [
-		...(start.length > 0 ? [section('start', 'Start here', start)] : []),
+		...(start.length > 0 ? [section('start', 'Start from one of these', start)] : []),
 		...categories.map((category) => section(category.id, category.title, category.entries))
 	].join('\n');
 	const first = categories[0]?.entries[0];
-	const description = 'Pick a document, write the content, and download it as PDF or Word. Nothing leaves your browser.';
+	const description = 'Document templates to edit in your browser and download as PDF or Word.';
 
-	const main = `<div class="wrap intro">
-<h1>You write it. Quillmark lays it out.</h1>
-<p class="lede">Download it as PDF or Word. Nothing leaves your browser.</p>
+	const main = `<h1 class="unseen">Quillmark Gallery</h1>
+<div class="wrap">
 <nav aria-label="Categories">
 <ul class="contents">
 ${categories.map((category) => `<li><a href="#${category.id}">${escape(category.title)}</a></li>`).join('\n')}
@@ -466,7 +465,7 @@ ${sections}
 	return page({
 		up: '',
 		path: '',
-		title: 'Quillmark Gallery: documents that lay themselves out',
+		title: 'Quillmark Gallery: document templates for PDF and Word',
 		description,
 		image: first && { path: `${first.quill.name}/${first.pages[0].file}`, ...first.pages[0], alt: `The first page of the example ${first.title}.` },
 		main
