@@ -43,7 +43,7 @@ ingredients:
   - { item: silver dragées, quantity: 1, unit: tbsp, note: to decorate }
 steps:
   - Three days ahead, put all the fruit, the peel and the zests in a large bowl, pour on the juices and the brandy, stir well, cover with a cloth and leave it somewhere cool, stirring once a day.
-  - On baking day, heat the oven to 140 °C. Line the base and sides of a deep 20 cm round tin with a double layer of baking parchment that stands 5 cm above the rim, then wrap the outside in a double band of brown paper tied with string.
+  - On baking day, heat the oven to 140 °C. Line the base and sides of a deep 20 cm round tin with a double layer of baking parchment that stands 5 cm above the rim, then wrap the outside in a double band of brown paper tied with string.
   - Sift the flour, the spices and the salt into a bowl and stir in the ground almonds.
   - In a large bowl, beat the butter and the sugar until pale and fluffy, about 5 minutes, then beat in the treacle.
   - Add the eggs a little at a time, beating well after each addition and adding a spoonful of the flour if the mixture starts to curdle.

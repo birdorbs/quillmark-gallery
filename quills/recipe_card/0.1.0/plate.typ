@@ -12,10 +12,12 @@
   accent: rgb("#a8432a"),
 )
 
-// Typefaces: Source Serif 4 at its optical sizes for the title and the method, Source Sans 3
-// for what is scanned.
+// Typefaces: Source Serif 4 at its optical sizes, Source Sans 3 for what is scanned. Below about
+// 30 pt a display cut's hairlines break up in print, so Subhead sets only the page's 28 pt title
+// and every smaller title is SmText.
 
-#let font = (title: "Source Serif 4 Subhead", text: "Source Serif 4 SmText", sans: "Source Sans 3")
+#let font = (display: "Source Serif 4 Subhead", text: "Source Serif 4 SmText", sans: "Source Sans 3")
+#let title-font = if d.format == "page" { font.display } else { font.text }
 
 // Formats and their type scales. A card is landscape with quarter-inch margins; a page is
 // portrait on the chosen paper.
@@ -203,7 +205,15 @@
 
 // Type
 
-#let label(body) = text(font: font.sans, size: s.label, weight: "semibold", tracking: tracking, fill: palette.muted, upper(body))
+// Greek capitals drop the tonos, so a label is uppercased without it.
+#let _tonos = (
+  "ά": "Α", "έ": "Ε", "ή": "Η", "ί": "Ι", "ό": "Ο", "ύ": "Υ", "ώ": "Ω", "ΐ": "Ϊ", "ΰ": "Ϋ",
+  "Ά": "Α", "Έ": "Ε", "Ή": "Η", "Ί": "Ι", "Ό": "Ο", "Ύ": "Υ", "Ώ": "Ω",
+)
+#let label(body) = {
+  show regex("[" + _tonos.keys().join() + "]"): it => _tonos.at(it.text)
+  text(font: font.sans, size: s.label, weight: "semibold", tracking: tracking, fill: palette.muted, upper(body))
+}
 
 #let aside(body) = text(font: font.text, style: "italic", size: s.aside, fill: palette.muted, body)
 
@@ -222,11 +232,13 @@
 #set text(font: font.text, size: s.body, fill: palette.ink, lang: "en", hyphenate: false)
 #set par(leading: leading, spacing: leading)
 #set block(spacing: 0pt)
-#show heading.where(level: 1): set text(font: font.title, size: s.title, weight: "semibold", fill: palette.ink)
+#show heading.where(level: 1): set text(font: title-font, size: s.title, weight: "semibold", fill: palette.ink)
+// The title keeps no spacing of its own: the head sets every gap around it.
+#show heading.where(level: 1): set block(above: 0pt, below: 0pt)
 
 // The small repeat of the title over a card's back and a page's second page.
 #let running-title = {
-  if not blank-title { text(font: font.title, weight: "semibold", qm.ink(d, "title")) + h(word-gap) }
+  if not blank-title { text(font: font.text, weight: "semibold", qm.ink(d, "title")) + h(word-gap) }
   label[continued]
 }
 
@@ -247,53 +259,72 @@
 #let fact(name, value) = box(stack(spacing: fact-rise, label(name), text(font: font.sans, value)))
 
 // A yield of 0 means none was meant, and prints nothing.
+#let serves = lower(qm.str(d.makes_unit)).trim() in ("servings", "serving", "serves", "people", "person", "persons", "portions", "portion")
 #let yield = if d.makes != none and d.makes > 0 {
   let unit = qm.str(d.makes_unit)
-  let serves = lower(unit).trim() in ("servings", "serving", "serves", "people", "person", "persons", "portions", "portion")
   let count = range-of(d.makes, d.makes_to, unit, "makes", "makes_to")
-  fact(
-    qm.region("makes_unit", if serves [Serves] else [Makes]),
-    if serves or unit == "" { count } else [#count#nbsp#qm.ink(d, "makes_unit")],
-  )
+  if serves or unit == "" { count } else [#count#nbsp#qm.ink(d, "makes_unit")]
 }
 
-#let times = (
-  (key: "prep_minutes", name: [Prep]),
-  (key: "cook_minutes", name: [Cook]),
-  (key: "rest_minutes", name: [Rest]),
-).filter(part => d.at(part.key) > 0)
+#let time(key) = if d.at(key) > 0 { duration(d.at(key)) }
+#let typed-times = ("prep_minutes", "cook_minutes", "rest_minutes").filter(key => d.at(key) > 0)
+#let total = if typed-times.len() > 1 { duration(typed-times.map(key => d.at(key)).sum()) }
 
-#let oven = if d.oven != none {
+// An oven of 0 means none was meant, as with the yield.
+#let oven = if d.oven != none and d.oven > 0 {
   let scale = if d.temperature_unit == "celsius" { "C" } else { "F" }
   let beside = oven-aside(d.oven, d.temperature_unit, d.also_show)
-  qm.region("oven", fact([Oven], {
-    text(weight: "semibold", qm.region("oven", decimal(d.oven, 0)) + qm.region("temperature_unit", thin + "°" + scale))
-    if beside != none { h(beside-gap) + qm.region("also_show", beside) }
-  }))
+  text(weight: "semibold", qm.region("oven", decimal(d.oven, 0)) + qm.region("temperature_unit", thin + "°" + scale))
+  if beside != none { h(beside-gap) + qm.region("also_show", beside) }
 }
 
+// Each fact: its label, its value or none, the field a click opens, and whether a form rules it
+// when empty. The yield's label claims its unit; its figures claim their own fields.
 #let facts = (
-  yield,
-  ..times.map(part => qm.region(part.key, fact(part.name, duration(d.at(part.key))))),
-  if times.len() > 1 { qm.region("prep_minutes", fact([Total], duration(times.map(part => d.at(part.key)).sum()))) },
-  oven,
-).filter(f => f != none)
+  (name: qm.region("makes_unit", if serves [Serves] else [Makes]), value: yield, field: "makes", ruled: true),
+  (name: [Prep], value: time("prep_minutes"), field: "prep_minutes", ruled: true),
+  (name: [Cook], value: time("cook_minutes"), field: "cook_minutes", ruled: true),
+  (name: [Rest], value: time("rest_minutes"), field: "rest_minutes", ruled: false),
+  (name: [Total], value: total, field: "prep_minutes", ruled: false, total: true),
+  (name: [Oven], value: oven, field: "oven", ruled: true),
+)
 
-// One row of facts is a grid, which Word keeps as a table; a strip too wide for one row wraps.
-#let facts-strip = if facts.len() > 0 {
-  layout(size => {
-    let row = grid(columns: facts.len(), column-gutter: fact-gap, ..facts)
-    if measure(row).width <= size.width { row } else {
-      par(leading: fact-leading, facts.join([#sym.zws#h(fact-gap, weak: true)]))
-    }
-  })
-} else if d.ingredients.len() == 0 or d.steps.len() == 0 {
-  let cell(name, field) = qm.region(field, [#label(name)#h(rule-gap)#box(width: 1fr, line(length: 100%, stroke: ruling))])
+// While a column is ruled for the hand, so are the facts left empty: one row in which a typed
+// fact prints beside its label and an empty one gets a rule. A total waits until every time it
+// would add is typed, since a hand fills the rest.
+#let form = (d.ingredients.len() == 0 or d.steps.len() == 0) and facts.any(f => f.ruled and f.value == none)
+
+#let facts-strip = if form {
+  let cells = facts.filter(f => if f.at("total", default: false) {
+    f.value != none and facts.all(g => not (g.ruled and g.field.ends-with("_minutes") and g.value == none))
+  } else { f.ruled or f.value != none })
+  let cell(f) = if f.value == none {
+    qm.region(f.field, [#label(f.name)#h(rule-gap)#box(width: 1fr, line(length: 100%, stroke: ruling))])
+  } else {
+    let shown = [#label(f.name)#h(rule-gap)#text(font: font.sans, f.value)]
+    if f.field == "makes" { shown } else { qm.region(f.field, shown) }
+  }
   grid(
-    columns: (1fr,) * 4,
+    columns: cells.map(f => if f.value == none { 1fr } else { auto }),
     column-gutter: fact-gap,
-    cell([Serves], "makes"), cell([Prep], "prep_minutes"), cell([Cook], "cook_minutes"), cell([Oven], "oven"),
+    // Text ends at its baseline, so bottom alignment sets every label on one line.
+    align: bottom,
+    ..cells.map(cell),
   )
+} else {
+  let shown = facts.filter(f => f.value != none).map(f => {
+    let one = fact(f.name, f.value)
+    if f.field == "makes" { one } else { qm.region(f.field, one) }
+  })
+  // One row of facts is a grid, which Word keeps as a table; a strip too wide for one row wraps.
+  if shown.len() > 0 {
+    layout(size => {
+      let row = grid(columns: shown.len(), column-gutter: fact-gap, ..shown)
+      if measure(row).width <= size.width { row } else {
+        par(leading: fact-leading, shown.join([#sym.zws#h(fact-gap, weak: true)]))
+      }
+    })
+  }
 }
 
 // Ingredients. A row's group carries on until another is typed. Its heading prints where the
@@ -341,7 +372,8 @@
   stroke: if ruled { (top: hairline) } else { none },
   {
     text(font: font.sans, weight: "semibold", fill: palette.accent, qm.ink(d.ingredients.at(groups.at(i).last()), "group"))
-    if continued { h(word-gap) + label[continued] }
+    // CONTINUED holds to the heading's last word, so a long heading wraps before it.
+    if continued { sym.wj + box(h(word-gap) + label[continued]) }
   },
 )
 
@@ -439,9 +471,11 @@
   let right = full.width - gutter - left
   let width = amount-width()
 
-  // A page labels its columns; a card leaves its columns to speak for themselves.
-  let titled(name, body) = if is-page { label(name); v(label-gap); body } else { body }
-  let space = room - word-slack - if is-page { measure(label[Ingredients]).height + label-gap } else { 0pt }
+  // A page labels its columns; a card leaves them to speak for themselves, unless one is ruled
+  // under its label, so the typed one beside it is labelled too and the two start level.
+  let labelled = is-page or row-count == 0 or step-count == 0
+  let titled(name, body) = if labelled { label(name); v(label-gap); body } else { body }
+  let space = room - word-slack - if labelled { measure(label[Ingredients]).height + label-gap } else { 0pt }
   let short = space - foot
 
   // Ingredients: a group heading never stays with fewer than two of its rows, and a part never
@@ -527,11 +561,21 @@
   if left-rest {
     let half = (full.width - gutter) / 2
     let mid-group(k) = groups.at(k) != none and groups.at(k) == groups.at(k - 1)
-    let cost(k) = calc.max(
-      height(ingredient-list(rows, k, width), half),
-      height(ingredient-list(k, row-count, width), half),
-    ) + if mid-group(k) { mid-group-penalty } else { 0pt }
-    let split = if row-count - rows < 4 { row-count } else { range(rows + 1, row-count).sorted(key: cost).first() }
+    let sides(k) = (height(ingredient-list(rows, k, width), half), height(ingredient-list(k, row-count, width), half))
+    // A split inside a group leaves at least two of its rows on each side.
+    let group-end(k) = range(k, row-count).find(j => groups.at(j) != groups.at(k))
+    let splits = range(rows + 1, row-count).filter(k => not mid-group(k) or (
+      k - calc.max(rows, groups.at(k).last()) >= 2 and (if group-end(k) == none { row-count } else { group-end(k) }) - k >= 2
+    ))
+    // A split between groups is preferred, unless its shorter column is under a third of the
+    // longer: then the balanced split wins.
+    let between = splits.filter(k => not mid-group(k)).sorted(key: k => calc.max(..sides(k)))
+    let lopsided = between.len() == 0 or {
+      let (a, b) = sides(between.first())
+      calc.min(a, b) < calc.max(a, b) / 3
+    }
+    let cost(k) = calc.max(..sides(k)) + if mid-group(k) and not lopsided { mid-group-penalty } else { 0pt }
+    let split = if row-count - rows < 4 or splits.len() == 0 { row-count } else { splits.sorted(key: cost).first() }
     label[Ingredients, continued]
     v(label-gap)
     grid(
@@ -541,8 +585,8 @@
     )
     if right-rest { hairline-gap }
   }
-  method(steps, step-count)
-  rest-of-note
+  // The method and note keep a measure of about 70 characters, so a cook finds their step.
+  block(width: calc.min(full.width, 34 * s.body), { method(steps, step-count); rest-of-note })
 }
 
 #recipe

@@ -15,7 +15,7 @@ fonts:
     reserved_name: Source
     modified: false
   - family: Source Sans 3
-    files: [assets/fonts/SourceSans3-Regular.ttf, assets/fonts/SourceSans3-It.ttf, assets/fonts/SourceSans3-Semibold.ttf]
+    files: [assets/fonts/SourceSans3-Regular.ttf, assets/fonts/SourceSans3-Semibold.ttf]
     licence: OFL-1.1
     licence_file: assets/fonts/OFL-SourceSans3.txt
     copyright: Copyright 2010-2022 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'

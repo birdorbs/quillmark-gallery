@@ -9,7 +9,6 @@ prep_minutes: 15
 cook_minutes: 22
 oven: 400
 also_show: neither
-category: Breakfast
 format: card_5x7
 ingredients:
   - { item: all-purpose flour, quantity: 2, unit: cups, group: Dry }

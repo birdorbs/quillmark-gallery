@@ -97,7 +97,7 @@ schema:
         min: 0
         max: 1000
         example: 350
-        description: The oven temperature as a number, such as 350, for a conventional oven. Put a fan-oven temperature in the note. Leave blank for a recipe with no oven.
+        description: The oven temperature as a number, such as 350, for a conventional oven. Put a fan-oven temperature in the note. Leave blank, or 0, for a recipe with no oven.
         ui:
           compact: true
 
