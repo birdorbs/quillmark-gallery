@@ -26,6 +26,7 @@ Ungrouped fields in the writer's order, `paper` last among them, then the one gr
 | `level` | integer?, 1 to 20 | Drives Proficiency Bonus and Hit Dice. |
 | `subclass`, `species`, `background` | text, max 24, 20, 20 | |
 | `alignment` | text, max 16 | |
+| `portrait` | image, optional | A picture of the character. Blank: nothing prints and page 2 keeps its full notes area. |
 | `strength` … `charisma` | integer?, 1 to 30, each | Ungrouped, `ui.compact`, high in the form. Blank: pencil it in. |
 | `saving_throws` | matrix of the six abilities | Tick the proficient saves. |
 | `skills` | matrix of the eighteen skills; column `expertise` (boolean, default false) | Tick proficiency. Each skill's ability is the plate's, from the SRD table. |
@@ -43,7 +44,7 @@ Ungrouped fields in the writer's order, `paper` last among them, then the one gr
 
 Card kind `feature`: a class feature, species trait or feat. `name` (max 28), `uses` (integer?, 1 to 10: that many tick boxes, in rows of five), `recharge` (max 16: "Long Rest"). Body: the rule, up to five lines (about 190 characters on letter, 180 on A4); longer warns. A card with no name and no body is absent.
 
-Pencil only, never stored: current and temporary hit points, spent dice and slots, death saves, Heroic Inspiration, experience points, coin amounts. The portrait is left out (see the question).
+Pencil only, never stored: current and temporary hit points, spent dice and slots, death saves, Heroic Inspiration, experience points, coin amounts.
 
 ## What the plate computes
 
@@ -93,6 +94,8 @@ Page 2: spellcasting band 37 (three 29 × 12 boxes for ability, DC and attack; n
 | Middle right: coins, five 29 × 10 boxes in three rows (39 mm), then equipment rows (77 mm) | 12 rows (A4 15) |
 | Notes: two columns of 92 mm (A4 89.5), 6 mm gutter | about 70 characters a line, 34 lines, 2,400 characters |
 
+**Portrait.** When `portrait` is filled, it stands at the right end of the notes region on page 2, beside the backstory and appearance it belongs with: a 56 × 75 mm frame (3:4) on both papers, with the ledger's hairline. The picture fills the frame, cropped from the centre and never stretched. Notes then set in two columns beside it, 61 mm each on letter and 58.5 mm on A4, 6 mm gutters, about 1,500 characters before they run on to page 3. Spells, coins and equipment do not move. With no portrait, nothing marks its absence, and the blank form prints none.
+
 What gives way: notes are the last element in page 2's flow, so they break onto page 3 as "Notes, continued"; features that miss the front follow in three columns, each card whole (`breakable: false`). Each overflowing area ends "Continued on page 3". Page 3 is its own sheet, so pages 1 and 2 stay duplex. All else is capped.
 
 **Accessibility.** The name is the level 1 heading and PDF title; region labels are level 2; tags follow the budget's order.
@@ -120,10 +123,8 @@ Odile Marsh, a human Wizard 5, background "Canal archivist": Str 8, Dex 14, Con 
 - Measure widths behind the caps; expect `docx::rasterized` for boxes.
 - Check the attribution against the PDF character for character, and the transcribed terms.
 - The budget at the maximal fixture, both papers.
-
-## Open question for the gallery's owner
-
-The portrait and appearance box gave their room to the spell rows. Keep it so, or bring the portrait back on page 2 at the cost of about four spell rows?
+- The portrait at both papers, with a tall, a wide and a very small picture; the crop must keep a centred face.
+- The example ships no portrait, so its page 2 shows the full notes area. A `portrait` fixture shows the other layout, with a picture drawn for it (original, licence recorded).
 
 ## Sources
 
