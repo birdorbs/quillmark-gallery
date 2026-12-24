@@ -1,0 +1,203 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: cover_letter
+  version: "0.1.0"
+  backend: typst
+  description: The one-page letter that goes with a resume, under the same header as either resume in the gallery, with the reader's address placed for a window envelope
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Cover letter
+    description: The letter that goes with a job application. Copy your details from your resume, say who it is to, and write three or four short paragraphs. The page words the greeting and the sign-off. A letter that runs past one page draws a warning.
+    body:
+      description: Why this job and why you, in 200 to 300 words, one paragraph to a line with a blank line between paragraphs. Tell one thing you did that bears on the job, with the detail your resume has no room for. Leave out the greeting and the sign-off.
+      example: |
+        Your posting says that when a refrigerated load runs late, you hear it first from the customer. I have spent seven years on that problem. At Lakehead Freight Systems, truck status used to reach our dispatchers 55 minutes late, because we polled each carrier once an hour. I designed the event pipeline that brought it down to 20 seconds, then rewrote the load-matching solver so that the plan could change as fast as the news did: in 9 seconds, where it had taken 14 minutes.
+
+        The solver was the easier half. Our dispatchers had learned to keep their own spreadsheets, so for the first month we ran the new plan beside the old one and went over every load where the two disagreed. About one time in ten the dispatcher was right and the software was wrong. We fixed those, and the spreadsheets stopped.
+
+        I would start the same way with you: a week on the dock in Duluth and a week with the night dispatchers, before I propose anything. I know freight; I do not yet know what twenty minutes at a warm door costs you, and they do.
+
+        I still write code and take my turn on call, and I would want a principal’s job to include both. I could come to Duluth any day in the week of October 19.
+    fields:
+      date:
+        type: date
+        default: today
+        example: 2026-10-05
+        description: The day the letter is written, as YYYY-MM-DD, or today. US Letter prints it as October 5, 2026 and A4 as 5 October 2026.
+        ui:
+          compact: true
+
+      salutation:
+        type: enum
+        values: [dear, dear_sir_or_madam, to_whom_it_may_concern]
+        default: dear
+        description: How the letter greets its reader. Choose dear to greet by name, or by role where you have no name, with Hiring Manager typed in the greeting name. The page adds a colon on US Letter and a comma on A4.
+        ui:
+          compact: true
+
+      subject:
+        type: text
+        max: 120
+        example: Principal Engineer, Network Planning
+        description: The job you are applying for, with its reference number if the posting gives one, printed in bold under the greeting. Leave blank for none.
+
+      closing:
+        type: enum
+        values: [sincerely, yours_sincerely, yours_faithfully, yours_truly, respectfully, kind_regards, best_regards, with_thanks]
+        default: sincerely
+        description: The words above your signature. In British usage yours_sincerely follows a greeting by name and yours_faithfully follows Dear Sir or Madam. The sign-off prints once the letter has text.
+        ui:
+          compact: true
+
+      enclosures:
+        type: array
+        max: 6
+        description: What goes with the letter, one document to a row, printed under your name. Leave empty where the application form already lists it.
+        items:
+          type: text
+          max: 90
+        example:
+          - Resume
+
+      look:
+        type: enum
+        values: [classic, two_column]
+        default: classic
+        description: The resume this letter matches. Choose classic to go with the resume quill, or two_column to go with resume_two_column.
+        ui:
+          compact: true
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size. US Letter places the address for a No. 10 window envelope and A4 for a DL or C6/5 window envelope.
+
+      to:
+        type: object
+        title: To
+        description: Who reads the letter. Type what you know; a blank line closes up.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Ms. Renata Oyelaran
+            description: The hiring manager's or recruiter's name, with any courtesy title. Leave blank if the posting names nobody.
+          greeted_as:
+            type: text
+            title: Greeting name
+            max: 60
+            example: Ms. Oyelaran
+            description: The name after "Dear", such as Ms. Oyelaran, Renata or Hiring Manager, without the comma or colon. Leave blank to greet the reader by the full name above, or as Hiring Manager where that is blank too.
+          title:
+            type: text
+            max: 60
+            example: Director of Engineering
+            description: The reader's job title. Leave blank for none.
+          organization:
+            type: text
+            max: 60
+            example: Voyageur Cold Chain
+            description: The employer you are writing to.
+          address:
+            type: text
+            shape: lines
+            max: 160
+            description: The employer's postal address, one line each. Leave blank for a letter that is not posted. The whole address holds five lines on US Letter and six on A4 in the envelope's window.
+            example: |
+              1150 Garfield Avenue
+              Duluth, MN 55802
+
+      basics:
+        type: object
+        title: About you
+        description: Your name and how to reach you, printed at the head of the letter. The fields are the resume's, so copy this block from your resume.
+        properties:
+          name:
+            type: text
+            example: Naomi Halvorsen
+            description: Your name as you want it printed, at the head of the letter and under the signature.
+          label:
+            type: text
+            title: Headline
+            example: Staff Software Engineer
+            description: Your professional title or the role you are after, printed with your name. Leave blank to print none.
+          email:
+            type: text
+            example: naomi@halvorsen.example
+            description: Your email address.
+            ui: { compact: true }
+          phone:
+            type: text
+            example: (612) 555-0147
+            description: Your telephone number, in any format. An extension prints, and a tap dials the number without it.
+            ui: { compact: true }
+          url:
+            type: text
+            title: Website
+            description: Your website or portfolio, such as https://halvorsen.example. It prints without https://. Leave blank to print none.
+          location:
+            type: object
+            description: Where you live. The letter prints the city and region only.
+            properties:
+              city:
+                type: text
+                example: Minneapolis
+                description: Your city.
+                ui: { compact: true }
+              region:
+                type: text
+                example: MN
+                description: Your state, province or region, as it should print after the city.
+                ui: { compact: true }
+              country_code:
+                type: text
+                example: US
+                description: Your country as its two-letter ISO 3166-1 code. It prints after the city only where the region is blank.
+                ui: { compact: true }
+              postal_code:
+                type: text
+                example: "55401"
+                description: Your postal code. It is kept for data that holds it, and is not printed.
+                ui: { compact: true }
+              address:
+                type: text
+                shape: lines
+                example: 418 North 3rd Street, Apt 5
+                description: Your street address, one line each. It is kept for data that holds it, and is not printed.
+          profiles:
+            type: array
+            description: Your profiles elsewhere, such as LinkedIn or GitHub. Each prints its address in the contact line.
+            ui: { layout: table }
+            items:
+              type: object
+              properties:
+                network:
+                  type: text
+                  example: GitHub
+                  description: The site's name.
+                username:
+                  type: text
+                  example: naomih
+                  description: Your name there. It prints after the network only where the address is blank.
+                url:
+                  type: text
+                  title: Address
+                  example: https://github.example/naomih
+                  description: The profile's web address. It prints without https://.
+            example:
+              - network: GitHub
+                username: naomih
+                url: https://github.example/naomih
+              - network: LinkedIn
+                username: naomih
+                url: https://linkedin.example/in/naomih
+          summary:
+            type: richtext
+            shape: lines
+            description: The summary from your resume. It is kept for data that holds it, and is not printed.

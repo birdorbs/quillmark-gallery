@@ -5,10 +5,11 @@
 #let terms-url = "https://commonpaper.com/standards/mutual-nda/1.0"
 #let licence-url = "https://creativecommons.org/licenses/by/4.0/"
 
-// The years of a fixed term as the parties agreed them, or a rule before the form's "year(s)".
+// The years of a fixed term as the parties agreed them, or the form's own "[1 year(s)]": a rule
+// to write the number on, or, once the other choice is taken, its printed words.
 #let years(field) = {
   let agreed = if d.at(field).value == "fixed_term" { d.at(field).years }
-  if agreed == none [#kit.value(none, width: 40pt) year(s)] else {
+  if agreed == none { kit.value(none, width: 40pt, unit: [year(s)], hint: [[1 year(s)]]) } else {
     kit.value[#qm.ink(d, field + ".years") #if agreed == 1 [year] else [years]]
   }
 }
@@ -18,6 +19,7 @@
 #show: kit.sheet.with(
   paper: d.paper,
   title: "Mutual Non-Disclosure Agreement",
+  author: (d.party_1, d.party_2).map(party => qm.str(party.company)),
   running-title: [Mutual Non-Disclosure Agreement],
   running-note: companies.join[ · ],
 )

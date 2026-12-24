@@ -1,0 +1,11 @@
+name: columns
+title: Two columns
+description: The second look of the job-search quills, a wide column of work beside a narrow one of facts, in Zilla Slab and Fira Sans. It draws what the resume kit reads.
+package: columns-kit
+version: 0.1.0
+uses: [resume]
+cast:
+  applicant: Naomi Halvorsen, as in the resume kit
+members:
+  - resume_two_column
+  - cover_letter

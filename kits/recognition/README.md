@@ -1,6 +1,6 @@
 # The recognition kit
 
-One design for documents made one per name on a list: Fraunces in its light display cut for names and titles, Archivo Expanded for the small type, and a border of woven hairlines that runs round the page and closes on itself as a seal. The quills in `kit.yaml` share it.
+One design for documents made one per name on a list: Fraunces in its light display cuts for names and titles, Archivo Expanded for the small type, and borders of woven hairlines: a cord that loops over itself in the corner as a seal, or a chain that runs in under a medallion. The quills in `kit.yaml` share it.
 
 The kit is a Typst package, `recognition-kit`, under `package/`. `npm run kits` copies it into each member quill at `packages/recognition-kit/`; a quill joins by writing `kit: recognition` in its `provenance.yaml`. Edit the kit here, never the copy. The fonts travel inside the package. The sheets of cards and the QR codes come from the [cards kit](../cards/README.md), which `npm run kits` copies in beside this one; a plate imports only this kit.
 
@@ -11,38 +11,93 @@ The kit is a Typst package, `recognition-kit`, under `package/`. `npm run kits` 
 
 Import it under a name, never with `*`. A name that opens with an underscore is the kit's own and may change; everything else is on this page. The cast for every example is the Alder Quay School of Craft, in `kit.yaml`.
 
-## A sibling, whole
+## Two siblings, whole
 
-Gift vouchers, three to a sheet, for a quill with `vouchers` (rows of `name`, `value` and `code`), `verify_at`, `accent`, `paper` and `from.name`. It passes `quillmark check --strict` as it stands.
+Both pass `quillmark check --strict` as they stand. Each is a start and not a finished design.
+
+Gift vouchers, three to a sheet, with the loop on a card: a quill with `vouchers` (rows of `name`, a `value` that is a `number`, and `code`), `verify_at`, `accent`, `paper` and `from.name`. Its `provenance.yaml` names `kits: [recognition, money]`.
 
 ```typst
 #import "@local/quillmark-helper:0.2.0" as qm
 #import "@local/recognition-kit:0.1.0" as kit
+#import "@local/money-kit:0.1.0": money
 
 #let d = qm.data
-#let (width, height, edge) = (8in, 3.5in, 24pt)
+#let (width, height, edge, ring) = (8in, 3.5in, 24pt, 46pt)
 
 #show: kit.sheet.with(paper: d.paper, title: "Gift certificates", author: qm.str(d.from.name))
 
 #let voucher(row) = {
   let check = kit.verification(d.verify_at, number: if row != none { row.code })
-  place(dx: edge, dy: edge, kit.border(width - 2 * edge, height - 2 * edge, accent: d.accent, band: 6pt, corner: 22pt))
+  let sum = if row != none { money(row.value, whole: true) }
+  place(dx: edge, dy: edge, kit.border(
+    width - 2 * edge,
+    height - 2 * edge,
+    accent: d.accent,
+    seal: ring,
+    band: 6pt,
+    corner: 22pt,
+    body: room => if check != none {
+      kit.qr(check.link, side: 1.4 * room, alt: "QR code for " + check.words, field: "verify_at")
+    } else {
+      kit.rosette(2 * room - 8pt, accent: d.accent)
+    },
+  ))
   show: block.with(width: 100%, height: 100%, inset: (x: 0.75in, y: 0.65in))
   kit.parts(
-    gap: 14pt,
-    head: kit.issuer(name: qm.ink(d, "from.name")),
-    foot: kit.sign-row(
-      columns: (1.6in, 1.6in),
-      (value: kit.cell(row, "value"), caption: [Value]),
-      (value: kit.cell(row, "code"), caption: [Code]),
-      under: 14pt,
+    gap: 18pt,
+    head: grid(
+      columns: (1fr, auto),
+      kit.issuer(name: qm.ink(d, "from.name")),
+      if row != none and row.code != "" { kit.label[Code]; h(0.6em); kit.code(kit.cell(row, "code")) },
     ),
-    kit.write-on(kit.fit(kit.cell(row, "name"), size: 30pt, width: 70%, field: kit.cell-path(row, "name")), height: 44pt, drop: 10pt, width: 70%),
+    foot: block(width: 340pt, kit.write-on(
+      kit.fit(kit.cell(row, "name"), size: 25pt, field: kit.cell-path(row, "name")),
+      caption: [For],
+      height: 44pt,
+      drop: 8pt,
+    )),
+    if sum != none {
+      kit.figure-line(qm.region(kit.cell-path(row, "value"), sum), accent: d.accent, width: 340pt, field: kit.cell-path(row, "value"))
+    } else { kit.write-on(none, caption: [Value], width: 160pt) },
   )
-  if check != none { place(right + horizon, kit.qr(check.link, alt: "QR code for " + check.words)) }
 }
 
 #kit.each-card(d.vouchers, voucher, width: width, height: height, paper: d.paper)
+```
+
+A centred award with a medallion: a quill with `recipients` (rows of `name`), `title`, `reason`, a short `year`, `accent`, `paper` and `from.name`.
+
+```typst
+#import "@local/quillmark-helper:0.2.0" as qm
+#import "@local/recognition-kit:0.1.0" as kit
+#let d = qm.data
+#show: kit.sheet.with(
+  paper: d.paper, landscape: true, frame: "medal", accent: d.accent, title: "Award",
+  margin: (x: 100pt, top: 160pt, bottom: 74pt),
+)
+#kit.each-page(d.recipients, row => {
+  kit.parts(
+    gap: 30pt,
+    head: kit.issuer(name: qm.ink(d, "from.name"), width: 100%, align: center),
+    foot: align(center, block(width: 400pt, kit.sign-row(
+      align: center, gutter: 40pt,
+      kit.signature(name: [Ingrid Solheim-Baptiste], title: [Director]),
+      kit.signature(name: [Tomás Arreola], title: [Lead Instructor, Boatbuilding]),
+    ))),
+    align(center, {
+      kit.title(qm.ink(d, "title"), accent: d.accent, align: center)
+      v(18pt)
+      kit.write-on(
+        kit.recipient(kit.cell(row, "name"), align: center, field: kit.cell-path(row, "name")),
+        height: 84pt, width: 88%, drop: 21pt, align: center,
+      )
+      v(18pt)
+      block(width: 400pt, qm.ink(d, "reason"))
+    }),
+  )
+  kit.in-seal(room => if d.year != "" { kit.fit(qm.ink(d, "year"), size: 24pt, width: 1.6 * room, align: center) })
+})
 ```
 
 ## Rows
@@ -61,9 +116,17 @@ A document in this kit is a list of rows and a function that draws one. An empty
 
 | Name | Does |
 | --- | --- |
-| `sheet(paper: "us_letter", landscape: false, title: none, author: none, lang: "en", accent: "indigo", frame: none, margin: (x: 84pt, top: 82pt, bottom: 70pt), body)` | Sets the page, the text and the PDF's title: `#show: kit.sheet.with(..)`. `frame` is `"seal"` for the border with its ring at the lower right, `"plain"` for four like corners, `none` for no border. |
+| `sheet(paper: "us_letter", landscape: false, title: none, author: none, lang: "en", accent: "indigo", frame: none, ring: 58pt, margin: (x: 84pt, top: 82pt, bottom: 70pt), body)` | Sets the page, the text and the PDF's title: `#show: kit.sheet.with(..)`. `ring` is the radius of the loop or the medallion. |
 | `parts(head: none, foot: none, gap: 34pt, clear: 20pt, field: none, warning: .., body)` | A page or a card in three parts: the foot stands at the bottom, `clear` of the body, and a body too tall for the space is scaled down and warns `field`. |
-| `in-seal(body)` | Places `body(radius)` in the ring of `frame: "seal"`. `radius` is what is clear. Call it straight inside what `each-page` draws. |
+| `in-seal(body)` | Places `body(radius)` in the loop or the medallion of the page's frame. `radius` is what is clear. Call it straight inside what `each-page` draws. |
+
+| `frame` | Draws |
+| --- | --- |
+| `"seal"` | The cord, with its loop at the lower right. The certificate's. |
+| `"medal"` | The chain with cut corners, and a medallion at its head whose foot is 142 pt from the top of the paper: give `margin` a `top` of about 160 pt. The award's. |
+| `"plain"` | The cord with four like corners. Side by side with a certificate it reads as one with its seal missing, so give a new kind of document another frame. |
+| a function | What `frame(width, height)` returns, drawn from the corner of the paper on every page. |
+| `none` | Nothing. |
 
 `sheet` styles only the document it wraps. It draws the ʻokina, which neither face has, as a left single quotation mark.
 
@@ -73,14 +136,20 @@ Each takes `qm.ink(..)` or `cell(..)` straight in. A blank value prints nothing,
 
 | Name | Does |
 | --- | --- |
-| `issuer(name: none, mark: none, caption: [Issued by], width: 300pt, height: 40pt)` | The organisation: a logo, the name, or both where the logo is not a wordmark. With neither, a rule over `caption`. |
-| `title(body, accent: "indigo")` | The document's title, its one level-1 heading, on one line. |
-| `fit(body, size: 60pt, width: 100%, least: 18pt, field: none, warning: ..)` | One line of display type, made smaller where it is too long. Under `least` it warns `field`, and still fits. |
-| `write-on(value, caption: none, width: 100%, height: 40pt, drop: 5pt)` | A value over a rule, or the rule alone. |
-| `sign-row(..entries, columns: auto, gutter: 20pt, under: 31pt)` | Rules side by side. An entry is a `signature`, or a dictionary of `value` (over the rule), `name` or else `caption`, and `note` (under it). |
+| `issuer(name: none, mark: none, caption: [Issued by], width: 300pt, height: 40pt, align: left)` | The organisation: a logo, the name, or both where the logo is not a wordmark. With neither, a rule over `caption`. |
+| `title(body, accent: "indigo", align: left, bookmarked: true)` | The document's title, its one level-1 heading, on one line. |
+| `recipient(body, lines: 2, fold: 56%, ..)` | The name a page is for, as a level-2 heading set by `fit`, whose arguments it takes. With the title's `bookmarked: false`, the PDF's bookmarks list the names. |
+| `fit(body, size: 60pt, width: 100%, lines: 1, fold: 60%, align: left, least: 18pt, field: none, warning: ..)` | Display type on one line, smaller where it is too long. With `lines: 2`, text that would fall under the share `fold` of `size` goes on two lines of about one length instead. Under `least` it warns `field`, and still fits. |
+| `figure-line(body, size: 48pt, accent: "indigo", ..)` | What the document is worth, as its headline, in lining figures and the accent's ink. It takes `fit`'s arguments. |
+| `code(body, size: 8pt, fill: muted)` | A number or a code, letter for letter as typed, with slashed zeros. Never put one in `label`, which sets capitals. |
+| `write-on(value, caption: none, width: 100%, height: 40pt, drop: 5pt, align: left)` | A value over a rule, or the rule alone. |
+| `sign-row(..entries, columns: auto, gutter: 20pt, under: 31pt, align: left)` | Rules side by side. An entry is a `signature`, or a dictionary of `value` (over the rule), `name` or else `caption`, and `note` (under it). The notes start level. |
 | `signature(name: none, title: none, image: none, caption: [Signature])` | An entry of `sign-row`: a scan of the signature, or room to sign. |
-| `label(body, fill: muted)`, `small(body, fill: muted)` | A tracked small-cap label; small type. |
+| `display(body, size: 30pt)` | Display type in the optical cut its size calls for. |
+| `label(body, fill: muted)`, `small(body, fill: muted, size: 8pt)` | A tracked small-cap label; small type. |
 | `bounded(draw, width: 180pt, height: 40pt)` | A picture held inside a box, its proportions kept. |
+
+To centre a page, pass `align: center` to each part and set the rest in `align(center, ..)`; the parts do not take it from around them.
 
 `mark`, `image` and `bounded` take a function of named size arguments, since a picture is measured before it is sized: `(..size) => qm.image(d.from, "logo", decorative: true, ..size)`.
 
@@ -88,28 +157,40 @@ Each takes `qm.ink(..)` or `cell(..)` straight in. A blank value prints nothing,
 
 | Name | Does |
 | --- | --- |
-| `border(width, height, accent: "indigo", seal: none, band: 8pt, corner: 30pt, wave: 25)` | The woven border, measured to the middle of its band, for a card or a panel. `seal` is the radius of the ring, or `none`. |
-| `rosette(diameter, accent: "indigo")` | A round ornament of the same threads. |
+| `border(width, height, accent: "indigo", seal: none, body: none, band: 8pt, corner: 30pt, wave: 25)` | The cord, measured to the middle of its band, for a card or a panel. `seal` is the radius of its loop, or `none`; `body(radius)` is set in the loop. A card takes a `seal` of 46 pt with a `band` of 6. |
+| `medal-border(width, height, medal: 58pt, accent: "indigo", open: 0.52, petals: 24, body: none, band: 6pt, corner: 42pt)` | The chain with cut corners. Its medallion stands `medal` above the box. |
+| `rosette(diameter, accent: "indigo", open: 0.36, petals: 12, body: none)` | A round ornament. `open` is the share of its radius left clear, where `body(radius)` is set: a year, a place, a monogram. |
 
-Both are computed from sine waves in `weave.typ` and drawn as one vector picture, which a screen reader passes over. Where the line runs into the ring it passes over itself, over a band of white, so the border is for white paper. The ring is ornament. Never set words in it that claim an authority the issuer has not got: no state arms, no "official seal", no accreditation.
+All are computed from sine waves in `weave.typ` and drawn as vector pictures, which a screen reader passes over; a `body` it reads. Where the cord crosses itself, each of the threads beneath ends on the outline of the cord above and starts again on its other side. The medallion hides the ends of the chain under a disc of white, so the award's border is for white paper; the cord is for any.
+
+The ring and the medallion are ornament. Never set words in them that claim an authority the issuer has not got: no state arms, no "official seal", no accreditation.
 
 ## Verification
 
 | Name | Does |
 | --- | --- |
 | `verification(address, number: none)` | `(words, link)` for one row: what to print and what to encode, with `{number}` in the address replaced and `https://` added where no scheme is given. `none` without an address, or where the row lacks the number it asks for. |
+| `address(check, lead: none, lines: 3)` | That, printed small as a link after `lead`. It breaks at a slash or between the parts of a query, never at a hyphen, and prints smaller past `lines` lines. |
 
 ## Constants
 
 | Name | Holds |
 | --- | --- |
-| `inks`, `pair(accent)` | The accents, `indigo`, `forest`, `oxblood` and `graphite`, each `first` (ornament and title) and `second` (the one thread) |
+| `inks`, `pair(accent)` | The accents, `indigo`, `forest`, `oxblood`, `graphite` and `bronze`, each `first` (ornament and title) and `second` (the one thread) |
 | `black`, `muted`, `rule` | The text's ink, the small type's, and the stroke of a rule |
-| `display`, `serif`, `sans` | Fraunces 144pt (light), Fraunces 9pt (light, light italic, semibold), Archivo (expanded: `stretch: 125%`) |
+| `cuts` | The display face's optical cuts, light: Fraunces 144pt from 40 pt up, 72pt from 20, 9pt below. A larger cut under its size prints hairlines finer than a laser printer holds. |
+| `serif`, `sans` | Fraunces 9pt (light, light italic, semibold), Archivo (expanded: `stretch: 125%`) |
 | `size` | `label` 6.5 pt, `small` 8, `body` 11.5, `lead` 25, `title` 30, `name` 60 |
 | `papers`, `date-pattern(paper)` | Each paper's size and how it writes a date |
 
-The faces cover Latin with every accent of the European languages, Turkish and Vietnamese. They have no Greek, Cyrillic, Arabic or CJK: a name in those scripts draws the engine's `typst::missing_glyph` warning.
+## Scripts
+
+The faces cover Latin with every accent of the European languages, Turkish, Vietnamese and Pinyin, and no Greek, Cyrillic, Arabic, Hebrew or CJK. `sheet` turns the engine's fallback faces off, so a letter they lack prints as a box and never in a stray face.
+
+| Name | Does |
+| --- | --- |
+| `check-letters(value, field)` | Warns `field` where `value` holds letters the faces cannot print. The engine's own warning names no row, so call it for every name on a list: `kit.check-letters(row.name, kit.cell-path(row, "name"))`. |
+| `unprintable(value)` | Those letters, or an empty string. |
 
 ## Word
 

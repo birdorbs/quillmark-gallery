@@ -1,0 +1,45 @@
+origin: ported-wording
+kit: agreements
+blank: paper-form
+source:
+  name: Apache Software Foundation Individual Contributor License Agreement, V2.2
+  url: https://www.apache.org/licenses/icla.pdf
+  version: "2.2"
+  retrieved: 2026-12-24
+  files:
+    - path: content/licenses/icla.pdf
+      carried_as: assets/terms.md, and the fixed text of plate.typ
+      url: https://raw.githubusercontent.com/apache/www-site/cd666053897765bd3fd27f440618f54d2309fac0/content/licenses/icla.pdf
+      sha256: 1cf26a8de386d4051db481d394e1543118c6bf03c543af529ab58781052bebc4
+  permission:
+    page: ASF CLA FAQ, "May I re-use (and modify) the ASF Contributor License Agreements (CLAs) for my own purposes?"
+    url: https://www.apache.org/licenses/cla-faq.html#CLA-Usage
+    read_at: https://raw.githubusercontent.com/apache/www-site/cd666053897765bd3fd27f440618f54d2309fac0/content/licenses/cla-faq.md
+    sha256: a27f2db11d2f25e7d7f9cf7802bef05e533f5b4af557fa06dc42622077e0dd03
+    quote: |
+      Yes, you may re-use and modify them. You just can't hold the ASF
+      legally responsible if these documents are not exactly what you intend them
+      to be. We recommend that you obtain your own legal advice so you know
+      exactly what you are getting yourself into.
+
+      And if you do adapt these agreements for your purposes, make
+      sure that the phrase 'Apache Software Foundation' and any confusingly
+      similar references or parts that specifically refer to the Apache
+      organisation do not appear in your version of the agreements (except to
+      note that your version is derived and differs from the original provided by
+      the ASF).
+    note: The quill re-uses the agreement unmodified, as an agreement with the ASF, so the ASF's name stays. Whoever changes the wording must take the name out, as the second paragraph asks.
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+  wording: LicenseRef-ASF-CLA-reuse
+attribution: Individual Contributor License Agreement V2.2, The Apache Software Foundation, re-used with the permission its CLA FAQ gives (https://www.apache.org/licenses/cla-faq.html#CLA-Usage). Not affiliated with, provided by or endorsed by The Apache Software Foundation.
+changes: The words were read out of the ASF's PDF and set in Typst, unchanged and in the source's order. Its blanks and its checkbox became fields. In assets/terms.md the lines of each paragraph are joined, the three clause names are marked bold and the definitions are indented under their clause. The ASF's logo is left out.
+third_party_files:
+  - path: assets/terms.md
+    source: https://raw.githubusercontent.com/apache/www-site/cd666053897765bd3fd27f440618f54d2309fac0/content/licenses/icla.pdf
+    licence: LicenseRef-ASF-CLA-reuse
+fonts: []
+packages:
+  - { name: agreements-kit, version: 0.1.0, licence: Apache-2.0, source: kits/agreements/package }
+recheck: quarterly

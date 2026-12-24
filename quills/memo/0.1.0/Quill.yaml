@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: memo
+  version: "0.1.0"
+  backend: typst
+  description: An office memorandum with its To, From, Cc, Date and Subject set out in a ruled heading, and room for several pages of text
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Memo
+    description: One memorandum to people inside your organization. Say who it is for, who it is from and what it is about, then write the text; the page sets the heading, numbers the attachments, and heads any later page with the subject, the date and the page number.
+    body:
+      description: What you have to say, as Markdown. Open with the point and what you need from the reader. Use "# Heading" for the parts of a long memo, and lists and tables where they help. Leave out the To, From, Date and Subject lines, which have their own fields.
+      example: |
+        The Commission will let us repair all twelve sash at the meeting house, on condition that the 1880s glass in the east gallery stays *in place* while we work around it. **From Monday, March 23, the three rules below apply to everyone on site**, visitors included.
+
+        # On site
+
+        1. Nobody works above the east gallery until the glass below is boarded. Dunmore's crew boards it; our site lead checks it before work starts.
+        2. The site lead signs the glass log at the start and end of each day. A cracked pane is recorded the same hour, with a photograph.
+        3. Deliveries come in by the vestry door, never through the gallery.
+
+        # Who is leading
+
+        | Week of | Site lead | Work |
+        |---|---|---|
+        | March 23 | Marguerite Osei | Survey and number the sash |
+        | March 30 | Daniel Levesque | North elevation, W1 to W4 |
+        | April 6 | Marguerite Osei | East gallery, W5 to W8 |
+
+        # What I need from you
+
+        Please read the Commission's memorandum before your first day, and tell Nora by Thursday if you cannot cover your week.
+    fields:
+      to:
+        type: array
+        max: 40
+        description: Who the memo is for, one person, team or group to a row. The page lists up to six under each other and sets a longer list in two columns.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 60
+              description: The person's name, or a team or group such as All staff.
+            title:
+              type: text
+              max: 60
+              description: Their job title or department, printed after the name. Leave blank for none.
+        example:
+          - { name: Marguerite Osei, title: Project Architect }
+          - { name: Daniel Levesque, title: Job Captain }
+
+      from:
+        type: array
+        max: 6
+        description: Who the memo is from, one person or office to a row. By custom the sender initials the printed memo beside this line.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 60
+              description: The sender's name, or the office it comes from.
+            title:
+              type: text
+              max: 60
+              description: Their job title or department, printed after the name. Leave blank for none.
+        example:
+          - { name: Thea Calder, title: Principal }
+
+      cc:
+        type: array
+        max: 40
+        description: Who else receives a copy, one person to a row, with their title if it helps. Leave empty for none.
+        items:
+          type: text
+          max: 90
+        example:
+          - Jonah Wynn, Principal
+          - Nora Haskell, Office Manager
+
+      date:
+        type: date
+        default: today
+        example: 2026-03-16
+        description: The day the memo is written, as YYYY-MM-DD, or today. US Letter prints it as March 16, 2026 and A4 as 16 March 2026.
+
+      subject:
+        type: text
+        max: 120
+        example: "Fenner Street: working around the east gallery glass"
+        description: What the memo is about, in a few words a reader can find it by later. It also heads every later page.
+
+      attachments:
+        type: array
+        max: 12
+        description: What travels with the memo, one document to a row. The page lists and numbers them after the text, so the text can say "attachment 2". Leave empty for none.
+        items:
+          type: text
+          max: 90
+        example:
+          - Commission staff memorandum, March 6
+          - Glass log, blank
+
+      marking:
+        type: text
+        title: Classification
+        max: 48
+        description: Who may read the memo, in your organization's own words, such as Internal use only or Confidential. It prints in small capitals under the title and at the head of every later page. Leave blank for none.
+        example: Internal use only
+
+      organization:
+        type: text
+        max: 60
+        example: Calder & Wynn
+        description: The organization or department the memo belongs to, printed at the top right. Leave blank for none.
+
+      logo:
+        type: image
+        description: A logo, PNG or JPEG, printed at the top right, up to 1 7/16 inches wide and 1/2 inch tall, with the organization's name in small type under it. Leave blank to print the name alone, larger.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size. It also sets how the date is written.
