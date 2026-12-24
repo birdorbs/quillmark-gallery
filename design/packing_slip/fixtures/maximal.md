@@ -3,7 +3,7 @@ $quill: packing_slip@0.1
 $kind: main
 number: PS-2026-011-PART-2-OF-3
 shipped: 2026-04-24
-reference: PO HL-2291 / Contract 2025-117
+reference: PO HL-2304 / Contract 2025-117
 parcels: 1248
 carrier: Tidewater Express and Harbor Freight, two-day
 tracking: TWX 5550 0142 7731 / HFX 0099 1827 3645
@@ -240,6 +240,6 @@ from:
   website: www.lumenandpine.example/billing
 ~~~
 
-This is the second of three shipments. The bags for four roasts and the shelf labels that go with them follow in the third, once the foil is in.
+This is the second of three shipments. What is marked to follow comes in the third, once the foil is in.
 
-Store the cartons flat, off the floor and *above 50 °F*. **Do not open** the winter reserve cartons before November 1.
+Store the cartons flat, off the floor and *above 50 °F*. **Do not put out** the winter reserve before November 1.

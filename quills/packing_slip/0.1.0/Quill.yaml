@@ -40,7 +40,7 @@ schema:
         type: text
         title: Order
         max: 32
-        example: PO HL-2291
+        example: PO HL-2304
         description: The client's purchase order number or other reference, as they gave it, such as PO HL-2291. Leave blank if they gave none.
         ui:
           compact: true
@@ -51,7 +51,7 @@ schema:
         max: 9999
         default: 1
         example: 3
-        description: How many boxes, tubes or pallets the shipment is in.
+        description: How many boxes, tubes or pallets the shipment is in, printed large. Set to 0 to print none.
         ui:
           compact: true
 
@@ -86,58 +86,63 @@ schema:
               type: text
               max: 120
               description: What the item is, in a few words, as the receiver would know it.
-              example: Printed bag proofs
+              example: Menu boards
             detail:
               type: text
               max: 160
               default: ""
               description: A second, smaller line under the description, such as the size, the color or the unit counted. Leave blank for none.
-              example: One of each launch roast, 12 oz
+              example: Oak frame, 24 × 36 in
             sku:
               type: text
               title: Item code
               max: 24
               default: ""
-              description: Your code for the item, as it reads on its label. The page prints this column only where a row has one.
-              example: LP-BAG-12
+              description: Your code for the item, as it reads on its label. Leave blank for none.
+              example: LP-BOARD-24
             ordered:
               type: number?
               min: 0
               max: 1000000000
-              description: How many were ordered, less any sent before. Leave blank where it is the same as the number shipped.
-              example: 4
+              description: How many the order called for in all. Leave blank where everything ordered is in this shipment.
+              example: 9
+            sent_earlier:
+              type: number?
+              min: 0
+              max: 1000000000
+              description: How many of them went in earlier shipments. Leave blank for none.
             quantity:
               type: number
               title: Shipped
               default: 1
               min: 0
               max: 1000000000
-              description: How many are in this shipment. Use 0 for an item that follows later.
-              example: 4
+              description: How many are in this shipment. Use 0 for an item that follows later, and type how many were ordered.
+              example: 6
         example:
-          - description: Printed bag proofs
-            detail: One of each launch roast, 12 oz
-            sku: LP-BAG-12
-            ordered: 4
-            quantity: 4
+          - description: Menu boards
+            detail: Oak frame, 24 × 36 in
+            sku: LP-BOARD-24
+            ordered: 9
+            quantity: 6
           - description: Loyalty cards
             detail: Boxes of 500
             sku: LP-CARD-500
             ordered: 4
             quantity: 4
-          - description: Menu boards
-            detail: Oak frame, 24 × 36 in
-            sku: LP-BOARD-24
-            ordered: 9
+          - description: Counter cards
+            detail: Set of four launch roasts, 5 × 7 in
+            sku: LP-COUNTER-57
+            ordered: 6
             quantity: 6
           - description: Window vinyl
             detail: Lanternhouse Row, left and right panes
             sku: LP-VINYL-LR
             ordered: 2
             quantity: 2
-          - description: Brand guidelines
-            detail: Printed and bound, 48 pages
-            sku: LP-GUIDE-48
+          - description: Apron patches
+            detail: Embroidered, packs of 12
+            sku: LP-PATCH-12
             ordered: 3
             quantity: 3
 
@@ -151,7 +156,7 @@ schema:
 
       sign_for_receipt:
         type: boolean
-        title: Line to sign for it
+        title: Signature line
         default: false
         example: true
         description: Print a line for the receiver to sign and date, so a signed copy proves delivery.
