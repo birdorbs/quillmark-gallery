@@ -1,0 +1,352 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: incident_postmortem
+  version: "0.1.0"
+  backend: typst
+  description: A blameless incident postmortem that works out the time to detect, mitigate and resolve and draws the incident as a timeline
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Incident postmortem
+    description: >-
+      What happened in one incident, why, and what will change. Write it blamelessly: describe what people saw and did
+      and why it made sense at the time, by role ("the on-call engineer"), and look for causes in systems and
+      processes, never in a person. The page prints in this order: summary, impact, timeline, root cause (the Markdown
+      body), contributing factors, lessons, actions. It writes and numbers those headings itself and leaves out any
+      section you leave blank.
+    body:
+      description: >-
+        The root cause, as Markdown: the chain from what went wrong first to what users saw, and why each safeguard on
+        the way did not stop it. It prints under the page's own heading "Root cause", so do not write that heading;
+        divide a long analysis with "# Heading". Put the sequence of events in the timeline, not here. Log lines and
+        code go between backtick fences. Caption a listing, a table or an image with a paragraph starting ": " right
+        after it, label it at the end of the caption, as in {#lst:id}, {#tbl:id} or {#fig:id}, and refer to it as
+        @lst:id.
+      example: |
+        The prediction service read its client certificate once, when it started. The certificate it had loaded on September 4 ran out at 06:00 on October 6, and the vehicle location feed refused the next connection (@lst:log).
+
+        ```text
+        06:41:07 feed: connection closed by peer (daily maintenance)
+        06:41:09 feed: handshake refused: certificate expired
+                       (notAfter=2026-10-06T13:00:00Z)
+        06:41:09 predict: 0 vehicles, serving empty results
+        ```
+
+        : The prediction service's log at the start of the incident. {#lst:log}
+
+        Renewal itself had worked. A job wrote a new certificate to disk on September 6, thirty days before the old one ran out, but nothing told the running service. Until this autumn weekly releases had restarted it often enough to hide the gap. The release freeze for the pilot was the first time it ran for more than thirty days.
+
+        # Why nothing alerted
+
+        When the service has no prediction for a stop, it answers with an empty list and reports success. That is right for one stop with no bus near it. It also means that a service with no predictions at all looks healthy: the alert watches the rate of failed requests, which stayed at zero throughout.
+    fields:
+      title:
+        type: richtext
+        max: 160
+        example: The Hold Lights Went Dark
+        description: What went wrong as users saw it, in a few words and without a full stop. It is the page's main heading and the PDF's title.
+
+      subtitle:
+        type: richtext
+        max: 200
+        example: Loss of arrival predictions in the morning peak
+        description: A second line under the title, such as the system that failed or the time of day. Leave blank for none.
+
+      severity:
+        type: enum
+        values: [sev1, sev2, sev3, sev4]
+        example: sev2
+        description: >-
+          How bad the incident was, by its effect and not its cause. sev1 is critical, with safety, data or the whole
+          service at stake; sev2 is major, with a main function lost for many; sev3 is minor, with a function degraded or
+          lost for a few; sev4 is low, with little or no effect on users. Leave blank to print none.
+        ui:
+          compact: true
+          blank_title: "(none)"
+
+      status:
+        type: enum
+        values: [draft, in_review, final]
+        example: final
+        description: Where this document stands, not the incident. Leave blank to print none.
+        ui:
+          compact: true
+          blank_title: "(none)"
+
+      time_zone:
+        type: text
+        max: 24
+        default: UTC
+        example: PDT
+        description: The time zone every time in the document is given in, such as UTC or PDT. Write all times in this one zone. If the clocks changed during the incident, use UTC.
+
+      started:
+        type: datetime
+        example: 2026-10-06T06:41
+        description: When users or systems were first affected, even if nobody had noticed, as YYYY-MM-DDThh:mm on a 24-hour clock in the time zone above. Every duration counts from here or from detected.
+        ui:
+          compact: true
+
+      detected:
+        type: datetime
+        example: 2026-10-06T07:08
+        description: When the team first knew something was wrong, by an alert or a report, as YYYY-MM-DDThh:mm. Leave blank if it is not known.
+        ui:
+          compact: true
+
+      mitigated:
+        type: datetime
+        example: 2026-10-06T07:49
+        description: When users were no longer affected, even if the cause was still there, as YYYY-MM-DDThh:mm. Leave blank if it is not known.
+        ui:
+          compact: true
+
+      resolved:
+        type: datetime
+        example: 2026-10-06T10:02
+        description: When the fault was gone and the response ended, as YYYY-MM-DDThh:mm. Leave blank if it is still open.
+        ui:
+          compact: true
+
+      services:
+        type: array
+        max: 6
+        description: The services or systems that were affected, one row each, by the names your team uses. Leave empty for none.
+        items:
+          type: text
+          max: 60
+        example:
+          - Prediction service
+          - Hold console
+
+      authors:
+        type: array
+        max: 8
+        description: Who wrote the postmortem, one row each. Leave empty for none.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 60
+              example: Tomás Okafor
+              description: The author's full name.
+            role:
+              type: text
+              max: 80
+              default: ""
+              example: Staff Engineer
+              description: Their role or team, printed in small type beside the name. Leave blank for none.
+            email:
+              type: text
+              max: 80
+              default: ""
+              example: tomas.okafor@brightwater.example
+              description: An address readers can write to, printed after the role. Leave blank for none.
+        example:
+          - name: Tomás Okafor
+            role: Staff Engineer
+            email: tomas.okafor@brightwater.example
+          - name: Wen Castellane
+            role: Security Engineer
+            email: wen.castellane@brightwater.example
+
+      organization:
+        type: text
+        max: 80
+        example: Brightwater Systems
+        description: The company or team that publishes the postmortem, printed as a label above the title. Leave blank for none.
+
+      issued:
+        type: date
+        default: today
+        example: 2026-10-12
+        description: The day this document is issued, as YYYY-MM-DD, or today. The day of the incident comes from started.
+        ui:
+          compact: true
+
+      number:
+        type: text
+        title: Incident number
+        max: 32
+        example: BW-IR-2026-003
+        description: The incident's number in your tracker or series, such as BW-IR-2026-003 or INC-1042. Printed on the first page and at the foot of every page. Leave blank for none.
+        ui:
+          compact: true
+
+      version:
+        type: text
+        max: 16
+        example: "1.0"
+        description: The version or revision of this document, such as "1.0" or "Draft 2". Quote it in YAML, or 1.10 is read as 1.1. Leave blank for none.
+        ui:
+          compact: true
+
+      marking:
+        type: text
+        max: 60
+        example: Client confidential
+        description: A confidentiality or distribution marking in your organisation's own words, such as Confidential or Internal use only. Printed at the foot of every page. Leave blank for none.
+
+      summary:
+        type: richtext
+        shape: blocks
+        max: 1500
+        description: What happened, why, how it was fixed and what will change, in one short paragraph that a reader outside the team can follow. Leave the durations out, since the page prints them above it. Leave blank for none.
+        example: |
+          On the morning of October 6 the prediction service lost its connection to the vehicle location feed, and the hold lights on all three pilot routes went dark. A certificate had expired in a service that only reads its certificate when it starts. Restarting the service brought the lights back. It now reloads the certificate by itself, and an alert watches for the silence that hid the failure from us.
+
+      impact:
+        type: richtext
+        shape: blocks
+        max: 3000
+        description: Who was affected, how many, how badly and for how long, as Markdown, with numbers and how they were counted. Say what was not affected where a reader would wonder. Leave blank for none.
+        example: |
+          For 68 minutes no bus on Routes 4, 11 or 27 was asked to wait for a late connection. About 130 riders tried to change buses in that time. Nineteen missed their connection where about eight would be usual, so we estimate that the incident cost 11 riders a connection and an average of 24 minutes each.
+
+          No bus was held needlessly, and the signs at the stops fell back to the timetable. Safety was not affected.
+
+      timeline:
+        type: array
+        max: 60
+        description: >-
+          What happened, one row for each event, from the change that set it up to the all-clear. The page puts the rows
+          in order of time, marks the ones at the same minute as started, detected, mitigated and resolved, and counts
+          the time elapsed, so type none of that. Leave empty for none.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            at:
+              type: datetime
+              example: 2026-10-06T07:08
+              description: When it happened, as YYYY-MM-DDThh:mm on a 24-hour clock, in the document's time zone.
+            event:
+              type: richtext
+              max: 500
+              example: An operator on Route 11 reports a dark light with a late bus in sight. The dispatcher pages the on-call engineer.
+              description: What happened, what someone saw or what they did, in one or two sentences in the present tense. Name roles, not people.
+        example:
+          - { at: 2026-09-04T10:15, event: "The prediction service restarts for its last release before the pilot and loads a certificate valid until October 6." }
+          - { at: 2026-09-06T02:00, event: The renewal job writes a new certificate to disk. The running service does not read it. }
+          - { at: 2026-10-06T06:00, event: The certificate in use expires. The open connection to the feed carries on. }
+          - { at: 2026-10-06T06:41, event: "The feed closes its connections for daily maintenance. The service tries to reconnect and is refused, and the hold lights go dark." }
+          - { at: 2026-10-06T07:08, event: An operator on Route 11 reports a dark light with a late bus in sight. The dispatcher pages the on-call engineer. }
+          - { at: 2026-10-06T07:14, event: "The on-call engineer finds no alert and a healthy dashboard, and starts with the consoles." }
+          - { at: 2026-10-06T07:26, event: Restarting the console gateway changes nothing. }
+          - { at: 2026-10-06T07:33, event: "The feed client's log shows `certificate expired`." }
+          - { at: 2026-10-06T07:38, event: "The renewed certificate turns up on disk, a month old. A restart will load it." }
+          - { at: 2026-10-06T07:45, event: "A second engineer approves the restart, as the rule for changes in the peak requires." }
+          - { at: 2026-10-06T07:49, event: The first of two instances restarts. Predictions and hold lights return on all three routes. }
+          - { at: 2026-10-06T09:31, event: "The peak is over, and the second instance restarts." }
+          - { at: 2026-10-06T10:02, event: Both instances have run for half an hour without an error. The on-call engineer closes the incident. }
+
+      contributing_factors:
+        type: array
+        max: 12
+        description: What made the incident possible, worse or longer besides the root cause, one row each. Name conditions, such as a missing alert or an unclear rule, not people. Leave empty for none.
+        items:
+          type: richtext
+          max: 300
+        example:
+          - The expiry check read the certificate on disk, which was valid, and not the one in use.
+          - A dark light looks the same to an operator whether no bus is late or nothing is working.
+          - The rule that asks for a second approval in the peak makes no exception for a service that is already down.
+
+      went_well:
+        type: array
+        max: 12
+        title: What went well
+        description: What limited the harm or sped up the recovery and should be kept, one row each. Leave empty for none.
+        items:
+          type: richtext
+          max: 300
+        example:
+          - With no predictions the consoles did nothing, so no bus waited needlessly.
+          - The dispatcher paged the right team on the first try.
+
+      went_badly:
+        type: array
+        max: 12
+        title: What went badly
+        description: What slowed the team down or let the harm grow, one row each, about systems and processes. Leave empty for none.
+        items:
+          type: richtext
+          max: 300
+        example:
+          - An operator noticed before our monitoring did, after 27 minutes.
+          - The dashboard showed a healthy service and sent the first 20 minutes of work to the wrong place.
+
+      got_lucky:
+        type: array
+        max: 12
+        title: Where we got lucky
+        description: What could have made it much worse and by chance did not, one row each. Each is a gap to close. Leave empty for none.
+        items:
+          type: richtext
+          max: 300
+        example:
+          - The new certificate was already on disk. The feed's owner takes a working day to issue one.
+
+      actions:
+        type: array
+        max: 30
+        description: What will change because of this incident, one row each, most important first. The page counts how many are done. Leave empty for none.
+        items:
+          type: object
+          properties:
+            action:
+              type: richtext
+              max: 300
+              example: Reload the certificate when its file changes.
+              description: What will be done, starting with a verb and specific enough that anyone can tell when it is done. Link the ticket here if there is one.
+            type:
+              type: enum
+              values: [prevent, detect, mitigate, process]
+              example: prevent
+              description: What it is for. prevent stops a repeat; detect finds it sooner; mitigate shortens or softens it; process changes how people work.
+              ui:
+                compact: true
+            owner:
+              type: text
+              max: 60
+              default: ""
+              example: Tomás Okafor
+              description: The one person or team who will see it done.
+              ui:
+                compact: true
+            due:
+              type: date
+              example: 2026-10-16
+              description: When it is due, as YYYY-MM-DD.
+              ui:
+                compact: true
+            state:
+              type: enum
+              values: [open, in_progress, done]
+              default: open
+              example: done
+              description: Where it stands.
+              ui:
+                compact: true
+        example:
+          - { action: Reload the certificate when its file changes., type: prevent, owner: Tomás Okafor, due: 2026-10-16, state: done }
+          - { action: Alert when the service makes no prediction for two minutes in service hours., type: detect, owner: Tomás Okafor, due: 2026-10-16, state: done }
+          - { action: "Check the expiry of the certificate in use, not the one on disk.", type: detect, owner: Wen Castellane, due: 2026-10-30, state: in_progress }
+          - { action: Let the on-call engineer restart a service that is down without a second approval., type: process, owner: Priya Raman, due: 2026-10-23, state: open }
+          - { action: Show "No predictions" on the console instead of a dark light., type: mitigate, owner: Ingrid Halvorsen, due: 2026-11-20, state: open }
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the postmortem is printed on.
+        ui:
+          compact: true

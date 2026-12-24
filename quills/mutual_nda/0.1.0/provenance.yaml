@@ -21,7 +21,7 @@ licence:
   example: MIT-0
   wording: CC-BY-4.0
 attribution: Common Paper Mutual Non-Disclosure Agreement (Version 1.0) free to use under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Not affiliated with or endorsed by Common Paper.
-changes: Set in Typst. The cover page's bracketed blanks and checkboxes became fields. The wording of the standard terms and of the cover page's fixed text is unchanged.
+changes: Set in Typst. The cover page's bracketed blanks and checkboxes became fields; the blank "[1 year(s)]" prints as "1 year", "2 years" and so on once its number is filled in. The wording of the standard terms and of the cover page's fixed text is unchanged.
 third_party_files:
   - path: assets/standard-terms.md
     source: https://raw.githubusercontent.com/CommonPaper/Mutual-NDA/2a3068b6c0ab6015c440f541d5b215bc3ac2f4cb/Mutual-NDA.md

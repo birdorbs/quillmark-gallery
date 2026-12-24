@@ -6,10 +6,12 @@
 #import "kit.typ": (
   ink, accent, muted, hairline, wash, tones,
   serif, sans, mono, size,
-  unit, text-width, rule, papers, margins, dates,
-  sheet, title-block, cover, byline,
+  unit, text-width, rule, papers, margins, dates, date-span,
+  read-time, read-span, clock, clock-span,
+  sheet, title-block, cover, byline, people,
   label, fact, facts, lines, pill,
-  sections, section, summary, contents, plain-heading, appendices, callout,
+  sections, section, timed-section, time-width, summary, contents, plain-heading, labelled, appendices, callout,
   column, field-column, data-table,
+  timeline,
   signatures,
 )

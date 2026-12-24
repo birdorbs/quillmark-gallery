@@ -1,0 +1,14 @@
+quill:
+  name: services_agreement_check
+  version: "0.1.0"
+  backend: typst
+  description: Lays out the published standard terms with the agreements kit, to check the kit. Never published.
+
+schema:
+  main:
+    fields:
+      customer: { type: text, example: "Halden Buoy Works, Inc." }
+      provider: { type: text, example: Larkmoor Instruments LLC }
+      effective: { type: date, example: 2027-01-11 }
+      cap: { type: text, example: "US$50,000" }
+      rate: { type: text }

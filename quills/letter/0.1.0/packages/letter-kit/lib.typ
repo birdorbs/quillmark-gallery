@@ -394,9 +394,11 @@
 /// Nothing overlaps: tall details in the narrow column move the aside down and leave the
 /// address in the window, and an address or an aside that runs long moves the text down. A
 /// letterhead so tall on the left that the address leaves the window warns the schema field
-/// `field` with `warning`.
+/// `field` with `warning`. `nameplate` is the left part of a letterhead of your own, given again
+/// so that its height alone counts where its right part is the taller.
 #let opening(
   letterhead: none,
+  nameplate: none,
   address: none,
   aside: none,
   field: none,
@@ -417,7 +419,7 @@
   )
   if _blank(address) and _blank(aside) { return started(calc.max(g.head + tall + 5 * gap, g.top + _between)) }
   let nameplates = query(<letter-kit-nameplate>)
-  let nameplate = if nameplates.len() > 0 { nameplates.first().value } else { tall }
+  let nameplate = if nameplate != none { measure(width: g.measure, nameplate).height } else if nameplates.len() > 0 { nameplates.first().value } else { tall }
   let band = window.top - window.lead
   let over = calc.max(0pt, g.head + nameplate + gap - band)
   let dropped = pitch.note * calc.ceil(calc.max(0pt, g.head + tall + gap - window.top) / pitch.note)
@@ -522,6 +524,33 @@
     column-gutter: 0.6em,
     emph(mark),
     body,
+  ))
+}
+
+// The ledger
+
+/// One row of `ledger`: a label beside its value. `none` where the value is blank.
+#let entry(name, value) = if not _blank(value) { (name: name, value: value) }
+
+/// Facts as ruled rows: each `entry`'s label in a column `names` wide, its value beside it on
+/// the same baseline, hairlines between and around. A row stays whole across a page break.
+/// With no rows it prints nothing.
+#let ledger(..rows, names: 72pt) = {
+  let rows = rows.pos().filter(row => row != none)
+  if rows.len() == 0 { return }
+  let inset = 6.5pt
+  block(width: 100%, above: _between, below: _between, grid(
+    columns: (names, 1fr),
+    align: left + top,
+    stroke: (_, y) => (top: rule, bottom: if y == rows.len() - 1 { rule }),
+    ..rows.map(row => (
+      grid.cell(
+        breakable: false,
+        inset: (top: inset + cap.serif * size.body - cap.sans * size.label, bottom: inset, right: 8pt),
+        label(row.name),
+      ),
+      grid.cell(breakable: false, inset: (y: inset), row.value),
+    )).flatten(),
   ))
 }
 

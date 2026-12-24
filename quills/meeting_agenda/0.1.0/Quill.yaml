@@ -1,0 +1,220 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: meeting_agenda
+  version: "0.1.0"
+  backend: typst
+  description: A meeting agenda that works out the clock time of every item, with the people attending and what to prepare
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Agenda
+    description: The meeting, when and where it is, and who comes. Give each item its minutes. The page works out when each one starts and when the meeting ends, so type no times on the items.
+    fields:
+      title:
+        type: richtext
+        title: Meeting
+        max: 160
+        example: Transfer Protection Steering Group
+        description: The meeting's name, printed large as the page's heading. The page adds the word "Agenda" and the date under it.
+
+      held_on:
+        type: date
+        title: Date
+        example: 2026-12-02
+        description: The day the meeting is held, as YYYY-MM-DD. The page adds the day of the week.
+        ui:
+          compact: true
+
+      starts_at:
+        type: text
+        title: Starts
+        max: 12
+        example: 11:00 AM
+        description: When it starts, such as 9:30 AM or 14:30. The times of the items count from it and print in the same style, with AM and PM or on the 24-hour clock.
+        ui:
+          compact: true
+
+      ends_at:
+        type: text
+        title: Ends
+        max: 12
+        example: 12:30 PM
+        description: When it has to end, such as 11:00 AM or 16:00. A time before the start is read as the next day. The form warns if the items run past it. Leave blank to end when the items do.
+        ui:
+          compact: true
+
+      time_zone:
+        type: text
+        max: 40
+        example: Pacific Time
+        description: The time zone, for a meeting joined from more than one, such as Pacific Time or CET. Leave blank for none.
+        ui:
+          compact: true
+
+      location:
+        type: text
+        title: Place
+        max: 120
+        example: Board Room, 1 Union Depot Plaza
+        description: Where people meet, such as a room and its building. Leave blank for a meeting held online only.
+
+      link:
+        type: text
+        title: Link to join
+        max: 300
+        example: meet.brightwater.example/steering
+        description: The web address to join online. Leave blank for none.
+
+      objective:
+        type: richtext
+        shape: blocks
+        max: 600
+        example: Agree whether the 90-second hold becomes permanent, and where it goes next.
+        description: What the meeting has to settle by the time it ends, in a sentence or two. Leave blank for none.
+
+      chair:
+        type: text
+        max: 80
+        example: Lorna Beckett
+        description: Who runs the meeting. Leave blank for none.
+        ui:
+          compact: true
+
+      note_taker:
+        type: text
+        max: 80
+        example: Ingrid Halvorsen
+        description: Who writes the minutes. Leave blank for none.
+        ui:
+          compact: true
+
+      items:
+        type: array
+        title: Agenda items
+        max: 40
+        description: The items of the agenda, in the order they are taken. The page numbers them and works out each one's clock time from the minutes. Make a break an item too, so that the times after it are right.
+        items:
+          type: object
+          properties:
+            title:
+              type: richtext
+              title: Item
+              max: 160
+              description: What the item is, in a few words. For a decision, name what is to be decided.
+            presenter:
+              type: text
+              max: 80
+              default: ""
+              description: Who leads it. Leave blank for none.
+            minutes:
+              type: integer?
+              min: 0
+              max: 1440
+              description: How many minutes it gets. The items after it start that much later.
+            purpose:
+              type: enum
+              values: [inform, discuss, decide]
+              description: What is asked of the people in the room. inform is to listen, discuss is to give views, decide is to reach a decision before moving on. Leave blank for a welcome or a break.
+              ui:
+                blank_title: "(none)"
+            notes:
+              type: richtext
+              shape: blocks
+              max: 4000
+              default: ""
+              description: What people need for the item, as Markdown, such as the question to answer or the options. What is said in the meeting belongs in the minutes. Leave blank where the title says enough.
+        example:
+          - title: Results of the pilot
+            presenter: Priya Raman
+            minutes: 20
+            purpose: inform
+            notes: Missed connections fell from 14.3% to 6.0%. The time is for questions.
+          - title: What operators told us
+            presenter: Amara Nwosu
+            minutes: 10
+            purpose: inform
+          - title: Make the 90-second hold permanent
+            presenter: Devon Pryce
+            minutes: 15
+            purpose: decide
+            notes: Whether Routes 4, 11 and 27 keep the hold now that the pilot is over.
+          - title: Where the hold goes next
+            presenter: Ingrid Halvorsen
+            minutes: 25
+            purpose: discuss
+            notes: Six more transfer points have room for two buses. Can all of them open by March 14, and if not, which come first?
+          - title: Ask Brightwater for a priced proposal
+            presenter: Lorna Beckett
+            minutes: 10
+            purpose: decide
+          - title: Actions and next meeting
+            presenter: Lorna Beckett
+            minutes: 5
+
+      attendees:
+        type: array
+        max: 40
+        description: Who is asked to come, one row each, the chair and the note taker among them. Leave empty to list nobody.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 60
+              description: The person's full name.
+            role:
+              type: text
+              max: 80
+              default: ""
+              description: Their role, team or organisation, printed in small type after the name. Leave blank for none.
+            email:
+              type: text
+              max: 80
+              default: ""
+              description: An address to reach them at, printed after the role. Most agendas leave it blank.
+        example:
+          - { name: Lorna Beckett, role: Chief Operating Officer }
+          - { name: Devon Pryce, role: Director of Service Planning }
+          - { name: Amara Nwosu, role: Bus Operations }
+          - { name: Priya Raman, role: Brightwater }
+          - { name: Ingrid Halvorsen, role: Brightwater }
+
+      preparation:
+        type: array
+        title: Before the meeting
+        max: 12
+        items:
+          type: richtext
+          max: 300
+        description: What people should read, bring or do beforehand, one line each. Name whoever a line is meant for. Leave empty for none.
+        example:
+          - Read the summary of *Holding the Connection*
+          - Devon Pryce to bring the draft March timetable
+
+      organization:
+        type: text
+        max: 80
+        example: Lakeshore Transit Authority
+        description: The organisation or group that holds the meeting, printed as a label above its name. Leave blank for none.
+
+      marking:
+        type: text
+        max: 60
+        description: A confidentiality or distribution marking in your organisation's own words, such as Confidential or Internal use only. Printed at the foot of every page. Leave blank for none.
+        ui:
+          compact: true
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the agenda is printed on.
+        ui:
+          compact: true
+
