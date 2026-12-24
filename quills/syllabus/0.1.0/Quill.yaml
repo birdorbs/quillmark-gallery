@@ -199,8 +199,8 @@ schema:
           properties:
             grade:
               type: text
-              max: 4
-              description: The letter or mark, such as A or B+. A trailing hyphen prints as a minus sign, A−.
+              max: 12
+              description: The letter or mark, such as A, B+ or Merit. A trailing hyphen prints as a minus sign, A−.
             minimum:
               type: number
               min: 0
@@ -271,7 +271,7 @@ schema:
       accessibility:
         type: richtext
         shape: lines
-        max: 800
+        max: 1500
         example: >-
           I want everyone to be able to take full part in this course. If you have a disability,
           or think you may, and something about how the course is taught or assessed gets in your

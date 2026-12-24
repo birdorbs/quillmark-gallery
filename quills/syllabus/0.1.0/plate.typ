@@ -67,7 +67,7 @@
 #let closes = if dated.len() > 0 { calc.max(..dated) }
 #let term-span = if opens != none and closes != none and closes > opens {
   kit.span(opens, closes, paper: paper)
-} else if opens != none [From #opens.display(days.short)]
+} else if opens != none and closes == opens { opens.display(days.short) } else if opens != none [From #opens.display(days.short)]
 
 #let heading-text = if d.code != "" and d.title != "" [#qm.ink(d, "code"): #qm.ink(d, "title")] else if d.title != "" {
   qm.ink(d, "title")
@@ -172,7 +172,7 @@
   ))
 })
 
-// The grade scale in up to three columns, read down.
+// The grade scale in up to three columns, read down, as many as fit their widest grade and words.
 #let grade(row) = {
   show "-": "−"
   text(weight: "semibold", qm.ink(row, "grade"))
@@ -183,17 +183,25 @@
   qm.region(row.at("$path") + "minimum", words)
 }
 #let scale-count = d.grade_scale.len()
-#let scale-columns = calc.min(3, calc.ceil(scale-count / 4))
-#let scale-depth = if scale-count > 0 { calc.ceil(scale-count / scale-columns) }
 #kit.section("Grade scale", if scale-count > 0 {
-  grid(
-    columns: (1fr,) * scale-columns,
-    column-gutter: 6 * kit.unit,
-    ..range(scale-columns).map(c => {
-      let rows = range(c * scale-depth, calc.min(scale-count, (c + 1) * scale-depth))
-      kit.rows-table(rows.map(i => (grade(d.grade_scale.at(i)), threshold(i))), columns: (8 * kit.unit, 1fr), size: kit.size.body)
-    }),
-  )
+  layout(region => {
+    let gutter = 6 * kit.unit
+    let wide(body) = measure(text(size: kit.size.body, body)).width
+    // A point to spare, so the widest grade is not measured a hair wider in its cell and broken.
+    let grade-width = calc.max(..range(scale-count).map(i => wide(grade(d.grade_scale.at(i))))) + 3 * kit.unit + 1pt
+    let words-width = calc.max(..range(scale-count).map(i => wide(threshold(i))))
+    let fit = calc.max(1, calc.floor((region.width + gutter) / (grade-width + words-width + gutter)))
+    let columns = calc.min(3, calc.ceil(scale-count / 4), fit)
+    let depth = calc.ceil(scale-count / columns)
+    grid(
+      columns: (1fr,) * columns,
+      column-gutter: gutter,
+      ..range(columns).map(c => {
+        let rows = range(c * depth, calc.min(scale-count, (c + 1) * depth))
+        kit.rows-table(rows.map(i => (grade(d.grade_scale.at(i)), threshold(i))), columns: (grade-width, 1fr), size: kit.size.body)
+      }),
+    )
+  })
 })
 
 #let prepared = d.schedule.any(row => row.prepare != "")
