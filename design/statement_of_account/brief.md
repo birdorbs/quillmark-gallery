@@ -32,7 +32,7 @@ A balance below zero prints as "Credit balance", unsigned. The ages print only w
 
 ## Design
 
-**A ledger, then an answer.** The three money columns stand on the kit's `aside`, so the summary sits under them, and so do the last three ages. Credits are the one column in the accent, the kit's color for money coming in, and a scan down the page tells invoices from payments. The large figure is the balance, with what is past due in small type under it, and the ages close the page between two hairlines, empty ones muted. In the rare case of seven ages they share the whole width evenly.
+**A ledger, then an answer.** The three money columns stand on the kit's `aside`, so the summary sits under them, and so do the last three ages, until a sum of seven figures widens the columns. Credits are the one column in the accent, the kit's color for money coming in, and a scan down the page tells invoices from payments. The large figure is the balance, with what is past due in small type under it, and the ages close the page between two hairlines, empty ones muted. In the rare case of seven ages they share the whole width evenly.
 
 The word at the head is "Statement"; the full name is the PDF's title.
 

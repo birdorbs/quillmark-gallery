@@ -147,6 +147,7 @@
     let quiet = amount == 0
     block(below: 0.75 * kit.unit, text(size: kit.size.small, fill: kit.palette.muted, name))
     text(
+      size: if shown.len() > 6 { kit.size.small } else { kit.size.body },
       weight: if quiet { "regular" } else { "semibold" },
       fill: if quiet { kit.palette.muted } else { kit.palette.text },
       qm.region(if name == brought { "opening_balance" } else if name == undated { "entries" } else { "terms" }, money(amount)),
