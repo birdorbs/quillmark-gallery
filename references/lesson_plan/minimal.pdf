@@ -245,7 +245,7 @@ endobj
 <</Type/StructElem/S/Div/P 83 0 R/K[79 0 R 80 0 R]>>
 endobj
 82 0 obj
-<</Type/StructElem/S/P/P 83 0 R/K[31]/Pg 115 0 R>>
+<</Type/StructElem/S/Span/P 83 0 R/A[<</O/Layout/Placement/Block>>]/K[31]/Pg 115 0 R>>
 endobj
 83 0 obj
 <</Type/StructElem/S/Div/P 84 0 R/K[81 0 R 82 0 R]>>
@@ -600,7 +600,7 @@ endobj
 135 0 obj
 <</Length 1144/Type/Metadata/Subtype/XML>>
 stream
-<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="xmp-writer"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"  xmlns:xmp="http://ns.adobe.com/xap/1.0/"  xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"  xmlns:xmpTPg="http://ns.adobe.com/xap/1.0/t/pg/"  xmlns:pdf="http://ns.adobe.com/pdf/1.3/"  xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/" ><dc:title><rdf:Alt><rdf:li xml:lang="x-default">Comparing fractions on a number line</rdf:li></rdf:Alt></dc:title><dc:creator><rdf:Seq><rdf:li>Sam Reyes</rdf:li></rdf:Seq></dc:creator><xmp:CreatorTool>Typst 0.15.1</xmp:CreatorTool><dc:language><rdf:Bag><rdf:li>en</rdf:li></rdf:Bag></dc:language><pdfuaid:part>1</pdfuaid:part><xmpTPg:NPages>1</xmpTPg:NPages><dc:format>application/pdf</dc:format><xmpMM:InstanceID>RxT/QZ5wYPZETkvZaleVPA==</xmpMM:InstanceID><xmpMM:DocumentID>o0uta3wdtVjc+Pm5/I5wIw==</xmpMM:DocumentID><xmpMM:RenditionClass>proof</xmpMM:RenditionClass><pdf:PDFVersion>1.7</pdf:PDFVersion></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="r"?>
+<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="xmp-writer"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"  xmlns:xmp="http://ns.adobe.com/xap/1.0/"  xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"  xmlns:xmpTPg="http://ns.adobe.com/xap/1.0/t/pg/"  xmlns:pdf="http://ns.adobe.com/pdf/1.3/"  xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/" ><dc:title><rdf:Alt><rdf:li xml:lang="x-default">Comparing fractions on a number line</rdf:li></rdf:Alt></dc:title><dc:creator><rdf:Seq><rdf:li>Sam Reyes</rdf:li></rdf:Seq></dc:creator><xmp:CreatorTool>Typst 0.15.1</xmp:CreatorTool><dc:language><rdf:Bag><rdf:li>en</rdf:li></rdf:Bag></dc:language><pdfuaid:part>1</pdfuaid:part><xmpTPg:NPages>1</xmpTPg:NPages><dc:format>application/pdf</dc:format><xmpMM:InstanceID>5zZ7XQDt9LM0/S04jg7WNw==</xmpMM:InstanceID><xmpMM:DocumentID>o0uta3wdtVjc+Pm5/I5wIw==</xmpMM:DocumentID><xmpMM:RenditionClass>proof</xmpMM:RenditionClass><pdf:PDFVersion>1.7</pdf:PDFVersion></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="r"?>
 endstream
 endobj
 136 0 obj
@@ -691,73 +691,73 @@ xref
 0000006154 00000 n
 0000006210 00000 n
 0000006279 00000 n
-0000006346 00000 n
-0000006415 00000 n
-0000006484 00000 n
-0000006587 00000 n
-0000006649 00000 n
-0000006752 00000 n
-0000006814 00000 n
-0000006883 00000 n
-0000007005 00000 n
+0000006382 00000 n
+0000006451 00000 n
+0000006520 00000 n
+0000006623 00000 n
+0000006685 00000 n
+0000006788 00000 n
+0000006850 00000 n
+0000006919 00000 n
 0000007041 00000 n
 0000007077 00000 n
-0000007120 00000 n
-0000007166 00000 n
-0000007211 00000 n
-0000007257 00000 n
-0000007300 00000 n
-0000007339 00000 n
-0000007492 00000 n
-0000007635 00000 n
-0000008070 00000 n
-0000008281 00000 n
-0000008422 00000 n
-0000008873 00000 n
-0000009084 00000 n
-0000009226 00000 n
-0000009840 00000 n
-0000010053 00000 n
-0000010196 00000 n
-0000010547 00000 n
-0000010762 00000 n
-0000010903 00000 n
-0000011276 00000 n
-0000011488 00000 n
-0000011612 00000 n
-0000011693 00000 n
-0000012238 00000 n
-0000022413 00000 n
-0000022494 00000 n
-0000023052 00000 n
-0000028199 00000 n
-0000028282 00000 n
-0000028908 00000 n
-0000036085 00000 n
-0000036165 00000 n
-0000036678 00000 n
-0000041709 00000 n
-0000041789 00000 n
-0000042308 00000 n
-0000047101 00000 n
-0000048800 00000 n
-0000049207 00000 n
-0000049550 00000 n
-0000049656 00000 n
-0000050878 00000 n
+0000007113 00000 n
+0000007156 00000 n
+0000007202 00000 n
+0000007247 00000 n
+0000007293 00000 n
+0000007336 00000 n
+0000007375 00000 n
+0000007528 00000 n
+0000007671 00000 n
+0000008106 00000 n
+0000008317 00000 n
+0000008458 00000 n
+0000008909 00000 n
+0000009120 00000 n
+0000009262 00000 n
+0000009876 00000 n
+0000010089 00000 n
+0000010232 00000 n
+0000010583 00000 n
+0000010798 00000 n
+0000010939 00000 n
+0000011312 00000 n
+0000011524 00000 n
+0000011648 00000 n
+0000011729 00000 n
+0000012274 00000 n
+0000022449 00000 n
+0000022530 00000 n
+0000023088 00000 n
+0000028235 00000 n
+0000028318 00000 n
+0000028944 00000 n
+0000036121 00000 n
+0000036201 00000 n
+0000036714 00000 n
+0000041745 00000 n
+0000041825 00000 n
+0000042344 00000 n
+0000047137 00000 n
+0000048836 00000 n
+0000049243 00000 n
+0000049586 00000 n
+0000049692 00000 n
+0000050914 00000 n
 trailer
-<</Size 137/Root 136 0 R/Info 134 0 R/ID[(o0uta3wdtVjc+Pm5/I5wIw==)(RxT/QZ5wYPZETkvZaleVPA==)]>>
+<</Size 137/Root 136 0 R/Info 134 0 R/ID[(o0uta3wdtVjc+Pm5/I5wIw==)(5zZ7XQDt9LM0/S04jg7WNw==)]>>
 startxref
-51084
+51120
 %%EOF
 134 0 obj
 << /Title(Comparing fractions on a number line)/Author(Sam Reyes)/Creator(Typst 0.15.1) /Producer (Quillmark 0.154.2) >>
 endobj
 xref
 134 1
-0000053962 00000 n 
+0000053998 00000 n 
 trailer
-<< /Size 137 /Root 136 0 R /Info 134 0 R /ID [(o0uta3wdtVjc+Pm5/I5wIw==)(RxT/QZ5wYPZETkvZaleVPA==)] /Prev 51084 >>
+<< /Size 137 /Root 136 0 R /Info 134 0 R /ID [(o0uta3wdtVjc+Pm5/I5wIw==)(5zZ7XQDt9LM0/S04jg7WNw==)] /Prev 51120 >>
 startxref
-54100
+54136
 %%EOF
