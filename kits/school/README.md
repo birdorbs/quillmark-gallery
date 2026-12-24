@@ -14,7 +14,7 @@ Import it under a name, never with `*`. A name that opens with an underscore is 
 ## Starting a sibling
 
 1. Read `quills/lesson_plan/0.1.0/` and `design/lesson_plan/brief.md`. The lesson plan is the kit's reference member.
-2. Copy, key for key and description for description, the fields your document shares with it: `title`, `section` (text, max 40: a period, room or group), `paper` (declared last among the ungrouped fields), and the groups `school` (`name`, then what the page prints of `department` and `website`) and the person who teaches (`teacher` in a lesson plan, `instructor` in a syllabus: `name`, then what the page prints of `email`, `phone`, `office` and the rest of the shared person shape). Data moves between the kit's quills only while these agree.
+2. Copy, key for key and description for description, the fields your document shares with it: `title`, `section` (text, max 40: a period, room or group), `paper` (declared last among the ungrouped fields), and the groups `school` (`name`, then what the page prints of `department` and `website`) and `teacher`, the person who teaches (`name`, then what the page prints of `email`, `phone`, `office` and the rest of the shared person shape). The key is `teacher` in every member, a syllabus too: give the group `title: Instructor` and print "Instructor" over it where a college handout says so, but keep the key, so a teacher's details move between the kit's quills. Data moves between them only while these agree.
 3. Fill every example from the cast below.
 4. Write the plate from the worked example at the end of this page.
 5. `npm run kits`, then `npm run check -- <name>`.
@@ -85,7 +85,7 @@ Lines run 4 pt deeper than their type on body text (11 on 15, 12 on 16) and 3 pt
 
 ## Facts
 
-**`fact(name, body)`** is a label in tracked capitals over its value at `size.small`. It is `none` where the value is blank. A long address or a run with no space breaks after its punctuation.
+**`fact(name, body)`** is a label in tracked capitals over its value at `size.small`. It is `none` where the value is blank. A run with no space too long for the cell, such as an address, breaks after its punctuation (`d.okafor@` / `saltmeadow-ms.example`), and only a piece still too long breaks between its letters. The breaks add no character, so the value copies out as typed and a click still reaches its field.
 
 **`stacked(..cells)`** sets facts one under another in a single cell, leaving the blank ones out.
 
@@ -111,7 +111,7 @@ Every part of the page after its head is a row of the rail: its heading on the l
 
 **`section-head(name)`** is a heading alone on its row, kept on the page of the row after it, for a part whose body is a run of `rail-row`s (a lesson's phases) or a table across the full width (a syllabus's schedule).
 
-**`rail-row(side, body, above: 3 * unit, sticky: false)`** is a row with anything in the rail: a phase's number, minutes and clock times; a schedule's week. A row of up to about eight lines never breaks across pages; a longer one breaks between lines, Typst keeping two lines together at each end of a paragraph, and its first lines stay with `side`. `section` keeps its rows the same way.
+**`rail-row(side, body, above: 3 * unit, sticky: false, keep: 30 * unit)`** is a row with anything in the rail: a phase's number, minutes and clock times; a schedule's week. A row less than `keep` high (by default about eight lines) never breaks across pages; a longer one breaks between lines, Typst keeping two lines together at each end of a paragraph, and its first lines stay with `side`. `section` keeps its rows the same way. The lesson plan keeps a phase whole up to about twelve lines (`keep: 50 * kit.unit`), since a teacher glances at a phase mid-lesson.
 
 ```typst
 #kit.section("Assessment", qm.ink(d, "assessment"))
@@ -122,11 +122,18 @@ Every part of the page after its head is a row of the rail: its heading on the l
 
 A level-3 heading, as a phase's or a policy's title, sets in 14 pt Vollkorn SemiBold and stays with the lines after it.
 
+**`written(body, under: 2)`** sets a writer's Markdown body, a card's or the document's, under the heading of level `under` that holds it. Pass every body through it. Its shallowest heading, typed `#` or `##`, nests one level below `under` in the PDF's outline, so no level is skipped, and the body's headings print as a semibold line at the body size with a paragraph's space below. Without it, a `##` in a body would take the rail's level-2 style.
+
+```typst
+#kit.section("Notes", kit.written(d.at("$body", default: ""), under: 2))
+#kit.written(card.at("$body"), under: 3)   // inside a card headed at level 3
+```
+
 ## Parts
 
 **`outcomes(stem, items)`** prints what students will be able to do: `stem` once in italic ("By the end of the lesson, students will be able to", "By the end of this course you will be able to"), then the items numbered beneath, each completing the sentence, so the help text tells writers to start each with a verb. It takes no colon, since the items finish its sentence. `none` with no item.
 
-**`rows-table(rows, columns: auto, header: none, foot: none, align: auto, size: size.small, fill: none)`** is a table: `rows` is an array of rows, each an array of cells. Rows are divided by hairlines and never split across pages. `header` is an array of column names, printed in tracked capitals over a strong rule and repeated on each page; `foot` is a last row in semibold under a strong rule, for a total. `columns` defaults to `auto` widths with the last column taking the rest; `align` gives one alignment per column; `size` is `small` for a lesson plan's tables and `body` for a syllabus's. Each column but the last keeps 12 pt clear on its right inside its width, so a first column `rail.width` wide puts the second on the rail's edge: a syllabus's schedule spans the full width with its week and date in the rail. `fill` is a function of a row's index in `rows` returning a background or `none`, such as `i => if d.schedule.at(i).no_class { kit.palette.wash }`; the cell's text keeps no inset from the fill's edge.
+**`rows-table(rows, columns: auto, header: none, foot: none, align: auto, size: size.small, fill: none)`** is a table: `rows` is an array of rows, each an array of cells. Rows are divided by hairlines and never split across pages. A long run in a cell breaks as in `fact`, so a standard's code in a narrow first column breaks after its dots (`CCSS.MATH.` / `CONTENT.8.F.B.5`). `header` is an array of column names, printed in tracked capitals over a strong rule and repeated on each page; `foot` is a last row in semibold under a strong rule, for a total. `columns` defaults to `auto` widths with the last column taking the rest; `align` gives one alignment per column; `size` is `small` for a lesson plan's tables and `body` for a syllabus's. Each column but the last keeps 12 pt clear on its right inside its width, so a first column `rail.width` wide puts the second on the rail's edge: a syllabus's schedule spans the full width with its week and date in the rail. `fill` is a function of a row's index in `rows` returning a background or `none`, such as `i => if d.schedule.at(i).no_class { kit.palette.wash }`; the cell's text keeps no inset from the fill's edge.
 
 ```typst
 #kit.rows-table(
@@ -136,10 +143,10 @@ A level-3 heading, as a phase's or a policy's title, sets in 14 pt Vollkorn Semi
 )
 ```
 
-**`bar(segments, mark: none, height: 4 * unit)`** is the kit's recurring device: a bar across the line divided in proportion, the lesson plan's period ruler and the syllabus's grading bar. `segments` is an array of `(amount: number, label: content)`; segments with no amount are left out. They alternate the accent and its tint with a 1 pt white gap, so a black-and-white laser still shows each, and a label prints inside a segment only where it fits with 6 pt to spare, in white on the accent and ink on the tint (both over 7:1). `mark` draws a tick at that amount: where the segments fall short of it the rest is an open outlined segment, and where they pass it they run on past the tick. The bar repeats in shape what the page says in words, so it is a PDF artifact a screen reader skips; print the figures in words too. It is `none` where the segments add to nothing.
+**`bar(segments, mark: none, height: 4 * unit)`** is the kit's recurring device: a bar across the line divided in proportion, the lesson plan's period ruler and the syllabus's grading bar. `segments` is an array of `(amount: number, label: content)`. They alternate the accent and its tint with a 1 pt white gap, so a black-and-white laser still shows each, and a label prints inside a segment only where it fits with 6 pt to spare, in white on the accent and ink on the tint (both over 7:1). A label may be an array, longest first, and the first that fits prints: the lesson plan gives `("Explore · 15", "2 · 15")`. `mark` draws a tick at that amount. Where the segments fall short of it, the rest is an open outlined segment, drawn where the first segment with `amount: none` stands (an untimed phase, whose length is the open time) and otherwise at the end; with no mark, such a segment is left out. Where the segments pass the mark, the part past the tick is hatched in the accent. The bar repeats in shape what the page says in words, so it is a PDF artifact a screen reader skips; print the figures in words too. It is `none` where the segments add to nothing.
 
 ```typst
-#kit.bar(timed.map(p => (amount: p.minutes, label: str(p.number) + " · " + str(p.minutes))), mark: d.period_minutes)
+#kit.bar(phases.map(p => (amount: p.minutes, label: (p.name + " · " + str(p.minutes), str(p.number) + " · " + str(p.minutes)))), mark: d.period_minutes)
 #kit.bar(d.grading.map(row => (amount: row.weight, label: str(row.weight) + "%")))
 ```
 
@@ -157,7 +164,7 @@ Print a field with `qm.ink`, as `fact`, `email` and `website` do, and claim what
 
 ## A complete sibling
 
-The lesson plan, `quills/lesson_plan/0.1.0/plate.typ`, is the worked example: about 200 lines, top to bottom as the page reads. Its opening, which a sibling copies:
+The lesson plan, `quills/lesson_plan/0.1.0/plate.typ`, is the worked example: about 220 lines, top to bottom as the page reads. A sibling copies its opening; here is the syllabus's, as a sibling writes it:
 
 ```typst
 #import "@local/quillmark-helper:0.2.0" as qm
@@ -170,7 +177,7 @@ The lesson plan, `quills/lesson_plan/0.1.0/plate.typ`, is the worked example: ab
 #show: kit.sheet.with(
   paper: paper,
   title: if d.title != "" { qm.str(d.title) } else { "Syllabus" },
-  author: qm.str(d.instructor.name),
+  author: qm.str(d.teacher.name),
   body-size: kit.size.reading,
   running: kit.joined(qm.ink(d, "code"), qm.ink(d, "title")),
 )
@@ -178,7 +185,7 @@ The lesson plan, `quills/lesson_plan/0.1.0/plate.typ`, is the worked example: ab
 #kit.school-line(qm.ink(d, "school.name"), qm.ink(d, "school.department"))
 #kit.title(if d.title != "" { qm.ink(d, "title") } else [Syllabus])
 #kit.facts(columns: (1fr, 1fr), kit.stacked(..), kit.stacked(..))
-#kit.section("About this course", d.at("$body", default: ""))
+#kit.section("About this course", kit.written(d.at("$body", default: ""), under: 2))
 ```
 
 `provenance.yaml` names the kit, and `npm run kits` brings the package:
@@ -199,7 +206,7 @@ recheck: none
 
 ## Word
 
-Word keeps the rail as a two-column table, the facts, the tables with their repeating header, the bar (its tick too) and the page count. It shows Fira Sans Medium, the labels' weight, as Regular. It does not keep a `section-head` with the row after it, so a heading can stand alone at a page's foot, and the gaps around the vocabulary's middle dots close up.
+Word keeps the rail as a two-column table, the facts, the tables with their repeating header, the bar (its tick too) and the page count. It shows Fira Sans Medium, the labels' weight, as Regular. It does not keep a `section-head` with the row after it, so a heading can stand alone at a page's foot, and the gaps around the vocabulary's middle dots close up. The bar's hatched overrun becomes a picture (`docx::rasterized`); the rest of the bar stays drawn.
 
 ## Fonts
 

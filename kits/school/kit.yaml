@@ -19,7 +19,7 @@ cast:
       about: The town's community college, which runs credit and evening courses
       website: ferncliff.example
       department: Horticulture and Food Systems
-      instructor:
+      teacher:
         name: Priya Halvorsen
         teaches: "HORT 120: Growing Food in Small Spaces, Spring 2027, Section 02"
       access_office: the Accessibility Resource Center (access@ferncliff.example, 555-0147)

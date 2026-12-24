@@ -16,7 +16,8 @@ schema:
       The plan for one lesson: what students will be able to do by the end, how the period is
       spent, and how you will know it worked. Add a phase card for each part of the lesson, in
       order; the page totals their minutes, draws them on a ruler and works out each one's clock
-      times from the start time.
+      times from the start time. Latin, Greek and Cyrillic print in every field; other scripts
+      show as empty boxes.
     body:
       description: >-
         Notes for a substitute or an observer, printed last under Notes: where things are, who
@@ -60,7 +61,7 @@ schema:
         type: text
         max: 80
         example: "Unit 4: Ecosystems, lesson 6 of 12"
-        description: The unit and the lesson's place in it, such as Unit 4, Ecosystems, lesson 6 of 12.
+        description: "The unit and the lesson's place in it, such as Unit 4: Ecosystems, lesson 6 of 12."
 
       taught_on:
         type: date
@@ -85,7 +86,6 @@ schema:
         title: Period length (minutes)
         min: 1
         max: 480
-        example: 50
         description: How long the lesson runs, in minutes, such as 50. The page checks the phases against it and marks it on the ruler. Leave blank for a lesson with no fixed length.
         ui:
           compact: true
@@ -97,7 +97,7 @@ schema:
           type: richtext
           max: 160
         example:
-          - model the flow of energy through a salt-marsh food web, from producers to top predators
+          - model how energy flows through a salt-marsh food web
           - explain why a web, not a single chain, describes who eats whom
           - predict how losing one species changes the populations that depend on it
         description: >-
@@ -115,15 +115,15 @@ schema:
           properties:
             code:
               type: text
-              max: 24
-              description: The standard's published code, such as MS-LS2-3 or CCSS.ELA-LITERACY.RI.7.1.
+              max: 32
+              description: The standard's published code, such as MS-LS2-3 or CCSS.ELA-LITERACY.RI.7.1. A long code breaks after its dots.
             summary:
               type: text
               max: 200
               description: What the standard asks, in a sentence of your own.
         example:
-          - { code: MS-LS2-3, summary: Students build a model of how energy moves and matter cycles through the living and non-living parts of an ecosystem. }
-          - { code: MS-LS2-4, summary: Students argue from evidence that a change to one part of an ecosystem changes the populations living in it. }
+          - { code: MS-LS2-3, summary: Model how energy flows and matter cycles through an ecosystem. }
+          - { code: MS-LS2-4, summary: Show how one change shifts the populations of an ecosystem. }
         description: The standards the lesson works toward, one a row, each with its code and a short summary. Leave empty if your school asks for none.
 
       essential_question:
@@ -137,10 +137,9 @@ schema:
         shape: lines
         max: 600
         example: >-
-          An exit ticket: each student draws the three-link chain that runs through the marsh
-          periwinkle and predicts, in one sentence, what happens to the blue crabs if the
-          periwinkles vanish. Sort the tickets into *got it*, *nearly* and *not yet* to plan
-          Thursday's warm-up.
+          An exit ticket: each student draws the chain through the marsh periwinkle and
+          predicts, in a sentence, what happens to the blue crabs if the periwinkles vanish. Sort
+          the tickets into *got it*, *nearly* and *not yet* before Thursday.
         description: How you will know the objectives were met, such as an exit ticket, a quiz or what you will listen for.
 
       vocabulary:
@@ -150,7 +149,7 @@ schema:
           type: text
           max: 40
         example: [producer, primary consumer, secondary consumer, decomposer, food chain, food web, energy pyramid]
-        description: The words students meet or use in the lesson, one to a line. The page prints them as one run. Latin, Greek and Cyrillic print; other scripts show as empty boxes.
+        description: The words students meet or use in the lesson, one to a line. The page prints them as one run.
 
       materials:
         type: array
@@ -159,8 +158,8 @@ schema:
           type: text
           max: 80
         example:
-          - Salt-marsh species cards, a set of 12 per group
-          - Yarn in two colours, cut in 40 cm strands
+          - Species cards, a set of 12 per group
+          - Yarn in two colours, cut to 40 cm
           - Butcher paper and markers
           - Projector and the marsh photo
           - Exit-ticket half-sheets
@@ -173,10 +172,9 @@ schema:
         title: Support and scaffolds
         max: 600
         example: >-
-          English learners new to the school sit with a bilingual partner for Explore, and their
-          groups get species cards labelled in English and Spanish. A word bank of the seven terms
-          sits on every table, and sentence starters for the prediction ("If the … disappear,
-          then …") go on the board.
+          English learners new to the school work with a bilingual partner and get cards labelled
+          in English and Spanish. Every table has a word bank of the seven terms, and the board a
+          starter for the prediction: "If the … disappear, then …"
         description: How you will support students who need it, including language support, such as partners, sentence starters or a word bank.
 
       extension:
@@ -262,9 +260,9 @@ schema:
     body:
       description: What you and the students do in this phase, step by step. Lists and paragraphs both print.
       example: |
-        Groups of four lay out the twelve species cards and join them with yarn: green for *is eaten by*, red for *competes with*. Each group tapes its web to a sheet of butcher paper.
+        Groups of four join the twelve species cards with yarn, green for *is eaten by* and red for *competes with*, and tape the web to butcher paper.
 
-        Circulate and ask each group two questions:
+        Circulate and ask each group:
 
         - Which card has the most strands, and what does that tell you?
         - Where does the energy in the heron first come from?

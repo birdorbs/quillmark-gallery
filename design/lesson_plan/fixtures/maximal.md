@@ -17,13 +17,13 @@ objectives:
   - compare the model's prediction with the gauge's record and name one thing the model leaves out
 standards:
   - code: MS-ESS1-1
-    summary: Students develop and use a model of the Earth, Sun and Moon to describe the cyclic patterns of lunar phases, eclipses of the Sun and Moon, and the seasons.
+    summary: Students use a model of the Sun, Earth and Moon to explain why the Moon shows phases, why eclipses come only now and then, and why the seasons turn, then test it against a month of sky notes.
   - code: MS-ESS1-2
-    summary: Students develop and use a model to describe the role of gravity in the motions within galaxies and the solar system, here the Moon's pull on the oceans.
-  - code: MS-PS2-4
-    summary: Students construct and present arguments using evidence to support the claim that gravitational interactions are attractive and depend on the masses of the objects.
-  - code: CCSS.MATH.CONTENT.8.F.B
-    summary: Students describe qualitatively the functional relationship between two quantities by analysing a graph, here water height against the hour of the day.
+    summary: Students explain, with a model, how gravity holds the solar system together and keeps the Moon in its orbit, and how the same pull lifts the oceans into the two daily bulges we call tides.
+  - code: CCSS.MATH.CONTENT.8.F.B.5
+    summary: Students read a graph of the water's height against the hour and say in words where it rises, where it falls and where it turns, before they reach for any formula or table of values.
+  - code: CCSS.ELA-LITERACY.WHST.6-8.1.B
+    summary: Students back a written claim about the tides with reasons and with readings from the harbour gauge, choosing the evidence that best supports it and saying where each figure came from.
 essential_question: If the Moon pulls the sea toward it, why is there a high tide on the side of the Earth facing away from it, too?
 assessment: "Two parts. During the lab, listen for students using *bulge*, *spring* and *neap* correctly as they read the gauge data, and note who still says the Moon pushes the water. At the end, a five-question check: two diagrams to label, two predictions to justify and one question asking what the model leaves out. Students who score three or fewer get the tide-wheel revisit on Friday; the rest go on to the eclipses lesson. Keep the checks for the unit portfolio."
 vocabulary: [tide, gravity, tidal bulge, high tide, low tide, spring tide, neap tide, lunar day, tide gauge, tidal range, orbit, centre of mass]

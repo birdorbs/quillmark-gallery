@@ -19,9 +19,9 @@ No standard governs it. Teacher-preparation templates (Kansas, Utah Valley, SUNY
 | `unit` | text, max 80 | Unit and lesson number. |
 | `taught_on` | date, no default | Written the day before, so `today` would be wrong. |
 | `start_time` | text, max 5 | The bell, 24-hour, as `9:05` or `13:05`. Optional. |
-| `period_minutes` | integer?, min 1, max 480 | Absent means no fixed period. |
+| `period_minutes` | integer?, min 1, max 480, no `example` | Absent means no fixed period. Left without an example so the one-phase example reads as finished (see The example document); the help gives 50. |
 | `objectives` | array of richtext line, max 5, each max 160 | Help: "Write what students will do ('model energy flow in a food web'); the page prints 'By the end of the lesson, students will be able to' once." |
-| `standards` | rows of `code` (text, max 24), `summary` (text, max 200), max 4 | Published code, summary in the teacher's words. |
+| `standards` | rows of `code` (text, max 32), `summary` (text, max 200), max 4 | Published code, summary in the teacher's words. Real codes run to 29 characters (`CCSS.ELA-LITERACY.W.11-12.1.A`), so the cap is 32. |
 | `essential_question` | richtext line, max 160 | |
 | `assessment` | richtext lines, max 600 | How the teacher will know the objectives were met. |
 | `vocabulary` | array of text, max 12 | Printed as one run. |
@@ -32,7 +32,7 @@ No standard governs it. Teacher-preparation templates (Kansas, Utah Valley, SUNY
 | `homework` | richtext line, max 200 | |
 | `reflection` | richtext lines, max 800 | Written after. |
 | `paper` | enum `us_letter`, `a4`, default `us_letter` | Last among the ungrouped fields. |
-| `teacher` | object: `name` (max 48), `email` (max 48) | The shared person shape, so a substitute can reach the teacher. The email is a live link. |
+| `teacher` | object: `name` (max 48), `email` (max 48) | The shared person shape, so a substitute can reach the teacher. The email is a live link. The syllabus takes the same key, titled Instructor there, so a teacher's details move between the kit's quills (AUTHORING rule 10). |
 | `school` | object: `name` (max 80) | The shared organisation shape. |
 | `phase` cards | `name` (text, max 40), `minutes` (integer?, min 1, max 240), `grouping` (enum `whole_class`, `small_groups`, `pairs`, `individual`), `check_for_understanding` (richtext line, max 200); body: what teacher and students do | A written part, so a card (rule 9). Untimed is a blank `minutes`, never 0, as with `period_minutes`. |
 | body | richtext | Notes for a substitute or observer, under "Notes". |
@@ -41,7 +41,7 @@ A `datetime` would force a clock time on plans with no bell. Left out: stored st
 
 ## What the plate computes
 
-- **Total**, at the foot of the sequence: "50 of 50 minutes"; over, `qm.warn` on `period_minutes` ("The phases add to 58 minutes; the period is 50."); under, "8 minutes unplanned", no warning. With no period, "50 minutes"; with no timed phase, no foot.
+- **Total**, at the foot of the sequence: "50 of 50 minutes", with "1 minute" in the singular wherever a count prints; over, `qm.warn` on `period_minutes` ("The phases add to 58 minutes; the period is 50."); under, "8 minutes unplanned", no warning. With no period, "50 minutes"; with no timed phase, no foot.
 - **Clock times.** With `start_time`, the lesson's range (header) and each timed phase's (rail) up to the first untimed phase, as later ones would be guesses: 12-hour without a.m. or p.m. on `us_letter` ("1:05–1:17"), as US bell schedules are, 24-hour on `a4` ("13:05–13:17", "09:05"), as UK and European timetables are. A lesson running past midnight wraps to 0:00. An untimed phase prints no range. A `start_time` that is not `H:MM` or `HH:MM` within 0:00 to 23:59 warns and prints no times.
 - **The lesson's span** in the header: start to start plus the period; with no period, start to the end of the phases where every phase is timed, else "From 9:05"; with a period and no start, "50 minutes".
 - **Date** with its weekday: "Tue, Mar 9, 2027" on Letter, "Tue 9 Mar 2027" on A4, as in the syllabus.
@@ -52,16 +52,18 @@ A `datetime` would force a clock time on plans with no bell. Left out: stored st
 The idea is the **period ruler**: a bar under the header, the full text width (504 pt Letter, 487 pt A4), a segment per timed phase in proportion to its minutes.
 
 - **Page order.** School line (10 pt), title, header, ruler. Then Objectives, Standards, Essential question, Assessment, Vocabulary, Materials; **Sequence** (the phases, then the total); Support and scaffolds, Extension, Accommodations, Homework; Reflection; Notes. Each label is a level-2 heading in the rail.
-- **Header.** Two rows of label-over-value cells on one grid of `(2fr, 1fr, 1fr)`, 10 pt values, so every column edge lines up down the header. Row one: teacher (name over email), subject, grade. Row two: unit, section, date (clock range or "50 minutes" under it). A blank cell keeps its place, so the rows stay aligned; a row of blanks prints nothing. Measured in Fira Sans at 10 pt (A4, 12 pt gaps: 1 fr is 116 pt, 2 fr 244 pt): running text sets 4.7 pt a character, an address 5.3 pt. A full subject or section (40 characters, 187 pt) takes two lines, a full unit (80) two, "Wed, Sep 29, 2027" 79 pt one. A 30-character email is 160 pt; one at the 48-character cap (about 255 pt) breaks after its `@` or a dot onto a second line, so the teacher cell is three lines at most.
-- **Ruler rules.** It prints only when some phase has minutes. Its scale is the larger of the total and the period; a tick marks the bell, unplanned minutes are an open outlined segment, and an overrun runs past the tick. A label ("3 · 12": phase number and minutes, 8.5 pt capitals) prints only where the measured label plus 6 pt fits; the rail carries it either way. White on accent and ink on tint are both 7.9:1. A 5-minute phase is 49 pt on A4 against a 23 pt need ("1 · 5" is 17 pt); a 3-minute one still labels, a 2-minute one does not. The bar and its tick are rectangles, so Word keeps them.
+- **Header.** Two rows of label-over-value cells on one grid of `(2fr, 1fr, 1fr)`, 10 pt values, so every column edge lines up down the header. Row one: teacher (name over email), subject, grade. Row two: unit, section, date (clock range or "50 minutes" under it). A row's filled cells close up from the left on the shared columns, so a plan with no unit or section has its date under Teacher rather than alone at the far right; a row of blanks prints nothing. With no date the last cell is labelled Time over a clock range, or Length over "50 minutes". Measured in Fira Sans at 10 pt (A4, 12 pt gaps: 1 fr is 116 pt, 2 fr 244 pt): running text sets 4.7 pt a character, an address 5.3 pt. A full subject or section (40 characters, 187 pt) takes two lines, a full unit (80) two, "Wed, Sep 29, 2027" 79 pt one. A 30-character email is 160 pt; one at the 48-character cap (about 255 pt) breaks after its `@` or a dot onto a second line, so the teacher cell is three lines at most.
+- **Ruler rules.** It prints only when some phase has minutes. Its scale is the larger of the total and the period; a tick marks the bell. Unplanned minutes are an open outlined segment, drawn where the first untimed phase stands (that phase takes the open time, as the clock times stop there), else at the end. An overrun runs past the tick, hatched in the accent from the tick on. A label prints its phase's name and minutes ("EXPLORE · 15", 8.5 pt capitals) where it fits with 6 pt to spare, else its number and minutes ("3 · 12"), else nothing; the rail carries it either way. White on accent and ink on tint are both 7.9:1. A 5-minute phase is 49 pt on A4 against a 23 pt need ("1 · 5" is 17 pt); a 3-minute one still labels, a 2-minute one does not. The bar and its tick are rectangles, so Word keeps them.
 - **Print-honest.** Segments alternate accent and 40% tint with 1 pt white gaps, so a mono laser shows the divisions. The ruler repeats the rail, so it is a `pdf.artifact`.
 - **Rail.** A 1.4 in (101 pt) column on every page; content takes the rest (`1fr`): 5.6 in on Letter, 5.37 in on A4, as in the syllabus. Rail headings set ragged in an 89 pt measure (12 pt kept clear of the column), two lines at most: in Fira Sans Semibold 11 pt "Accommodations" is 86 pt and fits one line, "Essential question" (92 pt) and "Support and scaffolds" (110 pt) take two. Parts are 20 pt apart. A part of up to about eight lines never breaks across a page; a longer one breaks between lines with two kept at each end of a paragraph.
-- **Phase block.** Rail: number and minutes (14 pt Semibold accent, tabular, "15 min" with "min" at 10 pt), the clock range under the minutes (10 pt muted). Content: the name as a level-3 heading in the serif, so phases bookmark under Sequence, the grouping after it on its baseline in 8.5 pt capitals ("SMALL GROUPS"), the body, then "Check for understanding:" in Semibold before its text. "Sequence" heads its own rail row, kept with the first phase. A strong rule closes the run, over "TOTAL" in the rail and the total in words.
+- **Phase block.** Rail: the number at 14 pt Regular in the muted colour, in a 24 pt column that holds two digits, then the minutes (14 pt Semibold accent, tabular, "15 min" with "min" at 10 pt), so "10  2 min" never reads as one figure; the clock range under the minutes (10 pt muted). Content: the name as a level-3 heading in the serif, so phases bookmark under Sequence, the grouping after it on its baseline in 8.5 pt capitals ("SMALL GROUPS"), the body, then "Check for understanding:" in Semibold before its text; a phase with no body sets its check straight under the heading. A heading typed in a body nests under the phase in the outline and prints as a semibold line at the body size (the kit's `written`); the Notes body does the same under Notes. A phase of up to about twelve lines is never split across pages, since a teacher glances at it mid-lesson; a longer one breaks between lines. "Sequence" heads its own rail row, kept with the first phase. A strong rule closes the run, over "TOTAL" in the rail and the total in words.
 - **Typefaces.** Vollkorn SemiBold for the 24 pt title and the 14 pt phase names: a sturdy, warm book face, made for everyday reading, which suits a school. Fira Sans for the rest (Regular, Italic, Medium for labels, SemiBold, SemiBold Italic): a humanist sans clear at 8.5 pt, with tabular figures for minutes and clock times. Neither family is used by another quill or kit (the report kit and `recipe_card` take Source Serif 4, as the owner noted). Both SIL OFL, no Reserved Font Name, static TTF: Vollkorn from its own repository (Google Fonts carries only the variable font), Fira Sans from Google Fonts. Vollkorn sets `?` with a wide left side, so the kit closes the gap in its headings.
 - **Type scale.** 24 pt title. 14 pt phase names and rail minutes. 11 pt body on 15 pt lines and Semibold accent rail headings: a size below the syllabus; measured in Fira Sans, 78 characters a line on Letter, 75 on A4. 10 pt header values, clock ranges, tables, school line. 8.5 pt tracked capitals for labels and running header. The objectives stem prints once in italic.
 - **Palette.** Near-black ink, one accent (chalkboard green, about `#1F5B4E`) and its 40% tint. Text clears 4.5:1.
-- **Little and a lot.** Unfilled sections print nothing, so a short plan (`minimal`) fills half a page and looks finished. The five-phase lesson (`five_e`) takes two pages on A4 and two and a bit on Letter. The maximal fixture, every field at its cap and eight phases, runs to four, with a running header (title, date, page), no phase split from its heading, no short phase split at all, the ruler on page one only.
-- **Materials** print as a tick list in two columns where every item fits half the column on one line, otherwise in one.
+- **Little and a lot.** Unfilled sections print nothing, so a short plan (`minimal`) fills half a page and looks finished. The five-phase lesson (`five_e`) takes two pages on Letter and on A4. The maximal fixture, every field at its cap and eight phases, runs to four, with a running header (title, date, page), no phase split from its heading, no short phase split at all, the ruler on page one only.
+- **Materials** print as a tick list in two columns, read down, where more than three items each take at most two lines of half the column and the pair comes out shorter than one column; the split is the one that balances the columns' heights. Otherwise one column.
+- **Standards** print in a table with the code in a fixed 96 pt column, semibold, breaking after its dots where it is long ("CCSS.MATH." / "CONTENT.8.F.B.5"), as printed standards lists set it, so one long code does not push every summary aside.
+- **Vocabulary.** Each term carries the dot after it in one box, so no line starts or ends on a dot.
 
 ## The blank
 
@@ -73,7 +75,7 @@ US Letter and A4, portrait, 0.75 in margins: office paper or a screen.
 
 ## Fonts and scripts
 
-Latin, Greek and Cyrillic. Other scripts draw `typst::missing_glyph`; the `vocabulary` help says so.
+Latin, Greek and Cyrillic. Other scripts draw `typst::missing_glyph`; the main description says so, for every field. Tested with names (round 1 fix, `fix-1/hostile/h8.md`): Greek "Ζωή Παπαδοπούλου-Νικολαΐδου" sets in both faces, the tonos with diaeresis included, and breaks after its hyphen in a narrow section cell; Cyrillic "Олена Шевченко-Коваленко" sets in both; Japanese "山田 太郎" draws empty boxes and the warning, as expected.
 
 ## Example content
 
@@ -81,11 +83,11 @@ Latin, Greek and Cyrillic. Other scripts draw `typst::missing_glyph`; the `vocab
 
 ## The kit
 
-The owner approved a shared kit: this quill founds `kits/school/` with `syllabus`. The kit holds what both briefs share: the typefaces, palette, type scale, the rail (`section`, `section-head`, `rail-row`), the head (`school-line`, `title`, `facts`), `outcomes`, `rows-table`, the segmented `bar` (this quill's ruler, the syllabus's grading bar), live `email` and `website` links, and the date patterns by paper. The clock arithmetic, the phases and the tick list stay in this quill. A paper-form variant is not in 0.1.
+The owner approved a shared kit: this quill founds `kits/school/` with `syllabus`. The kit holds what both briefs share: the typefaces, palette, type scale, the rail (`section`, `section-head`, `rail-row`), the head (`school-line`, `title`, `facts`), `outcomes`, `rows-table`, the segmented `bar` (this quill's ruler, the syllabus's grading bar), live `email` and `website` links, and the date patterns by paper. The clock arithmetic, the phases and the tick list stay in this quill. The person who teaches is `teacher` in both members, settled before the syllabus was built: the syllabus brief's `instructor` becomes `teacher` with the title Instructor. A paper-form variant is not in 0.1.
 
 ## What Word cannot hold
 
-Word keeps the rail as a table, the header cells, the ruler with its tick, the standards table and the running header with its page count. It shows Fira Sans Medium (the labels) as Regular (`docx::font_weight_flattened`), lets "Sequence" stand alone at a page's foot, since it does not keep a row with the next, and closes up the spaces around the vocabulary's middle dots.
+Word keeps the rail as a table, the header cells, the ruler with its tick, the standards table and the running header with its page count. An overrun's hatching becomes a picture (`docx::rasterized`, on `overrun` only). It shows Fira Sans Medium (the labels) as Regular (`docx::font_weight_flattened`), lets "Sequence" stand alone at a page's foot, since it does not keep a row with the next, and closes up the spaces around the vocabulary's middle dots.
 
 ## Fields no click reaches
 
@@ -93,11 +95,13 @@ Word keeps the rail as a table, the header cells, the ruler with its tick, the s
 
 ## The example document
 
-The engine builds the example from `Quill.yaml` with one card of each kind, so the example shows one phase, Explore, 15 of a 50-minute period, and its ruler reads "15 of 50 minutes · 35 minutes unplanned". The whole five-phase lesson this brief describes is the fixture `five_e.md`. A gallery page judged by the example would be better served by that lesson; see the feedback file `lesson_plan--example-holds-one-card-per-kind.md`.
+The engine builds the example from `Quill.yaml` with one card of each kind, so the example shows one phase, Explore. **Rows or cards** (the owner's fifth lesson): a phase stays a card. AUTHORING rule 9 makes a written part a card, and a phase is one: its body holds the steps as paragraphs and lists, which a row's richtext line cannot hold, and the teacher writes it as prose. Rows would let the example show five phases, at the cost of the phase's content; the five-phase lesson is shown in the fixture `five_e.md` instead.
+
+To make the one-phase example read as finished, as the gallery's preview: `period_minutes` has no example, so the ruler is one whole "EXPLORE · 15" bar and the foot reads "15 minutes", not "15 of 50 minutes · 35 minutes unplanned"; and the example's longest values are trimmed (standards summaries to a line, a shorter assessment and Explore body, materials short enough to pair) so the Sequence and its phase sit on page 1. The gallery would still be better served by `five_e.md` as its preview; see the feedback file `lesson_plan--example-holds-one-card-per-kind.md`.
 
 ## Fixtures
 
-`minimal` (three phases, no period, no times), `maximal` (every field at length, eight phases, one unnamed, 90 minutes), `five_e` (the lesson above), `a4` (the same on A4, from 13:05), `unplanned` (60 minutes with 35 planned, an untimed phase that stops the clock times) and `overrun` (58 minutes against 50: the ruler runs past the tick, and the render warns on `period_minutes`, as it should; that is the one note `npm run check` prints for a fixture).
+`minimal` (three phases, no period, no times), `maximal` (every field at length, eight phases, one unnamed, 90 minutes; its four standards summarised in the gallery's own words, with codes up to `CCSS.ELA-LITERACY.WHST.6-8.1.B`, 30 characters), `five_e` (the lesson above), `a4` (the same on A4, from 13:05), `unplanned` (60 minutes with 35 planned, an untimed phase that stops the clock times) and `overrun` (58 minutes against 50: the ruler runs past the tick, and the render warns on `period_minutes`, as it should; that is the one note `npm run check` prints for a fixture).
 
 ## Sources
 

@@ -95,13 +95,21 @@
 /// The parts that exist, one to a line. `none` where none does.
 #let lines(..parts) = parts.pos().map(_trimmed).filter(part => not _blank(part)).join(linebreak())
 
-// Lets a run of characters too long for its line, such as an email address, break after its
-// punctuation, or anywhere where that is not enough. A run that fits its line is left whole.
+// Lets a run of characters too long for its line, such as an email address or a standard's
+// code, break after each stretch of punctuation: `d.okafor@` `saltmeadow-` `ms.` `example`.
+// Only a piece still wider than the line breaks between its characters. The breaks are empty
+// boxes, which leave no character behind, so the run copies out as typed and a click on it
+// still reaches its field. A run that fits its line is left whole.
+#let _pieces = regex("[^/.,:;@_-]*[/.,:;@_-]+|[^/.,:;@_-]+")
 #let _breaking(body) = layout(cell => {
   show regex("\S{12,}"): run => context {
-    if measure(run).width > cell.width {
-      run.text.matches(regex(".\p{M}*[/.,:;@_-]*")).map(part => part.text).join(box())
-    } else { run }
+    if measure(run).width <= cell.width { return run }
+    show _pieces: piece => context {
+      if measure(piece).width <= cell.width { return piece + box() }
+      show regex(".\p{M}*"): character => character + box()
+      piece
+    }
+    run
   }
   body
 })
@@ -132,7 +140,7 @@
 
 // An address may break after its punctuation, so a long one wraps inside its cell.
 #let _address(body) = {
-  show regex("[@./_-]"): mark => mark + sym.zws
+  show regex("[/.,:;@_-]+"): mark => mark + box()
   body
 }
 
@@ -263,18 +271,18 @@
 
 // The rail
 
-// Whether a body is short enough to keep whole on one page: up to about eight lines.
-#let _short(body) = measure(width: page.width - 2 * _margin - rail.width, body).height < 30 * unit
+// Whether a body is short enough to keep whole on one page: under `keep` high.
+#let _short(body, keep) = measure(width: page.width - 2 * _margin - rail.width, body).height < keep
 
-/// A row of the rail: `side` in the rail, `body` in the column beside it. A row of up to about
-/// eight lines never breaks across pages; a longer one breaks between lines, its first lines
-/// staying with `side`. `sticky: true` keeps the row on the page of the one after it, for a
-/// heading with nothing beside it.
-#let rail-row(side, body, above: 3 * unit, sticky: false) = context block(
+/// A row of the rail: `side` in the rail, `body` in the column beside it. A row less than
+/// `keep` high (by default about eight lines) never breaks across pages; a longer one breaks
+/// between lines, its first lines staying with `side`. `sticky: true` keeps the row on the
+/// page of the one after it, for a heading with nothing beside it.
+#let rail-row(side, body, above: 3 * unit, sticky: false, keep: 30 * unit) = context block(
   above: above,
   below: 0pt,
   sticky: sticky,
-  breakable: not _short(body),
+  breakable: not _short(body, keep),
   grid(columns: (rail.width, 1fr), block(width: rail.measure, side), body),
 )
 
@@ -284,6 +292,34 @@
 
 /// A section heading alone on its row, for a section whose body is a run of `rail-row`s.
 #let section-head(name) = rail-row(heading(level: 2, name), none, above: 5 * unit, sticky: true)
+
+// The depths of the headings in a body, so its shallowest can nest one level under its part.
+#let _depths(body) = {
+  if type(body) != content { return () }
+  let fields = body.fields()
+  if body.func() == heading { return (fields.at("depth", default: fields.at("level", default: 1)),) }
+  if body.has("children") { return body.children.map(_depths).flatten() }
+  if body.has("child") { return _depths(body.child) }
+  if body.has("body") { return _depths(body.body) }
+  ()
+}
+
+/// A writer's Markdown body, set under a heading of level `under`: the body's shallowest
+/// heading, whether typed `#` or `##`, nests one level below it in the outline and the rest
+/// follow, so no level is skipped. They print as a semibold line at the body's size, a
+/// paragraph's space below it and more above, kept with what follows.
+#let written(body, under: 2) = {
+  let depths = _depths(body)
+  let top = if depths.len() > 0 { calc.min(..depths) } else { 1 }
+  set heading(offset: under + 1 - top)
+  show heading: it => context block(
+    above: par.spacing + unit,
+    below: par.spacing,
+    sticky: true,
+    text(weight: "semibold", hyphenate: false, it.body),
+  )
+  body
+}
 
 // Parts
 
@@ -314,7 +350,7 @@
   let last = first + rows.len() - 1
   set text(size: size, number-width: "tabular")
   set par(leading: _leading(size, size + 3pt))
-  let whole(cell) = block(breakable: false, cell)
+  let whole(cell) = block(breakable: false, _breaking(cell))
   table(
     columns: columns,
     align: if align == auto { left } else { (x, _) => align.at(x) },
@@ -339,44 +375,72 @@
 /// A bar of segments laid end to end across the line, in proportion to their `amount`, for
 /// what a whole divides into: a period's phases, a grade's components. Segments alternate the
 /// accent and its tint with a white gap between, so a black-and-white print still shows each.
-/// A segment's `label` prints inside it only where it fits with room to spare. `mark` is a tick
-/// at that amount; where the segments fall short of it, the rest is an open outlined segment,
-/// and where they pass it they run on past the tick. The bar repeats what the page says in
-/// words, so it is an artifact to a screen reader. `none` where the segments add to nothing.
+/// A segment's `label` prints inside it only where it fits with room to spare; give an array
+/// of labels, longest first, and the first that fits prints. `mark` is a tick at that amount.
+/// Where the segments fall short of it, the rest is an open outlined segment, drawn at the
+/// first segment with no amount (a part whose length is not known, such as an untimed phase),
+/// else at the end. Where they pass it, they run on past the tick hatched. The bar repeats
+/// what the page says in words, so it is an artifact to a screen reader. `none` where the
+/// segments add to nothing.
 #let bar(segments, mark: none, height: 4 * unit) = {
-  let segments = segments.filter(segment => segment.amount != none and segment.amount > 0)
-  let total = segments.map(segment => segment.amount).sum(default: 0)
+  let total = segments.filter(segment => segment.amount != none).map(segment => segment.amount).sum(default: 0)
   let whole = calc.max(total, if mark == none { 0 } else { mark })
-  if whole <= 0 or segments.len() == 0 { return }
+  if total <= 0 { return }
+  let open = whole - total
+  let pieces = ()
+  for segment in segments {
+    if segment.amount == none {
+      if open > 0 { pieces.push((amount: open, open: true)) }
+      open = 0
+    } else if segment.amount > 0 {
+      pieces.push((amount: segment.amount, open: false, label: segment.at("label", default: none)))
+    }
+  }
+  if open > 0 { pieces.push((amount: open, open: true)) }
   let gap = 1pt
   let reach = unit
+  let stroke = 0.75pt
   pdf.artifact(block(above: 0pt, below: 0pt, height: height + 2 * reach, layout(region => {
     let at(amount) = region.width * amount / whole
+    let bell = if mark != none and mark > 0 { at(mark) }
+    let past = if bell != none and total > mark { bell } else { region.width }
     let x = 0pt
-    for (i, segment) in segments.enumerate() {
-      let width = at(segment.amount)
-      let drawn = calc.max(width - if i < segments.len() - 1 or total < whole { gap } else { 0pt }, 0.5pt)
-      let (fill, fore) = if calc.even(i) { (palette.accent, white) } else { (palette.tint, palette.ink) }
-      place(top + left, dx: x, dy: reach, rect(width: drawn, height: height, fill: fill, stroke: none))
-      let label = segment.at("label", default: none)
-      if label != none {
-        let label = text(size: size.label, weight: "medium", tracking: 0.08em, fill: fore, number-width: "tabular", upper(label))
-        if measure(label).width + 6pt <= drawn {
-          place(top + left, dx: x, dy: reach, box(width: drawn, height: height, align(center + horizon, label)))
+    let filled = 0
+    for (i, piece) in pieces.enumerate() {
+      let width = at(piece.amount)
+      let drawn = calc.max(width - if i < pieces.len() - 1 { gap } else { 0pt }, 0.5pt)
+      if piece.open {
+        place(top + left, dx: x + stroke / 2, dy: reach + stroke / 2, rect(
+          width: drawn - stroke,
+          height: height - stroke,
+          stroke: stroke + palette.accent,
+        ))
+      } else {
+        let (fill, fore) = if calc.even(filled) { (palette.accent, white) } else { (palette.tint, palette.ink) }
+        filled += 1
+        let solid = calc.min(drawn, calc.max(past - x, 0pt))
+        if solid > 0pt { place(top + left, dx: x, dy: reach, rect(width: solid, height: height, fill: fill, stroke: none)) }
+        if solid < drawn - 0.1pt {
+          let hatch = tiling(size: (3pt, 3pt), place(line(start: (0pt, 3pt), end: (3pt, 0pt), stroke: 0.6pt + palette.accent)))
+          place(top + left, dx: x + solid + stroke / 2, dy: reach + stroke / 2, rect(
+            width: drawn - solid - stroke,
+            height: height - stroke,
+            fill: hatch,
+            stroke: stroke + palette.accent,
+          ))
+        }
+        let labels = if piece.label == none { () } else if type(piece.label) == array { piece.label } else { (piece.label,) }
+        let label = labels.map(label => text(
+          size: size.label, weight: "medium", tracking: 0.08em, fill: fore, number-width: "tabular", upper(label),
+        )).find(label => measure(label).width + 6pt <= solid)
+        if label != none {
+          place(top + left, dx: x, dy: reach, box(width: solid, height: height, align(center + horizon, label)))
         }
       }
       x += width
     }
-    if total < whole {
-      let stroke = 0.75pt
-      place(top + left, dx: x + stroke / 2, dy: reach + stroke / 2, rect(
-        width: region.width - x - stroke,
-        height: height - stroke,
-        stroke: stroke + palette.accent,
-      ))
-    }
-    if mark != none and mark > 0 {
-      place(top + left, dx: at(mark) - 0.5pt, rect(width: 1pt, height: height + 2 * reach, fill: palette.ink, stroke: none))
+    if bell != none {
+      place(top + left, dx: bell - 0.5pt, rect(width: 1pt, height: height + 2 * reach, fill: palette.ink, stroke: none))
     }
   })))
 }
