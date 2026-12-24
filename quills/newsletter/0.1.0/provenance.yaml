@@ -15,7 +15,7 @@ fonts:
     reserved_name: none
     modified: false
   - family: DM Serif Display
-    files: [assets/fonts/DMSerifDisplay-Regular.ttf, assets/fonts/DMSerifDisplay-Italic.ttf]
+    files: [assets/fonts/DMSerifDisplay-Regular.ttf]
     licence: OFL-1.1
     licence_file: assets/fonts/OFL-DMSerifDisplay.txt
     copyright: Copyright 2014-2018 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. Copyright 2019 Google LLC.

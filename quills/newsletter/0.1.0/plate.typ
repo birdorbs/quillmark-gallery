@@ -30,6 +30,7 @@
 #let notice-head-pitch = 17pt
 #let quote-pitch = 18pt
 #let nameplate-pitch = 1.05
+#let descender = 0.3
 #let headline-pitch = 1.08
 
 #let margin = 0.6in
@@ -98,13 +99,16 @@
   children.join()
 }
 
-// One line with the parts kept whole and joined by dots, or one part to a line when that line is wider than `width`.
+// The parts kept whole and joined by dots, as many to a line as fit in `width`, with no dot at a line's end.
 #let run-on(parts, width) = {
   let parts = parts.filter(part => part != none).map(box)
   if parts.len() == 0 { return none }
   context {
-    let line = parts.join([ #sym.dot.c ])
-    if measure(line).width <= width { line } else { parts.join(linebreak()) }
+    let lines = ((parts.first(),),)
+    for part in parts.slice(1) {
+      if measure((lines.last() + (part,)).join([ #sym.dot.c ])).width <= width { lines.last().push(part) } else { lines.push((part,)) }
+    }
+    lines.map(line => line.join([ #sym.dot.c ])).join(linebreak())
   }
 }
 
@@ -155,16 +159,26 @@
 }
 #show link: underline.with(stroke: hairline + slate, offset: underline-drop)
 // An email or web address typed in a body or an action is kept whole, so it never breaks at a hyphen or a slash. One
-// too wide for a notice's text in bold (an action) prints in regular weight; one too wide even so may break at a
-// hyphen of its own. No character is ever added.
+// too wide for the text it stands in (an article's column, a notice's box) in bold prints in regular weight; one too
+// wide even so may break at a hyphen of its own. No character is ever added. Each part of the page sets its own width.
 #let address-pattern = regex("\\S+@\\S+|\\S*://\\S+|[\\w-]+(\\.[\\w-]+)+/\\S*")
 #let notice-inner = column-width - 2 * stack-gap
-#let address-fit(word) = {
-  if measure(word).width <= notice-inner { box(word) }
-  else if measure(text(weight: "regular", word)).width <= notice-inner { box(text(weight: "regular", word)) }
+#let address-fit(word, width) = {
+  if measure(word).width <= width { box(word) }
+  else if measure(text(weight: "regular", word)).width <= width { box(text(weight: "regular", word)) }
   else { word }
 }
-#show address-pattern: it => context address-fit(it)
+#let addresses-within(width, body) = {
+  show address-pattern: it => context address-fit(it, width)
+  body
+}
+// The widest piece of a word, where it may break at a hyphen of its own.
+#let widest-piece(word, style: text) = {
+  let pieces = word.split("-")
+  calc.max(..pieces.enumerate().map(((i, part)) => measure(style(if i < pieces.len() - 1 { part + "-" } else { part })).width))
+}
+// A time's "am" or "pm" stays on the line with its number.
+#show regex("\\d ((am|pm)\\b|a\\.m\\.|p\\.m\\.)"): it => it.text.replace(" ", "\u{a0}")
 #show list: set block(above: half-line + sans-cap, below: half-line + sans-cap)
 #show enum: set block(above: half-line + sans-cap, below: half-line + sans-cap)
 
@@ -232,15 +246,18 @@
         }
       }
     }
+    // What follows the name (the tagline, or else the folio line) starts under its descenders, which in DM Serif
+    // Display reach about 0.3 em below the baseline.
+    let under-name = descender * size + label-gap
     let words = {
       if has-title {
         set par(leading: pitch(size * nameplate-pitch, cap: serif-cap))
         let name-heading = heading(level: 1, set-name(size))
         if wrap { balanced(name-heading) } else { name-heading }
+        if tagline == none { block(above: 0pt, below: 0pt, height: under-name - stack-gap) }
       }
       if tagline != none {
-        // Under the name's descenders, which in DM Serif Display reach about 0.3 em below the baseline.
-        block(above: if has-title { 0.3 * size + label-gap } else { 0pt }, text(size: body-size, fill: muted, tagline))
+        block(above: if has-title { under-name } else { 0pt }, text(size: body-size, fill: muted, tagline))
       }
     }
     if mark != none or has-title or tagline != none {
@@ -405,6 +422,7 @@
   let has-head = present(card.headline)
   let has-byline = present(card.byline)
   let top-mark = mark(key + "-top", live)
+  show: addresses-within.with(column-width)
 
   // The pull quote's places, after paragraphs of text, best first: after the second paragraph (the first, of two),
   // or the nearest place not beside the paragraph the quote is taken from; then the later such places.
@@ -447,6 +465,10 @@
   block(above: between-parts, below: 0pt, sticky: true, head)
 
   context {
+    let overwide = plain(body).split(regex("\\s+")).filter(word => word != "" and widest-piece(word) > column-width)
+    if overwide.len() > 0 {
+      qm.warn(card.at("$path") + "$body", "A word in this article, such as an email or web address, is wider than the column, so it runs past the column's edge. Shorten it.")
+    }
     let picture = qm.image(card, "photo", width: 100%)
     let photo = none
     let photo-need = 0pt
@@ -505,9 +527,10 @@
   let path = card.at("$path")
   let dated = card.reply_by != none
   let words = {
+    show: addresses-within.with(notice-inner)
     set par(leading: pitch(notice-head-pitch, cap: serif-cap))
     if present(card.heading) {
-      block(below: entry-gap, heading(level: 2, text(font: serif, size: quote-size, qm.ink(card, "heading"))))
+      block(below: text-gap(quote-size), heading(level: 2, text(font: serif, size: quote-size, qm.ink(card, "heading"))))
     }
     set par(leading: pitch(body-pitch))
     if body != "" { ranked(body).join() }
@@ -521,10 +544,7 @@
     let widths(field, value, style) = split(value).map(word => {
       let width = measure(style(word)).width
       if width > notice-inner and word.match(address-pattern) != none { width = measure(text(word)).width }
-      let pieces = word.split("-")
-      let piece = if width <= notice-inner { width } else {
-        calc.max(..pieces.enumerate().map(((i, part)) => measure(text(if i < pieces.len() - 1 { part + "-" } else { part })).width))
-      }
+      let piece = if width <= notice-inner { width } else { widest-piece(word) }
       (field: field, width: width, piece: piece)
     })
     let all = (
@@ -626,7 +646,7 @@
     }
     else if kind == "notice" { notice(card) }
   }
-  contact-box(live)
+  addresses-within(column-width, contact-box(live))
 }
 
 // A one-page issue is balanced: the columns take half the flow's length, raised by what overflowed in the last layout,
@@ -659,8 +679,8 @@
   }))
 }
 
-#nameplate()
-#dates-band()
+#addresses-within(text-width, nameplate())
+#addresses-within(calendar-text-width, dates-band())
 
 #block(above: band-below, {
   if two-column { balanced-columns } else { pad(x: one-column-inset, flow(true)) }

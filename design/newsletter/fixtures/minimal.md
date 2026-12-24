@@ -13,7 +13,7 @@ calendar:
     place: Church hall
   - event: Plant sale
     date: 2027-05-01
-title: Larkfield Lane News
+title: Larkfield Lane Grapevine
 contacts:
   - role: Secretary
     name: Priya Natarajan
