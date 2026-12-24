@@ -1,0 +1,1 @@
+Always: read /home/user/briefs/SETUP.md first and follow it, then your role's brief named in your task. Critics edit nothing under quills/, kits/ or design/. Nobody commits. An earlier agent with the same task may have been interrupted: if files for your quill already exist, read them and continue from there.

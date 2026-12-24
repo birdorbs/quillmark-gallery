@@ -1,0 +1,267 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: purchase_order
+  version: "0.1.0"
+  backend: typst
+  description: A purchase order with numbered lines, a delivery address and date, and an authorized signature
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Purchase order
+    description: One order from your business to a supplier. Write what you are ordering, at what agreed price, where it goes and by when; the page numbers the lines and computes each amount, the discount, the tax and the total.
+    body:
+      description: Instructions to the supplier, printed beside the totals, such as how to deliver or label the goods. Keep them short, or leave them blank.
+      example: |
+        Our $5,000.00 deposit goes out today; please take it off your invoice and print the order number on it. Send artwork as files, and the *printed proofs* to the roastery, where someone is in from 7 to 3.
+    fields:
+      number:
+        type: text
+        title: Order number
+        max: 24
+        example: PO HL-2291
+        description: Your own number for this order, such as PO HL-2291. The supplier quotes it back on the invoice. Printed under the title and at the foot of every page.
+        ui:
+          compact: true
+
+      issued:
+        type: date
+        default: today
+        example: 2026-01-26
+        description: The day the order is placed, as YYYY-MM-DD, or today.
+        ui:
+          compact: true
+
+      deliver_by:
+        type: date
+        example: 2026-02-13
+        description: The last day the goods or the work may arrive, as YYYY-MM-DD. Leave blank if none was agreed.
+        ui:
+          compact: true
+
+      quote_number:
+        type: text
+        title: Supplier's quote
+        max: 32
+        example: QUO-2026-009
+        description: The number of the supplier's quote this order accepts, such as QUO-2026-009. Leave blank if there was none.
+        ui:
+          compact: true
+
+      items:
+        type: array
+        title: Line items
+        description: What you are ordering, one row each, in the order the lines should be numbered. A row's amount is its quantity times its rate, so type neither line numbers nor amounts nor totals. Shipping you pay for is a row of its own.
+        max: 40
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            description:
+              type: text
+              max: 120
+              description: What you are ordering, in a few words.
+              example: Brand identity system
+            detail:
+              type: text
+              max: 160
+              default: ""
+              description: A second, smaller line under the description, such as the supplier's item code, the size or the unit. Leave blank for none.
+              example: Strategy, naming and visual language
+            quantity:
+              type: number
+              default: 1
+              min: -1000000000
+              max: 1000000000
+              description: How many units, hours or days. Decimals are fine, and up to six places print.
+              example: 1
+            rate:
+              type: number
+              min: -1000000000
+              max: 1000000000
+              description: The agreed price of one unit, before tax, in the order's currency. Negative for a reduction. Up to six decimal places print.
+              example: 8400
+        example:
+          - description: Brand identity system
+            detail: Strategy, naming and visual language
+            quantity: 1
+            rate: 8400
+          - description: Logo suite
+            detail: Primary and secondary marks, favicon set
+            quantity: 1
+            rate: 3200
+          - description: Packaging design
+            detail: Six roasts, per bag design
+            quantity: 6
+            rate: 450
+          - description: Art direction
+            detail: Two photography days, per hour
+            quantity: 14.5
+            rate: 160
+
+      currency:
+        type: enum
+        values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+        default: USD
+        description: The ISO 4217 code of the currency every amount is in. The page prints its symbol, and its code beside the order total.
+        ui:
+          compact: true
+
+      discount_rate:
+        type: number
+        title: Discount (%)
+        min: 0
+        max: 100
+        default: 0
+        description: A percentage taken off the subtotal before tax, such as 10. Leave at 0 for no discount line.
+        ui:
+          compact: true
+
+      tax_label:
+        type: text
+        max: 24
+        default: Tax
+        example: Sales tax
+        description: What the tax is called where you are, such as Sales tax, VAT or GST. Printed beside the rate.
+        ui:
+          compact: true
+
+      tax_rate:
+        type: number
+        title: Tax rate (%)
+        min: 0
+        max: 100
+        default: 0
+        example: 5.5
+        description: A percentage added to the subtotal after any discount, such as 5.5. Leave at 0 for no tax line.
+        ui:
+          compact: true
+
+      terms:
+        type: enum
+        title: Payment terms
+        values: [due_on_receipt, net_7, net_10, net_14, net_15, net_30, net_45, net_60, net_90, other]
+        default: net_30
+        description: How many days after the supplier's invoice you will pay it. Choose other to type a number of days of your own.
+        ui:
+          compact: true
+        variants:
+          other:
+            days:
+              type: integer?
+              min: 0
+              max: 365
+              example: 21
+              description: The number of days your business has to pay, such as 21. Printed as Net 21.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the purchase order is printed on.
+
+      to:
+        type: object
+        title: Supplier
+        description: The business you are ordering from.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Lumen & Pine Studio
+            description: The supplier's business or personal name.
+          attention:
+            type: text
+            max: 80
+            example: Mara Lindqvist, Principal
+            description: The person or department the order is for. Leave blank for none.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: The supplier's address, one line each.
+            example: |
+              214 Saltgrass Wharf, Suite 3
+              Portland, ME 04101
+
+      ship_to:
+        type: object
+        title: Deliver to
+        description: Where the goods go. Leave the whole group blank for work that is not delivered to an address.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Harbor Light Roastery
+            description: The name on the door where the goods arrive.
+          attention:
+            type: text
+            max: 80
+            example: Receiving, Dock 2
+            description: The person, department or dock that takes the delivery. Leave blank for none.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: The delivery address, one line each.
+            example: |
+              14 Cooperage Lane
+              Chelsea, MA 02150
+
+      approval:
+        type: object
+        title: Authorized by
+        description: Who approves the order for your business. With both blank the page prints an unnamed line to sign.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Dana Whitfield
+            description: The approver's name, printed under the line to sign on.
+          title:
+            type: text
+            max: 80
+            example: Operations
+            description: The approver's job title or department, printed under the name. Leave blank for none.
+
+      from:
+        type: object
+        title: From
+        description: Your business, as it should appear on every purchase order.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Harbor Light Coffee Co.
+            description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 200 pixels tall, printed in place of the monogram. A square mark sits beside your name; a wide wordmark replaces the name at the head of the page. Leave blank to keep the monogram.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: Your address, one line each.
+            example: |
+              88 Lanternhouse Row
+              Boston, MA 02109
+          email:
+            type: text
+            max: 80
+            example: payables@harborlightcoffee.example
+            description: Where the supplier sends the invoice and any questions.
+          phone:
+            type: text
+            max: 40
+            example: (617) 555-0118
+            description: A telephone number for questions about the order. Leave blank for none.
+          tax_id:
+            type: text
+            title: Tax ID
+            max: 40
+            example: EIN 02-5550118
+            description: Your tax registration with its own label, such as EIN 02-5550118 or VAT GB 123 4567 89. Leave blank if you have none.

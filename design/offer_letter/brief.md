@@ -10,41 +10,51 @@ A US offer letter carries the position, the start date, whether it is full or pa
 
 It is a layout and not legal advice, and both descriptions say so. No lawyer has read its wording. The fixed sentences are kept few and plain: the offer, "This offer depends on", the at-will sentence, the request to sign, and the acceptance.
 
-**At-will is a choice.** `termination` has no default. A letter whose writer never touches it says nothing about how the job ends. Choosing `at_will` prints one sentence; choosing `notice` prints a notice period among the terms, so a letter can never state both. The description says that the sentence belongs to the United States and is limited in some states, and the plate warns at the field where the currency is not USD or the paper is A4. With an end date the sentence adds "before the end date above as well as on it", so the fixed term does not contradict it.
+**The letter never says more than its data does.** A figure the page works out prints only where the dates and the kind of job support it; where they do not, the page prints the rate and how often it is paid, and stops.
+
+**At-will is a choice.** `termination` has no default. A letter whose writer never touches it says nothing about how the job ends. Choosing `at_will` prints one sentence; choosing `notice` prints a notice period among the terms, so a letter can never state both. The description says that the sentence belongs to the United States and is limited in some states, and the plate warns at the field where the currency is not USD or the paper is A4. With an end date a second sentence says that the date is not a promise that the job will last until then, so the fixed term does not contradict it.
 
 ## Fields
 
 | Field | Type | Why |
 | --- | --- | --- |
-| `position` | text | Typed once, printed in the offer, the terms and the acceptance. The fixed wording waits for it, so a blank form prints none. |
+| `position` | text | Typed once, printed in the offer, the terms and the acceptance. The fixed wording waits for it, the conditions and the at-will sentence included, and the plate warns where other terms are filled without it. |
 | `start_date`, `end_date` | date | The page adds the weekday. An end date makes a fixed term of any employment type. It warns if it comes before the start. |
 | `employment_type` | enum | `full_time`, `part_time`, `temporary`, `seasonal`, `internship`. No contractor: a contractor is not employed. |
 | `hours_per_week` | number | What annualizes an hourly rate. |
 | `reports_to` | text | |
-| `location`, `work_arrangement` | text, enum | Either stands alone: "Remote", or "Providence (hybrid)". |
-| `pay`, `pay_period`, `currency` | `number?`, enum, enum | The gallery's money shape. Zero is an answer ("Unpaid"), so blank is told apart. |
-| `pay_schedule` | enum | Drives the payday figure. |
+| `location`, `work_arrangement` | text, enum | Either stands alone: "Remote", or "Providence (hybrid)". The bracket goes where the location already says it. |
+| `pay`, `pay_period`, `currency` | `number?`, enum, enum | The gallery's money shape. Zero is an answer ("Unpaid"), so blank is told apart. The rate prints to as many places as it is given: $18.255 an hour is the term agreed. |
+| `pay_schedule` | enum | Drives the pay period figure, and prints alone where no pay is given. |
 | `bonus`, `equity` | richtext, lines | Their conditions are the point, and they do not fit typed amounts. |
 | `benefits`, `contingencies` | array of text | |
 | `termination` | enum, `notice` carries `notice_period` | See above. |
-| `respond_by` | date | A warning if it falls before the letter's date. |
+| `other_terms` | rows of `name`, `detail`, max 8 | Anything the form has no field for, set as rows of the ledger: overtime status, which a US offer should state, probation, what the letter replaces. A row with a name and no detail warns. |
+| `respond_by` | date | The day the signed letter must arrive. A warning if it falls before the letter's date or after the first day of work. |
+| `from.legal_name` | text | The company that employs, where the letterhead carries a trading name. The offer, the at-will sentence and the acceptance name it. |
 | `date`, `closing`, `enclosures`, `notation`, `paper`, `to`, `signature`, `from` | as in `letter` | The same keys, shapes and order. `to` loses `title` and `organization`, which a candidate does not have. |
 | body | richtext | The writer's own words, between the opening line and the terms. |
 
-Left out on purpose: the letter's `salutation` choice (an offer has a named reader), `subject` (always "Offer of employment"), `cc`, references, postscript and fold marks; a US exempt or non-exempt classification (put it in the text where it applies); a payday or annual figure to type.
+Left out on purpose: the letter's `salutation` choice (an offer has a named reader), `subject` (always "Offer of employment"), `cc`, references, postscript and fold marks; a field for the US exempt or non-exempt classification (a row of `other_terms`); a payday or annual figure to type.
 
 ## What the plate computes
 
 | Pay is given | The terms add |
 | --- | --- |
-| A year | What each payday comes to: the year over 52, 26, 24 or 12 |
-| A month or a week | The sum over 12 months or 52 weeks, and the payday where the schedule differs from the period |
-| An hour, with hours | "About" the rate × hours × 52, and "about" the payday |
+| A year | What a full pay period comes to: the year over 52, 26, 24 or 12 |
+| A month or a week | The sum over 12 months or 52 weeks, and the pay period where the schedule differs from the rate's own |
+| An hour, with hours | "About" the rate × hours × 52, to the whole unit, and "about" the pay period |
 | An hour, without hours | Nothing but how often it is paid |
 
-Paydays are rounded by the money kit to the currency's minor unit. The page says "about" whenever hours are involved, and whenever the payday times the count does not return the year exactly: $124,500 over 26 paydays is about $4,788.46, and $78,000 is $3,000. A job shorter than a year prints no yearly figure, which the candidate would never earn. Weeks are counted as 52, which is payroll's convention; some years hold a 53rd weekly or a 27th two-weekly payday.
+When each prints:
+
+- **The year** prints for a full-time, part-time or unstated type with no end date, or where both dates show at least a year: 364 days for a weekly or hourly rate, twelve months for a monthly one. A temporary, seasonal or internship job with no end date says nothing about its length, so it prints none.
+- **The pay period** prints for the same open-ended jobs, or where the two dates span at least two of the schedule's longest periods, so that the job holds a full one wherever the paydays fall. It speaks of "a full period" because the first and last are usually part ones.
+- **"About"** is left off only where the periods divide the calendar evenly (a year or month into months and half months, a week into weeks) and the figure returns the year to the cent. A year is not quite 52 weeks, and some hold a 53rd weekly or a 27th two-weekly payday, so $78,000 every two weeks is about $3,000.
 
 Checked by hand: 78,000 ÷ 26 = 3,000; 28.75 × 22.5 × 52 = 33,637.50 and ÷ 24 = 1,401.56; 4,250 × 12 = 51,000; 124,500 ÷ 26 = 4,788.46.
+
+The acceptance prints whenever the letter asks for a signature. Without the candidate's name it is captioned with the name they are greeted by, or "Signature", and the plate warns.
 
 ## Design
 
@@ -70,4 +80,4 @@ The ledger, the lists, the running head and the signing rules all arrive as Word
 
 ## Fixtures
 
-`minimal` (one page, three terms); `maximal` (every term, an inexact payday, an end date with at-will, three pages); `hourly` (part time, remote, a summer job, so no yearly figure); `a4` (GBP by the month, a notice period, the paper's dates and comma).
+`minimal` (one page, three terms); `maximal` (every term, other terms, an inexact pay period, an end date with at-will, three pages); `hourly` (part time, remote, a summer job, so a pay period and no yearly figure); `seasonal` (no end date, so neither figure; a rate with three decimal places; a location that already says remote); `a4` (GBP by the month, a notice period, the paper's dates and comma).
