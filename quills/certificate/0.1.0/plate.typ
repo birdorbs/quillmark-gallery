@@ -2,7 +2,7 @@
 #import "@local/recognition-kit:0.1.0" as kit
 
 #let d = qm.data
-#let (margin, gutter) = (108pt, 20pt)
+#let (margin, gutter) = (120pt, 20pt)
 #let axis = margin + gutter
 #let name-of(field) = if field != "" { qm.str(field) }
 
@@ -20,29 +20,24 @@
   if own != none { own } else { qm.ink(d, "completed", kit.date-pattern(d.paper)) }
 }
 
-#let head(row, check) = grid(
+// Of one height whatever it holds, so that every page of a class registers.
+#let head(row, check) = block(height: 40pt, grid(
   columns: (1fr, 280pt),
   column-gutter: 24pt,
   align: (left + top, right + top),
-  block(height: 40pt, kit.issuer(
+  kit.issuer(
     name: qm.ink(d, "from.name"),
     mark: (..size) => qm.image(d.from, "logo", decorative: true, ..size),
-  )),
+  ),
   {
     let number = kit.cell(row, "number")
-    if number != none { block(above: 0pt, below: 7pt, kit.label[No. #number]) }
-    show regex("[/.=-]"): it => it + sym.zws
-    if check != none { qm.region("verify_at", kit.small[Verify at #link(check.link, check.words)]) }
+    if number != none { block(above: 0pt, below: 7pt, { kit.label[No.]; h(0.6em); kit.code(number) }) }
+    qm.region("verify_at", kit.address(check, lead: [Verify at]))
   },
-)
+))
 
 // The phrases that lead the name and the course stand in the margin column, level with them.
 #let award(row) = {
-  let result = kit.cell(row, "result")
-  let facts = (
-    if result != none { text(fill: kit.pair(d.accent).first, result) },
-    qm.ink(d, "credit"),
-  ).filter(fact => fact != none)
   set par(linebreaks: "optimized")
   // The space over a line is inside its row, so a phrase of several lines rises into it.
   let led(above, phrase, body, drop: 0pt) = block(above: 0pt, below: 0pt, grid(
@@ -53,19 +48,22 @@
     pad(top: above, body),
   ))
   let hung(above, body) = if body != none { block(above: above, below: 0pt, inset: (left: axis), body) }
-  hung(0pt, kit.title(qm.ink(d, "title"), accent: d.accent))
-  led(20pt, qm.ink(d, "wording.before_name"), drop: 19pt, kit.write-on(
-    kit.fit(kit.cell(row, "name"), least: 15pt, field: kit.cell-path(row, "name")),
-    height: 84pt,
-    drop: 19pt,
+  let name = kit.cell(row, "name")
+  let result = kit.cell(row, "result")
+  hung(0pt, kit.title(qm.ink(d, "title"), accent: d.accent, bookmarked: name == none))
+  led(20pt, qm.ink(d, "wording.before_name"), drop: if name != none { 21pt } else { 0pt }, kit.write-on(
+    kit.recipient(name, field: kit.cell-path(row, "name")),
+    height: 86pt,
+    drop: 21pt,
   ))
-  led(30pt, qm.ink(d, "wording.after_name"), if d.course != "" {
-    kit.fit(qm.ink(d, "course"), size: kit.size.lead, least: 14pt, field: "course")
+  led(27pt, qm.ink(d, "wording.after_name"), if d.course != "" {
+    kit.fit(qm.ink(d, "course"), size: kit.size.lead, lines: 2, fold: 80%, least: 14pt, field: "course")
   } else {
     kit.write-on(none, height: 24pt)
   })
-  hung(16pt, if d.citation != "" { block(width: 480pt, text(costs: (runt: 800%), qm.ink(d, "citation"))) })
-  if facts.len() > 0 { hung(16pt, kit.small(facts.join[#h(0.7em)·#h(0.7em)])) }
+  hung(14pt, if d.citation != "" { block(width: 480pt, text(costs: (runt: 800%), qm.ink(d, "citation"))) })
+  hung(13pt, if result != none { text(size: 14pt, style: "italic", fill: kit.pair(d.accent).first, result) })
+  hung(12pt, if d.credit != "" { kit.small(qm.ink(d, "credit")) })
 }
 
 #let foot(row) = {
@@ -73,7 +71,7 @@
   let place = qm.ink(d, "place")
   let signers = if d.signatories.len() == 0 { (none,) } else { d.signatories }
   let line = if signers.len() == 1 { 210pt } else { 1fr }
-  block(width: 100% - 100pt, kit.sign-row(
+  block(width: 100% - 106pt, kit.sign-row(
     columns: (margin,) + (line,) * signers.len(),
     gutter: gutter,
     (value: date, caption: [Date], ..if date != none { (name: place) } else { (note: place) }),
@@ -85,15 +83,39 @@
   ))
 }
 
-#kit.each-page(d.recipients, row => {
-  let check = kit.verification(d.verify_at, number: if row != none { row.number })
-  if row != none and d.verify_at != "" and check == none {
+#for (field, value) in (
+  ("title", d.title),
+  ("course", d.course),
+  ("place", d.place),
+  ("credit", d.credit),
+  ("wording.before_name", d.wording.before_name),
+  ("wording.after_name", d.wording.after_name),
+  ("from.name", d.from.name),
+) { kit.check-letters(value, field) }
+#for signer in d.signatories {
+  for key in ("name", "title") { kit.check-letters(signer.at(key), kit.cell-path(signer, key)) }
+}
+
+#for (i, row) in d.recipients.enumerate() {
+  for key in ("name", "number", "result") { kit.check-letters(row.at(key), kit.cell-path(row, key)) }
+  if row.name == "" {
+    qm.warn(kit.cell-path(row, "name"), "This row has no name, so its certificate could be anyone's. Write the name or remove the row.")
+  }
+  let number = qm.str(row.number)
+  if number == "" and d.verify_at != "" and qm.str(d.verify_at).contains("{number}") {
     qm.warn(kit.cell-path(row, "number"), "The verification address needs this certificate's number. Without it the page prints no address and no QR code.")
   }
-  kit.parts(gap: 42pt, head: head(row, check), foot: foot(row), field: "citation", award(row))
+  if number != "" and d.recipients.slice(0, i).any(other => qm.str(other.number) == number) {
+    qm.warn(kit.cell-path(row, "number"), "Another certificate on this list has the same number. Give each its own.")
+  }
+}
+
+#kit.each-page(d.recipients, row => {
+  let check = kit.verification(d.verify_at, number: if row != none { row.number })
+  kit.parts(gap: 40pt, head: head(row, check), foot: foot(row), field: "citation", award(row))
   kit.in-seal(room => if check != none {
-    qm.region("verify_at", kit.qr(check.link, side: 1.36 * room, alt: "QR code for " + check.words, field: "verify_at"))
+    qm.region("verify_at", kit.qr(check.link, side: 1.4 * room, alt: "QR code for " + check.words, field: "verify_at"))
   } else {
-    kit.rosette(2 * room - 20pt, accent: d.accent)
+    kit.rosette(2 * room - 12pt, accent: d.accent)
   })
 })

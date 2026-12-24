@@ -107,7 +107,9 @@ Example terms written for the Quillmark Gallery, not for use.
 
 ## The cover page
 
-**`key-terms(..terms)`** is the table of terms between hairlines, made of **`term(name, note: none, anchor: none, body)`** rows: the term's name, a level-2 heading; `note`, the sentence that explains it; and what was agreed. `anchor` is a label that `standard-terms` links back to. A long row continues on the next page, which repeats the term's name in the left column.
+**`key-terms(..terms)`** is the table of terms between hairlines, made of **`term(name, note: none, anchor: none, whole: false, body)`** rows: the term's name, a level-2 heading; `note`, the sentence that explains it; and what was agreed. `anchor` is a label that `standard-terms` links back to. A long row continues on the next page, which repeats the term's name in the left column; `whole: true` moves a row to the next page rather than split it, unless what it holds is taller than a third of the page.
+
+**`section(body, note: none)`** titles a part of a cover page that has more than one, such as a statement of work before the key terms: a level-1 heading the size of the standard terms' own title, with `note` in small type under it. A `key-terms` follows it.
 
 **`value(body, width: 60pt, unit: none, lines: none, hint: none)`** prints what a party filled in. Everything a field holds on the cover page goes through it, except in `signatures`, which does so itself. A blank value prints a rule to write on: inline, `width` wide, inside a sentence, with `unit` (`[year(s)]`) after it; with `lines`, that many rules across the column, with `hint` in small type beneath. A filled value never prints its hint. With `lines`, and in `signatures`, an address or a name too long for its column is set a little smaller or broken after its marks; no character is ever added to it, so it copies out as typed. Mark a value the plate composes with `qm.region`, as anywhere.
 

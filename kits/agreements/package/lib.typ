@@ -135,6 +135,13 @@
   body
 }
 
+/// The title of a part of the cover page, a level-1 heading over the `key-terms` that follow
+/// it. `note`, a sentence about the part, prints beneath in small type.
+#let section(body, note: none) = {
+  block(above: 28pt, below: if _blank(note) { 12pt } else { 5pt }, sticky: true, _heading(1, body, font: display, size: size.section, weight: "medium"))
+  if not _blank(note) { block(above: 0pt, below: 12pt, sticky: true, _small(note)) }
+}
+
 // Whether what is being set belongs to a choice the parties did not take.
 #let _declined = state("agreements-declined", false)
 
@@ -212,25 +219,42 @@
 }
 
 /// One row of `key-terms`: the term's name, the sentence that explains it, and what the
-/// parties agreed. `anchor` is a label the standard terms link back to.
-#let term(name, note: none, anchor: none, body) = (name: name, note: note, anchor: anchor, body: body)
+/// parties agreed. `anchor` is a label the standard terms link back to. A `whole` row does not
+/// split across pages unless what it holds is taller than a third of a page.
+#let term(name, note: none, anchor: none, whole: false, body) = (name: name, note: note, anchor: anchor, whole: whole, body: body)
 
-/// The cover page's terms, one row each between hairlines. A term that runs onto another page
-/// repeats its name there.
-#let key-terms(..terms) = grid(
+#let _term-rows(terms) = grid(
   columns: (aside, 1fr),
   column-gutter: gutter,
   inset: (y: 8.5pt),
   stroke: (y: rule.light),
-  ..terms.pos().map(term => (
+  ..terms.map(term => (
     {
       let name = _heading(2, term.name, size: size.body, weight: "semibold")
-      if term.anchor != none [#name#term.anchor] else { name }
-      if not _blank(term.note) { block(above: 5pt, below: 0pt, _small(term.note)) }
+      let label = {
+        if term.anchor != none [#name#term.anchor] else { name }
+        if not _blank(term.note) { block(above: 5pt, below: 0pt, _small(term.note)) }
+      }
+      if term.whole { grid.cell(breakable: false, label) } else { label }
     },
-    [#metadata(term.name)<agreements-term>#term.body#metadata(none)<agreements-term-end>],
+    {
+      let body = [#metadata(term.name)<agreements-term>#term.body#metadata(none)<agreements-term-end>]
+      if term.whole { grid.cell(breakable: false, body) } else { body }
+    },
   )).flatten(),
 )
+
+/// The cover page's terms, one row each between hairlines. A term that runs onto another page
+/// repeats its name there.
+#let key-terms(..terms) = {
+  let terms = terms.pos()
+  if terms.any(term => term.whole) {
+    context {
+      let width = page.width - 2 * margins.x - aside - gutter
+      _term-rows(terms.map(term => term + (whole: term.whole and measure(block(width: width, term.body)).height < page.height / 3)))
+    }
+  } else { _term-rows(terms) }
+}
 
 // The signature table
 
