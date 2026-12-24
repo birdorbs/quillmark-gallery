@@ -32,10 +32,18 @@
 #let last-day = if d.last_day != none { d.last_day } else { counted }
 
 #let weekend = counted != none and counted.weekday() > 5
-// Notice that runs out at a weekend has the Friday before as its last working day.
+// Notice that runs out at a weekend has the Friday before as its last working day, unless the
+// letter is dated that Friday or later: then no notice would be left.
+#let friday = if weekend { counted - duration(days: counted.weekday() - 5) }
 #let agrees = {
-  counted == none or last-day == counted or (weekend and last-day == counted - duration(days: counted.weekday() - 5))
+  counted == none or last-day == counted or (weekend and last-day == friday and friday > d.date)
 }
+// A counted Saturday or Sunday is the end of the notice, and not known to be a day of work.
+#let supposed = weekend and d.last_day == none
+
+// Where the notice and the typed day cannot both be true, the letter states the day alone.
+#let backdated = d.last_day != none and d.date != none and d.last_day < d.date
+#let states-notice = not backdated and (d.notice != 0 or agrees)
 
 #let notice-length = if d.notice != none and d.notice > 0 {
   let one = d.notice == 1
@@ -47,18 +55,22 @@
 #let resigning = d.position != "" or d.notice != none or d.last_day != none
 #let written = d.at("$body", default: "") != ""
 
-#if d.last_day != none and d.date != none and d.last_day < d.date {
-  qm.warn("last_day", "This day falls before the date of the letter.")
+#if backdated {
+  qm.warn("last_day", "This day falls before the date of the letter. Correct one of the two.")
 } else if not agrees {
   let ends = counted.display(day-pattern)
   let length = str(d.notice) + " " + if d.notice == 1 { unit.trim("s", at: end) } else { unit }
   qm.warn("last_day", if d.notice == 0 {
-    "The letter resigns effective immediately, which makes " + ends + " the last working day, not this one. Leave this blank, or clear the notice to keep it."
+    "Notice of 0 means leaving on the date of the letter, " + ends + ". The letter gives the later day instead. Clear the notice to keep it, or leave this blank to go at once."
+  } else if last-day > counted {
+    "This is later than your notice asks of you: " + length + " from the date of the letter ends on " + ends + ". Keep it if you mean to stay longer, or leave this blank to use that day."
   } else {
     "Notice of " + length + " from the date of the letter ends on " + ends + ", not on this day. Leave this blank to use that day, or clear the notice to keep this one."
   })
-} else if weekend and d.last_day == none and d.notice > 0 {
-  qm.warn("last_day", "The notice runs out on " + counted.display(day-pattern) + ". Type the last day you will be at work: that " + counted.display("[weekday]") + " or the Friday before.")
+} else if supposed and d.notice > 0 {
+  qm.warn("last_day", "The notice runs out on " + counted.display(day-pattern) + ", so the letter says when it ends and names no last working day. Type the last day you will be at work" + if friday > d.date {
+    ": that " + counted.display("[weekday]") + " or the Friday before."
+  } else { "." })
 }
 #if d.notice != none and d.date == none and d.last_day == none {
   qm.warn("date", "The last working day counts from this date. Fill it in, or type the last working day.")
@@ -68,6 +80,12 @@
 }
 #if written and not resigning {
   qm.warn("position", "The letter does not resign until you give your job, your notice or your last working day.")
+}
+#if resigning and d.from.name == "" {
+  qm.warn("from.name", "The letter is not signed. Type your name.")
+}
+#if resigning and d.to.name == "" and d.to.greeted_as == "" {
+  qm.warn("to.name", "The letter greets nobody. Type your manager's name, or a department such as Human Resources.")
 }
 
 // The wording
@@ -87,18 +105,18 @@
     ([my position as #qm.ink(d, "position")], d.position)
   } else if employer != none { (employer, d.to.organization) } else { ([my position], "") }
   [I am resigning from #left]
-  if d.notice == 0 [, #qm.region("notice")[effective immediately].] else if notice-length != none {
-    [, with #qm.region("notice", notice-length.number)~#qm.region("notice_unit", notice-length.word) notice.]
+  if states-notice and d.notice == 0 [, #qm.region("notice")[effective immediately].] else if states-notice and notice-length != none {
+    [ and giving #qm.region("notice", notice-length.number)~#qm.region("notice_unit", notice-length.word) notice.]
   } else if not qm.str(ends).trim().ends-with(".") [.]
 }
 
 #let leaving = if last-day != none {
   // The day and its month stay on one line.
-  let pattern = day-pattern
-    .replace(" [day", "\u{00A0}[day")
-    .replace("none] ", "none]\u{00A0}")
-  let tense = if d.date != none and last-day <= d.date [is] else [will be]
-  [My last working day #tense #last-printed(pattern).]
+  let pattern = day-pattern.replace("long] [day", "long]\u{00A0}[day").replace("none] ", "none]\u{00A0}")
+  let tense = if backdated [was] else if last-day == d.date [is] else [will be]
+  if not supposed [My last working day #tense #last-printed(pattern).] else if d.notice == 0 [
+    My last day is #last-printed(pattern).
+  ] else [My notice ends on #last-printed(pattern).]
 }
 
 // The letter
@@ -112,32 +130,57 @@
   page-label: (page, pages) => [#h(8pt)Page~#page~of~#pages],
 )
 
+#let name = if sender != none {
+  set par(leading: 0.4em)
+  text(font: kit.display, size: 16pt, weight: "medium", sender)
+}
+// The narrow column carries the sender's details and the dates, on one left edge.
+#let details = {
+  set text(size: kit.size.note)
+  set par(leading: kit.leading.note, spacing: kit.leading.note)
+  show regex("@\\b"): it => it + box()
+  kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.phone"), qm.ink(d, "from.email"))
+}
+// The dates keep the baselines of the address beside them, with one of its lines empty between.
+#let dates = if date != none or last-day != none {
+  // The strut makes a line of the label as tall as a line of the address.
+  let label(name, fill: kit.muted) = kit.label(name, fill: fill) + box(height: kit.cap.serif * kit.size.note)
+  let ends = if supposed and d.notice > 0 [Notice ends] else [Last day]
+  set text(size: kit.size.note)
+  set par(leading: kit.leading.note, spacing: kit.leading.note + kit.pitch.note)
+  // A white line as wide as the column, since Word's frame is only as wide as what is in it and
+  // clips a date that Word sets a little wider.
+  place(line(length: 100%, stroke: 0.5pt + white))
+  (
+    if date != none [#label[Date] \ #date],
+    if last-day != none [#label(ends, fill: kit.accent) \ #strong(last-printed(date-pattern))],
+  ).filter(part => part != none).join(parbreak())
+}
+#let measures = kit.geometry(d.paper)
+
 #kit.opening(
-  field: "from.address",
-  warning: "Your address is so tall that it pushes your employer's out of the envelope's window. Shorten it.",
-  // The full width is room for Word, which sets a line a little wider.
-  letterhead: grid(columns: 1fr, {
-    set text(size: kit.size.note)
-    set par(leading: kit.leading.note, spacing: kit.leading.note)
-    kit.lines(
-      sender,
-      qm.ink(d, "from.address"),
-      (qm.ink(d, "from.email"), qm.ink(d, "from.phone")).filter(part => part != none).join[ · ],
-    )
-  }),
+  field: "from.name",
+  nameplate: name,
+  letterhead: grid(
+    columns: (measures.measure, 1fr),
+    column-gutter: measures.gutter,
+    // The room under the details keeps a long list of them clear of the dates.
+    name, if details != none { pad(bottom: kit.gap, details) },
+  ),
   address: kit.address(
     field: "to.address",
+    warning: fit => "This is too tall for a window envelope, which shows " + str(fit) + " lines from the name down. That matters only if you post the letter in one: then leave out the job title, or put two lines on one.",
     qm.ink(d, "to.name"),
     qm.ink(d, "to.title"),
     employer,
     qm.ink(d, "to.address"),
   ),
-  aside: kit.aside(date, kit.reference(text(fill: kit.accent)[Last day])[#last-printed(date-pattern)]),
+  aside: dates,
 )
 
-#kit.salutation("dear", name: greeted, mark: ",")
-
 #kit.subject(if resigning [Resignation])
+
+#kit.salutation("dear", name: greeted, mark: ",")
 
 #kit.body(
   (

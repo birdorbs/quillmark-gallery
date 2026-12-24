@@ -67,7 +67,7 @@ bill_to:
     Deutschland
   tax_id: DE 000 000 000
 from:
-  name: Genossenschaft für Gestaltung, Buchdruck und Öffentlichkeitsarbeit e.G
+  name: Genossenschaft für Gestaltung, Buchdruck und Öffentlichkeitsarbeit eG
   address: |
     Alte Segelmacherei, 3. Obergeschoss
     Hafenweg 3

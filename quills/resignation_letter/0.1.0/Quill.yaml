@@ -12,13 +12,13 @@ quill:
 schema:
   main:
     title: Resignation letter
-    description: A letter telling your employer that you are leaving. Give your job and your notice, then who the letter is to and your own name. The page writes the sentences that resign and works out your last working day. That is already a complete letter; anything you add under it is up to you.
+    description: A letter telling your employer that you are leaving. Give your job and your notice, then open To and From for your manager's name and your own. The page writes the sentences that resign and works out your last working day. That is already a complete letter; anything you add under it is up to you.
     body:
       description: Anything you want to say after the formal sentences, in a few lines, such as thanks or how you will hand over your work. You owe no reason, and you can leave this blank. The page prints the resignation, the last day, the greeting and the sign-off itself, so leave those out.
       example: |
         Thank you for the last four years. You gave me the Fenner Street windows before I was sure I was ready for them, and I have been proud of that job since the day the scaffold came down.
 
-        Marguerite and I have started on the handover. Before I go I will close out the punch list at the meeting house and leave the glass log in good order. If a question turns up later, please call me.
+        Marguerite and I have started on the handover. Before I go I will finish the repairs list at the meeting house and leave the drawings in good order. If a question turns up later, please call me.
     fields:
       position:
         type: text

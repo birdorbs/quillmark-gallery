@@ -27,7 +27,7 @@ A finding is a part someone writes, with a body, a picture or a listing in it, a
 | `finding.severity` | enum, no default | A judgement. A blank one prints as "Not rated", comes first and warns, since a guess would be worse |
 | `finding.status` | enum `open`, `partly_fixed`, `fixed`, `risk_accepted`, default `open` | With `retested_on`, one quill serves the first report and the retest |
 | `finding.number` | text | See below |
-| `finding.cvss_score`, `cvss_vector` | `number?`, text | See below |
+| `finding.cvss_score`, `cvss_vector` | `number?`, text | The score only where the vector does not determine it. See below |
 | `finding.cwe`, `affected`, `evidence`, `remediation`, `references` | | `evidence` and `remediation` are fields and not headings in the body, so that a model cannot leave one out unnoticed |
 
 Left out: likelihood and impact beside the severity, which the CVSS vector already carries; an appendix card, since a listing belongs with its finding; the tools used, which go in the method.
@@ -36,20 +36,27 @@ Left out: likelihood and impact beside the severity, which the CVSS vector alrea
 
 Findings print in order of severity, then score, then the order of the cards. Their numbers do not follow that order: they count the cards as written, F-01, F-02, so a severity that changes during review moves a finding on the page and leaves its number alone. Taking a card out or moving one would shift the rest, so a report that will be issued again types the numbers in `number`, as `retest` does. The plate warns when two findings have one number.
 
-## The CVSS score is typed
+## The CVSS score is computed
 
-The score is not computed. FIRST's specification at first.org could not be reached from where this was built, and a score that is wrong by a tenth is worse than one copied from FIRST's calculator. The description says that the page prints it as typed.
+A version 3.0 or 3.1 vector determines its score, so the page works it out and `cvss_score` stays blank. `cvss.typ` holds the equations and weights of FIRST's specifications of the two versions: the base score, and the temporal and environmental ones. What prints is the last of the three that the vector has metrics for. A score typed all the same prints as typed, and one that is none of the vector's own three warns and names the right one. A score is one decimal, so 7.25 warns too.
 
-What the page checks is the form of the vector, in `cvss.typ`: that it names version 3.0, 3.1 or 4.0, that every metric is one of that version's with a value it allows, that none stands twice, and that no base metric is missing. The version 4.0 table follows `metrics.js` of FIRST's own calculator (FIRSTdotorg/cvss-v4-calculator); the version 3 table was compared with the metric table of Red Hat's `cvss` library. Neither file is carried. The example's 7.1 agrees with that library's published test vectors. `node design/security_report/verify.mjs` checks the form over valid and broken vectors.
+Version 4.0 has no equation; its scores come from a table of 270 rows with rules for moving between them. The page does not carry it: the score is typed, the description says so, and a 4.0 vector with no score warns.
 
-It also warns of a vector with no score. It does not compare severity with score: the severity is a judgement of the harm here, and the two may differ.
+The form of every vector is checked: that it names version 3.0, 3.1 or 4.0, that every metric is one of that version's with a value it allows, that none stands twice, that no base metric is missing, and in 4.0 that the metrics keep their fixed order. No score is computed from a vector that fails.
+
+`node design/security_report/verify.mjs` proves both through the plate. It renders reports of vectors with no score typed, reads the scores back from the Word file and compares them with the published test vectors of Red Hat's `cvss` library, fetched at tag v3.6 and checked by SHA-256. With `--all`: 2,592 of 2,592 base vectors in version 3.0, 2,592 of 2,592 in 3.1, and 1,000 of 1,000 in each with temporal and environmental metrics. The library is LGPL-3.0-or-later, so its files are read there and not carried. FIRST's own site could not be reached from where this was built, so the equations were checked against that library's results and not against the text of the specification. The version 4.0 table of metrics follows `metrics.js` of FIRST's calculator (FIRSTdotorg/cvss-v4-calculator, BSD-2-Clause).
+
+**Severity is not computed.** It is the tester's judgement of the harm here, while the score describes the flaw anywhere, and the two may rightly differ. A severity far from the score, such as Low beside 9.8, is worth a sentence in the finding saying why, since a client will ask. The page does not warn of it, because a warning would push testers to copy the score's own bands.
 
 ## Design
 
 Colour belongs to severity. The rest of the page is ink and one graphite, so the first thing seen on any page is how bad it is. The recurring device is the row of four squares, filled to the severity: four for critical, none for information. It stands with its word in the counts, in the list and at the head of each finding, so a black and white print loses nothing.
 
-- The first page holds five counts under five bars, then the summary, then the list, whose numbers are links. A severity with nothing in it still shows its 0, since that is an answer.
-- Once a finding is no longer open, each count says how many still are. An accepted risk is not counted as open.
+- The first page holds five counts under five bars, then the summary, then the findings at a glance, whose numbers are links. A severity with nothing in it still shows its 0, since that is an answer.
+- Once a finding is no longer open, each count says how many stand in each state, in the words of the pills: "3 open, 1 partly fixed, 5 accepted". An accepted risk is never taken for a fixed one.
+- A report that says something and holds no finding prints the five zeros and "No findings", so a clean result is told from an unfinished report.
+- On paper a finding is found by the page number in the list, since they stand by severity and not by number. A page that a finding runs on to names it in the header, "F-07, continued".
+- With several affected addresses, the rest of a long one is set in and the space between two is wider than within one.
 - A finding opens with a heavy rule in its severity's colour and a short table of facts with their labels on the left, so the same fact is in the same place on every finding.
 - The remediation is set apart by a rule, for the reader who comes only for that.
 - A request and its answer keep to one page up to 28 lines. Longer listings break. Lines past 84 characters wrap under themselves with a warning, which is the kit's.
@@ -58,7 +65,7 @@ The blank is a **document**: the words "Security report" and today's date.
 
 ## Fixtures
 
-`minimal` (one low finding, two dates), `a4` (the example), `retest` (a cover, six findings in every status and severity, typed numbers, a 4.0 vector, a finding with no body), `maximal` (five testers, 22 systems, ten findings, twelve affected addresses, long tokens, a 46-line log, a finding with no title or severity and with a broken vector and a number already taken).
+`minimal` (one low finding, two dates), `a4` (the example), `retest` (a cover, six findings in every status and severity, typed numbers, a 4.0 vector, a finding with no body), `maximal` (five testers, 22 systems, ten findings, twelve affected addresses, long tokens, a 46-line log, a finding with no title or severity and with a broken vector and a number already taken, a vector with environmental metrics, and a typed score of 3.7 beside a vector that scores 9.8).
 
 `maximal` prints its warnings on every run of the gate: they are what it shows.
 
@@ -73,4 +80,5 @@ Seen in the Word file of `retest`, opened in LibreOffice.
 - On a cover, the names and facts at the foot move up under the title, since Word has no flexible space (`docx::spacing_dropped`).
 - The second line of a long finding title starts at the margin, not under the first word.
 - A long vector breaks between two characters and not between two metrics, and starts on the line below its score.
+- Each page that names a running finding in its header starts a section of its own in Word, on a new page, so text added before it does not flow on into it.
 - The tint behind a status has square corners and is a little wider, so the list of findings can stand a little past the right margin.

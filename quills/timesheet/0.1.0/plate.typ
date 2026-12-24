@@ -6,6 +6,7 @@
 #let day-column = 0.54in
 #let hours-column = 0.75in
 #let blank-rows = 10
+#let spare-rows = 2
 #let blank-row = 0.42in
 #let least-row = 0.25in
 #let blank-line = 0.5pt + kit.palette.muted
@@ -118,9 +119,10 @@
     labels: (name: [Name and signature#if title != none [ · #title]]),
   )
 }
-#let signatures = kit.foot(
+// `apart` says the signatures stand on a page away from the band.
+#let signatures(apart: false) = kit.foot(
   // On the form the band has the line for the worker's name and title.
-  if by-hand and d.worker.name == "" { kit.signature("Worked by", open: true, labels: (name: "Signature")) } else {
+  if by-hand and d.worker.name == "" { kit.signature("Worked by", open: true, labels: (name: if apart { "Name and signature" } else { "Signature" })) } else {
     signed("Worked by", "worker")
   },
   if by-hand and d.approval.name == "" {
@@ -135,15 +137,14 @@
 #let note = d.at("$body", default: "")
 
 #if by-hand {
-  let lines = calc.max(blank-rows, d.jobs.len())
   // What follows the grid. A typed note keeps lines to write on under it, where there is room.
-  let after(ruled) = {
+  let after(ruled, apart: false) = {
     let written = if note != "" { note }
     let blanks = for _ in range(ruled) {
       block(above: 0pt, below: 0pt, height: 3 * kit.unit, width: 100%, stroke: (bottom: blank-line))
     }
     if written != none or ruled > 0 { block(above: 0pt, below: 4 * kit.unit, kit.fact("Notes", { written; blanks })) }
-    signatures
+    signatures(apart: apart)
     // Room for Word, which sets a line a little taller, so the signatures stay on the page.
     v(2 * kit.unit)
   }
@@ -152,52 +153,82 @@
     set text(size: size)
     set par(leading: 0.4em)
     text(weight: "medium", qm.ink(row, "description"))
-    if row.detail != "" { text(fill: kit.palette.muted)[#if row.description != "" [ · ]#qm.ink(row, "detail")] }
+    if row.detail != "" { text(fill: kit.palette.muted)[#if row.description != "" [ ·~]#qm.ink(row, "detail")] }
   }
-  let grid-of(height, job) = {
-    let heading(body) = table.cell(inset: (x: 0pt, top: 0pt, bottom: 1.5 * kit.unit), kit.caps(body))
+  let heading(body) = table.cell(inset: (x: 0pt, top: 0pt, bottom: 1.5 * kit.unit), kit.caps(body))
+  let headings = table.header(heading("Job"), ..range(7).map(i => heading(day-heading(i))), heading("Hours"))
+  // The rows from one line to another, each of its own height, with the total under the last where
+  // `total` gives that row's height.
+  let grid-of(heights, from, job, headed: true, total: none) = {
+    let first = if headed { 1 } else { 0 }
+    let last = first + heights.len() - 1
     table(
       columns: (1fr,) + (day-column,) * 7 + (hours-column,),
-      rows: (auto,) + range(lines).map(height) + (height(lines),),
-      align: (x, y) => (if x == 0 { left } else { center }) + (if y == 0 { top } else { horizon }),
+      rows: if headed { (auto,) } + heights + if total != none { (total,) },
+      align: (x, y) => (if x == 0 { left } else { center }) + (if y < first { top } else { horizon }),
       inset: 0pt,
       stroke: (x, y) => (
-        left: if x > 0 and y > 0 { blank-line },
-        bottom: if y in (0, lines) { kit.rule.strong } else { blank-line },
+        left: if x > 0 and y >= first { blank-line },
+        bottom: if y < first or (total != none and y == last) { kit.rule.strong } else { blank-line },
       ),
-      table.header(heading("Job"), ..range(7).map(i => heading(day-heading(i))), heading("Hours")),
-      ..range(lines).map(i => (job(i),) + ([],) * 8).flatten(),
-      text(weight: "semibold")[Total], ..([],) * 8,
+      ..if headed { (headings,) },
+      ..range(heights.len()).map(i => (job(from + i),) + ([],) * 8).flatten(),
+      ..if total != none { (text(weight: "semibold")[Total], ..([],) * 8) },
     )
   }
+  // The height that lets rows of the heights in `needs` fill `room`: a row that needs more keeps
+  // what it needs, and the others share the rest. `none` where they do not fit.
+  let level(needs, room) = {
+    let (rest, count) = (room, needs.len())
+    for need in needs.sorted().rev() {
+      if need <= rest / count { return calc.min(blank-row, rest / count) }
+      rest -= need
+      count -= 1
+    }
+  }
+  let raised(needs, row) = needs.map(need => if row == none { need } else { calc.max(need, row) })
 
   context {
     let width = page.width - (page.margin.left + page.margin.right).length
     let job-width = width - 7 * day-column - hours-column - kit.unit
     let left = page.height - page.margin.bottom.length - here().position().y
-    let tall(i, size) = if i < d.jobs.len() { measure(width: job-width, named(d.jobs.at(i), size)).height } else { 0pt }
     let job-in(size) = i => if i < d.jobs.len() { block(width: job-width, named(d.jobs.at(i), size)) }
-    // On one page: the lines for notes give way before the rows do, and the type before both.
-    let row-with(ruled) = (left - measure(width: width, after(ruled)).height - 11 * kit.unit) / (lines + 1)
-    let ruled = (if note != "" { (2, 1, 0) } else { (3, 2, 1, 0) }).find(ruled => row-with(ruled) >= least-row)
-    let size = if ruled != none {
-      let row = calc.min(blank-row, row-with(ruled))
-      (kit.size.body, kit.size.small, kit.size.label).find(size => range(lines).all(i => tall(i, size) < row - kit.unit / 2))
-    }
-    if size != none {
+    let needs(lines, size) = range(lines).map(i => {
+      if i < d.jobs.len() { calc.max(least-row, measure(job-in(size)(i)).height + kit.unit) } else { least-row }
+    })
+    let lines-with(spare) = calc.max(blank-rows, d.jobs.len() + spare)
+
+    // On one page the lines for notes give way first, then the type, then the rows left empty.
+    let plans = range(spare-rows + 1).rev().map(spare => (kit.size.body, kit.size.small).map(size => {
+      (if note != "" { (2, 1, 0) } else { (3, 2, 1, 0) }).map(ruled => (needs: needs(lines-with(spare), size) + (least-row,), size: size, ruled: ruled))
+    })).flatten()
+    let plan = plans.find(plan => level(plan.needs, left - measure(width: width, after(plan.ruled)).height - 11 * kit.unit) != none)
+    if plan != none {
       block(height: 1fr, above: 0pt, below: 3 * kit.unit, layout(room => {
-        let row = calc.min(blank-row, (room.height - 5 * kit.unit) / (lines + 1))
-        grid-of(_ => row, job-in(size))
+        let heights = raised(plan.needs, level(plan.needs, room.height - 5 * kit.unit))
+        grid-of(heights.slice(0, -1), 0, job-in(plan.size), total: heights.last())
       }))
-      after(ruled)
+      after(plan.ruled)
     } else {
-      // Too much for even rows: each takes the height its job needs, and the grid runs on to a
-      // second page where it must, repeating its heading.
-      let height(i) = calc.max(least-row, tall(i, kit.size.small) + kit.unit)
-      let grid-height = range(lines + 1).map(height).sum() + 12 * kit.unit
-      let fitting = (2, 1, 0).find(ruled => grid-height + measure(width: width, after(ruled)).height <= left)
-      block(above: 0pt, below: 4 * kit.unit, grid-of(height, job-in(kit.size.small)))
-      block(above: 0pt, below: 0pt, width: 100%, breakable: false, after(if fitting != none { fitting } else { 2 }))
+      // Too much for one page: the last rows and the total go over with the signatures, so whoever
+      // signs sees hours above the line.
+      let job = job-in(kit.size.small)
+      let needs = needs(lines-with(spare-rows), kit.size.small)
+      let over = needs.len() - 2 - spare-rows
+      let row = level(needs.slice(0, over), left - 6 * kit.unit)
+      let heights = raised(needs, row)
+      block(above: 0pt, below: 0pt, grid-of(heights.slice(0, over), 0, i => {
+        job(i)
+        if i == over - 1 [#metadata(none) <timesheet-over>]
+      }))
+      block(above: 0pt, below: 0pt, width: 100%, breakable: false, {
+        context {
+          let follows = query(selector(<timesheet-over>).before(here())).last().location().page() == here().page()
+          grid-of(heights.slice(over), over, job, headed: not follows, total: if row == none { least-row } else { row })
+        }
+        v(4 * kit.unit)
+        after(if note != "" { 2 } else { 3 }, apart: true)
+      })
     }
   }
 } else {
@@ -225,6 +256,6 @@
         )
       },
     ),
-    foot: signatures,
+    foot: signatures(),
   )
 }

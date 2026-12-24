@@ -12,7 +12,7 @@ quill:
 schema:
   main:
     title: EU invoice
-    description: One VAT invoice from a seller in the European Union, with the details Article 226 of the VAT Directive (2006/112/EC) asks for. Write what was sold, when, and at which VAT rate; the page computes every amount, the VAT of each rate, the total, the due date and the payment code. This is a printed invoice, not a structured e-invoice, so check whether your country requires one of those.
+    description: One VAT invoice from a seller in the European Union, with the details Article 226 of the VAT Directive (2006/112/EC) asks for. Write what was sold, when, and at which VAT rate; the page computes every amount, the VAT of each rate, the total, the due date and the payment code. This is a printed invoice, not a structured e-invoice, so check whether your country requires one of those. Goods or travel sold under a VAT margin scheme need an invoice of another kind, since theirs may not state the VAT.
     body:
       description: A note to the customer, printed beside the totals. Keep it to a few sentences, or leave it blank.
       example: |
@@ -60,7 +60,7 @@ schema:
               type: date
               title: Payment received
               example: 2026-02-10
-              description: The day the advance payment arrived, as YYYY-MM-DD. Leave blank if it has not arrived yet.
+              description: The day the advance payment arrived, as YYYY-MM-DD. Leave blank if it has not arrived yet; the page then says only that it bills an advance payment.
 
       terms:
         type: enum
@@ -121,21 +121,21 @@ schema:
               title: Unit price
               min: -1000000000
               max: 1000000000
-              description: The price of one unit without VAT, in the invoice's currency. In a margin scheme, the price as sold.
+              description: The price of one unit without VAT, in the invoice's currency.
               example: 8400
             vat_rate:
               type: number?
               title: VAT (%)
               min: 0
               max: 100
-              description: The VAT rate as a percentage, such as 19. Type 0 for a zero rate. Leave blank only where the VAT treatment is not taxable.
+              description: The VAT rate as a percentage, such as 19. Leave blank where the VAT treatment is not taxable. Type 0 only for goods or services your country taxes at a zero rate; a sale that is exempt, exported or billed without VAT takes its VAT treatment instead.
               example: 19
             vat_treatment:
               type: enum
               title: VAT treatment
-              values: [taxable, reverse_charge, intra_community_supply, exempt, margin_travel_agents, margin_second_hand_goods, margin_works_of_art, margin_collectors_items]
+              values: [taxable, small_business, reverse_charge, outside_scope, exempt, intra_community_supply]
               default: taxable
-              description: Leave at taxable to charge the VAT rate. Any other choice adds no VAT and prints the wording the VAT Directive prescribes for it. intra_community_supply is goods sent to a business in another member state.
+              description: Leave at taxable to charge the VAT rate. Choose small_business on every item if you are below your country's VAT threshold, reverse_charge for a service to a business in another member state, outside_scope for a service to a customer outside the EU. exempt is a sale the law frees from VAT, goods exported from the EU among them; intra_community_supply is goods sent to a business in another member state (put a new vehicle's particulars in the detail). None of these adds VAT, and each prints the mention that explains why.
               example: taxable
         example:
           - description: Brand identity system
@@ -158,6 +158,12 @@ schema:
             quantity: 25
             rate: 18.4
             vat_rate: 7
+
+      exemption_reference:
+        type: text
+        title: Reason for no VAT
+        max: 120
+        description: The legal provision that items without VAT rest on, such as Article 132(1)(i) of Directive 2006/112/EC, § 19 UStG or art. 293 B du CGI. Printed after the words for exempt, small_business or outside_scope, whichever of these comes first. Leave blank where every item carries VAT or is a reverse charge.
 
       currency:
         type: enum
@@ -185,17 +191,11 @@ schema:
         ui:
           compact: true
 
-      exemption_reference:
-        type: text
-        title: Exemption provision
-        max: 120
-        description: The provision an exempt item rests on, such as Article 132(1)(i) of Directive 2006/112/EC or the paragraph of your national law. Printed after the words Exempt from VAT. Leave blank if no item is exempt.
-
       self_billed:
         type: boolean
         title: Issued by the customer
         default: false
-        description: Tick where the customer writes this invoice for the seller. The page prints Self-billing, or its German or French term.
+        description: Tick where the customer writes this invoice for the seller. The page prints Self-billing, or its German or French term, under the invoice's number.
         ui:
           compact: true
 
@@ -282,18 +282,18 @@ schema:
             title: VAT number
             max: 24
             example: DE 000 000 000
-            description: The VAT number you supply under, with its country code, such as DE 000 000 000. The page prints what it is called.
+            description: The VAT number you supply under, with its country code, such as DE 000 000 000. The page prints what it is called. If you have none because you are below the VAT threshold, leave it blank and type your national tax number under Registration.
           registration:
             type: text
             shape: lines
             max: 160
             example: Amtsgericht Hamburg, HRB 000000
-            description: Company details your country asks for on business letters, such as the register and its number. Leave blank for none.
+            description: Company details your country asks for on business letters, such as the register and its number, or your tax number where you have no VAT number. Write what each number is, since it prints as typed.
 
       payment:
         type: object
         title: Payment
-        description: The account to pay into. With an IBAN in a SEPA country and an amount in EUR, the page prints a QR code that fills in the transfer in a banking app.
+        description: The account to pay into. With an IBAN in a SEPA country and an amount in EUR, the page prints a QR code that fills in the transfer in a banking app. Without an IBAN the page does not say where to pay, so say it in the note.
         properties:
           iban:
             type: text

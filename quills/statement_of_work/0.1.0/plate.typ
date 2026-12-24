@@ -9,32 +9,59 @@
 #let filled(value) = value not in ("", none)
 #let round(x) = money-kit.round-money(x, currency: d.currency)
 #let used(rows) = rows.filter(row => row.pairs().any(((key, value)) => not key.starts-with("$") and filled(value)))
-#let (deliverables, milestones) = (d.deliverables, d.milestones).map(used)
+// A services agreement asks its writer for the word None where there is nothing to say.
+#let says-none(value) = lower(qm.str(value).trim()) in ("none", "none.")
+#let deliverables = used(d.deliverables).filter(row => not (says-none(row.name) and row.requirements == ""))
+#let milestones = used(d.milestones)
 #let entries(key) = if d.at(key).len() > 0 { qm.ink(d, key).filter(filled) } else { () }
 #let has-body = d.at("$body", default: "") != ""
 
 // Fees. A blank answer inside a choice prints a rule to complete by hand.
 
 #let fee = d.fees
-#let sums = milestones.map(row => row.amount).filter(amount => amount != none).map(round)
+// Hours and months are priced by the unit, so a milestone under them is a date and never a second
+// price for the same work.
+#let by-milestone = fee.value not in ("hourly", "monthly")
+#let amounts = milestones.map(row => row.amount)
+#let sums = if by-milestone { amounts.filter(amount => amount != none).map(round) } else { () }
 #let paid = round(sums.sum(default: 0))
-#let stated = if fee.value == "fixed" { fee.amount } else if fee.value == "hourly" { fee.limit }
-#let gap = if stated != none and sums.len() > 0 { round(round(stated) - paid) } else { 0 }
-#let unbalanced = if fee.value == "fixed" { gap != 0 } else { gap < 0 }
-#let whole = (sums + (stated, fee.at("rate", default: none), fee.at("monthly_fee", default: none)).filter(filled)).all(amount => calc.fract(amount) == 0)
+#let stated = if fee.value == "fixed" and fee.amount != none { round(fee.amount) }
+#let gap = if stated != none and sums.len() > 0 { round(stated - paid) } else { 0 }
+#let marks-of(test) = milestones.enumerate().filter(((_, row)) => test(row)).map(((i, _)) => "M" + str(i + 1))
+#let unpriced = if by-milestone { marks-of(row => row.amount == none) } else { () }
+#let doubled = if by-milestone { () } else { marks-of(row => row.amount != none) }
+#let fee-figures = (stated, fee.at("limit", default: none), fee.at("monthly_fee", default: none))
+#let whole = (sums + fee-figures.filter(filled)).all(amount => calc.fract(amount) == 0)
 #let money = money-kit.money.with(currency: d.currency, whole: whole)
-#let gap-rule = box(width: 70pt, stroke: (bottom: kit.rule.medium), sym.zws)
+#let gap-rule = box(width: 70pt, height: 0.8em, stroke: (bottom: kit.rule.medium))
 #let or-rule(body) = if filled(body) { body } else { gap-rule }
-#let fee-amount(key) = or-rule(if fee.at(key) != none { qm.region("fees." + key, money(fee.at(key))) })
+#let fee-amount(key, exact: false) = or-rule(if fee.at(key) != none { qm.region("fees." + key, money(fee.at(key), exact: exact)) })
 #let fee-line = (
   fixed: () => fee-amount("amount"),
-  hourly: () => [#fee-amount("rate") an hour#if fee.limit != none [, up to #fee-amount("limit")]],
+  hourly: () => [#fee-amount("rate", exact: true) an hour#if fee.limit != none [, up to #fee-amount("limit")]],
   monthly: () => [#fee-amount("monthly_fee") a month],
 ).at(fee.value, default: () => none)()
+#let code = if d.currency != "" { qm.ink(d, "currency") }
 
 // Checks
 
 #let started = d.title != "" or d.services != "" or d.customer.company != "" or d.provider.company != ""
+#let listed(marks) = marks.join(", ", last: " and ")
+
+// What the page cannot settle for the two sides. While any of it is open, a notice names it and no
+// lines to sign print.
+#let open = if not started { () } else {
+  (
+    if d.governed_by.value == "" [whether it comes under a separate agreement or stands alone],
+    if d.governed_by.value == "master_agreement" and d.governed_by.prevails == "" [which document prevails where it and the agreement disagree],
+    if d.currency == "" and (sums + fee-figures + (fee.at("rate", default: none),)).any(filled) [the currency of the amounts],
+    if milestones.len() > 0 and fee.value == "" [what the fee is],
+    if milestones.len() > 0 and fee.value == "fixed" and stated == none [the amount of the fee],
+    if unpriced.len() > 0 [an amount for #listed(unpriced)],
+    if doubled.len() > 0 [how the work is paid for, since the fee is by the #if fee.value == "hourly" [hour] else [month] and #listed(doubled) #if doubled.len() == 1 [has an amount] else [have amounts] as well],
+    if gap != 0 and unpriced.len() == 0 [the fee or the milestones, which do not add up to it],
+  ).filter(item => item != none)
+}
 #if started and d.governed_by.value == "" {
   qm.warn("governed_by.value", "Choose whether this comes under a master agreement or stands alone. The page prints a notice until you do.")
 }
@@ -43,6 +70,9 @@
 }
 #if d.governed_by.value == "standalone" and not has-body {
   qm.warn("$body", "Nothing here says who owns the deliverables, what is confidential, how far each side is liable or how the work can be ended. With no master agreement to say so, consider adding terms on them.")
+}
+#if d.governed_by.value == "standalone" and d.change_control == "" {
+  qm.warn("change_control", "Nothing here says how the work, the dates or the fee can be changed. With no master agreement to say so, consider adding it.")
 }
 #if d.governed_by.value == "standalone" and d.governed_by.governing_law == "" {
   qm.warn("governed_by.governing_law", "Name the law that governs this contract, since no master agreement does.")
@@ -57,23 +87,34 @@
     qm.warn(row.at("$path") + "due", "This is due outside the SOW Term. Check the date, or the term.")
   }
 }
+#if d.effective != none and first-day != none and first-day < d.effective {
+  qm.warn("effective", "The work starts before this binds the two sides. Check both dates.")
+}
+#if deliverables.len() > 0 and d.acceptance.value == "" {
+  qm.warn("acceptance.value", "Nothing says who decides that a deliverable is done, or by when. Choose one, unless the master agreement says it.")
+}
 #if d.acceptance.value == "required" {
   for row in deliverables.filter(row => row.requirements == "") {
     qm.warn(row.at("$path") + "requirements", "Say when this is accepted. Without a test, the two sides have nothing to agree on.")
   }
 }
-#for row in milestones.filter(row => row.amount == none) {
-  qm.warn(row.at("$path") + "amount", "This milestone has no amount, so a dash prints and the total leaves it out.")
+#for row in milestones.filter(row => by-milestone and row.amount == none) {
+  qm.warn(row.at("$path") + "amount", "This milestone has no amount, so the milestones do not add up to anything yet and no lines to sign print.")
 }
-#if fee.value == "fixed" and fee.amount == none and sums.len() > 0 {
+#for row in milestones.filter(row => not by-milestone and row.amount != none) {
+  qm.warn(row.at("$path") + "amount", "The fee is by the hour or the month, so an amount here would be a second price and does not print. Clear it, or choose a fixed fee or other.")
+}
+#if started and d.currency == "" and (sums + fee-figures + (fee.at("rate", default: none),)).any(filled) {
+  qm.warn("currency", "Choose the currency. The amounts print without one until you do.")
+}
+#if fee.value == "" and milestones.len() > 0 {
+  qm.warn("fees.value", "Say what the fee is, so that the milestones can be checked against it.")
+}
+#if fee.value == "fixed" and stated == none and milestones.len() > 0 {
   qm.warn("fees.amount", "State the fee, so that the milestones can be checked against it.")
 }
-#if unbalanced {
-  let (sum, whole-fee) = (money(paid), money(round(stated)))
-  qm.warn(
-    if fee.value == "fixed" { "fees.amount" } else { "fees.limit" },
-    if fee.value == "fixed" { "The milestones add up to " + sum + " and the fee is " + whole-fee + ". The difference prints in the table until they agree." } else { "The milestones add up to " + sum + ", more than the limit of " + whole-fee + "." },
-  )
+#if gap != 0 {
+  qm.warn("fees.amount", "The milestones add up to " + money(paid) + " and the fee is " + money(stated) + ". The difference prints in the table until they agree.")
 }
 
 #let titled = d.title != ""
@@ -111,7 +152,7 @@
     kit.fact[Customer][#headed(strong-sans(party-name("customer")), qm.ink(d, "customer.notice_address"))],
     kit.fact[Provider][#headed(strong-sans(party-name("provider")), qm.ink(d, "provider.notice_address"))],
     kit.fact[Work][#work],
-    if fee-line != none { kit.fact[Fee, before taxes #sym.dot.c #qm.ink(d, "currency")][#fee-line] },
+    if fee-line != none { kit.fact[Fee, before taxes#if code != none [ #sym.dot.c #code]][#fee-line] },
     kit.fact[Effective][#qm.ink(d, "effective", kit.dates.long)],
     if d.number != "" { kit.fact[Number][#headed(qm.ink(d, "number"), revised)] } else { kit.fact[Version][#qm.ink(d, "version")] },
   ).filter(cell => cell != none)),
@@ -120,21 +161,22 @@
 // Contract
 
 #let contract = d.governed_by
+#if contract.value != "" or open.len() > 0 [#heading(level: 2)[Contract] <contract>]
 #if contract.value == "master_agreement" {
-  kit.section([Contract], none)
   par(qm.region("governed_by.value")[
-    This Statement of Work is made under, and subject to the terms of, the #or-rule(qm.ink(d, "governed_by.agreement")) between Customer and Provider#if contract.dated != none [ dated #qm.ink(d, "governed_by.dated", kit.dates.long)].#if contract.prevails != "" [ Where it and this Statement of Work disagree, #qm.region("governed_by.prevails", if contract.prevails == "agreement" [the agreement] else [this Statement of Work]) prevails.]
+    This Statement of Work is made under the #or-rule(qm.ink(d, "governed_by.agreement")) between Customer and Provider#if contract.dated != none [ dated #qm.ink(d, "governed_by.dated", kit.dates.long)].#if contract.prevails != "" [ Where the two disagree, #qm.region("governed_by.prevails", if contract.prevails == "agreement" [that agreement] else [this Statement of Work]) prevails.]
   ])
 } else if contract.value == "standalone" {
-  kit.section([Contract], none)
   par[#qm.region("governed_by.value")[This Statement of Work stands alone. It is the whole agreement between Customer and Provider about this work, and replaces anything they said or wrote about it before.]]
   kit.facts(ruled: false, columns: (1fr, 1fr),
     kit.fact[Governing law][#qm.ink(d, "governed_by.governing_law")],
     kit.fact[Chosen courts][#qm.ink(d, "governed_by.chosen_courts")],
   )
-} else if started {
-  kit.section([Contract], none)
-  kit.callout(title: [Not settled], tone: "warn", qm.region("governed_by.value")[This Statement of Work does not yet say whether it comes under a separate agreement or stands alone. Settle that before signing.])
+}
+#if open.len() > 0 {
+  kit.callout(title: [Not settled], tone: "warn")[This Statement of Work is not ready to sign. It has yet to settle:
+    #list(..open)
+  ]
 }
 
 #if d.services != "" { kit.section([Services], qm.ink(d, "services"), field: "services") }
@@ -153,16 +195,18 @@
   deliverables,
   kit.column([], (row, i) => mark("D", i)),
   kit.field-column([Deliverable], "name", width: 1fr),
-  if deliverables.any(row => row.requirements != "") { kit.field-column([Accepted when], "requirements", width: 1.8fr) },
+  if deliverables.any(row => row.requirements != "") { kit.field-column(if d.acceptance.value == "required" [Accepted when] else [Requirements], "requirements", width: 1.8fr) },
   if deliverables.any(row => row.due != none) { kit.field-column([Due], "due", format: kit.dates.short) },
 ))
 #if deliverables.len() > 0 and d.acceptance.value == "required" {
-  let days(key) = [#or-rule(qm.ink(d, "acceptance." + key)) #if d.acceptance.at(key) == 1 [day] else [days]]
+  let days(key) = [#or-rule(qm.ink(d, "acceptance." + key)) calendar #if d.acceptance.at(key) == 1 [day] else [days]]
+  let tested = deliverables.all(row => row.requirements != "")
   par(qm.region("acceptance.value")[
-    Customer has #days("rejection_days") from the delivery of a deliverable to reject it in writing, saying which test above it fails. If Customer does so, Provider has #days("resubmission_days") to correct it and deliver it again, and Customer's time starts afresh. A deliverable not rejected in time is accepted.
+    Customer has #days("rejection_days") from the delivery of a deliverable to reject it in writing, saying #if tested [which test above it fails] else [what is wrong with it]. If Customer does so, Provider has #days("resubmission_days") from that notice to correct it and deliver it again, and Customer's time starts afresh. A deliverable not rejected in time is accepted.
   ])
-} else if d.acceptance.value == "not_required" {
-  par(qm.region("acceptance.value")[Deliverables are complete when Provider delivers them. Customer's acceptance is not required.])
+} else if deliverables.len() > 0 and d.acceptance.value == "not_required" {
+  let tested = deliverables.any(row => row.requirements != "")
+  par(qm.region("acceptance.value")[A deliverable is complete when Provider has delivered it#if tested [ and it meets its requirements above]. It does not need Customer's acceptance.])
 }
 
 // Fees and payment
@@ -171,9 +215,9 @@
 #let money-parts = (d.invoicing, d.expenses).any(filled) or d.payment_days != none
 #if fee.value != "" or milestones.len() > 0 or money-parts { kit.section([Fees and payment], none) }
 #let fee-words = qm.region("fees.value", if fee.value == "fixed" [
-  Customer pays Provider a fixed fee of *#fee-amount("amount")* before taxes#if milestones.len() > 0 [, by milestone].
+  Customer pays Provider a fixed fee of *#fee-amount("amount")* before taxes#if milestones.len() > 0 [, in the amounts below as each milestone is met].
 ] else if fee.value in ("hourly", "monthly") [
-  Customer pays Provider *#fee-line* before taxes.
+  Customer pays Provider *#fee-line* before taxes.#if milestones.len() > 0 [ The milestones mark progress and carry no payment of their own.]
 ] else if fee.value == "other" { clause([Fees], or-rule(qm.ink(d, "fees.terms"))) })
 #if milestones.len() == 0 { fee-words }
 
@@ -182,34 +226,33 @@
   kit.column([], (row, i) => mark("M", i)),
   kit.field-column([Milestone], "milestone", width: 1fr),
   if milestones.any(row => row.due != none) { kit.field-column([Expected], "due", format: kit.dates.short) },
-  kit.column([Amount], align: right, (row, i) => qm.region(row.at("$path") + "amount", if row.amount == none [–] else { money(round(row.amount)) })),
-  foot: {
+  if by-milestone { kit.column(if fee-line == none and code != none [Amount in #code] else [Amount], align: right, (row, i) => qm.region(row.at("$path") + "amount", if row.amount == none [–] else { money(round(row.amount)) })) },
+  foot: if sums.len() > 0 {
     let line(words, amount) = (none, words, none, amount)
-    if not unbalanced { (line(if fee.value == "fixed" and stated != none and gap == 0 [Total, equal to the fee] else [Total], money(paid)),) } else {
-      let alarm(body) = text(fill: kit.tones.bad, body)
-      (
-        line([Milestones], money(paid)),
-        line(if fee.value == "fixed" [Fee stated] else [Limit stated], qm.region(if fee.value == "fixed" { "fees.amount" } else { "fees.limit" }, money(round(stated)))),
-        line(alarm(if gap > 0 [Not yet in any milestone] else [Milestones over the amount stated]), alarm(money(calc.abs(gap)))),
-      )
-    }
+    let alarm(words, amount) = line(..(words, amount).map(body => text(fill: kit.tones.bad, body)))
+    let fee-row = if stated != none { (line([Fee stated], qm.region("fees.amount", money(stated))),) } else { () }
+    if gap != 0 {
+      (line([Milestones], money(paid)), ..fee-row, alarm(if gap > 0 [Not yet in any milestone] else [Milestones over the fee], money(calc.abs(gap))))
+    } else if unpriced.len() > 0 {
+      (line([Milestones with an amount], money(paid)), ..fee-row, alarm([No amount yet for #listed(unpriced)], [–]))
+    } else { line(if stated != none [Total, equal to the fee] else [Total], money(paid)) }
   },
 ) })
 #clause([Invoices], qm.ink(d, "invoicing"))
-#if d.payment_days != none { clause([Payment], [Customer pays each invoice within #qm.ink(d, "payment_days") #if d.payment_days == 1 [day] else [days] of the date on it.]) }
+#if d.payment_days != none { clause([Payment], [Customer pays each invoice within #qm.ink(d, "payment_days") calendar #if d.payment_days == 1 [day] else [days] of the date on it.]) }
 #clause([Expenses], qm.ink(d, "expenses"))
 
 // A field of one duty to a line, as a list.
 #let duties(key) = {
   let body = qm.ink(d, key)
-  if body == none { return () }
+  if body == none or says-none(d.at(key)) { return () }
   let parts = ((),)
   for child in if body.has("children") { body.children } else { (body,) } {
     if child.func() in (linebreak, parbreak) { parts.push(()) } else { parts.last().push(child) }
   }
   parts.map(part => part.join()).filter(part => part not in (none, [], [ ]))
 }
-#let sides = (([Customer will], duties("customer_obligations")), ([Provider will], duties("provider_obligations"))).filter(((_, list)) => list.len() > 0)
+#let sides = (([Customer’s duties], duties("customer_obligations")), ([Provider’s duties], duties("provider_obligations"))).filter(((_, list)) => list.len() > 0)
 #if sides.len() > 0 {
   kit.section([Responsibilities], none)
   set par(justify: false)
@@ -223,26 +266,32 @@
 #let assumptions = entries("assumptions")
 #if assumptions.len() > 0 {
   kit.section([Assumptions], none)
+  par[If one proves wrong, either side may ask for a change#if d.change_control != "" [ under @changes].]
   numbered(assumptions)
 }
 
-#if d.change_control != "" { kit.section([Changes], qm.ink(d, "change_control"), field: "change_control") }
+#if d.change_control != "" [
+  #heading(level: 2)[Changes] <changes>
+  #kit.sections(qm.ink(d, "change_control"), under: 2, field: "change_control")
+]
 
 #if has-body { kit.section([Other terms], d) }
 
 // A contract has two signers, so one side's lines never print without the other's.
 #let signer(key, role) = (
-  organization: if filled(party-name(key)) { party-name(key) } else { role },
+  organization: if filled(party-name(key)) [#party-name(key) (#role)] else { role },
   name: qm.ink(d, key + ".name"),
   title: qm.ink(d, key + ".title"),
   date: qm.ink(d, key + ".signed", kit.dates.long),
 )
 #if (d.customer, d.provider).any(party => party.company != "" or party.name != "") {
   kit.section([Signatures], none)
-  block(width: 100%, breakable: false, {
+  if open.len() > 0 {
+    kit.callout(title: [Not ready to sign], tone: "warn")[The lines to sign print here once the points in @contract are settled.]
+  } else { block(width: 100%, breakable: false, {
     par(justify: false)[
       Agreed by Customer and Provider, effective #if d.effective != none [#strong(qm.ink(d, "effective", kit.dates.long))] else [when the last of them signs].
     ]
     kit.signatures(signer("customer", [Customer]), signer("provider", [Provider]))
-  })
+  }) }
 }

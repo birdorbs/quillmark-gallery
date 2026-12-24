@@ -60,7 +60,7 @@ schema:
               type: date
               title: Payment received
               example: 2026-02-10
-              description: The day the advance payment arrived, as YYYY-MM-DD. Leave blank if it has not arrived yet.
+              description: The day the advance payment arrived, as YYYY-MM-DD. Type what arrived as the amount paid. Leave blank if it has not arrived yet.
 
       terms:
         type: enum
@@ -169,7 +169,7 @@ schema:
         type: number
         min: 0
         default: 0
-        description: What the customer has already paid toward this invoice, VAT included. It is taken off the total, and the payment part asks for the rest. Leave at 0 for none.
+        description: What the customer has already paid toward this invoice, VAT included. It is taken off the total, and the payment part asks for the rest. Where you invoiced a deposit with VAT, deduct it as a negative line item at its VAT rate instead. Leave at 0 for none.
         ui:
           compact: true
 
@@ -309,7 +309,7 @@ schema:
             type: text
             title: VAT number
             max: 30
-            example: CHE-000.000.000 MWST
+            example: CHE-000.000.000 TVA
             description: The number you are registered for VAT under, printed as you type it. In Switzerland it is the UID with MWST, TVA or IVA after it, such as CHE-000.000.000 MWST. Leave blank if you are not registered.
 
       payment:
@@ -322,18 +322,18 @@ schema:
             title: IBAN or QR-IBAN
             max: 42
             example: CH58 3199 9000 0555 0142 0
-            description: The account's IBAN from your bank, beginning with CH or LI, with or without spaces. Use the QR-IBAN if you give a 27-digit QR reference, which is for CHF only; otherwise use the ordinary IBAN.
+            description: The account's IBAN from your bank, beginning with CH or LI, with or without spaces. The ordinary IBAN with no payment reference is the simple way. Use the QR-IBAN only if you give a 27-digit QR reference, which is for CHF only.
           reference:
             type: text
             title: Payment reference
             max: 40
             example: 00 00000 00000 00000 20260 01407
-            description: The reference that lets your records match the payment, with or without spaces. It is the 27-digit QR reference for a QR-IBAN, or a creditor reference such as RF18 5390 0754 7034 for an ordinary IBAN. Leave blank if you use neither.
+            description: Leave blank with an ordinary IBAN, unless you use creditor references such as RF18 5390 0754 7034. A QR-IBAN needs a QR reference of 27 digits, a new one for each invoice. Type 26 digits of your own and the page tells you the 27th.
           message:
             type: text
             title: Message
             max: 140
-            description: A line that travels with the payment, printed under Additional information. Leave it blank and, where there is no payment reference, the page writes the invoice's number there.
+            description: A line that travels with the payment, printed under Additional information. Leave it blank and, where there is no payment reference, the page writes the invoice's number there. In EUR, a message beside a payment reference may not reach you.
           account_holder:
             type: text
             max: 70
@@ -342,7 +342,7 @@ schema:
             type: boolean
             title: Payer chooses the amount
             default: false
-            description: Tick to leave the amount on the payment part blank for the payer to write in, as for a donation.
+            description: Tick to leave the amount on the payment part blank for the payer to write in, as for a donation. With no line items the page is then a letter and not headed as an invoice.
           perforated:
             type: boolean
             title: Printed on perforated paper

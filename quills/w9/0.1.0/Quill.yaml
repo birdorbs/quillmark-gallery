@@ -17,13 +17,15 @@ schema:
       This is the IRS's own form, Rev. March 2024; look for a newer one at www.irs.gov/FormW9 before you use it.
       Print it, then sign and date Part II by hand. If the IRS has told you that you are subject to backup withholding for unreported interest or dividends, also cross out item 2 there.
       Give the form to the requester, not to the IRS.
+      Read the page before you sign: a blank line 1, an LLC without its tax code, an exemption code you may not use and a taxpayer number with a digit missing all print without a warning.
+      The digits of the taxpayer number print side by side over the middle of their group of cells, not one to a cell.
       The finished file holds a taxpayer identification number, so keep it private.
       Not affiliated with or endorsed by the IRS.
     fields:
       name:
         type: text
         example: Bramble & Rook LLC
-        description: "Line 1. Name of entity or individual, as shown on your tax return. An entry is required. A sole proprietor or disregarded entity enters the owner's name here and the business or disregarded entity's name on line 2."
+        description: "Line 1. Name of entity or individual, as shown on your tax return. An entry is required. A sole proprietor or disregarded entity enters the owner's name here and the business or disregarded entity's name on line 2. A letter outside the Western European ones, such as ễ or Ł, may print as a question mark or not at all, so check it on the page."
 
       business_name:
         type: text
@@ -51,7 +53,7 @@ schema:
               title: LLC tax classification code
               values: [C, S, P]
               example: C
-              description: "How the LLC is taxed: C = C corporation, S = S corporation, P = Partnership."
+              description: "An LLC must enter one. How the LLC is taxed: C = C corporation, S = S corporation, P = Partnership."
             foreign_owners: *foreign_owners
           other:
             other_classification:
@@ -66,7 +68,7 @@ schema:
         example: "5"
         ui: { blank_title: Not exempt }
         description: >-
-          Line 4. The code that exempts certain entities from backup withholding. Leave blank for an individual, a sole proprietor or an S corporation.
+          Line 4. The code that exempts certain entities from backup withholding for certain payments. Leave blank for an individual, a sole proprietor or an S corporation.
           1 = tax-exempt organization or IRA; 2 = United States or its agency; 3 = state, D.C., commonwealth, territory or their subdivision; 4 = foreign government; 5 = corporation; 6 = registered securities or commodities dealer; 7 = futures commission merchant; 8 = real estate investment trust; 9 = entity registered under the Investment Company Act of 1940; 10 = common trust fund; 11 = financial institution; 12 = nominee or custodian; 13 = trust exempt under section 664 or described in section 4947.
 
       fatca_code:
@@ -113,6 +115,7 @@ schema:
         example: employer_identification_number
         description: >-
           Part I. Which number you give; it must match the name on line 1. An individual generally gives a social security number (SSN), and a resident alien who cannot get one gives an ITIN in its place.
+          A sole proprietor who has an EIN may enter either the SSN or the EIN. A single-member LLC that is disregarded as an entity separate from its owner enters the owner's SSN, or the owner's EIN if the owner has one, not the LLC's. An LLC classified as a corporation or partnership enters the entity's EIN.
           Other entities give an employer identification number (EIN). Choose applied for if you have applied for a number or will soon.
         variants:
           social_security_number:

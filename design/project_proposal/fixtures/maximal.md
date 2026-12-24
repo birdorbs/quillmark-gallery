@@ -6,7 +6,7 @@ subtitle: A proposal in four stages over two years, with the old system kept run
 number: BW-PR-2026-022-REVISED-LONG
 version: "Draft 12, rev. 3"
 marking: Commercial in confidence, not for release to any third party
-valid_until: 2027-01-31
+valid_until: 2026-12-31
 table_of_contents: true
 tax_label: State and local tax
 tax_rate: 8.875
@@ -29,7 +29,7 @@ problem: |
 price_note: |
   Travel, meals and lodging are included. Permits are not, and are billed at cost with the receipt.
   Prices for years after the first rise with the consumer price index, by no more than 4% a year.
-terms: |
+conditions: |
   ## Payment
 
   A long but ordinary sentence that says what is included, who does it and why the client would miss it if it were left out of the offer, which is about as much as anyone reads in a table. A long but ordinary sentence that says what is included, who does it and why the client would miss it if it were left out of the offer, which is about as much as anyone reads in a table. A long but ordinary sentence that says what is included, who does it and why the client would miss it if it were left out of the offer, which is about as much as anyone reads in a table. 
@@ -411,38 +411,6 @@ options:
     detail: Per year, from the end of the two-year warranty
     quantity: 12
     rate: 1090.25
-  - description: Option 13, extended warranty and next-day replacement for the platform displays
-    detail: Per year, from the end of the two-year warranty
-    quantity: 13
-    rate: 1100.25
-  - description: Option 14, extended warranty and next-day replacement for the platform displays
-    detail: Per year, from the end of the two-year warranty
-    quantity: 14
-    rate: 1110.25
-  - description: Option 15, extended warranty and next-day replacement for the platform displays
-    detail: Per year, from the end of the two-year warranty
-    quantity: 15
-    rate: 1120.25
-  - description: Option 16, extended warranty and next-day replacement for the platform displays
-    detail: Per year, from the end of the two-year warranty
-    quantity: 16
-    rate: 1130.25
-  - description: Option 17, extended warranty and next-day replacement for the platform displays
-    detail: Per year, from the end of the two-year warranty
-    quantity: 17
-    rate: 1140.25
-  - description: Option 18, extended warranty and next-day replacement for the platform displays
-    detail: Per year, from the end of the two-year warranty
-    quantity: 18
-    rate: 1150.25
-  - description: Option 19, extended warranty and next-day replacement for the platform displays
-    detail: Per year, from the end of the two-year warranty
-    quantity: 19
-    rate: 1160.25
-  - description: Option 20, extended warranty and next-day replacement for the platform displays
-    detail: Per year, from the end of the two-year warranty
-    quantity: 20
-    rate: 1170.25
 authors:
   - name: Alexandrina Montgomery-Ashworth 1
     role: Director of Passenger Information Systems

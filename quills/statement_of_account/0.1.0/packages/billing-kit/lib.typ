@@ -421,6 +421,7 @@
 /// takes `image`'s size arguments, such as `qm.image.with(d.from, "logo", decorative: true)`.
 /// The logo is held inside 30 pt by 120 pt, and one wider than two and a half times its
 /// height is a wordmark, which says the name, so the name is not printed beside it.
+/// A page with no word for its kind passes `none` for `word`, and has no heading.
 #let masthead(word, number: none, name: none, initials: "", mark: none, details: none) = context {
   let seat = 5 * unit
   let logo = if mark != none { mark(height: seat) }
@@ -439,7 +440,7 @@
       align(center + horizon, text(font: font.serif, size: size.lead, fill: palette.cream, baseline: -0.5pt, initials)),
     )
   }
-  let title = {
+  let title = if word == none [] else {
     show heading: set text(
       font: font.serif,
       style: "italic",
@@ -505,10 +506,16 @@
 /// `aside` line. `window` overrides any measure of the window of DIN 5008 form B, each taken
 /// from the paper's edges, so they hold under any `margin`. An address too tall for the window
 /// is set smaller; one that is still too tall at seven tenths of its size prints whole, past
-/// the window, and warns at `field`.
-#let window-head(head, address, return-line: none, beside: none, window: (:), field: "bill_to.address") = {
+/// the window, and warns at `field`. `placed-band: true` prints the same page and sets the band
+/// behind the head as a shape of its own, which Word keeps in its place.
+#let window-head(head, address, return-line: none, beside: none, window: (:), field: "bill_to.address", placed-band: false) = {
   let window = _din-window + window
-  _band(head, depth: window.top, below: 0pt)
+  if placed-band {
+    context {
+      place(top + left, dx: -page.margin.left, dy: -page.margin.top, pdf.artifact(rect(width: page.width, height: window.top, fill: palette.cream)))
+      block(width: 100%, height: window.top - page.margin.top, above: 0pt, below: 0pt, head)
+    }
+  } else { _band(head, depth: window.top, below: 0pt) }
   context {
     let x = window.left + window.inset - page.margin.left
     let width = window.width - window.inset
@@ -850,10 +857,10 @@
 /// The totals under several tax rates, for what `sums-by-rate` returned: the subtotal and the
 /// discount where there is one, a line for each rate with its taxable amount and its tax, then the
 /// total and what was paid. `label` prints a group's rate. `none-taxed` stands in the tax column
-/// for a group no tax is added to. `headings` words the three columns (`rate`, `base`, `tax`),
-/// `labels` and `claims` are those of `sum-rows`, and `..rows` are further `total-row`s after them.
+/// for a group no tax is added to. `headings` words the three columns (`rate`, `base`, `tax`) and,
+/// with `sum`, labels the row that adds up several rates. `labels` and `claims` are those of `sum-rows`, and `..rows` are further `total-row`s after them.
 #let taxed-totals(sums, format, ..rows, style: "en", label: auto, none-taxed: "–", headings: (:), labels: (:), claims: (:)) = {
-  let headings = (rate: "Tax rate", base: "Taxable amount", tax: "Tax") + headings
+  let headings = (rate: "Tax rate", base: "Taxable amount", tax: "Tax", sum: none) + headings
   let label = if label == auto { group => percent(group.rate, style: style) } else { label }
   let opens = (amounts: "items") + claims
   let printed = sum-rows(sums + (tax-rate: 0, settlement: 0), format, style: style, labels: labels, claims: claims).filter(row => row != none)
@@ -877,7 +884,7 @@
         ..if sums.groups.len() > 1 {
           (
             grid.cell(colspan: 3, line(length: 100%, stroke: rule.light)),
-            none,
+            if headings.sum != none { text(size: size.small, fill: palette.muted, headings.sum) },
             _region(opens.amounts, format(sums.base)),
             _region(opens.amounts, format(sums.tax)),
           )

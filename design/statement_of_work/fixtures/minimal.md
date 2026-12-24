@@ -11,6 +11,7 @@ services: Provider will write the copy for twelve pages of Customer's website, f
 fees:
   value: fixed
   amount: 1800
+currency: USD
 customer:
   company: Halyard Garden Tours
 provider:
