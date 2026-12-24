@@ -4,9 +4,9 @@ $kind: main
 title: Moving the Order Ledger from a Nightly Batch to a Continuous Stream, and What It Would Take to Do It Without Losing a Single Order
 subtitle: Findings and recommendations of the ledger working group after two quarters of parallel running in the Rotterdam, Gdańsk and Thessaloniki depots, with costs
 authors:
-  - name: Maximilian-Alexander von Hohenberg-Lindqvist
+  - name: Maximilian von Wolfeschlegelsteinhausenbergerdorff
     role: Principal Engineer, Ledger and Settlement Platform, Tallis & Wren Logistics
-    email: maximilian.von.hohenberg-lindqvist@tallis-wren.example
+    email: maximilian.d'arcy.wolfeschlegelsteinhausenbergerdorff@tallis-wren.example
   - name: Nguyễn Thị Minh Khai
     role: Staff Engineer, Data Infrastructure
     email: minh.khai@tallis-wren.example

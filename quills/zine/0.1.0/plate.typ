@@ -114,8 +114,10 @@
 // character, so a hyphen stays outside, between boxes, and the line can still break after it
 // as Typst breaks after any hyphen. A word that is no address breaks after its own hyphens and
 // marks, as a compound word does.
+//
+// Straight quotes stay out of a run: Typst curls only the ones no rule has matched.
 #let address-marks = "@/?&=#%~._-"
-#show regex("[\\p{Latin}\\p{Greek}\\p{Cyrillic}\\p{N}\\p{P}\\p{S}]{8,}"): it => context {
+#show regex("[\\p{Latin}\\p{Greek}\\p{Cyrillic}\\p{N}\\p{P}\\p{S}--['\"]]{8,}"): it => context {
   let fits(part) = measure(text(part)).width <= box-width
   if fits(it.text) { return it }
   let address = it.text.trim(regex("\\p{P}+"), at: end).contains(regex("[@/:.?&=#_]"))
@@ -230,9 +232,13 @@
   let title-at(size, split: false) = if d.title != "" {
     heading(level: 1, text(size: size, hyphenate: split, qm.ink(d, "title")))
   }
+  // The cover line stands further off the title than the issue does, clear of its descenders.
+  let words-at(size, split: false) = stacked(issue, title-at(size, split: split), if line != none {
+    if d.title != "" { pad(top: 0.45 * f.gap, line) } else { line }
+  })
   let lines(count, size) = measure(block(width: box-width, heading(level: 1, text(size: size, (([H],) * count).join(linebreak()))))).height
   let room-at(size, split: false) = (
-    box-height - foot - f.gap - measure(block(width: box-width, stacked(issue, title-at(size, split: split), line))).height
+    box-height - foot - f.gap - measure(block(width: box-width, words-at(size, split: split))).height
   )
   let widest(size) = calc.max(0pt, ..title-words.split(" ").map(word => measure(text(..display, size: size, word)).width))
   let sets(size, count) = (
@@ -258,7 +264,7 @@
     let field = ("cover_line", "author", "number").find(key => d.at(key) != "")
     qm.warn(if field != none { field } else { "title" }, "The front cover is too full to hold its issue, title, cover line and author, and the last of them are cut off. Shorten one of them.")
   }
-  let words = stacked(issue, title-at(size, split: split), line)
+  let words = words-at(size, split: split)
   block(width: box-width, height: box-height, {
     place(framed(box-height - foot, words))
     if has-picture and room > 0pt {

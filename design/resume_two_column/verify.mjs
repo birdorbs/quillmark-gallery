@@ -5,7 +5,9 @@
 // 3. In every fixture of one page, `pdftotext` reads the main column's section headings, then
 //    the side column's, with no flags and in the file's own order (`-raw`). Longer fixtures are
 //    named as skipped: they are read by eye.
-// 4. In every fixture, however long, the email address is one unbroken word of the text.
+// 4. In every fixture, however long, the email address is one unbroken word of the text, and the
+//    name reads as typed, its words apart and none cut. Hyphens are left out of account, since
+//    `pdftotext` with no flags drops one that ends a line.
 //
 // Usage: node design/resume_two_column/verify.mjs     Needs `pdftotext`. Exits 1 on any difference.
 
@@ -49,6 +51,7 @@ for (const { id, file } of fixtures('resume_two_column')) {
 		const pages = text.split('\f').length - 1;
 		const what = `${id} pdftotext ${flags.join(' ')}`.trimEnd();
 		if (basics.email) say(text.split(/\s+/).includes(basics.email), `${what}: email whole`);
+		if (basics.name) say(text.replace(/-\s*/g, '').replace(/\s+/g, ' ').includes(basics.name.replace(/-/g, '')), `${what}: name whole`);
 		if (pages > 1) {
 			console.log(`skip  ${what}: column order, ${pages} pages`);
 			continue;

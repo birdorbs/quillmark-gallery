@@ -19,7 +19,7 @@ Every length is from the sheet's top-left corner. The sheet is folded with the a
 | Part | Position | Source |
 | --- | --- | --- |
 | Address field | 85 × 45 mm, 20 mm from the left, 45 mm from the top | `typst-letter-pro` |
-| Return address line | The field's first 5 mm, 45 to 50 mm from the top | `typst-letter-pro` |
+| Return address line | The field's first 5 mm, 45 to 50 mm from the top; the line stands on the foot of it, so a sheet that rides up a little still shows it | `typst-letter-pro`; its place within the zone is the gallery's |
 | Notation zone | The next 12.7 mm, 50 to 62.7 mm | `typst-letter-pro` |
 | Address zone | The last 27.3 mm, 62.7 to 90 mm: six lines | `typst-letter-pro` |
 | Address text | Set in 5 mm, 25 mm from the left | `typst-letter-pro` |
@@ -51,7 +51,7 @@ Fold marks are a field, off by default. They earn their place on A4, where they 
 | Field | Type | Why |
 | --- | --- | --- |
 | `date` | date, default `today` | The writer's own word for it, and the key the sibling letters share. US Letter prints `March 12, 2026` and A4 `12 March 2026`: the paper is the only sign of locale the schema has, and it is a good one. |
-| `salutation` | enum `dear`, `dear_sir_or_madam`, `to_whom_it_may_concern`, default `dear` | A closed set, mapped to words by the kit. `dear` takes the name from `to.greeted_as`, else `to.name`. The blank prints no greeting. The paper picks the mark after it, as it picks the date's form: a colon on US Letter, the American business form, and a comma on A4. One rule for every greeting, formal or first-name, since a writer can predict it and the kit would otherwise have to guess formality from the name; a friendlier sibling passes its own mark. |
+| `salutation` | enum `dear`, `dear_sir_or_madam`, `to_whom_it_may_concern`, default `dear` | A closed set, mapped to words by the kit. `dear` takes the name from `to.greeted_as`, else `to.name`. The blank prints no greeting; a letter with text and nobody to greet, as one to a company, warns at this field. The paper picks the mark after it, as it picks the date's form: a colon on US Letter, the American business form, and a comma on A4. One rule for every greeting, formal or first-name, since a writer can predict it and the kit would otherwise have to guess formality from the name; a friendlier sibling passes its own mark. |
 | `subject` | text | Printed semibold under the salutation, as a level-1 heading. Also the PDF's title. |
 | `closing` | enum of eight, default `sincerely` | The words above the signature. Printed only once the letter has text. |
 | `enclosures` | array of text, max 8 | The plate counts them: "Enclosure", or "Enclosures (2)". |

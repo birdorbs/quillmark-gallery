@@ -58,7 +58,7 @@ function compare(label, expected, actual) {
 function printed(pdf) {
 	const page = /Page size:\s+([\d.]+) x ([\d.]+)/.exec(execFileSync('pdfinfo', [pdf], QUIET));
 	const [width, height] = [Math.ceil(page[1]), Math.floor(page[2])];
-	const area = ['-x', '0', '-y', '46', '-W', String(width), '-H', String(height - 92)];
+	const area = ['-x', '0', '-y', '36', '-W', String(width), '-H', String(height - 74)];
 	return execFileSync('pdftotext', ['-raw', '-nopgbrk', ...area, pdf, '-'], QUIET);
 }
 

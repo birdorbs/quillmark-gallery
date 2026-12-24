@@ -9,7 +9,6 @@
 #let face = if two-column { columns.sans } else { resume.serif }
 #let text-size = if two-column { 10pt } else { letter.size.body }
 #let small-size = if two-column { 9.5pt } else { letter.size.note }
-#let subject-face = if two-column { columns.slab } else { resume.serif }
 
 #let page = letter.geometry(d.paper)
 #let name = qm.ink(d, "basics.name")
@@ -50,7 +49,14 @@
       if not posted { rule }
     },
     nameplate: if two-column { nameplate },
-    address: if posted { letter.address(field: "to.address", ..reader) },
+    warning: "Your name and headline are so tall that they push the address out of the envelope's window. Shorten them.",
+    address: if posted {
+      letter.address(
+        field: "to.address",
+        warning: fit => "The name, title, organization and address under To are too tall for the envelope's window. Shorten them to " + str(fit) + " lines in all.",
+        ..reader,
+      )
+    },
     // The date keeps the contact items' left edge.
     aside: if posted and date != none {
       let edge = if two-column { page.aside - contact } else { 0pt }
@@ -69,7 +75,7 @@
 #if greeting != none { qm.region("salutation", greeting) }
 
 #{
-  show heading: set text(font: subject-face, number-type: "lining")
+  show heading: it => if two-column { columns.slabbed(it) } else { it }
   letter.subject(qm.ink(d, "subject"))
 }
 

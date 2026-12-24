@@ -119,6 +119,7 @@
 
 // Links, which look like the text around them
 
+#let bare(address) = address.trim(regex("https?://"), at: start).trim("/", at: end)
 #let web(address) = if address.contains("://") { address } else { "https://" + address }
 #let telephone(number, body) = {
   let main = number.replace(regex("(?i)[\\s,]*(ext\\.?|x)\\s*\\d+$"), "").replace("(0)", "")
@@ -171,9 +172,11 @@
 
 #kit.opening(letterhead: if logo != none and nameplate != none {
   context {
-    let mark = measure(logo).width + 12pt
+    let (width, height) = measure(logo)
+    let mark = width + 12pt
     grid(
       columns: (mark, page.measure - mark, 1fr),
+      rows: height,
       column-gutter: (0pt, page.gutter),
       align: left + bottom,
       logo, nameplate, label,
@@ -183,7 +186,7 @@
   grid(
     columns: (page.measure, 1fr),
     column-gutter: page.gutter,
-    align: left + bottom,
+    align: left + top,
     logo + nameplate, label,
   )
 })
@@ -226,21 +229,8 @@
   ) * 1pt
   set text(font: kit.sans, size: reach, fill: kit.ink)
   set par(leading: kit.leading.small, spacing: kit.leading.small)
-  // An address breaks after its @ and its slashes, and a word wider than the column anywhere.
-  let held(value, body) = {
-    show regex("[@/]\\b"): it => it + box()
-    let words = value.split(regex("[\\s@/-]+")).dedup()
-    words.filter(word => measure(word).width > width).fold(body, (body, word) => {
-      show word: it => {
-        show regex("."): it => it + box()
-        it
-      }
-      body
-    })
-  }
   let part(row, key, draw: body => body) = {
-    let value = qm.str(row.at(key))
-    if value != "" { draw(held(value, qm.ink(row, key))) }
+    if row.at(key) != "" { draw(kit.held(qm.ink(row, key), width)) }
   }
   let small = text.with(size: kit.size.small, fill: kit.muted)
   let contacts = d.contacts.map(row => kit.lines(
@@ -267,19 +257,20 @@
 
 #set heading(offset: 1)
 
+// The kit opens the ending with a paragraph's space, so the rest of the room over About and over
+// ### is inside each.
+#let over = kit.leading.body + kit.gap
+
 #let about = if d.from.about != "" or d.from.website != "" {
   set text(size: kit.size.note)
   set par(leading: kit.leading.note, spacing: kit.leading.note + 4pt)
-  block(above: 2 * kit.pitch.body, below: 0pt, stroke: (top: kit.rule), inset: (top: 10pt), width: 100%, {
+  block(above: over, below: 0pt, inset: (top: 2 * kit.pitch.body - over), block(stroke: (top: kit.rule), inset: (top: 10pt), width: 100%, {
     if organization != none { block(above: 0pt, below: kit.leading.note + 2pt, kit.label[About #organization]) }
     qm.ink(d, "from.about")
     if d.from.about != "" { parbreak() }
-    if d.from.website != "" { link(web(qm.str(d.from.website)), qm.ink(d, "from.website")) }
-  })
+    if d.from.website != "" { link(web(qm.str(d.from.website)), qm.region("from.website", bare(qm.str(d.from.website)))) }
+  }))
 }
-
-// The kit opens the ending with a paragraph's space, so the rest of the room over ### is inside it.
-#let over = kit.leading.body + kit.gap
 
 #kit.body(
   if written [#if dateline != none [#dateline — ]#message],

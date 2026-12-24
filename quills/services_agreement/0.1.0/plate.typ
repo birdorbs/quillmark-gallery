@@ -10,8 +10,8 @@
 #let money = money-kit.money.with(currency: sow.currency, whole: true)
 #let filled(value) = value not in (none, "")
 
-// What a term is for, over the sections of the standard terms that use it.
-#let used(purpose, sections) = [#purpose #parbreak() #sections]
+// What a term is for, then the sections of the standard terms that use it.
+#let used(purpose, sections) = [#purpose. #box(sections)]
 
 #let choice(field, id, body) = {
   let (group, name) = field.split(".")
@@ -117,15 +117,17 @@
   }
 }
 
+#let names = (d.customer, d.provider).map(party => qm.ink(party, "company"))
+
 #show: kit.sheet.with(
   paper: d.paper,
   title: "Professional Services Agreement",
   author: (d.customer, d.provider).map(party => qm.str(party.company)),
   running-title: [Professional Services Agreement],
-  running-note: (d.customer, d.provider).map(party => qm.ink(party, "company")).filter(filled).join[ · ],
+  running-note: names.filter(filled).join[ · ],
 )
 
-#kit.title[Professional Services Agreement]
+#kit.title(parties: names)[Professional Services Agreement]
 
 #kit.key-terms(
   kit.term([This Cover Page])[
@@ -294,7 +296,7 @@
   kit.term(
     [Additional Warranties],
     whole: true,
-    note: used([What both parties promise beyond Section 6], [Section 6.1]),
+    note: used([Promises beyond the standard ones], [Section 6.1]),
     anchor: <additional-warranties>,
     written("key_terms.additional_warranties"),
   ),
@@ -322,7 +324,7 @@
   kit.term(
     [Other Termination Rights],
     whole: true,
-    note: used([Beyond those in Section 5.2], [Section 5.3]),
+    note: used([Ways to end early beyond the standard ones], [Section 5.3]),
     written("key_terms.termination_rights"),
   ),
 )
@@ -330,7 +332,7 @@
 #kit.signatures(
   ([CUSTOMER], [PROVIDER]),
   lead: [By signing this Cover Page, each party agrees to the SOW and the Key Terms above and to the Standard Terms that follow, as of the Effective Date.],
-  kit.signature-row([Signature], height: 30pt),
+  kit.signature-row([Signature], height: 36pt),
   ..(
     ([Print Name], "name"),
     ([Title], "title"),
@@ -345,6 +347,7 @@
 
 #kit.standard-terms(
   read("assets/standard-terms.md"),
+  part: [Standard Terms],
   anchors: (
     "Customer": <customer>,
     "Provider": <provider>,

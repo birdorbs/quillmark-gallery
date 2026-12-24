@@ -27,7 +27,7 @@ from:
     1184 South Water Street, Apartment 12B
     Providence, RI 02903
     United States
-  email: alexandrina.montgomery-villanueva@mailbox.example
+  email: alexandrina@montgomery-villanuevadesouza.example
   phone: (401) 555-0182 or (401) 555-0183
 ~~~
 

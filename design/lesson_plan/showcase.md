@@ -19,16 +19,14 @@ standards:
   - code: MS-LS2-4
     summary: Show how one change shifts the populations of an ecosystem.
 essential_question: What happens to everyone else when one species disappears?
-assessment: "An exit ticket: each student draws the chain through the marsh periwinkle and predicts, in a sentence, what happens to the blue crabs if the periwinkles vanish. Sort the tickets into *got it*, *nearly* and *not yet* before Thursday."
-vocabulary: [producer, primary consumer, secondary consumer, decomposer, food chain, food web, energy pyramid]
+assessment: "An exit ticket: each student predicts, in a sentence, what happens to the blue crabs if the marsh periwinkles vanish. Sort them into *got it*, *nearly* and *not yet*."
+vocabulary: [producer, consumer, decomposer, food chain, food web, energy pyramid]
 materials:
   - Species cards, a set of 12 per group
   - Yarn in two colors, cut to 40 cm
   - Butcher paper and markers
-  - Projector and the marsh photo
   - Exit-ticket half-sheets
-  - Timer
-support: "English learners new to the school work with a bilingual partner and get cards labeled in English and Spanish. Every table has a word bank of the seven terms, and the board a starter for the prediction: \"If the … disappear, then …\""
+support: "English learners new to the school work with a bilingual partner and get cards labeled in English and Spanish. Every table has a word bank of the six terms, and the board a starter for the prediction: \"If the … disappear, then …\""
 extension: Groups that finish early add the decomposers (fiddler crabs, marsh bacteria) and decide where their arrows lead back into the mud.
 accommodations: Large-print cards for students with visual-access plans. Extra time on the exit ticket, finished at lunch, where a plan allows it. Seats near the front for any preferential-seating plan.
 homework: Find a food chain three links long on your way home, and write it down with an arrow for each link.
@@ -39,19 +37,18 @@ school:
   name: Saltmeadow Middle School
 ~~~
 
-The species cards and the yarn are in the blue tub under the window, one bag a group. The groups of four are posted on the board by the door.
+The species cards and the yarn are in the blue tub under the window, one bag a group. Green yarn means *is eaten by*, red means *competes with*. The groups of four are posted on the board by the door.
 
-The science lead in Room 216 knows the class and can help with anything that goes wrong.
+If the yarn runs out, draw the strands in marker; the web matters more than the string. The science lead in Room 216 knows the class and can help with anything that goes wrong.
 
 ~~~
 $kind: phase
 name: Engage
 minutes: 5
 grouping: whole_class
-check_for_understanding: Can most students name one predator and its prey?
 ~~~
 
-Project the photo of the marsh at low tide and ask: who lives here, and who eats whom? Write five guesses on the board without judging them.
+Project the photo of the marsh at low tide. Who lives here, and who eats whom?
 
 ~~~
 $kind: phase
@@ -61,7 +58,7 @@ grouping: small_groups
 check_for_understanding: Does every group's web rest on at least one producer?
 ~~~
 
-Groups of four join the twelve species cards with yarn, green for *is eaten by* and red for *competes with*, and tape the web to butcher paper.
+Groups of four join the cards with yarn and tape their web to butcher paper.
 
 Circulate and ask each group:
 
@@ -73,7 +70,7 @@ $kind: phase
 name: Explain
 minutes: 12
 grouping: whole_class
-check_for_understanding: Cold-call three students to say why there are fewer herons than snails.
+check_for_understanding: Can three students say why there are fewer herons than snails?
 ~~~
 
 Two groups present their webs. Name each role from the vocabulary as it comes up, and draw the energy pyramid beside the clearest web: about a tenth of the energy passes up each level.
@@ -86,7 +83,7 @@ grouping: pairs
 check_for_understanding: Do the predictions follow the strands, or guess?
 ~~~
 
-Each pair pulls one card (cordgrass, periwinkle or blue crab) from its group's web and traces what happens along every strand it touched. They write a two-sentence prediction on the back of the card.
+Each pair pulls one card (cordgrass, periwinkle or blue crab) from its group's web and traces what happens along every strand it touched. They write their prediction on the back of the card, in two sentences.
 
 ~~~
 $kind: phase

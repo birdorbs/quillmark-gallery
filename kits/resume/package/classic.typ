@@ -50,6 +50,7 @@
 }
 
 #let header(basics, separator: dot) = {
+  set par(leading: leading)
   let named = basics.name != "" or basics.label != ""
   if named {
     show heading: set text(size: size.name, weight: "regular", top-edge: "cap-height", bottom-edge: "baseline")

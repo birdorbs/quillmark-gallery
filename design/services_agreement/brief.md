@@ -85,6 +85,8 @@ The blank is a **paper form**: three pages of rules and boxes, then the terms.
 
 ## Design
 
+- **The section follows its note on the same line**, so a one-line answer is not held open by a three-line label. Each reference keeps together at a line's end.
+- **The header names the part.** The source titles its terms "Professional Services Agreement", as the cover page is titled, and that title stays as published. From page 4 the header adds "Standard Terms", the name the cover page sends a reader to.
 - **The idea: an index to the contract.** Each row pairs a plain sentence with the section that calls on it, so the cover page reads as a map of the nine pages behind it.
 - Everything else is the kit's: the agreement in Literata, the parties in Schibsted Grotesk and a pen's dark blue, one grid from the first row to the last definition.
 - Two section titles, Statement of Work and Key Terms, split business from law, so a manager and a lawyer each find their half.

@@ -49,7 +49,7 @@ Each amount, the total, the tax, the price of each option with its tax, the tota
 
 The currency's code prints beside the headline, in the last row of both tables and in the signing sentence, since the last page is the one that gets filed.
 
-It warns when a line has no price, when nothing says how tax stands, when a stage ends before it starts, when the work starts before the offer closes, when a deliverable is due after the last stage, and when the offer closes before it is made.
+It warns when a line has no price, when the price comes to less than nothing, when nothing says how tax stands, when a stage has no date beside others that do, when a stage ends before it starts, when the work starts before the offer closes, when a deliverable is due after the last stage, and when the offer closes before it is made.
 
 ## Design
 
@@ -57,7 +57,7 @@ It warns when a line has no price, when nothing says how tax stands, when a stag
 
 The dates are written out where the price leaves them room and shortened where it does not; a price of many digits takes a line of its own above them.
 
-The calendar over the bars has a fixed width. It names the months while they fit, then every second, third or sixth, then the years, each with a tick on its first day; a schedule within one year carries the year in the heading of its dates. The options have a section of their own with a box to tick on each line, never a second column beside the price.
+The calendar over the bars has a fixed width. It names the months while they fit, then every second, third or sixth, then the years, each with a tick on its first day; a last month too short for its name keeps the tick alone. January carries the year in place of the month, and where the last year has only begun the calendar runs on past the work to leave its name room. A schedule within one year carries the year in the heading of its dates. The options have a section of their own with a box to tick on each line, never a second column beside the price.
 
 With `cover_page` the title and the two parties take the cover, and the box opens the second page.
 
@@ -81,7 +81,7 @@ The proposal of December 11, 2026 that follows the kit's report: six more transf
 
 ## Known limits
 
-- The page's own words are English, with American dates and `$1,234.50` figures. Another language needs a copy of the quill.
+- The page's own words are English, with `$1,234.50` figures and the kit's dates, American on US Letter and day first on A4. Another language needs a copy of the quill.
 - The lines to sign keep to one page with their sentence, so a document that fills its last page puts them alone on the next.
 - A price above about a million billion runs past the edge of its box.
 

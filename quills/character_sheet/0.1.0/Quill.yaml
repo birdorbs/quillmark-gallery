@@ -11,7 +11,7 @@ quill:
 
 schema:
   main:
-    title: Character
+    title: Character sheet
     description: One player's fifth-edition character. Type what stays the same between sessions (scores, proficiencies, class, gear, spells and features); the sheet works out modifiers, saves, skills, initiative, passive Perception and the spell numbers, and leaves boxes to pencil what changes every scene, such as current hit points, spent slots and coins.
     body:
       description: Backstory, appearance, allies and anything else to remember, printed under Notes on page 2. Runs on to a third page when long.
@@ -190,6 +190,7 @@ schema:
           history: { expertise: true }
           insight: true
           investigation: true
+          religion: true
         description: Tick the skills the character is proficient in. The sheet adds the Proficiency Bonus to each ticked skill, and twice over where the skill's details also tick Expertise (expertise true). Each skill's ability is the rules' own, so there is nothing else to choose.
         ui:
           compact: true
@@ -220,7 +221,7 @@ schema:
 
       hit_point_dice:
         type: text
-        max: 12
+        max: 16
         example: 5d6
         description: The Hit Point Dice, one per level, such as 5d6, or 3d10, 2d8 for more than one class. The sheet warns when they do not add up to the level.
         ui:
@@ -270,8 +271,8 @@ schema:
 
       spells:
         type: array
-        max: 21
-        description: Cantrips and spells the character knows or has in their spellbook. The sheet sorts them by level, cantrips first. Letter paper has eighteen lines and A4 twenty-one; on letter, the sheet warns past eighteen.
+        max: 80
+        description: Cantrips and spells the character knows or has in their spellbook. The sheet sorts them by level, cantrips first. Page 2 has eighteen lines on letter paper and twenty-one on A4; a longer list runs on to a third page.
         ui: { layout: table }
         example:
           - { name: Fire Bolt, level: 0, notes: "2d10 fire, 120 ft" }
@@ -300,7 +301,7 @@ schema:
               type: integer?
               min: 0
               max: 9
-              description: The spell's level, 1 to 9, or 0 for a cantrip, which prints as C. Leave blank only if unsure; it sorts last, so on a long list it is the first to miss the page.
+              description: The spell's level, 1 to 9, or 0 for a cantrip, which prints as C. Leave blank only if unsure; it sorts last.
             prepared:
               type: boolean
               default: false

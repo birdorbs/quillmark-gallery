@@ -110,6 +110,13 @@ CARDS = [
         "FN:Dana Whitcombe\\, PE\\, LEED AP",
         "ORG:Whitcombe\\; Ruiz\\, Engineers",
     )),
+    ("a title", dict(name="Dr. Henry Louis Banks III, MD"), card(
+        "N:Banks;Henry Louis;;Dr.;III,MD", "FN:Dr. Henry Louis Banks III\\, MD",
+    )),
+    ("titles without a full stop", dict(name="Prof Dr Banks", family="Banks"), card(
+        "N:Banks;;;Prof,Dr;", "FN:Prof Dr Banks",
+    )),
+    ("only a title", dict(name="Dr."), card("N:Dr.;;;;", "FN:Dr.")),
     ("only a name", dict(name="Teodora"), card("N:Teodora;;;;", "FN:Teodora")),
     ("the organisation's own card", dict(FULL, name="", title="Ignored"), card(
         "N:;;;;",

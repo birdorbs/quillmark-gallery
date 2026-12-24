@@ -121,6 +121,7 @@
 }
 // `apart` says the signatures stand on a page away from the band.
 #let signatures(apart: false) = kit.foot(
+  ruled: not by-hand,
   // On the form the band has the line for the worker's name and title.
   if by-hand and d.worker.name == "" { kit.signature("Worked by", open: true, labels: (name: if apart { "Name and signature" } else { "Signature" })) } else {
     signed("Worked by", "worker")
@@ -240,10 +241,10 @@
   kit.items-table(
     d.jobs,
     kit.description-column(heading: "Job"),
-    ..days.enumerate().map(((i, key)) => kit.column(day-heading(i), width: day-width, align: right, (row, j) => {
+    ..days.enumerate().map(((i, key)) => kit.column(day-heading(i), width: day-width, align: right, figure: (row, j) => row.at(key), (row, j) => {
       kit.claim(row, key, kit.quantity(row.at(key)))
     })),
-    kit.column("Hours", width: hours-column, align: right, (row, i) => {
+    kit.column("Hours", width: hours-column, align: right, figure: (row, i) => hours(row), (row, i) => {
       text(weight: "medium", kit.claim(row, "description", kit.quantity(hours(row))))
     }),
     summary: ([Total], ..days.map(key => kit.quantity(worked(key))), kit.quantity(total)),

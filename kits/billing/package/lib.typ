@@ -20,13 +20,13 @@
 
 #let font = (serif: "Instrument Serif", sans: "Figtree")
 
-#let size = (label: 7pt, small: 8.5pt, body: 9.5pt, lead: 15pt, name: 21pt, figure: 26pt, word: 34pt)
+#let size = (label: 7.5pt, small: 8.5pt, body: 9.5pt, lead: 15pt, name: 21pt, word: 28pt, figure: 38pt)
 
 // Measures. Space between parts is a multiple of `unit`.
 
 #let unit = 6pt
 #let _gutter = 2 * unit
-#let rule = (strong: 0.8pt + palette.text, light: 0.5pt + palette.hairline, accent: 1.6pt + palette.accent, signature: 0.5pt + palette.text)
+#let rule = (strong: 0.8pt + palette.text, light: 0.5pt + palette.hairline, signature: 0.5pt + palette.text)
 #let _papers = (us_letter: "us-letter", a4: "a4")
 #let _margins = (left: 0.8in, right: 0.8in, top: 0.7in, bottom: 0.65in)
 
@@ -301,9 +301,9 @@
 /// serif, scaled down where its cell is narrower, with an optional line of small type beneath.
 /// `none` where the figure is blank.
 #let headline(name, body, note: none) = if not _blank(body) {
-  block(above: 0pt, below: unit, caps(name))
+  block(above: 0pt, below: 1.5 * unit, caps(name))
   block(above: 0pt, below: 0pt, _fit(text(font: font.serif, size: size.figure, fill: palette.accent, body)))
-  if not _blank(note) { block(above: 1.5 * unit, below: 0pt, text(size: size.small, fill: palette.muted, note)) }
+  if not _blank(note) { block(above: 2 * unit, below: 0pt, text(size: size.small, fill: palette.muted, note)) }
 }
 
 /// The headline for what is owed. A balance below zero prints as a credit, without its sign.
@@ -328,9 +328,9 @@
 #let stamp(word, detail: none, tone: palette.accent) = rotate(-7deg, box(
   stroke: 1.6pt + tone,
   radius: 4pt,
-  inset: (x: 1.5 * unit, y: unit),
+  inset: (x: 1.5 * unit, y: 0.75 * unit),
   align(center, stack(
-    spacing: 5pt,
+    spacing: 4pt,
     text(size: size.lead, weight: "bold", tracking: 0.22em, fill: tone, upper(word) + h(-0.22em)),
     ..if detail != none {
       (text(size: size.label, weight: "semibold", tracking: 0.14em, fill: tone, upper(detail) + h(-0.14em)),)
@@ -364,7 +364,7 @@
     paper: _papers.at(paper, default: _papers.us_letter),
     margin: _margins + margin,
     header-ascent: 2 * unit,
-    footer-descent: 2 * unit,
+    footer-descent: 3 * unit,
     header: context if here().page() > 1 {
       set text(size: size.small, fill: palette.muted)
       grid(
@@ -380,8 +380,6 @@
     footer: context {
       if not footer or slipped() { return }
       set text(size: size.label, fill: palette.muted)
-      line(length: 100%, stroke: rule.light)
-      v(-2pt)
       grid(
         columns: (1fr, auto, 1fr),
         column-gutter: 2 * unit,
@@ -439,6 +437,7 @@
 /// takes `image`'s size arguments, such as `qm.image.with(d.from, "logo", decorative: true)`.
 /// The logo is held inside 30 pt by 120 pt, and one wider than two and a half times its
 /// height is a wordmark, which says the name, so the name is not printed beside it.
+/// The word stands on the name's baseline.
 /// A page with no word for its kind passes `none` for `word`, and has no heading.
 #let masthead(word, number: none, name: none, initials: "", mark: none, details: none) = context {
   let seat = 5 * unit
@@ -471,6 +470,7 @@
     show heading: set block(above: 0pt, below: 0pt)
     heading(level: 1, word)
   }
+  let capital = measure(text(font: font.serif, size: size.name, top-edge: "cap-height", bottom-edge: "baseline")[H]).height
   let name = if not wordmark and not _blank(name) { _named(name) }
   let number = text(weight: "medium", tracking: 0.04em, number)
   grid(
@@ -483,7 +483,7 @@
       set par(leading: 0.5em)
       name
     },
-    block(height: seat, align(bottom, title)),
+    block(height: seat, inset: (bottom: (seat - capital) / 2), align(bottom, title)),
     ..if not _blank(details) or not _blank(number) {
       (
         grid.cell(colspan: 2, align: left + top, text(size: size.small, fill: palette.muted, if not _blank(details) { breaking(details) })),
@@ -568,7 +568,22 @@
 /// One column of `items-table`: its heading, and the function that prints a cell from
 /// `(row, index)`. `width` is a fraction of the space left, or a length the column starts at
 /// and grows from when a cell or a word of the heading is wider. `auto` grows from nothing.
-#let column(heading, cell, width: auto, align: left) = (heading: heading, cell: cell, width: width, align: align)
+/// `figure` is a function of the same `(row, index)` that gives the number a cell prints, for a
+/// column of numbers with unlike decimal places: they then align on the decimal mark.
+#let column(heading, cell, width: auto, align: left, figure: none) = (heading: heading, cell: cell, width: width, align: align, figure: figure)
+
+// The decimal places a number prints with, or the ones in a string `quantity` made in English marks.
+#let _places(value) = {
+  if value == none { return 0 }
+  if type(value) in (int, float) { value = str(calc.round(float(value), digits: 6)) }
+  if type(value) != str or "." not in value { 0 } else { value.split(".").last().len() }
+}
+
+// A number short of `most` decimal places, moved left by the room of those it lacks.
+#let _pointed(body, places, most) = if body == none or places == most { body } else {
+  body
+  context h(measure(text(number-width: "tabular", (if places == 0 { "." }) + "0" * (most - places))).width)
+}
 
 /// The description column: the row's `key`, with its `detail` beneath in small type.
 #let description-column(heading: "Description", key: "description", detail: "detail", width: 1fr) = column(
@@ -596,6 +611,7 @@
   heading,
   width: width,
   align: right,
+  figure: (row, i) => row.at(key),
   (row, i) => claim(row, key, quantity(row.at(key), style: style)),
 )
 
@@ -617,16 +633,17 @@
   (row, i) => claim(row, opens, format(amounts.at(i))),
 )
 
-/// The foot of the last page: labelled cells under a short accent rule. Blank cells are left
+/// The foot of the last page: labelled cells under a strong rule, as the table's headings stand over one. Blank cells are left
 /// out, each with its column, and with no cell there is no foot. Two cells sit on the page's grid, the second on
 /// the `aside` line; any other count shares the width, unless `columns` says otherwise.
-#let foot(..cells, columns: auto) = {
+/// `ruled: false` leaves the rule out, for a page that ends in lines to write on.
+#let foot(..cells, columns: auto, ruled: true) = {
   let cells = cells.pos()
   let kept = range(cells.len()).filter(i => not _blank(cells.at(i)))
   let cells = kept.map(i => cells.at(i))
   if cells.len() == 0 { return }
   let columns = if type(columns) == array { kept.map(i => columns.at(i)) } else { columns }
-  line(length: 22pt, stroke: rule.accent)
+  if ruled { line(length: 100%, stroke: rule.strong) }
   block(above: 2 * unit, below: 0pt, context {
     let paired = columns == auto and cells.len() == 2
     grid(
@@ -691,14 +708,28 @@
   plain(body).split()
 }
 
+#let _few = 6
+
 /// The line-items table. It repeats its headings on each page it runs to, never splits a row,
 /// and keeps `closing` (the totals) on one page with the last row. `summary` is a last row
 /// under a strong rule, one cell for each column, for a sum under its own column. `foot` and
 /// `slip` are pinned to the bottom of the last page.
-#let items-table(rows, ..columns, summary: none, closing: none, foot: none, slip: none) = {
+/// A table of `_few` rows or fewer, on a page without a slip, sets them wider apart; `airy` says
+/// so either way.
+#let items-table(rows, ..columns, summary: none, closing: none, foot: none, slip: none, airy: auto) = {
   let columns = columns.pos()
+  let summary = summary
+  for (x, column) in columns.enumerate() {
+    if column.figure == none { continue }
+    let places = rows.enumerate().map(((i, row)) => _places((column.figure)(row, i)))
+    let total = if summary != none { summary.at(x, default: none) }
+    let most = calc.max(0, ..places, _places(total))
+    columns.at(x).cell = (row, i) => _pointed((column.cell)(row, i), places.at(i), most)
+    if total != none { summary.at(x) = _pointed(total, _places(total), most) }
+  }
+  let airy = if airy == auto { rows.len() <= _few and slip == none } else { airy }
   let last = rows.len() - 1
-  let headings = table.header(..columns.map(column => table.cell(inset: (top: 0pt, bottom: 1.5 * unit), caps(column.heading))))
+  let headings = table.header(..columns.map(column => table.cell(inset: (left: if column.align == right { unit } else { 0pt }, top: 0pt, bottom: 1.25 * unit), caps(column.heading))))
   let cells(i) = columns.enumerate().map(((x, column)) => block(breakable: false, {
     (column.cell)(rows.at(i), i)
     if i == last - 1 and x == 0 [#metadata(none) <billing-kit-lead>]
@@ -730,7 +761,7 @@
       let y = if headed { y } else { y + 1 }
       if summed and y == 2 { none } else if y == 0 or (summed and y == 1) { (bottom: rule.strong) } else { (bottom: rule.light) }
     },
-    inset: (x: 0pt, y: 1.25 * unit),
+    inset: (x: 0pt, y: if airy { 1.75 * unit } else { 1.25 * unit }),
     ..children,
   ))
   let sum-row = if summary != none and last >= 0 {
@@ -747,12 +778,12 @@
   }
   layout(region => {
     let pinned = if foot != none or slip != none {
-      block(width: 100%, above: 2 * unit, below: 0pt, breakable: false, {
+      block(width: 100%, above: 0pt, below: 0pt, inset: (top: 2 * unit), breakable: false, {
         if foot != none { block(above: 0pt, below: 0pt, foot) }
         slip
       })
     }
-    let reserve = if pinned == none { 0pt } else { measure(pinned, width: region.width).height + 2 * unit }
+    let reserve = if pinned == none { 0pt } else { measure(pinned, width: region.width).height }
     let end = {
       if last == 0 {
         leaf(summed: summed, headings, ..cells(last), ..sum-row)
@@ -766,7 +797,7 @@
           }
         }
       }
-      if closing != none { block(width: 100%, above: 2 * unit, below: 0pt, closing) }
+      if closing != none { block(width: 100%, above: if airy { 3 * unit } else { 2 * unit }, below: 0pt, closing) }
       v(reserve)
     }
     let whole = measure(end, width: region.width).height < region.height
@@ -782,8 +813,8 @@
 // Totals
 
 /// One line of `totals`. `kind` is `plain`, `credit` (in the accent, for a payment or a
-/// discount), `total` (the sum, in the serif under a strong rule) or `due` (what is owed,
-/// under a hairline).
+/// discount), `sum` (a sum on the way to another, under a hairline), `total` (the figure the block
+/// comes to, in the serif under a strong rule) or `due` (what is left after it, under a hairline).
 #let total-row(name, value, kind: "plain") = (name: name, value: value, kind: kind)
 
 /// Draws `draw(width)`, where `width` is what `totals` and `foot` take: `aside`, or the last three
@@ -803,11 +834,11 @@
         grid.cell(inset: (bottom: unit / 2), text(font: font.serif, size: size.lead, row.name)),
         grid.cell(inset: (bottom: unit / 2), text(font: font.serif, size: size.lead, row.value)),
       )
-    } else if row.kind == "due" {
+    } else if row.kind in ("sum", "due") {
       (
         grid.cell(colspan: 2, line(length: 100%, stroke: rule.light)),
         text(weight: "semibold", row.name),
-        text(weight: "semibold", fill: palette.accent, row.value),
+        text(weight: "semibold", fill: if row.kind == "due" { palette.accent } else { palette.text }, row.value),
       )
     } else if row.kind == "credit" {
       (text(fill: palette.accent, row.name), text(fill: palette.accent, row.value))
@@ -826,7 +857,8 @@
 
 /// The rows of `totals` for what `sums` returned, printing only the rows that say something:
 /// a subtotal where a discount or a tax follows it, a balance where something was paid.
-/// A balance below zero is a credit. Spread it: `kit.totals(..kit.sum-rows(s, money))`.
+/// The figure the document asks for stands in the serif: the balance where one is left, else the
+/// total. A balance below zero is a credit, and one labelled `none` is left out. Spread it: `kit.totals(..kit.sum-rows(s, money))`.
 /// `labels` replaces any wording (`subtotal`, `discount`, `tax`, `total`, `paid`, `settled`,
 /// `balance`, `credit`). `claims` names the field a click on each row opens (`amounts`,
 /// `discount`, `tax`, `paid`, `settled`); `none` for one the schema lacks.
@@ -850,6 +882,7 @@
   ) + claims
   let rate(key, value) = [ (#_region(claims.at(key), percent(value, style: style)))]
   let received = sums.paid != 0 or sums.settlement != 0
+  let open = received and sums.balance != 0
   (
     if sums.discount-rate != 0 or sums.tax-rate != 0 {
       total-row(labels.subtotal, _region(claims.amounts, format(sums.subtotal)))
@@ -860,16 +893,16 @@
     if sums.tax-rate != 0 {
       total-row(labels.tax + rate("tax", sums.tax-rate), _region(claims.tax, format(sums.tax)))
     },
-    total-row(kind: "total", labels.total, _region(claims.amounts, format(sums.total))),
+    total-row(kind: if open { "sum" } else { "total" }, labels.total, _region(claims.amounts, format(sums.total))),
     if sums.paid != 0 {
       total-row(kind: "credit", labels.paid, _region(claims.paid, format(-sums.paid)))
     },
     if sums.settlement != 0 {
       total-row(kind: "credit", labels.settled, _region(claims.settled, format(-sums.settlement)))
     },
-    if received {
+    if received and labels.balance != none {
       total-row(
-        kind: "due",
+        kind: if open { "total" } else { "due" },
         if sums.balance < 0 { labels.credit } else { labels.balance },
         _region(claims.amounts, format(calc.abs(sums.balance))),
       )
@@ -887,7 +920,7 @@
   let label = if label == auto { group => percent(group.rate, style: style) } else { label }
   let opens = (amounts: "items") + claims
   let printed = sum-rows(sums + (tax-rate: 0, settlement: 0), format, style: style, labels: labels, claims: claims).filter(row => row != none)
-  let split = printed.position(row => row.kind == "total")
+  let split = printed.position(row => row.kind in ("sum", "total"))
   let taxed(group, value) = if type(group.rate) in (int, float) { _region(opens.amounts, value) } else { none-taxed }
   if split > 0 {
     totals(..printed.slice(0, split))

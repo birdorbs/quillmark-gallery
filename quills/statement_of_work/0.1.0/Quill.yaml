@@ -3,7 +3,7 @@ quill:
   name: statement_of_work
   version: "0.1.0"
   backend: typst
-  description: A statement of work with its scope, exclusions, acceptance criteria and milestone payments checked against the fee, under a master agreement or on its own. Not legal advice.
+  description: A statement of work with its scope, exclusions, acceptance criteria and milestone payments checked against the fee, under a master agreement or on its own; not legal advice
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
@@ -359,7 +359,7 @@ schema:
             description: The email or postal address where the customer receives notices. Put a postal address on one line per part.
           name:
             type: text
-            title: "Signer's Name"
+            title: Print name
             max: 80
             example: Lorna Beckett
             description: The full name of the person signing. Leave blank to write it by hand.
@@ -394,7 +394,7 @@ schema:
             description: The email or postal address where the provider receives notices. Put a postal address on one line per part.
           name:
             type: text
-            title: "Signer's Name"
+            title: Print name
             max: 80
             example: Priya Raman
             description: The full name of the person signing. Leave blank to write it by hand.

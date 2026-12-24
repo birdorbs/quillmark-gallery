@@ -113,7 +113,7 @@
     columns: (kit.tracks.party, kit.tracks.fact, kit.tracks.fact),
     kit.fact[Account of][#kit.party(d.bill_to)],
     kit.stacked(
-      kit.fact[Statement date][#qm.ink(d, "issued", kit.dates.short)],
+      kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)],
       kit.fact[Terms][#qm.region("terms", kit.terms-words(d.terms))],
     ),
     kit.stacked(

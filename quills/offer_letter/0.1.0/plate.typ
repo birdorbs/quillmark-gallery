@@ -39,7 +39,8 @@
   let key = if d.from.legal_name != "" { "legal_name" } else { "name" }
   let name = d.from.at(key)
   if name != "" {
-    qm.region("from." + key, qm.str(name).replace(regex("\s+(\S+)$"), it => "\u{00A0}" + it.captures.first()))
+    let words = qm.str(name).split()
+    qm.region("from." + key, words.slice(0, -1).join(" ") + if words.len() > 1 [ #hide(sym.wj)] + words.last())
   }
 }
 #let greeted = if d.to.greeted_as != "" { qm.ink(d, "to.greeted_as") } else { candidate }
@@ -60,8 +61,11 @@
 #if d.termination.value == "notice" and d.termination.notice_period == "" {
   qm.warn("termination.notice_period", "Say how much notice. Until this is filled the letter says nothing about how the job can be ended.")
 }
+#if d.date != none and d.start_date != none and d.start_date < d.date {
+  qm.warn("start_date", "The first day of work falls before the date of the letter.")
+}
 #if offered and d.to.name == "" {
-  qm.warn("to.name", "The candidate has no name here, so the line they sign on does not say whose signature it wants.")
+  qm.warn("to.name", if d.to.greeted_as == "" { "The letter greets nobody, and the" } else { "The" } + " line to sign on does not say whose signature it wants. Type the candidate's name.")
 }
 #if not offered and (d.pay != none or d.start_date != none or d.contingencies.len() > 0 or d.termination.value != "") {
   qm.warn("position", "The letter makes no offer until this is filled.")
@@ -154,7 +158,7 @@
 
 #let terms = kit.ledger(
   names: label-column,
-  kit.entry([Position], qm.ink(d, "position")),
+  kit.entry([Position], kit.held(qm.ink(d, "position"), kit.geometry(d.paper).measure - label-column)),
   kit.entry([Start date], qm.ink(d, "start_date", day-pattern)),
   kit.entry([End date], qm.ink(d, "end_date", day-pattern)),
   kit.entry([Employment], employment),

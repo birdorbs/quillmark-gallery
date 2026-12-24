@@ -46,7 +46,7 @@ schema:
         type: array
         title: Testers
         max: 8
-        description: Who did the testing and wrote the report, one row each. Leave empty for none.
+        description: Who did the testing and wrote the report, one row each. Without a cover page, more than three are named in a line under the title, with their roles and addresses at the end. Leave empty for none.
         ui:
           layout: table
         items:
@@ -189,7 +189,7 @@ schema:
         max: 6000
         description: How the testing was done, as Markdown, naming any standard it followed, what decided the severities and anything that limited the work, such as time or missing access. Use "# Heading" to divide a long one. Leave blank for none.
         example: |
-          Testing followed the *OWASP Web Security Testing Guide*, by hand and with an intercepting proxy, from one ordinary console account and without the source code. The severity of a finding is a judgement of the harm to the bus service. The CVSS score describes the flaw alone. No live bus was touched.
+          Testing followed the *OWASP Web Security Testing Guide*, by hand, from one ordinary console account and without the source code. Severity is the harm to the bus service. No live bus was touched.
 
       strengths:
         type: array
@@ -200,7 +200,7 @@ schema:
           type: richtext
           max: 400
         example:
-          - A console cannot connect without its own certificate, and one taken from a wiped unit was refused.
+          - A certificate taken from a wiped console was refused.
           - Every hold and release is logged with the console that asked for it.
 
       cover_page:
@@ -226,9 +226,7 @@ schema:
         What is wrong, how it can be used and what harm that would do, as Markdown. Put the proof in evidence and the fix
         in remediation. Use "# Heading" for a part of a long description.
       example: |
-        The server checks that a request comes from a paired console, but not that it names the console's own bus. Bus numbers are painted on the buses.
-
-        Whoever holds one console, or its certificate, can clear the hold on any bus, or set one that keeps a bus waiting for the full 90 seconds at every stop.
+        The server checks that a request comes from a paired console, but not that it names the console's own bus. Whoever holds one console can clear the hold on any bus, or keep one waiting at every stop.
     fields:
       title:
         type: richtext
@@ -300,8 +298,7 @@ schema:
           type: text
           max: 200
         example:
-          - PUT /v2/buses/{bus}/hold
-          - DELETE /v2/buses/{bus}/hold
+          - PUT and DELETE /v2/buses/{bus}/hold
 
       evidence:
         type: richtext
@@ -313,21 +310,17 @@ schema:
           fences. Up to 70 characters fit on a line at full size and 84 in smaller type, and a longer line wraps. Leave
           blank for none.
         example: |
-          The console of bus 114 clears a hold on bus 207, and `PUT` sets one:
+          With the certificate of bus 114, the light on bus 207 went out within a second:
 
           ```http
           DELETE /v2/buses/207/hold HTTP/1.1
-          Host: console.brightwater.example
           X-Console-Certificate: CN=bus-114
           Authorization: Bearer [removed]
 
           HTTP/1.1 200 OK
-          Content-Type: application/json
 
           {"bus": 207, "hold": null, "cleared_by": "bus-114"}
           ```
-
-          The light on console 207 went out within a second.
 
       remediation:
         type: richtext
@@ -335,9 +328,7 @@ schema:
         max: 4000
         description: What to change, as Markdown, specific enough to act on. Give the lasting fix first, then what helps until it is in place. Leave blank for none.
         example: |
-          Take the bus from the console's certificate and refuse a request whose address names another one with `403 Forbidden`. Test it for every address that holds a bus number.
-
-          Until then, alert when `cleared_by` differs from the bus.
+          Take the bus from the console's certificate and refuse a request that names another. Until then, alert when `cleared_by` differs from the bus.
 
       references:
         type: array

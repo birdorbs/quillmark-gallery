@@ -16,24 +16,26 @@
 #let measure-w = page-w - 2 * margin
 #let measure-h = page-h - 2 * margin
 
-#let year-size = 40pt
-#let name-size = 12pt
+#let year-size = 54pt
+#let name-size = 13pt
 #let date-size = 9.5pt
-#let small-size = 7.5pt
+#let list-size = 8.5pt
+#let weekday-size = 7.5pt
 #let cap-ratio = 0.7275 // Inter's cap height, in em
 
-#let header-h = 58pt
+#let header-h = 68pt
 #let key-h = 22pt
+#let rule-rise = 8pt // from a month's rule to its name
 #let column-gap = 18pt
 #let row-gap = 15pt
 #let block-w = (measure-w - 2 * column-gap) / 3
 #let room = calc.floor((measure-h - header-h - key-h - 3 * row-gap) / 4 / 0.01pt) * 0.01pt
 #let name-h = 12pt
-#let name-gap = 6pt
+#let name-gap = 5.5pt
 #let weekday-h = 12pt
-#let date-h = if a4 { 14pt } else { 13pt }
-#let list-gap = 6pt
-#let list-lead = 9.5pt
+#let date-h = if a4 { 13.5pt } else { 13pt }
+#let list-gap = 5.5pt
+#let list-lead = 10.5pt
 #let list-lines = int(calc.floor((room - name-h - name-gap - weekday-h - 6 * date-h - list-gap) / list-lead))
 
 #let week-numbers = d.week_starts.value == "monday" and d.week_starts.at("week_numbers", default: false)
@@ -45,6 +47,7 @@
 #let bar-w = 11pt
 #let bar-h = 1.2pt
 #let rule-h = 1.5pt
+#let month-rule = 0.5pt + ink
 #let outline-w = 0.75pt
 #let bar-drop = 0.85pt // from the numeral's baseline to the bar's top
 #let year-room = 1.1 // the year's cell, as a share of its width
@@ -198,7 +201,7 @@
 )
 
 #let glyph(kind, span: false) = {
-  let h = small-size * cap-ratio
+  let h = list-size * cap-ratio
   let body = if span {
     box(width: glyph-band-w, height: glyph-pill-h, radius: glyph-pill-h / 2, clip: true, fill: band-fill,
       if kind == "holiday" { place(bottom, rect(width: 100%, height: glyph-line, fill: red, stroke: none)) })
@@ -301,7 +304,7 @@
     let w = measure(body).width
     let need = if w <= block-w { 1 } else {
       let h = measure(block(width: block-w, body)).height
-      int(calc.round((h - small-size * cap-ratio) / list-lead)) + 1
+      int(calc.round((h - list-size * cap-ratio) / list-lead)) + 1
     }
     // A word wider than the block cannot wrap. Such an entry keeps one line, its date and shape first,
     // and is cut at the block's edge, as the title is.
@@ -360,7 +363,7 @@
 
   let heading-cells = range(7).map(c => {
     let weekday = calc.rem(start - 1 + c, 7) + 1
-    figures(small-size, tracking: weekday-tracking, fill: if weekday == rest { red } else { ink },
+    figures(weekday-size, tracking: weekday-tracking, fill: if weekday == rest { red } else { quiet },
       upper(weekday-names.at(lang).at(weekday - 1)))
   })
   let rows = ()
@@ -369,7 +372,7 @@
     let in-month = range(7).map(c => r * 7 + c - offset + 1).filter(day => 1 <= day and day <= last-day)
     if week-numbers {
       rows.push(if in-month.len() > 0 {
-        figures(small-size, fill: quiet, qm.region("week_starts.week_numbers", row-start.display("[week_number repr:iso padding:none]")))
+        figures(weekday-size, fill: quiet, qm.region("week_starts.week_numbers", row-start.display("[week_number repr:iso padding:none]")))
       } else { [] })
     }
     for c in range(7) {
@@ -387,6 +390,7 @@
 
   box(width: block-w, height: room, {
     set block(spacing: 0pt)
+    place(dy: -rule-rise, line(length: 100%, stroke: month-rule))
     block(height: name-h, qm.region(if m == first and y == year { "first_month" } else { "language" }, heading(level: 2, {
       name
       if m == 1 and first != 1 { text(weight: "regular")[ #y] }
@@ -430,8 +434,8 @@
   author: if d.title != "" { qm.str(d.title) } else { () },
 )
 #set page(paper: if a4 { "a4" } else { "us-letter" }, margin: margin)
-#set text(font: sans, size: small-size, weight: "medium", fill: ink, lang: lang, hyphenate: false)
-#set par(leading: list-lead - small-size * cap-ratio, spacing: 0pt)
+#set text(font: sans, size: list-size, weight: "medium", fill: ink, lang: lang, hyphenate: false)
+#set par(leading: list-lead - list-size * cap-ratio, spacing: 0pt)
 #set text(top-edge: "cap-height", bottom-edge: "baseline")
 #show heading: set block(spacing: 0pt, above: 0pt, below: 0pt)
 #show heading.where(level: 1): set text(font: display, size: year-size, weight: "semibold")

@@ -241,11 +241,11 @@ schema:
         quote prints after the second paragraph (after the first, for an article of two), or further on
         when that is beside the sentence it repeats, so write at least two paragraphs to have one.
       example: |
-        February is the month the school starts to look forward. The days are a little longer, the garden committee has its seed catalogues out, and the fifth grade has begun counting the weeks to its overnight trip to the coast. It is also the month we ask the most of you, and I want to thank you for how often you say yes.
+        February is the month the school starts to look forward. The garden committee has its seed catalogs out, and the fifth grade has begun counting the weeks to its overnight trip to the coast. It is also the month we ask the most of you, and I want to thank you for how often you say yes.
 
         At the science fair on February 11, every class from kindergarten up will show what it has been testing since January. Last year more than three hundred families came through the gym. We need eight more judges this year. You do not need to know any science, only to ask good questions and listen to the answers.
 
-        Finally, school ends at 12:30 pm on Friday, February 12, so that teachers can plan spring conferences, and there is no school on Presidents' Day. Thank you for all you do for Wren Street.
+        Finally, school ends at 12:30 pm on Friday, February 12, and there is no school on Presidents' Day. Thank you for all you do for Wren Street.
     fields:
       headline:
         type: text

@@ -64,8 +64,8 @@ Everything arrives as Word's own text, with the band as a filled cell and the co
 
 ## Limits
 
-A text that opens with a heading or a list leaves the dateline on a line of its own, and the help says to start with a sentence. A headline, second line or name whose longest word is wider than its line is set smaller until it fits; a name or address too long for the narrow column breaks inside a word.
+A text that opens with a heading or a list leaves the dateline on a line of its own, and the help says to start with a sentence. A headline, second line or name whose longest word is wider than its line is set smaller until it fits; a name or address wider than the narrow column breaks after its `@`, slashes and hyphens, and inside a word only where a part is still too wide.
 
 ## Fixtures
 
-`minimal`; `embargoed` (a logo beside the name); `logo_has_name` (the logo alone); `a4` (24-hour clock, two contacts, no state); `maximal` (two pages under embargo, three contacts, headings, a table and a block quotation). The logo is the letter's, drawn for this gallery.
+`minimal`; `embargoed` (a logo beside the name); `logo_has_name` (the logo alone); `a4` (24-hour clock, two contacts whose addresses break after the `@`, no state); `maximal` (two pages under embargo, three contacts, headings, a table and a block quotation). The logo is the letter's, drawn for this gallery.

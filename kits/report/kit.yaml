@@ -67,6 +67,7 @@ members:
   - status_report
   - design_doc
   - incident_postmortem
+  - security_report
   - meeting_agenda
   - meeting_minutes
   - project_proposal

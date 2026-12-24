@@ -153,11 +153,12 @@
 #let _sheet = state("letter-kit-sheet", (paper: "us_letter", text: serif, label: sans))
 #let _geometry() = geometry(_sheet.get().paper)
 
+// More tracking than this copies out of some readers as a space between two letters.
 #let _label-in(font, body, fill: muted) = text(
   font: font,
   size: size.label,
   weight: "medium",
-  tracking: 0.11em,
+  tracking: 0.09em,
   fill: fill,
   upper(body),
 )
@@ -182,6 +183,25 @@
   let body = _trimmed(body)
   if type(body) != content or not body.has("children") { return body }
   body.children.map(child => if child.func() in (linebreak, parbreak) { separator } else { child }).join()
+}
+
+/// `body` for a column `width` wide, such as an email address. A word or a telephone number that
+/// fits the column stays whole. A wider word breaks after its `@`, slashes and hyphens, a part of
+/// it that is still too wide after its full stops, and what is wider yet anywhere.
+#let held(body, width) = if not _blank(body) {
+  let broken(word, marks) = if measure(word).width <= width { word } else if marks == () {
+    word.clusters().map(letter => letter + box()).join()
+  } else {
+    let part = regex("[^" + marks.first() + "]*[" + marks.first() + "]*")
+    word.matches(part).map(found => broken(found.text, marks.slice(1)) + box()).join()
+  }
+  show regex("\\S+"): word => context if measure(word).width <= width { word } else { broken(word.text, ("@/-", ".")) }
+  show regex("[+(]?\\d[\\d() .-]{5,}\\d"): number => context {
+    let fits = measure(number).width <= width
+    show regex("[ -]"): mark => mark + if fits { hide(sym.wj) }
+    number
+  }
+  body
 }
 
 /// A picture held inside a box of `width` by `height`, its proportions kept. `draw` is a
@@ -276,7 +296,12 @@
   show quote.where(block: true): it => block(above: _between, below: _between, inset: (x: 1.5em), emph(it.body))
   set list(marker: text(fill: muted)[–], indent: 0pt, body-indent: 0.7em, spacing: leading.body + 0.3 * gap)
   set enum(indent: 0pt, body-indent: 0.7em, spacing: leading.body + 0.3 * gap)
-  set table(stroke: (_, y) => (bottom: rule), inset: (left: 0pt, right: 1.2em, y: 0.5em))
+  set table(stroke: (_, y) => (bottom: rule), inset: (x: 0pt, y: 0.5em))
+  // The space between columns is inside every cell but the last, so the rules end with the text.
+  show table: it => {
+    show table.cell: cell => if cell.x + cell.colspan < it.columns.len() { pad(right: 1.2em, cell) } else { cell }
+    it
+  }
   show table.cell.where(y: 0): set text(weight: "semibold")
   body
 }
@@ -319,15 +344,11 @@
       column-gutter: g.gutter,
       align: left + top,
       plate,
-      groups.enumerate().map(((i, group)) => {
-        let group = small(group)
-        block(above: if i > 0 { leading.small + 4pt } else { 0pt }, below: 0pt, if measure(group).width <= g.aside {
-          group
-        } else {
-          show regex("[@/]\\b"): it => it + box()
-          group
-        })
-      }).join(),
+      groups.enumerate().map(((i, group)) => block(
+        above: if i > 0 { leading.small + 4pt } else { 0pt },
+        below: 0pt,
+        held(small(group), g.aside),
+      )).join(),
     ))
   }
 }
@@ -343,7 +364,7 @@
 
 /// The recipient's address, its parts one to a line, set to show through the paper's envelope
 /// window. `notation` (a delivery or privacy line) prints above it, and `return-address`, its
-/// lines run together, in small type at the window's top edge on a paper whose window has
+/// lines run together, in small type at the foot of its own band on a paper whose window has
 /// room. Where the address is taller than the window, the schema field `field` is warned with
 /// `warning`, a function of the number of lines that fit.
 #let address(
@@ -351,7 +372,7 @@
   notation: none,
   return-address: none,
   field: none,
-  warning: fit => "This address is too tall for the envelope's window. Shorten it to " + str(fit) + " lines.",
+  warning: fit => "This is too tall for a window envelope, which shows " + str(fit) + " lines from the name down. If you post the letter in one, leave a line out or put two on one.",
 ) = context {
   let window = _geometry().window
   let noted(body) = {
@@ -359,16 +380,16 @@
     set par(leading: leading.note, spacing: leading.note)
     body
   }
-  let within = lines(..parts)
+  let within = held(lines(..parts), window.width)
   if field != none and within != none and measure(noted(block(width: window.width, within))).height > window.height {
     qm.warn(field, warning(calc.floor((window.height + leading.note) / pitch.note)))
   }
   block(width: window.width, height: window.lead, above: 0pt, below: 0pt, {
     if window.sender > 0pt and not _blank(return-address) {
-      block(width: 100%, above: 0pt, below: 0pt, stroke: (bottom: rule), inset: (bottom: 3pt), {
+      block(width: 100%, height: window.sender, above: 0pt, below: 0pt, stroke: (bottom: rule), inset: (bottom: 3pt), {
         set text(font: _sheet.get().label, size: 6pt, fill: muted)
         set par(leading: 3pt)
-        _fitted(inline(return-address), least: 0.8)
+        align(bottom, _fitted(inline(return-address), least: 0.8))
       })
     }
     if not _blank(notation) { place(bottom + left, dy: -leading.note, label(fill: ink, notation)) }
@@ -431,7 +452,7 @@
   let nameplate = if nameplate != none { measure(width: g.measure, nameplate).height } else if nameplates.len() > 0 { nameplates.first().value } else { tall }
   let band = window.top - window.lead
   let over = calc.max(0pt, g.head + nameplate + gap - band)
-  let dropped = pitch.note * calc.ceil(calc.max(0pt, g.head + tall + gap - window.top) / pitch.note)
+  let dropped = pitch.note * calc.ceil(calc.max(0pt, g.head + tall + 2 * gap - window.top) / pitch.note)
   let reach = measure(address).height
   if field != none and over > 0pt and band + over + reach > window.top + window.height { qm.warn(field, warning) }
   started(

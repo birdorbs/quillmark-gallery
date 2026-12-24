@@ -26,7 +26,7 @@
 // Grading. Weights written to a decimal place, such as three of 33.3, or 66.67 and 33.3, may
 // miss 100 by their rounding: up to half a unit of the last place written, for each weight.
 // That counts as 100.
-#let weights = d.grading.map(row => row.weight)
+#let weights = d.grading.map(row => row.weight).filter(weight => weight != none)
 #let total = weights.sum(default: 0)
 #let slack = weights.map(w => if places(w) == 0 { 0 } else { 0.5 * calc.pow(10.0, -places(w)) }).sum(default: 0)
 #let whole = calc.abs(total - 100) <= slack + 1e-9
@@ -69,9 +69,6 @@
   kit.span(opens, closes, paper: paper)
 } else if opens != none and closes == opens { opens.display(days.short) } else if opens != none [From #opens.display(days.short)]
 
-#let heading-text = if d.code != "" and d.title != "" [#qm.ink(d, "code"): #qm.ink(d, "title")] else if d.title != "" {
-  qm.ink(d, "title")
-} else if d.code != "" [#qm.ink(d, "code") Syllabus] else [Syllabus]
 #let heading-string = if d.code != "" and d.title != "" { qm.str(d.code) + ": " + qm.str(d.title) } else if d.title != "" {
   qm.str(d.title)
 } else if d.code != "" { qm.str(d.code) + " Syllabus" } else { "Syllabus" }
@@ -84,12 +81,18 @@
   running: kit.joined(qm.ink(d, "code"), if d.title != "" { qm.ink(d, "title") } else [Syllabus]),
 )
 
-#if d.grading.len() > 0 and not whole {
+#for (i, row) in d.grading.enumerate() {
+  if row.weight == none { qm.warn("grading." + str(i) + ".weight", "Row " + str(i + 1) + " has no weight, so none prints and the total leaves it out.") }
+}
+#if weights.len() > 0 and not whole {
   qm.warn("grading", "The weights add to " + percent(total) + ". They should add to 100%.")
 }
-#for i in range(1, d.grade_scale.len()) {
-  if d.grade_scale.at(i).minimum >= d.grade_scale.at(i - 1).minimum {
-    qm.warn("grade_scale." + str(i) + ".minimum", "List the grades highest first, each starting below the one above it: row " + str(i + 1) + " starts at " + percent(d.grade_scale.at(i).minimum) + ", row " + str(i) + " at " + percent(d.grade_scale.at(i - 1).minimum) + ".")
+#for (i, row) in d.grade_scale.enumerate() {
+  let above = if i > 0 { d.grade_scale.at(i - 1).minimum }
+  if row.minimum == none {
+    qm.warn("grade_scale." + str(i) + ".minimum", "Row " + str(i + 1) + " has no minimum, so none prints beside its grade.")
+  } else if above != none and row.minimum >= above {
+    qm.warn("grade_scale." + str(i) + ".minimum", "List the grades highest first, each starting below the one above it: row " + str(i + 1) + " starts at " + percent(row.minimum) + ", row " + str(i) + " at " + percent(above) + ".")
   }
 }
 #for (i, entry) in schedule.enumerate() {
@@ -99,42 +102,49 @@
 }
 
 #kit.school-line(qm.ink(d, "school.name"), qm.ink(d, "school.department"), kit.website(d.school, "website"))
-#kit.title(heading-text)
+#kit.title(if d.title != "" { qm.ink(d, "title") } else [Syllabus], code: qm.ink(d, "code"))
 
-// The contact panel: the course on the left, the people who teach it on the right.
+// The contact panel stands on the page's grid: the course's facts in the rail, then who teaches
+// it and where it meets.
 #let credits = if d.credits != none {
   qm.region("credits", if d.credits == 0 [No credit] else if d.credits == 1 [1 credit] else [#num(d.credits) credits])
 }
 #let format = if d.format != "" { qm.region("format", formats.at(d.format)) }
-#let course = kit.stacked(
-  kit.fact(
-    if d.term != "" [Term] else if d.section != "" [Section] else [Dates],
-    kit.lines(kit.joined(qm.ink(d, "term"), qm.ink(d, "section")), if term-span != none { qm.region("first_day", term-span) }),
-  ),
-  kit.fact[Meets][#kit.lines(qm.ink(d, "meets"))],
-  kit.fact(if format != none [Format] else [Credits], kit.joined(format, credits)),
-  kit.fact[Course site][#kit.website(d, "course_site")],
-  kit.fact[Revised][#qm.ink(d, "revised", days.short)],
-)
-
 #let who = if d.teacher.name != "" {
   qm.ink(d, "teacher.name")
   if d.teacher.pronouns != "" [ (#qm.ink(d, "teacher.pronouns"))]
 }
-#let people = kit.stacked(
-  kit.fact[Instructor][#kit.lines(who, kit.email(d.teacher, "email"), qm.ink(d, "teacher.phone"))],
-  kit.fact[Office][#qm.ink(d, "teacher.office")],
-  kit.fact[Office hours][#kit.lines(qm.ink(d, "teacher.office_hours"))],
-  kit.fact[Reply time][#qm.ink(d, "teacher.reply_time")],
-  ..d.assistants.map(row => kit.fact(
-    if row.role != "" { qm.ink(row, "role") } else [Assistant],
-    kit.lines(qm.ink(row, "name"), kit.email(row, "email"), kit.lines(qm.ink(row, "office_hours"))),
-  )),
+// The assistants take the two columns by turns, the first under where the course meets, whose
+// facts are fewer.
+#let assistants(even: true) = d.assistants.enumerate().filter(((i, _)) => calc.even(i) == even).map(((_, row)) => kit.fact(
+  if row.role != "" { qm.ink(row, "role") } else [Assistant],
+  kit.lines(qm.ink(row, "name"), kit.email(row, "email"), kit.lines(qm.ink(row, "office_hours"))),
+))
+#let course = kit.stacked(
+  kit.fact(
+    if d.term != "" [Term] else if d.section != "" [Section] else [Dates],
+    kit.lines(qm.ink(d, "term"), qm.ink(d, "section"), if term-span != none { qm.region("first_day", term-span) }),
+  ),
+  kit.fact(if format != none [Format] else [Credits], kit.lines(format, credits)),
+  kit.fact[Revised][#qm.ink(d, "revised", days.short)],
 )
+#let teacher = kit.stacked(
+  kit.fact[Instructor][#kit.lines(who, kit.email(d.teacher, "email"), qm.ink(d, "teacher.phone"))],
+  kit.fact[Office hours][#kit.lines(qm.ink(d, "teacher.office_hours"))],
+  kit.fact[Office][#qm.ink(d, "teacher.office")],
+  kit.fact[Reply time][#qm.ink(d, "teacher.reply_time")],
+  ..assistants(even: false),
+)
+#let place = kit.stacked(
+  kit.fact[Meets][#kit.lines(qm.ink(d, "meets"))],
+  kit.fact[Course site][#kit.website(d, "course_site")],
+  ..assistants(even: true),
+)
+#let beside = (teacher, place).filter(column => column != none)
+#let railed = if course != none and beside.len() > 0 { (kit.rail.measure,) } else { () }
+#kit.facts(columns: railed + (1fr,) * calc.max(beside.len(), 1), ..(course, ..beside).filter(column => column != none))
 
-#kit.facts(columns: (1fr, 1fr), course, people)
-
-#kit.section("About this course", kit.written(d.at("$body", default: ""), under: 2))
+#kit.section("About", kit.written(d.at("$body", default: ""), under: 2))
 #kit.section("Prerequisites", qm.ink(d, "prerequisites"))
 #kit.section("Outcomes", kit.outcomes(stem, range(d.outcomes.len()).map(i => qm.ink(d, "outcomes." + str(i)))))
 
@@ -158,16 +168,16 @@
   kit.rows-table(
     d.grading.map(row => (
       kit.lines(qm.ink(row, "component"), muted(qm.ink(row, "detail"))),
-      qm.region(row.at("$path") + "weight", percent(row.weight)),
+      if row.weight != none { qm.region(row.at("$path") + "weight", percent(row.weight)) },
     )),
     header: ("Component", "Weight"),
     columns: (1fr, auto),
     align: (left, right),
     size: kit.size.body,
-    foot: ([Total], qm.region("grading", if whole [100%] else [#percent(total)])),
+    foot: if weights.len() > 0 { ([Total], qm.region("grading", if whole [100%] else [#percent(total)])) },
   )
   block(above: 3 * kit.unit, below: 0pt, kit.bar(
-    d.grading.map(row => (amount: row.weight, label: percent(row.weight))),
+    d.grading.filter(row => row.weight != none).map(row => (amount: row.weight, label: percent(row.weight))),
     mark: if not whole { 100 },
   ))
 })
@@ -179,7 +189,9 @@
 }
 #let threshold(i) = {
   let row = d.grade_scale.at(i)
-  let words = if row.minimum == 0 and i > 0 [below #percent(d.grade_scale.at(i - 1).minimum)] else [#percent(row.minimum) and above]
+  let above = if i > 0 { d.grade_scale.at(i - 1).minimum }
+  if row.minimum == none or (row.minimum == 0 and i > 0 and above == none) { return }
+  let words = if row.minimum == 0 and i > 0 [below #percent(above)] else [#percent(row.minimum) and above]
   qm.region(row.at("$path") + "minimum", words)
 }
 #let scale-count = d.grade_scale.len()

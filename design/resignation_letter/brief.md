@@ -76,4 +76,4 @@ The text, both addresses, the running head and the page numbers arrive as Word's
 
 ## Fixtures
 
-`minimal` (no text and no addresses), `maximal` (two pages; three months from a Saturday, with the Friday typed), `a4` (one month from the 31st), `immediate` (notice of 0, an employer ending in a full stop), `disagrees`, `weekend` (a month that ends on a Sunday), `leaving_today` (two days' notice and no notice left).
+`minimal` (no text and no addresses), `maximal` (two pages; an email address and two telephone numbers wider than their column; three months from a Saturday, with the Friday typed), `a4` (one month from the 31st), `immediate` (notice of 0, an employer ending in a full stop), `disagrees`, `weekend` (a month that ends on a Sunday), `leaving_today` (two days' notice and no notice left).

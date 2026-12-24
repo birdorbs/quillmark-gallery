@@ -18,6 +18,8 @@
   card_5x7: (width: 5in, height: 7in),
 )
 #let small = 9pt
+// The dishes of a choice up to this long stay on one side, so that a guest sees all of it.
+#let short-choice = 6
 #let note-size = 10pt
 // The masthead's spaces above the subtitle, the date, the welcome and the rule.
 #let masthead-gaps = (subtitle: 12pt, date: 8pt, welcome: 14pt, rule: 18pt)
@@ -262,7 +264,7 @@
   if d.title != "" { heading(level: 1, text(font: caps, size: size.title, tracking: 0.03em, qm.ink(d, "title"))) }
   if d.subtitle != "" { block(above: masthead-gaps.subtitle, below: 0pt, balanced(text(style: "italic", size: size.dish, qm.ink(d, "subtitle")))) }
   if d.held_on != none {
-    block(above: masthead-gaps.date, below: 0pt, text(font: caps, tracking: 0.05em, lower(qm.ink(d, "held_on", "[weekday repr:long], [month repr:long] [day padding:none], [year]"))))
+    block(above: if d.subtitle != "" { masthead-gaps.date } else { masthead-gaps.subtitle }, below: 0pt, text(font: caps, tracking: 0.05em, lower(qm.ink(d, "held_on", "[weekday repr:long], [month repr:long] [day padding:none], [year]"))))
   }
   let welcome = d.at("$body", default: "")
   if welcome != "" { block(above: masthead-gaps.welcome, below: 0pt, width: calc.min(size.welcome, measure-width), balanced(welcome)) }
@@ -280,7 +282,7 @@
   }
 })
 
-#let dish-block(dish) = {
+#let dish-block(dish, sticky: false) = {
   let path = dish.at("$path")
   let marks = marks-of(dish)
   let price = price-of(dish)
@@ -292,9 +294,9 @@
       qm.region(path + "marks", marks.map(mark-glyph).join(h(0.25em)))
     }
   }
-  let priced = if price != none { [#sym.wj#h(0.5em)#sym.wj#qm.region(path + "price", price)] }
+  let priced = if price != none { [#hide(sym.wj)#h(0.5em)#hide(sym.wj)#qm.region(path + "price", price)] }
   [#metadata((marks: marks, raw: raw-of(dish)))<menu-dish>]
-  block(breakable: false, width: 100%, above: 0pt, below: 0pt, {
+  block(breakable: false, sticky: sticky, width: 100%, above: 0pt, below: 0pt, {
     if dish.description != "" {
       hung(name, tail)
       block(above: 5pt, below: 0pt, balanced(par(text(style: "italic", qm.ink(dish, "description")) + priced)))
@@ -304,7 +306,7 @@
   })
 }
 
-#let or-line(section) = block(above: 6pt, below: 6pt, align(center, qm.region(section.at("$path") + "choose_one", text(style: "italic", fill: claret)[or])))
+#let or-line(section) = block(above: 6pt, below: 6pt, sticky: dishes-of(section).len() <= short-choice, align(center, qm.region(section.at("$path") + "choose_one", text(style: "italic", fill: claret)[or])))
 
 // A section as it stands in its column. `top` is true at the head of a column or page, where an
 // untitled course needs no rule to part it from the one before.
@@ -322,7 +324,8 @@
   let opening = if section.title != "" or section.note != "" or not top { 12pt } else { 0pt }
   for (i, dish) in dishes.enumerate() {
     if i == 0 { v(opening) } else if section.choose_one { or-line(section) } else { v(dish-gap) }
-    dish-block(dish)
+    // An "or" never opens a side.
+    dish-block(dish, sticky: section.choose_one and i + 1 < dishes.len())
   }
 }
 

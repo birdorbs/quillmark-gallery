@@ -74,6 +74,8 @@ A plate has a list of rows and a function that draws one. An empty list draws th
 | `cell(row, key, ..pattern)` | What the row prints under `key`, tied to its field, with a date's pattern where it takes one. `none` where it is blank. |
 | `cell-path(row, key)` | The field's address, for `qm.region`, `qm.warn` and `qr`'s `field`. `none` on the blank. |
 
+**`curled(value)`** is a string with its straight quotes and apostrophes curled as markup curls them. A plate that breaks, joins or cuts typed text itself puts a string on the page, which keeps its quotes straight. Leave an email or web address as it is typed.
+
 A row need not be a table's: `each-card(range(101, 109), draw)` draws tickets 101 to 108. `cell` and `cell-path` read only rows of the document.
 
 ## Pages and cards

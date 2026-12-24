@@ -3,7 +3,7 @@ $quill: character_sheet@0.1
 $kind: main
 name: Wilhelmina Ashcombe-Thistlewaite of Brae
 player: Bartholomew Okonkwo-Lindqvist-Sørensen
-class: Fighter 11, Rogue 9
+class: Fighter 10, Rogue 6, Wizard 4
 level: 20
 subclass: Riverguard (house rule)
 species: Halfling
@@ -44,7 +44,7 @@ skills:
 armor_class: 25
 speed: 125
 hit_point_maximum: 999
-hit_point_dice: 11d10, 9d8
+hit_point_dice: 10d10, 6d8, 4d6
 spellcasting_ability: charisma
 attacks:
   - { name: Greatsword of Morrow, attack_bonus: "+19", damage: "2d6 + 10 slashing, +5d6", notes: "Heavy, two hands" }

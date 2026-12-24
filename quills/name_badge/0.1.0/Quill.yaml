@@ -32,13 +32,13 @@ schema:
             name:
               type: text
               max: 42
-              description: The person's full name as it should read, with its accents, such as Beatriz Okafor-Lindqvist. Printed under the large name. A title such as Dr. or initials such as J. R. may lead; the large name skips them.
+              description: The person's full name as it should read, with its accents, such as Beatriz Okafor-Lindqvist. Printed under the large name. A title such as Dr or initials such as J. R. may lead; the large name skips them. Where the family name comes first, as in Hart, Joan, fill in Known as.
               example: Priya Raman
             known_as:
               type: text
               max: 14
               default: ""
-              description: The name to print large, such as Bea for Beatriz, or Dr. Ruiz. Leave blank to print the full name's first word after any title or initials; fill it in where the family name comes first. It prints as large as it fits, smaller the longer it is.
+              description: The name to print large, such as Bea for Beatriz, or Dr. Ruiz. Leave blank to print the full name's first word after any title or initials; fill it in where the family name comes first. Up to about nine letters print at full size, and longer ones smaller.
               example: Priya
             pronouns:
               type: text
@@ -130,6 +130,6 @@ schema:
         type: enum
         values: [letter_sheet, a4_sheet, one_per_page]
         default: letter_sheet
-        description: The paper the badges print on. letter_sheet and a4_sheet lay as many badges as fit edge to edge on a sheet, with ticks in the margins to cut by; 4 by 3 inch badges on US Letter match the common six-up perforated insert sheets. one_per_page prints each badge on a page of its own size, for a badge printer or a print shop.
+        description: The paper the badges print on. The PDF is the file to print; a Word file does not keep the badges in place. letter_sheet and a4_sheet lay as many badges as fit edge to edge on a sheet, with ticks in the margins to cut by; 4 by 3 inch badges on US Letter match the common six-up perforated insert sheets. one_per_page prints each badge on a page of its own size, for a badge printer or a print shop.
         ui:
           compact: true

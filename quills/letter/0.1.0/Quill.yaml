@@ -118,7 +118,7 @@ schema:
       to:
         type: object
         title: To
-        description: The recipient, as the address should read through the envelope's window. Five lines fit the window on US Letter and six on A4; a taller address draws a warning.
+        description: The recipient, as the address should read through the envelope's window. Five lines from the name down fit the window on US Letter and six on A4; more draw a warning.
         properties:
           name:
             type: text
@@ -127,6 +127,7 @@ schema:
             description: The recipient's name with any courtesy title, such as Ms. Ines Marchetti, or a department's name. It also heads any second page.
           greeted_as:
             type: text
+            title: Greeting name
             max: 60
             example: Ms. Marchetti
             description: The name after "Dear" in the greeting, such as Ms. Marchetti or Ines, without the comma or colon. Leave blank to greet the recipient by the full name above.

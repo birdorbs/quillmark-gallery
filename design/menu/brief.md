@@ -12,11 +12,11 @@ A menu tells a guest what there is to eat and drink. A cafe or restaurant owner 
 
 **Dietary marks.** The UK Food Standards Agency's best practice allows symbols only with a legend in words, lists peanuts and tree nuts separately, asks that a mark be clearly "contains" or "free from", and recommends an allergy prompt at the top. "Gluten-free" is a defined claim: under 20 ppm for the US FDA, and under Regulation (EU) 828/2014 in the UK and EU, food sold loose included.
 
-**Consumer advisory.** Under FDA Food Code §3-603.11, adopted by nearly every US state, a menu serving raw or undercooked animal food (oysters, tartare, an egg to order) discloses it, here by an asterisk to a footnote, and adds a reminder of the risk in set words. The plate prints the footnote of ¶ (B)(2) and the reminder of ¶ (C)(2):
+**Consumer advisory.** Under FDA Food Code §3-603.11, which US states adopt into their own rules, a menu serving raw or undercooked animal food (oysters, tartare, an egg to order) discloses it, here by an asterisk to a footnote, and adds a reminder of the risk in set words. The plate prints the footnote of ¶ (B)(2) and the reminder of ¶ (C)(2):
 
 > \* These items are served raw or undercooked, or contain (or may contain) raw or undercooked ingredients. Consuming raw or undercooked meats, poultry, seafood, shellfish, or eggs may increase your risk of foodborne illness.
 
-The Code writes its defined terms in capitals (MEATS, RISK); a menu sets them in ordinary case, as the states' own sample advisories do. `provenance.yaml` records how the wording was checked, and what could not be read.
+The Code writes its defined terms in capitals (MEATS, POULTRY, EGGS, RISK); a menu sets them in ordinary case, as the states' own sample advisories do. The wording was read in the FDA's 2022 PDF, printed page "Chapter 3 - 38", and matches word for word; `provenance.yaml` records the file.
 
 **Type size.** One menu-planning text gives minimums of 18 pt for headings, 12 for item names and 10 for descriptions.
 
@@ -65,7 +65,7 @@ Left out: a second price ("glass 12 · bottle 48" goes in the description); a pr
 
 **Optical axis.** A dish name is centred on its own, and its asterisk and marks hang to its right, so names and descriptions share one axis. A name too long for room on both sides is centred together with its marks.
 
-**Type scale**, page (card): name 32 pt (22); section heads 18 pt (15); dish names and subtitle 13 pt (12); descriptions, prices, marks and the welcome 11 pt (10.5); section notes 10 pt; note, foot line, key and advisory 9 pt on both. Marks are safety information, so they take the description size, in lower case so Alegreya SC draws small caps ("vg"). The page meets the cited minimums; the card's heads fall below 18 pt, since a place card is held close and its heads are a word or two. Name and description stay together; the space between dishes exceeds the leading within one, and the space between sections more again.
+**Type scale**, page (card): name 32 pt (22); section heads 18 pt (15); dish names and subtitle 13 pt (12); descriptions, prices, marks and the welcome 11 pt (10.5); section notes 10 pt; note, foot line, key and advisory 9 pt on both. Marks are safety information, so they take the description size, in lower case so Alegreya SC draws small caps ("vg"). The page meets the cited minimums; the card's heads fall below 18 pt, since a place card is held close and its heads are a word or two. Name and description stay together, and so do the dishes of a `choose_one` section of up to six, which turn to the next side as one; a longer choice may part between two dishes, with its "or" at the foot of the first side; the space between dishes exceeds the leading within one, and the space between sections more again.
 
 **Grid.** Page: three-quarter-inch margins, a 504 pt measure on Letter (487 on A4); one centred column of 324 pt (about 70 characters of the italic) or two of 234 pt with a 36 pt gutter. Card: portrait, half-inch margins, 288 pt. The masthead spans the page. The key, and the advisory where that side carries an asterisk, sit at the foot of every side with marks, so a guest never turns over to read them; the note and the venue line close the last side, just above the key. On the card, and on a page menu that fits on one side, the masthead and the courses are set together as one carte in the room above the closing note, at the optical centre (2 parts of the slack above, 3 below), so a short menu neither leaves a blank band above its foot nor leaves its name alone at the head of the sheet; a menu that runs onto the back starts each side at the head. Changed at the critic's second round, when centring the courses alone left three pastries 280 pt below their bakery's name. The card's welcome is balanced on a 216 pt measure, within the courses' width; the page's on 324 pt.
 
@@ -126,7 +126,7 @@ Tested at the critic's first round, with a title, a section head and dish names 
 
 ## Example
 
-Fernhill Supper Room (41 Mill Pond Road, (518) 555-0137, fernhill.example, "Wed–Sun, 5–10 pm"), two columns on Letter, with a welcome and the allergy prompt. Left: To start (4, one a beef tartare marked raw, so the advisory prints) and Mains (4), most descriptions of two lines: 378 pt. Right: Sides (4, one-line) and Sweet (4, with a note): 326 pt. Plain dollar prices (8, 9.50, 31); the key shows all seven marks. The fixtures add a wedding supper on the card (four untitled courses, no prices, `choose_one` on the main), a Lyon bistro on A4 in one column with euro prices written the French way (`decimal_mark: comma`: "9,50 €") and `raw_food_advisory: none`, a brunch menu in one column with symbol prices, a three-dish minimal menu, and a maximal two-column dinner that runs onto its back. The example shows no date and no "or": a restaurant's standing menu has neither, and `choose_one` puts "or" between every dish of a section, which would misstate how an à la carte section is ordered. The card fixture shows both.
+Fernhill Supper Room (41 Mill Pond Road, (518) 555-0137, fernhill.example, "Wed–Sun, 5–10 pm"), two columns on Letter, with a welcome and the allergy prompt. Left: To start (4, one a beef tartare marked raw, so the advisory prints) and Mains (4), most descriptions of two lines: 378 pt. Right: Sides (4, one-line) and Sweet (4, with a note): 326 pt. Plain dollar prices (8, 9.50, 31); the key shows all seven marks. The fixtures add a wedding supper on the card (four untitled courses, no prices, `choose_one` on the main), a Lyon bistro on A4 in one column with euro prices written the French way (`decimal_mark: comma`: "9,50 €") and `raw_food_advisory: none`, a brunch menu in one column with symbol prices, a three-dish minimal menu, a one-column menu whose second choice turns whole to the back (`two_sides`), and a maximal two-column dinner that runs onto its back. The example shows no date and no "or": a restaurant's standing menu has neither, and `choose_one` puts "or" between every dish of a section, which would misstate how an à la carte section is ordered. The card fixture shows both.
 
 ## The owner's answers
 
@@ -144,6 +144,7 @@ Fernhill Supper Room (41 Mill Pond Road, (518) 555-0137, fernhill.example, "Wed�
 - https://www.fda.gov/food/food-allergies/faster-act-sesame-ninth-major-food-allergen
 - https://www.fda.gov/food/allergens/questions-and-answers-gluten-free-food-labeling-final-rule
 - https://www.fda.gov/food/fda-food-code/food-code-2022
+- https://www.fda.gov/media/164194/download (the 2022 PDF, §3-603.11 on PDF page 103)
 - https://www.fda.gov/food/fda-food-code/summary-changes-2026-fda-food-code
 - https://docs.legis.wisconsin.gov/code/admin_code/atcp/055/75_/_950
 - https://www.law.cornell.edu/regulations/minnesota/Minn-R-4626-0442

@@ -16,14 +16,14 @@
 #let display = "Literata 36pt"
 #let sans = "Schibsted Grotesk"
 
-#let size = (label: 6.8pt, small: 8pt, terms: 9.7pt, body: 9.8pt, section: 18pt, title: 25pt)
+#let size = (label: 6.8pt, small: 8pt, terms: 9.7pt, body: 9.8pt, parties: 12.5pt, section: 18pt, title: 29pt)
 
 // Measures
 
-#let margins = (top: 50pt, bottom: 50pt, x: 58pt)
-#let aside = 118pt
+#let margins = (top: 46pt, bottom: 44pt, x: 54pt)
+#let aside = 124pt
 #let gutter = 20pt
-#let rule = (light: 0.5pt + hairline, write: 0.6pt + rgb("#7c828e"), strong: 1pt + ink)
+#let rule = (light: 0.5pt + hairline, write: 0.6pt + rgb("#7c828e"), strong: 0.9pt + ink)
 #let papers = (us_letter: "us-letter", a4: "a4")
 
 /// The pattern a date prints in.
@@ -64,7 +64,7 @@
     selector(<agreements-term-end>).after(mark.location()),
   ).first().location().page() >= page)
   if open.len() > 0 {
-    place(top + left, dx: margins.x, dy: margins.top + 8.5pt, block(width: aside, {
+    place(top + left, dx: margins.x, dy: margins.top + 8pt, block(width: aside, {
       set par(leading: _leading.body)
       text(size: size.body, weight: "semibold", fill: muted, open.last().value)
     }))
@@ -89,15 +89,17 @@
   set page(
     paper: papers.at(paper, default: papers.us_letter),
     margin: margins,
-    header-ascent: 20pt,
-    footer-descent: 20pt,
+    header-ascent: 18pt,
+    footer-descent: 16pt,
     header: context if here().page() > 1 {
+      let part = query(<agreements-part>).filter(mark => mark.location().page() <= here().page())
+      let running-title = if part.len() == 0 { running-title } else { running-title + [ · ] + part.last().value }
       _small(grid(
         columns: (auto, 1fr),
         column-gutter: 2em,
         align: (left + bottom, right + bottom),
         // Word sets the column a little narrower; the space keeps the title on one line there.
-        running-title + h(12pt), running-note,
+        running-title + h(24pt), running-note,
       ))
     },
     background: _continued-name,
@@ -110,12 +112,6 @@
 }
 
 // The cover page
-
-/// The agreement's title, the document's first heading.
-#let title(body) = block(above: 0pt, below: 14pt, {
-  set par(leading: 0.3em)
-  _heading(1, body, font: display, size: size.title, weight: "medium", tracking: -0.01em)
-})
 
 // A run of letters, digits and marks that no space breaks, such as a web address, set to fit
 // `width`: whole where it fits, a little smaller where that is enough, and otherwise broken
@@ -134,6 +130,19 @@
     }
   }
   body
+}
+
+/// The agreement's title, the document's first heading. `parties`, an array of what the parties
+/// are called, prints beneath in their voice, blank ones left out.
+#let title(body, parties: ()) = {
+  let named = parties.filter(name => not _blank(name))
+  block(above: 0pt, below: if named.len() > 0 { 15pt } else { 20pt }, {
+    set par(leading: 0.3em)
+    _heading(1, body, font: display, size: size.title, weight: "medium", tracking: -0.012em)
+  })
+  if named.len() > 0 {
+    block(above: 0pt, below: 16pt, layout(region => _fitted(region.width, text(font: sans, size: size.parties, weight: "medium", fill: pen, named.join(text(fill: muted)[ · ])))))
+  }
 }
 
 /// The title of a part of the cover page, a level-1 heading over the `key-terms` that follow
@@ -232,8 +241,8 @@
 #let _term-rows(terms) = grid(
   columns: (aside, 1fr),
   column-gutter: gutter,
-  inset: (y: 8.5pt),
-  stroke: (y: rule.light),
+  inset: (y: 8pt),
+  stroke: (x, y) => (top: if y == 0 { rule.strong } else { rule.light }, bottom: rule.light),
   ..terms.map(term => (
     {
       let name = _heading(2, term.name, size: size.body, weight: "semibold")
@@ -265,8 +274,11 @@
 // The signature table
 
 /// One row of `signatures`: its label, the sentence that explains it, and one value for each
-/// party. `height` is the room to write in.
-#let signature-row(label, note: none, height: 20pt, ..values) = (
+/// party. `height` is the room to write in, which a row with nothing left to write gives up.
+/// `open` says whether the row is still to be written on, where its values cannot: a form field
+/// is content, and yet a blank.
+#let signature-row(label, note: none, height: 20pt, open: auto, ..values) = (
+  open: open,
   label: label,
   note: note,
   height: height,
@@ -275,7 +287,7 @@
 
 /// The signature table, one column for each of `parties`, kept whole on one page with `lead`,
 /// the sentence the parties sign under.
-#let signatures(parties, lead: none, ..rows) = block(breakable: false, width: 100%, above: 13pt, below: 0pt, {
+#let signatures(parties, lead: none, ..rows) = block(breakable: false, width: 100%, above: 12pt, below: 0pt, {
   if not _blank(lead) { block(above: 0pt, below: 9pt, inset: (left: aside + gutter), lead) }
   let gap = 14pt
   // The space between two parties' rules is an empty column, which keeps the rules apart in
@@ -290,22 +302,26 @@
       [],
       ..spaced(parties.map(party => text(font: sans, size: size.label, weight: "bold", tracking: 0.09em, fill: ink, party))),
     ),
-    ..rows.pos().map(row => (
-      pad(right: gap, {
-        row.label
-        if not _blank(row.note) { block(above: 4pt, below: 0pt, _small(row.note)) }
-      }),
-      ..spaced(range(parties.len()).map(i => table.cell(stroke: (bottom: rule.write), {
-        let filled = row.values.at(i, default: none)
-        let room = box(width: 0pt, height: row.height)
-        if _blank(filled) { room } else { layout(region => room + _fitted(region.width, value(filled))) }
-      }))),
-    )).flatten(),
+    ..rows.pos().map(row => {
+      let values = range(parties.len()).map(i => row.values.at(i, default: none))
+      let left = values.map(value => if row.open == auto { _blank(value) } else { row.open })
+      let height = if left.any(open => open) { row.height } else { calc.min(row.height, 20pt) }
+      (
+        pad(right: gap, {
+          row.label
+          if not _blank(row.note) { block(above: 4pt, below: 0pt, _small(row.note)) }
+        }),
+        ..spaced(values.zip(left).map(((filled, open)) => table.cell(stroke: (bottom: if open { rule.write } else { rule.light }), {
+          let room = box(width: 0pt, height: height)
+          if _blank(filled) { room } else { layout(region => room + _fitted(region.width, value(filled))) }
+        }))),
+      )
+    }).flatten(),
   )
 })
 
 /// The licence line of someone else's wording, in small type.
-#let attribution(body) = block(above: 14pt, below: 0pt, inset: (left: aside + gutter), _small(body))
+#let attribution(body) = block(above: 11pt, below: 0pt, inset: (left: aside + gutter), _small(body))
 
 // The standard terms
 
@@ -469,12 +485,13 @@
 /// `<span class="coverpage_link">` around a term the cover page defines. Every paragraph prints
 /// where the source has it; those after the last clause are set by `closing`. `anchors` maps
 /// each cover-page term to the label its row carries, or to `none` where the cover page has no
-/// such row. A clause of ordinary length is kept on one page. Markup it cannot read is an error.
-#let standard-terms(source, anchors: (:), closing: attribution) = context {
+/// such row. `part` names the terms in the header from their first page on. A clause of ordinary length is kept on one page. Markup it cannot read is an error.
+#let standard-terms(source, anchors: (:), closing: attribution, part: none) = context {
   let read = _read(source)
   _check-anchors(source, anchors)
+  if not _blank(part) [#metadata(part)<agreements-part>]
   if read.title != none {
-    block(above: 30pt, below: 14pt, _heading(1, read.title, font: display, size: size.section, weight: "medium"))
+    block(above: 30pt, below: 18pt, _heading(1, read.title, font: display, size: size.section, weight: "medium"))
   }
   set text(size: size.terms)
   set par(leading: _leading.terms, spacing: _leading.terms + 0.4em)

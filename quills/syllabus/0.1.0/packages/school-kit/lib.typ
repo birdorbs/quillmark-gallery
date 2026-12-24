@@ -22,7 +22,7 @@
 
 #let font = (serif: "Vollkorn", sans: "Fira Sans")
 
-#let size = (label: 8.5pt, small: 10pt, body: 11pt, reading: 12pt, card: 14pt, title: 24pt)
+#let size = (label: 8.5pt, small: 10pt, body: 11pt, reading: 12pt, card: 14pt, title: 28pt)
 
 // The height of Fira Sans's capitals. Typst measures leading from a line's baseline to the
 // next line's capitals, so a line `height` apart, baseline to baseline, takes this leading.
@@ -194,7 +194,7 @@
   if type(body) == str { return body }
   if type(body) != content { return str(body) }
   let kind = body.func()
-  if kind == text { return body.text }
+  if body.has("text") { return body.text }
   if kind in ([ ].func(), linebreak, parbreak) { return " " }
   if kind == smartquote { return if body.double { "\"" } else { "'" } }
   if body.has("children") { return body.children.map(_plain).join(default: "") }
@@ -305,7 +305,7 @@
     fill: palette.accent,
     it.body,
   ))
-  show heading.where(level: 3): it => block(above: 5 * unit, below: 2 * unit, sticky: true, text(
+  show heading.where(level: 3): it => block(above: 5 * unit, below: 3 * unit, sticky: true, text(
     font: font.serif,
     size: size.card,
     weight: "semibold",
@@ -316,21 +316,32 @@
   body
 }
 
+/// The one sentence of a page that leads it, such as a lesson's question, in the serif on the
+/// rail heading's baseline. `none` where it is blank.
+#let lead(body) = if not _blank(body) {
+  set par(leading: 0.55em)
+  context text(font: font.serif, size: size.card, weight: "semibold", top-edge: _cap * text.size, _closed(body))
+}
+
 /// The parts that exist, joined by middle dots on one line. `none` where none does.
 #let joined(..parts) = parts.pos().filter(part => not _blank(part)).join([ · ])
 
 /// The school's line over the title, its parts joined by middle dots. `none` where all are blank.
 #let school-line(..parts) = {
   let line = joined(..parts)
-  if line != none { block(above: 0pt, below: 3 * unit, text(size: size.small, fill: palette.muted, line)) }
+  if line != none { block(above: 0pt, below: 4 * unit, text(size: size.small, fill: palette.muted, line)) }
 }
 
-/// The page's title: its one level-1 heading, in the serif.
-#let title(body) = {
+/// The page's title: its one level-1 heading, in the serif. `code`, such as a course's, prints
+/// on a line of its own over it, smaller and in the accent.
+#let title(body, code: none) = {
   show heading: it => block(above: 0pt, below: 5 * unit, {
-    set par(leading: 0.5em)
+    set par(leading: 0.4em)
     text(font: font.serif, size: size.title, weight: "semibold", top-edge: "cap-height", _breaking(_closed(it.body)))
   })
+  if code != none {
+    block(above: 0pt, below: 2.5 * unit, text(font: font.serif, size: size.card, weight: "semibold", fill: palette.accent, top-edge: "cap-height", code))
+  }
   heading(level: 1, body)
 }
 
@@ -497,8 +508,10 @@
 /// first segment with no amount (a part whose length is not known, such as an untimed phase),
 /// else at the end. Where they pass it, they run on past the tick hatched. The bar repeats
 /// what the page says in words, so it is an artifact to a screen reader. `none` where the
-/// segments add to nothing.
-#let bar(segments, mark: none, height: 4 * unit) = {
+/// segments add to nothing. `scale` gives the words under a boundary from the amount it stands
+/// at, such as a clock time, or `none`: each centres on its boundary, the ends and the mark are
+/// set first, and one that would touch another is left out.
+#let bar(segments, mark: none, height: 5 * unit, scale: none) = {
   let total = segments.filter(segment => segment.amount != none).map(segment => segment.amount).sum(default: 0)
   let whole = calc.max(total, if mark == none { 0 } else { mark })
   if total <= 0 { return }
@@ -516,7 +529,8 @@
   let gap = 1pt
   let reach = unit
   let stroke = 0.75pt
-  pdf.artifact(block(above: 0pt, below: 0pt, height: height + 2 * reach, layout(region => {
+  let under = if scale == none { 0pt } else { 3 * unit }
+  pdf.artifact(block(above: 0pt, below: 0pt, height: height + 2 * reach + under, layout(region => {
     let at(amount) = region.width * amount / whole
     let bell = if mark != none and mark > 0 { at(mark) }
     let past = if bell != none and total > mark { bell } else { region.width }
@@ -571,6 +585,22 @@
     }
     if bell != none {
       place(top + left, dx: bell - 0.5pt, rect(width: 1pt, height: height + 2 * reach, fill: palette.ink, stroke: none))
+    }
+    if scale != none {
+      let boundaries = (0,)
+      for piece in pieces { boundaries.push(boundaries.last() + piece.amount) }
+      let fixed = (0, whole) + if bell != none { (mark,) } else { () }
+      let shown = ()
+      for amount in (fixed + boundaries).dedup() {
+        let words = scale(amount)
+        if words == none { continue }
+        let body = text(size: size.label, fill: palette.muted, number-width: "tabular", words)
+        let width = measure(body).width
+        let left = calc.max(0pt, calc.min(at(amount) - width / 2, region.width - width))
+        if shown.any(other => left < other.right + unit and other.left < left + width + unit) { continue }
+        shown.push((left: left, right: left + width))
+        place(std.top + std.left, dx: left, dy: height + 2 * reach + unit / 2, block(width: width, body))
+      }
     }
   })))
 }

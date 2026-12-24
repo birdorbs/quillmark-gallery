@@ -22,6 +22,22 @@
 /// `none` where the row is.
 #let cell-path(row, key) = if row != none { row.at("$path") + key }
 
+// Typed text
+
+#let _opening = "(^|[\\s(\\[{“‘])"
+#let _opening-double = regex(_opening + "\"")
+#let _opening-single = regex(_opening + "'")
+
+/// A string with its straight quotes and apostrophes curled as markup curls them, for a plate
+/// that breaks, joins or cuts typed text itself: a string on the page keeps its quotes straight.
+#let curled(value) = (
+  value
+    .replace(_opening-double, it => it.captures.first() + "“")
+    .replace("\"", "”")
+    .replace(_opening-single, it => it.captures.first() + "‘")
+    .replace("'", "’")
+)
+
 // One page to a row
 
 /// One page for each row: `draw(row)` fills the page inside its margins. An empty list draws

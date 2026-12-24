@@ -15,6 +15,10 @@
   "Letter"
 }
 
+#if d.at("$body", default: "") != "" and d.salutation == "dear" and greeted == none {
+  qm.warn("salutation", "The letter greets nobody. Type the recipient's name, or choose dear_sir_or_madam or to_whom_it_may_concern.")
+}
+
 #show: kit.sheet.with(
   paper: d.paper,
   title: title,

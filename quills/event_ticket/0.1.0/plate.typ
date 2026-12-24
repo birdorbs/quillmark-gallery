@@ -68,7 +68,7 @@
   "terms": "the terms",
   "venue.name": "the venue's name",
   "venue.address": "the venue's address",
-  "organizer.name": "the organiser's name",
+  "organizer.name": "the organizer's name",
   "organizer.website": "the website",
   "organizer.phone": "the phone number",
 ) {
@@ -180,7 +180,7 @@
     block(width: body-width, { held(room, caps(name, spacing: spacing)); h(1fr); n })
   } else {
     if lines-of(caps(name), room, size.small, leading.text) > 2 or unbroken(d.organizer.name, word => caps(word), room) {
-      qm.warn("organizer.name", "The organiser's name is too long for two lines beside the ticket number. Shorten it.")
+      qm.warn("organizer.name", "The organizer's name is too long for two lines beside the ticket number. Shorten it.")
     }
     let width = balanced(caps(name), room, size.small, leading.text)
     let two = 2 * measure(caps[X]).height + leading.text.em * size.small
@@ -240,7 +240,7 @@
   let address = qm.str(d.venue.address).split("\n").map(part => part.trim()).filter(part => part != "")
   (
     if d.venue.name != "" { qm.ink(d, "venue.name") },
-    if address.len() > 0 { qm.region("venue.address", address.join(", ")) },
+    if address.len() > 0 { qm.region("venue.address", cards.curled(address.join(", "))) },
   ).filter(part => part != none)
 }
 
@@ -275,7 +275,7 @@
 // A name of a title and a subtitle has its two lines break between them, after its first ": " or
 // before its first " – " or " — ", where each fits a line; the typed space stays at the line's end.
 #let event-halves = {
-  let found = qm.str(d.event).match(regex("^(.+?)(: | [–—] )(.+)$"))
+  let found = cards.curled(qm.str(d.event)).match(regex("^(.+?)(: | [–—] )(.+)$"))
   if found != none {
     let (head, between, tail) = found.captures
     if between == ": " { (head + ":", tail) } else { (head, between.trim() + " " + tail) }
@@ -286,21 +286,18 @@
     and measure(face(qm.str(d.event))).width > width
     and event-halves.all(half => measure(face(half)).width <= width)
 )
-#let in-halves(body) = {
-  show regex("^.+?(: | [–—] )"): it => {
-    let dash = it.text.match(regex("^(.+) ([–—]) $"))
-    if dash == none { it; linebreak() } else { dash.captures.first() + " "; linebreak(); dash.captures.last() + " " }
-  }
-  body
-}
+#let event-text(halves) = if halves {
+  let (head, tail) = event-halves
+  qm.region("event", [#(head + " ")#linebreak()#tail])
+} else { qm.ink(d, "event") }
 
 #let event-at(s, halves: false) = {
   set par(linebreaks: "optimized")
-  event-face(s, if halves { in-halves(qm.ink(d, "event")) } else { qm.ink(d, "event") })
+  event-face(s, event-text(halves))
 }
 #let stub-event(halves: false) = {
   set par(linebreaks: "optimized")
-  stub-face(if halves { in-halves(qm.ink(d, "event")) } else { qm.ink(d, "event") })
+  stub-face(event-text(halves))
 }
 #let event-name(first, layout) = if d.event != "" {
   show heading: it => {

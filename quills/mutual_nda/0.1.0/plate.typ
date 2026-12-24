@@ -16,6 +16,8 @@
 #let choice(field, id, body) = kit.option(d.at(field).value == id, qm.region(field + ".value", body))
 #let parties = (d.party_1, d.party_2).map(party => (party, if party.company != "" { "company" } else { "name" }))
 
+#let names = parties.map(((party, key)) => qm.ink(party, key))
+
 #if qm.str(d.governing_law).contains(regex("(?i)\b(laws?|state)\b")) {
   qm.warn("governing_law", "Write the state's name alone, such as Maine. Section 9 already says “the laws of the State of” before it, so these words would read twice.")
 }
@@ -25,10 +27,10 @@
   title: "Mutual Non-Disclosure Agreement",
   author: parties.map(((party, key)) => qm.str(party.at(key))),
   running-title: [Mutual Non-Disclosure Agreement],
-  running-note: parties.map(((party, key)) => qm.ink(party, key)).filter(name => name != none).join[ · ],
+  running-note: names.filter(name => name != none).join[ · ],
 )
 
-#kit.title[Mutual Non-Disclosure Agreement]
+#kit.title(parties: names)[Mutual Non-Disclosure Agreement]
 
 #kit.key-terms(
   kit.term(text(size: kit.size.small, tracking: 0.04em)[USING THIS MUTUAL NON-DISCLOSURE AGREEMENT])[
@@ -94,7 +96,7 @@
   kit.signature-row(
     [Notice Address],
     note: [Use either email or postal address],
-    height: 34pt,
+    height: 31pt,
     qm.ink(d.party_1, "notice_address"),
     qm.ink(d.party_2, "notice_address"),
   ),

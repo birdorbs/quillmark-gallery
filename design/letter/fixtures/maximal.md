@@ -48,8 +48,8 @@ from:
     118 Tannery Row, Suite 2
     Providence, RI 02903
   phone: (401) 555-0148
-  email: preservation.studio@calderwynn.example
-  website: calderwynn.example
+  email: preservation.studio@calderwynnabernathyfeatherstone.example
+  website: calderwynnabernathyfeatherstone.example
   registration: Calder & Wynn Architects LLC · Rhode Island architecture firm registration 0142 · Registered office 118 Tannery Row, Suite 2, Providence, RI 02903 · Principals Thea Calder AIA and Jonah Wynn AIA
 ~~~
 

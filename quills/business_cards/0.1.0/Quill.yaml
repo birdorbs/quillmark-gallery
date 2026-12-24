@@ -3,7 +3,7 @@ quill:
   name: business_cards
   version: "0.1.0"
   backend: typst
-  description: Business cards for each person in a small team, over one shared organisation, for a print shop or for sheets of perforated card
+  description: Business cards for each person in a small team, over one shared organization, for a print shop or for sheets of perforated card
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
@@ -12,12 +12,12 @@ quill:
 schema:
   main:
     title: Business cards
-    description: Business cards for everyone in a team, from one form. List the people, one to a row; each row prints its own cards over the organisation's name, address, email, phone and website. Leave the list empty to print the organisation's own card.
+    description: Business cards for everyone in a team, from one form. List the people, one to a row; each row prints its own cards over the organization's name, address, email, phone and website. Leave the list empty to print the organization's own card.
     fields:
       people:
         type: array
         max: 12
-        description: Who gets cards, one person to a row, in the order the cards should print. An empty list prints one card for the organisation alone.
+        description: Who gets cards, one person to a row, in the order the cards should print. An empty list prints one card for the organization alone.
         ui:
           layout: table
         items:
@@ -43,13 +43,13 @@ schema:
               type: text
               max: 50
               default: ""
-              description: The person's own email address, printed as typed on one line. Leave blank to print the organisation's email instead.
+              description: The person's own email address, printed as typed on one line. Leave blank to print the organization's email instead.
               example: ines@fernhollow.example
             phone:
               type: text
               max: 20
               default: ""
-              description: The person's direct number, with its area code, such as (541) 555-0128. Leave blank to print the organisation's phone instead.
+              description: The person's direct number, with its area code, such as (541) 555-0128. Leave blank to print the organization's phone instead.
               example: (541) 555-0128
             family_name:
               type: text
@@ -78,7 +78,7 @@ schema:
         type: enum
         values: [blank, logo, contact_qr]
         default: blank
-        description: What the back of each card prints. Blank prints no backs, for one-sided cards. Logo centres the organisation's logo, or its initials where it has none. Contact QR prints a code that a phone scans to save the person's name, title, phone, email, website and address to its contacts, with the person's name beside it.
+        description: What the back of each card prints. Blank prints no backs, for one-sided cards. Logo centres the organization's logo, or its initials where it has none. Contact QR prints a code that a phone scans to save the person's name, title, phone, email, website and address to its contacts, with the person's name beside it.
         example: contact_qr
         ui:
           compact: true
@@ -95,23 +95,22 @@ schema:
         type: enum
         values: [print_shop, letter_sheet, a4_sheet]
         default: print_shop
-        description: How the cards are printed. Print shop writes one card a page with white bleed and no crop marks, ordered one person at a time, each back after its front; a shop that asks for less bleed crops it and loses nothing. Letter sheet and A4 sheet print ten of one person's cards to a sheet, edge to edge, for microperforated card stock without gaps between the cards (North America cards on Letter, Europe cards on A4); print the backs two-sided, turning on the long edge.
+        description: How the cards are printed. The PDF is the file to print; a Word file keeps neither the sheet nor the bleed. Print shop writes one card a page with white bleed and no crop marks, ordered one person at a time, each back after its front; a shop that asks for less bleed crops it and loses nothing. Letter sheet and A4 sheet print ten of one person's cards to a sheet, edge to edge, for microperforated card stock without gaps between the cards (North America cards on Letter, Europe cards on A4). The A4 sheet fits stock of 85 by 55 mm cards, such as Sigel DP830; stock of 85 by 54 mm cards does not line up. Print a sheet on plain paper first and hold it against the stock. Print the backs two-sided, turning on the long edge.
         ui:
           compact: true
 
       organization:
         type: object
-        title: Organisation
         description: The business every card is for, printed on each one.
         properties:
           name:
             type: text
             max: 40
-            description: The organisation's name, printed in capitals at the top of every person's card, beside a square logo. A wordmark logo prints in its place. Its typeface prints Latin letters, not Cyrillic, Greek, Chinese or Japanese. Leave blank where the logo already says it.
+            description: The organization's name, printed in capitals at the top of every person's card, beside a square logo. A wordmark logo prints in its place. Its typeface prints Latin letters, not Cyrillic, Greek, Chinese or Japanese. Leave blank where the logo already says it.
             example: Fernhollow Joinery
           logo:
             type: image
-            description: A logo, PNG or JPEG, at least 300 pixels tall, on a white or transparent ground. A square or upright mark prints at the top right of each card, at most 8 mm tall; a wordmark, more than two and a half times as wide as it is tall, prints at the top left in place of the organisation's name. A logo back prints it large.
+            description: A logo, PNG or JPEG, at least 300 pixels tall, on a white or transparent ground. A square or upright mark prints at the top right of each card, at most 8 mm tall; a wordmark, more than two and a half times as wide as it is tall, prints at the top left in place of the organization's name. A logo back prints it large.
           address:
             type: text
             shape: lines
@@ -124,7 +123,7 @@ schema:
             type: text
             max: 50
             default: ""
-            description: The general address, such as hello@fernhollow.example, printed as typed on the organisation's own card and on the card of anyone with no address of their own. Leave blank for none.
+            description: The general address, such as hello@fernhollow.example, printed as typed on the organization's own card and on the card of anyone with no address of their own. Leave blank for none.
           phone:
             type: text
             max: 20

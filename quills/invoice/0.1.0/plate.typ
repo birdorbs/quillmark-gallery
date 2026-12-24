@@ -23,6 +23,9 @@
   qm.warn("terms.days", "Type the number of days, or the page prints no due date.")
 }
 
+// Kept under the amount at every status, so a stamp clears the table and moves nothing.
+#let stamp-room = 2 * kit.unit
+
 #let sender = qm.str(d.from.name)
 #let itemised = d.items.len() > 0
 
@@ -61,9 +64,11 @@
       kit.fact[Terms][#qm.region("terms", kit.terms-words(d.terms))],
     ),
     figure: if itemised {
-      kit.amount-due(owed.balance, money, currency: currency, settled: owed.paid != 0 and mark == none)
+      let settled = owed.paid != 0 and mark == none
+      kit.amount-due(owed.balance, money, currency: currency, settled: settled)
+      if not settled or owed.balance != 0 { v(stamp-room) }
     },
-    stamp: if mark != none { qm.region("status", mark) },
+    stamp: if mark != none { move(dy: -stamp-room - kit.unit / 2, qm.region("status", mark)) },
   )
 })
 

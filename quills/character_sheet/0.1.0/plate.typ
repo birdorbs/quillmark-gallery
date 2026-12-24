@@ -33,8 +33,6 @@
   spells: if a4 { 21 } else { 18 },
   equipment: if a4 { 15 } else { 12 },
 )
-// The schema's own maximums, past which the validator warns instead of the plate.
-#let rows-max = (attacks: 5, spells: 21, equipment: 15)
 #let middle-h = if a4 { 136mm } else { 118mm }
 
 #let abilities = (
@@ -258,18 +256,16 @@
   )
 }
 
-// The validator warns past the schema's maximum, but counts the rows A4 holds; so a paper that
-// holds fewer rows than that warns from the plate too, however long the list, saying how many print.
-#let over(field, rows, noun, order: "") = if rows.len() > rows-cap.at(field) and rows-cap.at(field) < rows-max.at(field) {
-  let cap = str(rows-cap.at(field))
-  qm.warn(field, "Letter paper has " + cap + " lines for " + noun + ", so only the first " + cap + order + " print. Shorten the list, or print on A4, which has " + str(rows-max.at(field)) + ".")
+// The foot of an area whose rest prints after page 2, under the heading labelled so.
+#let turn-line(rest) = context {
+  let headings = query(rest)
+  text(style: "italic")[Continued on page #if headings.len() > 0 { headings.first().location().page() }]
 }
 
 #let head-row(..cells, columns: none) = ledger-row(cells.pos().map(c => label(c)), columns, height: 4.5mm)
 
 #let attacks = {
   let columns = (1fr, 11mm, 38mm, 26mm)
-  over("attacks", d.attacks, "attacks")
   let rows = d.attacks.slice(0, calc.min(d.attacks.len(), rows-cap.attacks))
   heading(level: 2)[Weapons and attacks]
   head-row([Name], [Attack], [Damage], [Notes], columns: columns)
@@ -395,7 +391,7 @@
     }),
   )
   if continued {
-    place(bottom + right, text(style: "italic", [Continued on page 3]))
+    place(bottom + right, turn-line(<more-features>))
   }
   for c in features { warn-long(c, width) }
   [#metadata(laid.rest) <features-rest>]
@@ -626,13 +622,13 @@
   )
 }
 
-#let spell-list = {
-  let columns = (mark-size, 6mm, 1fr, 46mm)
-  let ordered = d.spells.sorted(key: s => if s.level == none { 10 } else { s.level })
-  over("spells", ordered, "spells", order: " by level")
-  let rows = ordered.slice(0, calc.min(ordered.len(), rows-cap.spells))
-  heading(level: 2)[Spells]
-  place(top + right, dy: -0.2mm, legend(([prepared], 1)))
+// A list longer than page 2 holds gives its last line to the turn, and the rest follows on page 3.
+#let spells = d.spells.sorted(key: s => if s.level == none { 10 } else { s.level })
+#let spells-turn = spells.len() > rows-cap.spells
+#let spells-front = if spells-turn { rows-cap.spells - 1 } else { spells.len() }
+
+#let spell-rows(rows, blanks, notes) = {
+  let columns = (mark-size, 6mm, 1fr, notes)
   ledger-row(([], label[Lvl], label[Spell], label[Notes]), columns, height: 4.5mm)
   for row in rows {
     let path = row.at("$path")
@@ -644,7 +640,18 @@
       cell(row, "notes", base: 8.5pt),
     ), columns)
   }
-  for _ in range(rows-cap.spells - rows.len()) { ledger-row((tick(side: mark-size),), columns) }
+  for _ in range(blanks) { ledger-row((tick(side: mark-size),), columns) }
+}
+
+#let spell-heading(title) = {
+  title
+  place(top + right, dy: -0.2mm, legend(([prepared], 1)))
+}
+
+#let spell-list = {
+  spell-heading(heading(level: 2)[Spells])
+  spell-rows(spells.slice(0, spells-front), if spells-turn { 0 } else { rows-cap.spells - spells-front }, 46mm)
+  if spells-turn { block(width: 100%, height: row-h, above: 0pt, below: 0pt, align(bottom + right, pad(bottom: 1.2mm, turn-line(<more-spells>)))) }
 }
 
 #let coin-boxes = {
@@ -659,7 +666,10 @@
 
 #let equipment = {
   let columns = (1fr, 10mm)
-  over("equipment", d.equipment, "equipment")
+  // The schema's maximum is what A4 holds, so letter warns of its own.
+  if not a4 and d.equipment.len() > rows-cap.equipment {
+    qm.warn("equipment", "Letter paper has " + str(rows-cap.equipment) + " lines for equipment, so only the first " + str(rows-cap.equipment) + " print. Shorten the list, or print on A4, which has 15.")
+  }
   let rows = d.equipment.slice(0, calc.min(d.equipment.len(), rows-cap.equipment))
   grid(columns: (1fr, auto), heading(level: 2)[Equipment], label[Qty])
   for row in rows {
@@ -778,6 +788,8 @@
     let mid = calc.ceil((low + high) / 2)
     if fits(joined(head + (pieces.slice(0, mid),))) { low = mid } else { high = mid - 1 }
   }
+  // A page or column that already holds a paragraph does not end on one line of the next.
+  if head.len() > 0 and low < pieces.len() and tall-of(joined((pieces.slice(0, low),)), width) < 1.5 * pitch { low = 0 }
   let first = if low == 0 { head } else { head + (pieces.slice(0, low),) }
   let rest = (if low < pieces.len() { (pieces.slice(low),) } else { () }) + paras.slice(whole + 1)
   (
@@ -853,7 +865,7 @@
           if first != none { notes-style(first, column) },
           if second != none { notes-style(second, column) },
         ))
-        place(bottom + right, text(style: "italic", [Continued on page 3]))
+        place(bottom + right, turn-line(<more-notes>))
       })
     }
   }
@@ -864,24 +876,47 @@
   }
 }
 
+// Page 3 and after: what the first two pages have no room for, in their order.
+#context {
+  let cards = query(<features-rest>)
+  if spells-turn or overflow.final() != none or (cards.len() > 0 and cards.first().value.len() > 0) { pagebreak() }
+}
+
+#if spells-turn {
+  spell-heading([#heading(level: 2)[Spells, continued] <more-spells>])
+  let rest = spells.slice(spells-front)
+  let half = calc.ceil(rest.len() / 2)
+  grid(
+    columns: (1fr, 1fr),
+    column-gutter: notes-gutter,
+    spell-rows(rest.slice(0, half), 0, 38mm),
+    spell-rows(rest.slice(half), 2 * half - rest.len(), 38mm),
+  )
+  v(6mm)
+}
+
 #context {
   let rest = overflow.final()
+  if rest != none [
+    #heading(level: 2)[Notes, continued] <more-notes>
+    #context {
+      let full = page.width - 2 * margin
+      let column = (full - notes-gutter) / 2
+      let room = page.height - margin - foot - here().position().y - 1mm
+      qm.region("$body", if tall-of(rest, column) <= 2 * room - 3 * pitch { balanced(rest, full, notes-gutter).first() } else { columns(2, gutter: notes-gutter, notes-style(rest, column)) })
+    }
+    #v(6mm)
+  ]
+}
+
+#context {
   let cards = query(<features-rest>)
   let cards = if cards.len() > 0 { cards.first().value } else { () }
-  if rest != none or cards.len() > 0 { pagebreak() }
-  if rest != none {
-    heading(level: 2)[Notes, continued]
-    let full = page.width - 2 * margin
-    let column = (full - notes-gutter) / 2
-    let room = page.height - 2 * margin - foot - 6mm
-    qm.region("$body", if tall-of(rest, column) <= 2 * room - 3 * pitch { balanced(rest, full, notes-gutter).first() } else { columns(2, gutter: notes-gutter, notes-style(rest, column)) })
-    v(6mm)
-  }
-  if cards.len() > 0 {
-    heading(level: 2)[Features and traits, continued]
-    let width = (page.width - 2 * margin - 12mm) / 3
-    let heights = cards.map(c => measure(feature-card(c, width)).height)
-    let packs(limit) = {
+  if cards.len() > 0 [
+    #heading(level: 2)[Features and traits, continued] <more-features>
+    #let width = (page.width - 2 * margin - 12mm) / 3
+    #let heights = cards.map(c => measure(feature-card(c, width)).height)
+    #let packs(limit) = {
       let (column, used) = (1, 0pt)
       for h in heights {
         let need = if used == 0pt { h } else { used + card-gap + h }
@@ -889,8 +924,9 @@
       }
       column <= 3
     }
-    let limit = calc.max(..heights)
-    while not packs(limit) { limit += 2mm }
-    block(height: limit + 1mm, columns(3, gutter: 6mm, stack(spacing: card-gap, ..cards.map(c => feature-card(c, 100%)))))
-  }
+    #let limit = calc.max(..heights)
+    #while not packs(limit) { limit += 2mm }
+    #let stacked = columns(3, gutter: 6mm, stack(spacing: card-gap, ..cards.map(c => feature-card(c, 100%))))
+    #if limit + head-h < page.height - 2 * margin - foot { block(height: limit + 1mm, breakable: false, stacked) } else { stacked }
+  ]
 }

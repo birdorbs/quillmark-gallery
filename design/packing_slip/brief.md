@@ -16,7 +16,7 @@ Shared with the invoice, key for key: `number`, `reference` (titled "Order"), `p
 | --- | --- | --- |
 | `shipped` | date, default `today` | The day the parcel leaves, in place of `issued`. |
 | `parcels` | integer, default 1 | The first thing a receiver counts, so it is the page's large figure. |
-| `carrier`, `tracking` | text | Open text; carriers differ everywhere. |
+| `carrier`, `tracking` | text | Open text; carriers differ everywhere. They print on the right half, with or without a buyer beside them. |
 | `items` | rows of `description`, `detail`, `sku`, `ordered`, `sent_earlier`, `quantity` | `quantity` is what is in the box, titled "Shipped", so rows copied from an invoice or an order mean what they say. `ordered` is what the order called for in all, so it agrees with the order the receiver holds; blank is "all of it is here". `sent_earlier` keeps a second shipment's count true. No `rate`. Capped at 80, since a shipment runs longer than a bill. |
 | `problems` | richtext, lines | What to do about loss or damage, and by when. |
 | `sign_for_receipt` | boolean, default false | Turns the slip into a delivery note, with a line to sign. |
@@ -43,7 +43,7 @@ The kit's Figtree and Instrument Serif cover the Latin of western, central and n
 
 ## What Word cannot hold
 
-- `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its short accent rule sits close under the line above.
+- `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its rule sits close under the line above.
 - `docx::font_weight_flattened`: medium weight becomes regular.
 - The two rules of a signature meet in one line.
 - Rows. The PDF never splits a row; through LibreOffice a long document can split one between its first line and its detail.

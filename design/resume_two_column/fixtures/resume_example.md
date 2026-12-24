@@ -117,5 +117,5 @@ basics:
     - network: LinkedIn
       username: naomih
       url: https://linkedin.example/in/naomih
-  summary: Backend engineer with twelve years in logistics and health data, most of them spent making slow, batch-shaped systems fast and incremental. I lead by writing the design down first and staying on call for what I ship.
+  summary: Backend engineer with twelve years in insurance, health and freight data, most of them spent making slow, batch-shaped systems fast and incremental. I lead by writing the design down first and staying on call for what I ship.
 ~~~

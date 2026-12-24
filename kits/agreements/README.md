@@ -41,7 +41,7 @@ A two-page agreement with fields `services` (text), `start` (date), `renewal` (e
   running-note: qm.ink(d, "customer.company"),
 )
 
-#kit.title[Services Agreement]
+#kit.title(parties: ("customer", "provider").map(party => qm.ink(d.at(party), "company")))[Services Agreement]
 
 #kit.key-terms(
   kit.term([Services], note: [What the Provider will do], anchor: <services>,
@@ -93,9 +93,9 @@ Example terms written for the Quillmark Gallery, not for use.
 | --- | --- |
 | `ink`, `pen`, `muted`, `hairline` | The palette: fixed wording, the parties' words, small type, hairlines |
 | `serif`, `display`, `sans` | Literata for text, its 36 pt cut for titles, Schibsted Grotesk for values and small type |
-| `size` | The type scale: `label` 6.8 pt, `small` 8, `terms` 9.7, `body` 9.8, `section` 18, `title` 25 |
-| `margins`, `aside`, `gutter` | The page margins, the left column (118 pt) and the space beside it (20 pt) |
-| `rule` | The strokes: `light` between terms, `write` for a rule to write on |
+| `size` | The type scale: `label` 6.8 pt, `small` 8, `terms` 9.7, `body` 9.8, `parties` 12.5, `section` 18, `title` 29 |
+| `margins`, `aside`, `gutter` | The page margins, the left column (124 pt) and the space beside it (20 pt) |
+| `rule` | The strokes: `strong` over a table of terms, `light` between its rows, `write` for a rule to write on |
 | `papers` | The `paper` enum's ids mapped to Typst's names |
 | `date` | The pattern a date prints in, `January 11, 2027`. Pass it to `qm.ink` |
 
@@ -103,11 +103,11 @@ Example terms written for the Quillmark Gallery, not for use.
 
 **`sheet(paper: "us_letter", title: none, author: none, lang: "en", running-title: none, running-note: none, page-label: (page, pages) => [Page #page of #pages], body)`** sets the page, the text and the PDF's title and author. Use it once, as `#show: kit.sheet.with(..)`. `title` is a `str`; `author` is one, or an array of one for each party, blank ones left out (`qm.str` turns a field into a `str`). From the second page the header prints `running-title` and `running-note` (the parties); long notes wrap. It sets no show rule, and neither does any other part of the kit outside its own content.
 
-**`title(body)`** is the agreement's title, the level-1 heading a PDF needs first.
+**`title(body, parties: ())`** is the agreement's title, the level-1 heading a PDF needs first. `parties`, an array of their names through `qm.ink`, prints beneath in the parties' voice, so a reader knows whose agreement it is before its first row; blank names are left out, and a blank form prints none.
 
 ## The cover page
 
-**`key-terms(..terms)`** is the table of terms between hairlines, made of **`term(name, note: none, anchor: none, whole: false, body)`** rows: the term's name, a level-2 heading; `note`, the sentence that explains it; and what was agreed. `anchor` is a label that `standard-terms` links back to. A long row continues on the next page, which repeats the term's name in the left column; `whole: true` moves a row to the next page rather than split it, unless what it holds is taller than a third of the page.
+**`key-terms(..terms)`** is the table of terms, a dark rule over hairlines, made of **`term(name, note: none, anchor: none, whole: false, body)`** rows: the term's name, a level-2 heading; `note`, the sentence that explains it; and what was agreed. `anchor` is a label that `standard-terms` links back to. A long row continues on the next page, which repeats the term's name in the left column; `whole: true` moves a row to the next page rather than split it, unless what it holds is taller than a third of the page.
 
 **`section(body, note: none)`** titles a part of a cover page that has more than one, such as a statement of work before the key terms: a level-1 heading the size of the standard terms' own title, with `note` in small type under it. A `key-terms` follows it.
 
@@ -119,13 +119,13 @@ Example terms written for the Quillmark Gallery, not for use.
 
 ## Signatures
 
-**`signatures(parties, lead: none, ..rows)`** is the signature table, a column for each name in `parties` (one is enough), never split across pages. `lead` is the sentence the parties sign under and stays with it. **`signature-row(label, note: none, height: 20pt, ..values)`** is one row: a value for each party, in the order of `parties`, and a rule under each, filled or not. `height` is the room to write in; give a signature 30 pt.
+**`signatures(parties, lead: none, ..rows)`** is the signature table, a column for each name in `parties` (one is enough), never split across pages. `lead` is the sentence the parties sign under and stays with it. **`signature-row(label, note: none, height: 20pt, open: auto, ..values)`** is one row: a value for each party, in the order of `parties`, and a rule under each, a hairline once it is filled, so the rules that still want a pen stand out. `height` is the room to write in, which a row with nothing left to write gives up; give a signature 30 pt or more. Pass `open: true` where a value is a form field, which is content and yet a blank.
 
 **`attribution(body)`** is a licence line in small type.
 
 ## Standard terms
 
-**`standard-terms(source, anchors: (:), closing: attribution)`** lays out a text file. It reads the Markdown Common Paper publishes its agreements in, and refuses what it does not know:
+**`standard-terms(source, anchors: (:), closing: attribution, part: none)`** lays out a text file. `part`, such as `[Standard Terms]`, joins the running title in the header from the terms' first page on; give it where the source's own title does not say what the cover page calls them. It reads the Markdown Common Paper publishes its agreements in, and refuses what it does not know:
 
 | In the source | On the page |
 | --- | --- |

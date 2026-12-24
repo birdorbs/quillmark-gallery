@@ -93,28 +93,28 @@ deliverables:
     due: 2027-12-28
   - name: Deliverable 13 with a name that runs close to the limit of what one row allows it to say
     detail: A long but ordinary sentence that says what is included, who does it and why the client would miss it if it were left out of the offer, which is about as much as anyone reads in a table.
-    due: 2027-01-28
+    due: 2028-01-28
   - name: Deliverable 14 with a name that runs close to the limit of what one row allows it to say
     detail: A long but ordinary sentence that says what is included, who does it and why the client would miss it if it were left out of the offer, which is about as much as anyone reads in a table.
-    due: 2027-02-28
+    due: 2028-02-28
   - name: Deliverable 15 with a name that runs close to the limit of what one row allows it to say
     detail: A long but ordinary sentence that says what is included, who does it and why the client would miss it if it were left out of the offer, which is about as much as anyone reads in a table.
-    due: 2027-03-28
+    due: 2028-03-28
   - name: Deliverable 16 with a name that runs close to the limit of what one row allows it to say
     detail: A long but ordinary sentence that says what is included, who does it and why the client would miss it if it were left out of the offer, which is about as much as anyone reads in a table.
-    due: 2027-04-28
+    due: 2028-04-28
   - name: Deliverable 17 with a name that runs close to the limit of what one row allows it to say
     detail: A long but ordinary sentence that says what is included, who does it and why the client would miss it if it were left out of the offer, which is about as much as anyone reads in a table.
-    due: 2027-05-28
+    due: 2028-05-28
   - name: Deliverable 18 with a name that runs close to the limit of what one row allows it to say
     detail: A long but ordinary sentence that says what is included, who does it and why the client would miss it if it were left out of the offer, which is about as much as anyone reads in a table.
-    due: 2027-06-28
+    due: 2028-06-28
   - name: Deliverable 19 with a name that runs close to the limit of what one row allows it to say
     detail: A long but ordinary sentence that says what is included, who does it and why the client would miss it if it were left out of the offer, which is about as much as anyone reads in a table.
-    due: 2027-07-28
+    due: 2028-07-28
   - name: Deliverable 20 with a name that runs close to the limit of what one row allows it to say
     detail: A long but ordinary sentence that says what is included, who does it and why the client would miss it if it were left out of the offer, which is about as much as anyone reads in a table.
-    due: 2027-08-28
+    due: 2028-08-28
 schedule:
   - stage: Stage 1, fitting the displays and testing them at the stations on Line 1 of the division
     starts: 2027-01-05
@@ -163,7 +163,7 @@ schedule:
     ends: 2028-05-25
   - stage: Stage 16, fitting the displays and testing them at the stations on Line 16 of the division
     starts: 2028-04-05
-    ends: 2028-06-25
+    ends: 2028-08-31
 team:
   - name: Wilhelmina Featherstonehaugh-Cholmondeley 1
     role: Principal Consultant, Passenger Information and Signage

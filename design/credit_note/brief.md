@@ -25,7 +25,7 @@ Left out on purpose: a refund of only part of the credit (issue two notes, or re
 
 ## What the plate computes
 
-Each line's credit, the discount, the tax and the total credit. A refund adds "Refunded" and "Credit remaining" to the totals. The closing keeps room for both at every settlement (`closing(room: ..)`), so recording a refund moves no page break. An invoice dated after the note warns.
+Each line's credit, the discount, the tax and the total credit. A refund adds "Refunded" to the totals. What remains is then always zero, so no line says so. The closing keeps room for it at every settlement (`closing(room: ..)`), so recording a refund moves no page break. An invoice dated after the note warns.
 
 ## Design
 
@@ -39,7 +39,7 @@ The kit's Figtree and Instrument Serif cover the Latin of western, central and n
 
 ## What Word cannot hold
 
-- `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its short accent rule sits close under the line above.
+- `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its rule sits close under the line above.
 - `docx::font_weight_flattened`: medium weight becomes regular.
 - Rows. The PDF never splits a row; through LibreOffice a long document can split one between its first line and its detail.
 - `docx::rasterized`: the tilted stamp is carried as a picture (refunded notes only). Through LibreOffice it sits higher than on the page and covers the foot of the amount.

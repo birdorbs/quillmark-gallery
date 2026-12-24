@@ -41,19 +41,31 @@
 #let margins = (top: 1.2in, bottom: 1.25in)
 
 /// Date patterns for `qm.ink` and `datetime.display`: `long` in a fact, `short` beside other
-/// facts, `row` in a table column, `iso` where a standard asks for it, `weekday` for the day of
-/// a meeting.
-#let dates = (
-  weekday: "[weekday], [month repr:long] [day padding:none], [year]",
-  long: "[month repr:long] [day padding:none], [year]",
-  short: "[month repr:short] [day padding:none], [year]",
-  row: "[month repr:short] [day padding:none]",
-  iso: "[year]-[month]-[day]",
-)
+/// facts, `row` in a table column, `day` in a sentence that needs no year, `iso` where a standard
+/// asks for it, `weekday` for the day of a meeting. A document whose `paper` is `a4` writes the day
+/// first.
+#let day-first = qm.data.at("paper", default: "us_letter") == "a4"
+#let dates = if day-first {
+  (
+    weekday: "[weekday] [day padding:none] [month repr:long] [year]",
+    long: "[day padding:none] [month repr:long] [year]",
+    short: "[day padding:none] [month repr:short] [year]",
+    row: "[day padding:none] [month repr:short]",
+    day: "[day padding:none] [month repr:long]",
+  )
+} else {
+  (
+    weekday: "[weekday], [month repr:long] [day padding:none], [year]",
+    long: "[month repr:long] [day padding:none], [year]",
+    short: "[month repr:short] [day padding:none], [year]",
+    row: "[month repr:short] [day padding:none]",
+    day: "[month repr:long] [day padding:none]",
+  )
+} + (iso: "[year]-[month]-[day]")
 
 /// The two dates of a period as one range: "December 7–11, 2026", "November 30 – December 11,
-/// 2026". `from` and `to` are the keys of `record` that hold them, and a click on either end opens
-/// its own. With one of them blank the other prints alone, and two in the wrong order print in the
+/// 2026", "7–11 December 2026". `from` and `to` are the keys of `record` that hold them, and a click
+/// on either end opens its own. With one of them blank the other prints alone, and two in the wrong order print in the
 /// right one; warn of those in the plate.
 #let date-span(record, from, to) = {
   if record.at(from) != none and record.at(to) != none and record.at(to) < record.at(from) { (from, to) = (to, from) }
@@ -63,9 +75,10 @@
   if a == none or b == none or a == b { return claim(if b == none { from } else { to }, dates.long) }
   let same-year = a.year() == b.year()
   let same-month = same-year and a.month() == b.month()
-  claim(from, if same-year { "[month repr:long] [day padding:none]" } else { dates.long })
+  let day-alone = "[day padding:none]"
+  claim(from, if same-month and day-first { day-alone } else if same-year { dates.day } else { dates.long })
   if same-month [–] else [ – ]
-  claim(to, if same-month { "[day padding:none], [year]" } else { dates.long })
+  claim(to, if same-month and not day-first { "[day padding:none], [year]" } else { dates.long })
 }
 
 // Times of day
@@ -158,7 +171,7 @@
 #let plain(body) = {
   if type(body) == str { return body }
   if type(body) != content { return "" }
-  if body.func() == [ ].func() { " " } else if body.has("text") and type(body.text) == str { body.text } else if body.has("children") { body.children.map(plain).join("", default: "") } else if body.has("body") { plain(body.body) } else if body.has("child") { plain(body.child) } else { "" }
+  if body.func() == [ ].func() { " " } else if body.func() == smartquote { if body.double { "\"" } else { "’" } } else if body.has("text") and type(body.text) == str { body.text } else if body.has("children") { body.children.map(plain).join("", default: "") } else if body.has("body") { plain(body.body) } else if body.has("child") { plain(body.child) } else { "" }
 }
 
 // The pieces of a body that no line break divides, each still in its own style, so that the
@@ -324,6 +337,13 @@
   )
 }
 
+// A run with no space in it, which may break after any character where a line cannot hold it. The
+// space between them is too small to see and, unlike a zero-width one, is not copied with the text.
+#let unbroken(run) = run.text.clusters().join(h(0.001pt))
+
+// An email address in the straight apostrophes it was typed with, which a reader may copy.
+#let as-typed(part) = if plain(part).contains(regex("^\\S+@\\S+$")) { { set smartquote(enabled: false); part } } else { part }
+
 // Several parts run on one line between dots, or stand one to a line where they do not fit.
 #let detail(parts) = {
   if type(parts) != array { return parts }
@@ -337,7 +357,10 @@
 /// (a role, a team, an address, or an array of them) beside the name in small type. `none` where
 /// there is nobody.
 #let byline(..people) = {
-  let people = people.pos().filter(person => person != none and not blank(person.name))
+  let people = people.pos().filter(person => person != none and not blank(person.name)).map(person => {
+    let detail = person.at("detail", default: none)
+    (name: person.name, detail: if type(detail) == array { detail.map(as-typed) } else { as-typed(detail) })
+  })
   if people.len() == 0 { return }
   set text(font: sans, size: size.fact, number-type: "lining")
   set par(justify: false, leading: 0.5em)
@@ -350,13 +373,13 @@
     row-gutter: 1.25 * unit,
     ..people.map(person => (
       named(person.name),
-      pad(top: (size.fact - size.small) * 0.75, small(detail(person.at("detail", default: none)))),
+      pad(top: (size.fact - size.small) * 0.75, small(detail(person.detail))),
     )).flatten(),
   )
   // The widest name and detail stand side by side, else the names wrap to make room, else each
   // detail goes under its name.
   block(width: 100%, above: 2.5 * unit, below: 2.5 * unit, layout(space => {
-    let parts = people.map(person => (person.at("detail", default: none),).flatten()).flatten().filter(part => not blank(part))
+    let parts = people.map(person => person.detail).flatten().filter(part => not blank(part))
     let widest = people.map(person => measure(named(person.name)).width).fold(0pt, calc.max)
     let least = people.map(person => least-width(person.name, named)).fold(0pt, calc.max)
     // An address stays whole; any other detail may break between its words.
@@ -364,7 +387,10 @@
     let room = space.width - gutter - need
     if widest <= room or parts.len() == 0 { rows((auto, 1fr)) } else if least <= room { rows((room, 1fr)) } else {
       show regex("\\S{40,}"): unbroken
-      for person in people { block(above: 1.25 * unit, below: 0pt, lines(named(person.name), small(detail(person.at("detail", default: none))))) }
+      for person in people {
+        block(above: 2 * unit, below: 0pt, sticky: not blank(person.detail), named(person.name))
+        if not blank(person.detail) { block(above: 0.9 * unit, below: 0pt, small(detail(person.detail))) }
+      }
     }
   }))
 }
@@ -379,7 +405,7 @@
   set par(justify: false, leading: 0.5em, hanging-indent: 1em)
   let deep = calc.ceil(shown.len() / columns)
   let lines(part) = for person in part {
-    let parts = (person.at("detail", default: none),).flatten().filter(part => not blank(part))
+    let parts = (person.at("detail", default: none),).flatten().filter(part => not blank(part)).map(as-typed)
     block(above: 1.1 * unit, below: 0pt, {
       text(weight: "semibold", person.name)
       if parts.len() > 0 { [ ] + h(0.25em) + text(size: size.small, fill: muted, parts.join(linebreak())) }
@@ -469,42 +495,38 @@
 
 // Column widths that fill at most `space` and give no column less than its longest word, or
 // `none` where there are none. A column marked `auto` takes what its text needs, and the widest
-// give way first; one in `fr` shares what is left. `strict` holds an `fr` column to its exact
-// share.
+// give way first; those in `fr` share what is left by weight, once each has what it needs up to
+// `modest`, about the room of a name, and what one of them does not need goes to the others.
+// `strict` holds an `fr` column to its exact share.
 #let shares(tracks, least, natural, space, strict: false) = {
-  let settle(floor, want, room) = {
-    let (low, high) = (0pt, room)
-    for _ in range(24) {
+  let weight = tracks.map(track => if type(track) == fraction { track / 1fr } else { 1 })
+  // Each column takes its floor and grows by weight, up to what it wants, until the room is gone.
+  let settle(columns, floor, want, room) = {
+    let grown(cap) = columns.map(i => calc.max(floor.at(i), calc.min(want.at(i), cap * weight.at(i))))
+    let (low, high) = (0pt, room / calc.min(1, ..columns.map(i => weight.at(i))))
+    for _ in range(32) {
       let cap = (low + high) / 2
-      if floor.zip(want).map(((a, b)) => calc.max(a, calc.min(b, cap))).sum(default: 0pt) <= room { low = cap } else { high = cap }
+      if grown(cap).sum(default: 0pt) <= room { low = cap } else { high = cap }
     }
-    floor.zip(want).map(((a, b)) => calc.max(a, calc.min(b, low)))
+    grown(low)
   }
   if least.sum() > space { return none }
-  let flexible = tracks.map(track => type(track) == fraction)
-  let floor = least
-  let even = if strict { 0pt } else { space / tracks.len() }
-  let roomy = least.zip(natural, flexible).map(((a, b, flex)) => if flex { calc.max(a, calc.min(b, even)) } else { a })
-  if roomy.sum() <= space { floor = roomy }
-  let held = range(tracks.len()).filter(i => flexible.at(i)).map(i => floor.at(i)).sum(default: 0pt)
-  let autos = range(tracks.len()).filter(i => not flexible.at(i))
-  let settled = settle(autos.map(i => floor.at(i)), autos.map(i => natural.at(i)), space - held)
-  let widths = floor
-  for (i, width) in autos.zip(settled) { widths.at(i) = width }
-  // The fractions divide the rest by weight, each at least its floor.
-  let free = range(tracks.len()).filter(i => flexible.at(i))
+  let flexible = range(tracks.len()).filter(i => type(tracks.at(i)) == fraction)
+  let autos = range(tracks.len()).filter(i => i not in flexible)
+  let modest = if strict { 0pt } else { space / tracks.len() * 5 / 6 }
+  let roomy = range(tracks.len()).map(i => if i in flexible { calc.max(least.at(i), calc.min(natural.at(i), modest)) } else { least.at(i) })
+  let floor = if roomy.sum() <= space { roomy } else { least }
+  let settled = settle(autos, least, natural, space - flexible.map(i => floor.at(i)).sum(default: 0pt))
   let rest = space - settled.sum(default: 0pt)
-  while free.len() > 0 {
-    let weight = free.map(i => tracks.at(i) / 1fr).sum()
-    let short = free.filter(i => floor.at(i) > rest * (tracks.at(i) / 1fr) / weight)
-    if short.len() > 0 and strict { return none }
-    if short.len() == 0 {
-      for i in free { widths.at(i) = rest * (tracks.at(i) / 1fr) / weight }
-      break
-    }
-    for i in short { rest -= floor.at(i) }
-    free = free.filter(i => i not in short)
-  }
+  let shared = if strict {
+    let total = flexible.map(i => weight.at(i)).sum(default: 1)
+    flexible.map(i => rest * weight.at(i) / total)
+  } else if flexible.map(i => natural.at(i)).sum(default: 0pt) <= rest {
+    settle(flexible, natural, tracks.map(_ => space), rest)
+  } else { settle(flexible, floor, natural, rest) }
+  if flexible.zip(shared).any(((i, width)) => width < least.at(i) - 0.01pt) { return none }
+  let widths = least
+  for (i, width) in autos.zip(settled) + flexible.zip(shared) { widths.at(i) = width }
   widths
 }
 
@@ -519,10 +541,14 @@
 // cells need, so its columns are all `auto` and take their widths from here.
 #let table-tracks = state("report-kit-tracks", none)
 
-// Runs of `length` characters or more with no space in them, made breakable after every third. The
-// empty box between the parts is not copied with the text, as a zero-width space would be.
+// A run of `length` characters or more with no space in it, such as a web address. A name whose
+// parts between hyphens are shorter is not one, since it breaks at them.
+#let is-long(run, length) = run.clusters().len() >= length and (run.contains(regex("[^\\p{L}\\p{M}'’-]")) or run.split("-").any(part => part.clusters().len() >= length))
+
+// Such runs made breakable after every third character. The empty box between the parts is not
+// copied with the text, as a zero-width space would be.
 #let breakable(length, body) = {
-  show regex("\\S{" + str(length) + ",}"): run => run.text.clusters().chunks(3).map(chunk => chunk.join()).join(box())
+  show regex("\\S{" + str(length) + ",}"): run => if is-long(run.text, length) { run.text.clusters().chunks(3).map(chunk => chunk.join()).join(box()) } else { run }
   body
 }
 
@@ -581,9 +607,19 @@
       return draw(if head > 1 { with-gaps(natural) }, size.table, false)
     }
     let least = widest(least-width)
-    for x in range(count) { if type(tracks.at(x)) == length { (natural.at(x), least.at(x)) = (tracks.at(x), 0pt) } }
-    let breaks = table-breaks.get()
-    if asked != none and breaks != none { least = least.zip(breaks).map(((width, breaks)) => if breaks { calc.min(width, break-floor) } else { width }) }
+    if asked != none {
+      // A long run that may break asks for no more than `break-floor`.
+      let broken = widest((body, dress) => {
+        let width = least-width(body, dress)
+        if plain(body).split().any(run => is-long(run, 30)) { calc.min(width, break-floor) } else { width }
+      })
+      least = least.zip(broken, table-breaks.get()).map(((width, broken, breaks)) => if breaks { broken } else { width })
+    }
+    // A column of a set width takes it, or its longest word where that is wider and `breaks` is on.
+    for x in range(count) { if type(tracks.at(x)) == length {
+      if asked == none or not table-breaks.get().at(x) { least.at(x) = 0pt }
+      natural.at(x) = calc.max(tracks.at(x), least.at(x))
+    } }
     let reach = space.width + if space.width > text-width - 1pt { calc.max(0pt, theme.get().margin.to-absolute() - table-edge) } else { 0pt }
     let tries = table-sizes.readable.map(type-size => (type-size, space.width))
     tries += (table-sizes.readable + table-sizes.small).map(type-size => (type-size, reach))
@@ -615,10 +651,6 @@
 // How far a wrapped line of code hangs under its own indentation, in characters: deeper than a
 // level of indentation, so that it does not read as one.
 #let code-hang = 6
-
-// A run with no space in it, which may break after any character where a line cannot hold it. The
-// space between them is too small to see and, unlike a zero-width one, is not copied with the text.
-#let unbroken(run) = run.text.clusters().join(h(0.001pt))
 
 // Whether a code block is laid out in two dimensions, as a diagram, a tree or a console's table
 // is, so that wrapping a line would destroy it.
@@ -725,6 +757,15 @@
   )
 })
 
+// As many words of `body` as one line of the running header holds in `room`.
+#let one-line(body, room) = {
+  let fits(body) = measure(running(body)).width <= room
+  if blank(body) or fits(body) { return body }
+  let words = plain(body).split()
+  let count = range(1, words.len()).rev().find(count => fits(words.slice(0, count).join(" ") + "…"))
+  if count == none { body } else { words.slice(0, count).join(" ").trim(regex("[,;: ]"), at: end) + "…" }
+}
+
 /// Sets the page, the body's typography and the document's title. Use it as
 /// `#show: kit.sheet.with(..)`. `accent` is the quill's colour. `numbered` numbers the sections.
 /// `running-title` and `running-note` print left and right in the header from the second page
@@ -753,12 +794,15 @@
   set page(
     paper: paper.name,
     margin: margin,
-    header-ascent: 4 * unit,
+    header-ascent: calc.min(4 * unit, 0.3 * margin.top),
     footer-descent: 5 * unit,
     header: context {
       let covered = query(<report-kit-cover>).any(mark => mark.location().page() == here().page())
       if here().page() > 1 and not covered {
-        spread(running-title, running-note, bottom)
+        layout(space => {
+          let note = one-line(running-note, space.width / 2 - 5 * unit)
+          spread(one-line(running-title, space.width - measure(running(note)).width - 7.5 * unit), note, bottom)
+        })
         v(-unit / 2)
         line(length: 100%, stroke: rule.light)
       }
@@ -790,13 +834,13 @@
     if it.level == 1 { return it }
     let spec = heading-spec(it.level)
     let number = if it.numbering != none and it.level <= 4 { counter(heading).display(it.numbering) }
+    // A `return` here would drop the size set before it.
     set text(size: spec.size)
-    if number == none { return block(above: spec.above, below: spec.below, sticky: true, it.body) }
-    let number = text(fill: accent, number) + h(0.6em)
-    context {
+    if number == none { block(above: spec.above, below: spec.below, sticky: true, it.body) } else { context {
+      let number = text(fill: accent, number) + h(0.6em)
       let hang = measure(number).width
       block(above: spec.above, below: spec.below, sticky: true, inset: (left: hang), h(-hang) + number + it.body)
-    }
+    } }
   }
   show heading.where(level: 1): set text(size: size.title, tracking: -0.012em)
   show heading.where(level: 1): set block(above: 0pt, below: 0pt)
@@ -864,7 +908,13 @@
   show figure.where(kind: table): it => context {
     show table: set block(above: 0pt, below: 0pt)
     let room = paper.height - margin.top - margin.bottom
-    set block(breakable: not is-short(it.body) and measure(width: text-width, it.body).height > room / 2)
+    if is-short(it.body) or measure(width: text-width, it.body).height <= room / 2 { return it }
+    // An empty block moves the table to the next page unless its caption, its headings and a few
+    // rows have room on this one.
+    let start = 20 * unit
+    block(above: 3.5 * unit, below: 0pt, breakable: false, height: start)
+    v(-start)
+    set block(above: 0pt, breakable: true)
     it
   }
   show figure.caption: it => {
@@ -958,6 +1008,9 @@
 
 // Parts of a report
 
+// An item of a task list. The helper draws its box in a `context`, which no other item is.
+#let is-task(child) = child.func() == list.item and child.body.func() == (context none).func()
+
 // A short paragraph that ends in a colon stays on the page with the list, table or equation it
 // introduces.
 #let with-leads(children) = {
@@ -968,7 +1021,9 @@
   let open = false
   for child in children {
     if child.func() == parbreak { open = false }
-    if child.func() == parbreak or stands(child) {
+    if runs.len() > 0 and is-task(runs.last().children.first()) and (is-task(child) or child.func() == [ ].func()) {
+      runs.last().children.push(child)
+    } else if child.func() == parbreak or stands(child) {
       runs.push((lead: false, children: (child,)))
       open = false
     } else if open {
@@ -994,6 +1049,8 @@
     if next != none and introduced(next) {
       block(width: 100%, sticky: true, run.children.join() + parbreak())
     } else {
+      // The box of a task is marker enough.
+      set list(marker: (none, text(fill: muted)[·], text(fill: muted)[–])) if is-task(run.children.first())
       run.children.join()
     }
   }
@@ -1141,36 +1198,19 @@
   heading(level: 2, numbering: none, outlined: false, title)
 }
 
+// A part closed by a hairline, which a border would draw again at the foot of every page it runs over.
+#let closed(body) = block(width: 100%, above: 0pt, below: 4 * unit, body + block(above: 3 * unit, below: 0pt, line(length: 100%, stroke: rule.light)))
+
 /// The summary that opens a report, under its own label and closed by a hairline.
-#let summary(body, title: [Summary]) = if not blank(body) { block(
-  width: 100%,
-  above: 0pt,
-  below: 4 * unit,
-  stroke: (bottom: rule.light),
-  inset: (bottom: 3 * unit),
-  {
-    part-heading(title)
-    body
-  },
-) }
+#let summary(body, title: [Summary]) = if not blank(body) { closed(part-heading(title) + body) }
 
 /// The table of contents: the sections after it, to `depth` levels below the title.
-#let contents(title: [Contents], depth: 2) = context block(
-  width: 100%,
-  above: 0pt,
-  below: 4 * unit,
-  stroke: (bottom: rule.light),
-  inset: (bottom: 3 * unit),
-  {
-    part-heading(title)
-    outline(
-      title: none,
-      target: selector(heading).after(here()),
-      depth: depth + 1,
-      indent: n => if n > 1 { (n - 1) * 1.5em } else { 0em },
-    )
-  },
-)
+#let contents(title: [Contents], depth: 2) = context closed(part-heading(title) + outline(
+  title: none,
+  target: selector(heading).after(here()),
+  depth: depth + 1,
+  indent: n => if n > 1 { (n - 1) * 1.5em } else { 0em },
+))
 
 /// An unnumbered section heading that still appears in the contents, such as References.
 #let plain-heading(title) = heading(level: 2, numbering: none, title)
@@ -1242,20 +1282,18 @@
   let foot = foot.map(row => if row.len() == shown.len() { row.zip(shown).filter(((cell, show-it)) => show-it).map(array.first) } else { row })
   let address = if type(rows.first()) == dictionary { rows.first().at("$path", default: "") } else { "" }
   let field = address.match(regex("^([^$].*)\.\d+\.$"))
+  let cells = rows.enumerate().map(((i, row)) => columns.map(column => (column.cell)(row, i)))
   table-tracks.update(columns.map(column => column.width))
   table-breaks.update(columns.map(column => column.at("breaks", default: false)))
   from-field(if field != none { field.captures.first() }, table(
     columns: columns.len(),
     align: (x, _) => columns.at(x).align + top,
     table.header(..columns.map(column => column.heading)),
-    ..rows.enumerate().map(((i, row)) => columns.map(column => (column.cell)(row, i))).flatten(),
-    ..foot.enumerate().map(((i, row)) => {
-      let last = i == foot.len() - 1
-      (
-        ..if i == 0 { (table.hline(stroke: rule.medium),) },
-        ..if last { row.map(cell => table.cell(stroke: (bottom: rule.strong), text(weight: "semibold", cell))) } else { row },
-      )
-    }).flatten(),
+    ..if foot.len() == 0 { cells.flatten() } else { cells.slice(0, -1).flatten() },
+    // A footer keeps to one page, and the last row with it, so that a total never stands alone.
+    ..if foot.len() > 0 { (table.footer(repeat: false, ..cells.last(), table.hline(stroke: rule.medium), ..foot.enumerate().map(((i, row)) => {
+      if i == foot.len() - 1 { row.map(cell => table.cell(stroke: (bottom: rule.strong), text(weight: "semibold", cell))) } else { row }
+    }).flatten()),) },
   ))
   table-tracks.update(none)
   table-breaks.update(none)
@@ -1363,8 +1401,12 @@
   let words = signing-words + words
   let parties = parties.pos()
   if parties.len() == 0 { return }
+  // A row is `height` tall, or as tall as its value and a gap under the caption above it.
   let row(party, height, value, word) = (
-    grid.cell(stroke: (bottom: rule.medium), block(width: 100%, height: height, align(bottom + left, pad(bottom: 0.6 * unit, value)))),
+    grid.cell(align: bottom, stroke: (bottom: rule.medium), layout(space => {
+      let value = pad(bottom: 0.6 * unit, value)
+      block(width: 100%, height: calc.max(height, measure(width: space.width, value).height + 1.25 * unit), align(bottom + left, value))
+    })),
     pad(top: 0.6 * unit, bottom: 0pt, text(size: size.running, fill: muted, word)),
   )
   let column(party) = (

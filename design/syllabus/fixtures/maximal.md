@@ -2,7 +2,7 @@
 $quill: syllabus@0.1
 $kind: main
 title: "Growing Food in Small Spaces: Containers, Balconies, Rooftops and the Community Garden"
-code: "HORT 120-HYB / AGRI 120X"
+code: "HORT 120-2 / AGRI 120-1X"
 term: "Autumn semester 2027, sixteen weeks"
 section: "Sections 02 and 02L (lecture and lab)"
 credits: 4.5

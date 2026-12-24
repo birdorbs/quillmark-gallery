@@ -45,7 +45,7 @@ A resume in two columns is only as good as its reading order, so this was checke
 | `pdfminer` | The narrow column, then the wide one, each whole, with the name after the contact |
 | `pdftotext -layout` | The page as it looks, the columns side by side on each line. That is what the flag is for; no two-column page reads otherwise |
 
-What earns this: the wide column is first in the file; dates follow the role instead of standing flush right, where the classic look loses them; and the narrow column is set so that `pdftotext` cannot take the two for a table (`kits/columns/README.md` says how). Email and web addresses stay whole, and `verify.mjs` checks the email in every fixture. One that does not fit at 6 pt breaks after its punctuation with no character added, and never at a hyphen, which extractors drop.
+What earns this: the wide column is first in the file; dates follow the role instead of standing flush right, where the classic look loses them; and the narrow column is set so that `pdftotext` cannot take the two for a table (`kits/columns/README.md` says how). Email and web addresses stay whole, and `verify.mjs` checks the email and the name in every fixture. One that does not fit at 6 pt breaks after its punctuation with no character added, and never at a hyphen, which extractors drop. A name does break at its hyphens, and inside a word only where a part between them is wider than its column. The name's word spaces are set at 125%, since beside a V, W or Y kerning closes them until `pdftotext -raw` runs the words together.
 
 What it does not promise: with no flags, `pdftotext` guesses. In ten cut-down versions of the example it kept each section whole every time, heading before entries, but in three, where the wide column ran out before the narrow one, a section or two of the wide column came after the narrow one. A short page whose two columns hold many small sections is the likeliest to go wrong, since a heading level with a heading reads as a table row; `graduate` is such a page and reads whole. It works a page at a time, so a longer resume reads page one's two columns, then page two's.
 
@@ -53,10 +53,14 @@ What it does not promise: with no flags, `pdftotext` guesses. In ten cut-down ve
 
 A resume in Word is two tables of one row, which Word breaks over pages by itself, and its header is Word's. No warning is raised. Word breaks its own pages, so a "(continued)" line stays where the PDF needed it, and a section that opened a page in the PDF has its rule tight under the text above where Word sets it lower down. The export takes a space from the PDF's page, where a page's top has none; carrying the space as the last block's `below`, as a `v` and as an inset were each tried, and none survives (feedback filed). One-page resumes are not affected.
 
+## What it carries unused
+
+The classic look's EB Garamond, about 2.5 MB, travels in `resume-kit` and is never named. The data half and the classic half are one package, and this is the price of one source for both looks.
+
 ## Fields no click reaches
 
 As in `resume`: `paper`; `basics.location.country_code`, `postal_code` and `address`; each profile's `network` and `username` where it has an address.
 
 ## Fixtures
 
-`resume_example` is the switch; `minimal` has two sections; `maximal` is four pages with every field, and `maximal_a4` the same on A4, also in four; `graduate` has no work, so its degree stands in the wide column, and an email too long for the narrow one; `a4` is the A4 page with sections reordered; `short_bullets` has short lines, blank rows, a phone extension and a port, the case the classic look's extraction loses.
+`resume_example` is the switch; `minimal` has two sections; `maximal` is four pages with every field, and `maximal_a4` the same on A4, also in four; `graduate` has no work, so its degree stands in the wide column, and an email too long for the narrow one; `a4` is the A4 page with sections reordered; `short_bullets` has short lines, blank rows, a phone extension and a port, the case the classic look's extraction loses; `long_name` has a hyphenated surname wider than the room beside a 63-character email, which breaks at its hyphen, and a V that kerns against the space before it.

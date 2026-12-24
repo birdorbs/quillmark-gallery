@@ -65,7 +65,7 @@ On the shop's page the division is not drawn, since the shop perforates there an
 
 The `cards` kit's `inner-ticks` is left off. On these sheets the block of cards is the whole paper, so its ticks start at the paper's edge and run in over the ticket's 5 mm clear zone, which bounds them at about 14 pt; at the 10–12 pt the kit suggests, a printer that loses 4.2 mm at the edge (common on Letter lasers) prints nothing of them, and one that loses 3 mm prints a 1–2 mm stub that reads as a stray mark. The plate's corner crosses sit where four tickets meet, well inside any printable area, on the same cut lines, so a trimmer's blade is lined up on them.
 
-- Typefaces: Barlow Condensed SemiBold for the event, Barlow Regular and Medium for the facts, IBM Plex Mono Medium for numbers. All OFL, static TTFs from Google Fonts' `ofl/`. No other quill or kit uses Barlow or Plex Mono; `business_cards`, in progress, takes IBM Plex Serif and Plex Sans Condensed, so the pairings differ. Barlow Condensed is a width of Barlow to the engine, so the plate sets it as Barlow at 75 % stretch.
+- Typefaces: Barlow Condensed SemiBold for the event, Barlow Regular and Medium for the facts, IBM Plex Mono Medium for numbers. All OFL, static TTFs from Google Fonts' `ofl/`. No other quill or kit uses Barlow or Plex Mono; `business_cards` takes IBM Plex Serif and Plex Sans Condensed, so the pairings differ. Barlow Condensed is a width of Barlow to the engine, so the plate sets it as Barlow at 75 % stretch.
 - Type scale, four sizes: 18 pt event (shrinks a point at a time to 15 pt, then warns); 13 pt number, reserved seat and price; 9 pt facts and a tier; 7 pt organiser and "Admit one" in capitals tracked 0.08 em and set without kerning (Barlow kerns R before A open, which with the tracking pdftotext and pypdf read as a space: "DR AMA CLUB"), terms and contacts, the stub's event and date. Business-card shops ask for 8 pt; 7 pt is normal on tickets and reads cleanly in Barlow, a text face with no hairlines. Lines are measured from cap height to baseline, so each gap below is the white between them.
 - Body, top down: organiser and number on one baseline (a long organiser takes two lines beside the number, the first on its baseline); 10 pt; the event (leading 0.35 em; a name of a title and a subtitle breaks between them, after its first ": " or before its first " – " or " — ", where each half fits a line at the size chosen, so "Swing Into Spring: / The Music of Duke Ellington"; any other two-line name is set to the narrowest measure that keeps its line count, so its lines come out near equal); 8 pt; date line; 5 pt; venue. Bottom up: small print on its last baseline at the clear zone; 6 pt; seat or tier left, price right at 13 pt. The space left falls between the two groups, so tickets of one run register and a long event takes the slack.
 - What a run shares is settled once, before the first ticket: the event's size and measure, the venue's form, the seat line's form and the stub's. So every ticket of a run sets its seat at the same size and its stub's seat on as many lines, whatever its own seat holds.
@@ -105,7 +105,7 @@ The Maplewood Middle School Drama Club presents *The Wind in the Willows*, Frida
 
 ## What Word cannot hold
 
-The Word file is for editing the text. The print files are the PDF: through LibreOffice (Word itself was not tried) no sheet or shop page comes out as it prints.
+The Word file is for editing the text. The PDF is the file to print, and the `print_on` help says so: through LibreOffice (Word itself was not tried) no sheet or shop page comes out as it prints.
 
 - `docx::rasterized`: the QR codes become pictures, which scan the same.
 - `docx::font_weight_flattened`: Word has no separate Medium, so Barlow's Regular and Medium print alike.
@@ -138,7 +138,7 @@ The Word file is for editing the text. The print files are the PDF: through Libr
 
 `npm run check -- event_ticket` passes. Its notes: the two Word warnings above, and `currency` and `print_on` unreached, as explained.
 
-The editor-form screenshot could not be taken in this workspace (`form-shot.mjs` needs Playwright's Chromium). The form was read from `quillmark schema`: fields in the order above, the run's count and tier under Tickets, seats as a table, venue and organiser as groups last.
+The form shows the fields in the order above, the run's count and tier under Tickets, seats as a table, venue and organiser as groups last.
 
 ## Sources
 

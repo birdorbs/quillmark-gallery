@@ -79,7 +79,6 @@ A 32-page render (the `long` body three times over) was also checked for page br
 
 - A table with more columns than a readable size can hold, about ten of ordinary words, prints small and warns.
 - A table's columns shrink from the widest, so a long first column wraps before a short one does. An HTML table with `widths` says otherwise, and is held to them: narrow ones cost it type size.
-- A task-list item prints the list's dash beside its checkbox. The engine hands the plate an opaque item, so the plate cannot tell it from an ordinary one.
 - Public Sans has no Greek or Cyrillic; headings and tables fall back to Source Serif 4 for them. Neither face has CJK, which draws the engine's missing-glyph warning.
 
 ## What Word cannot hold

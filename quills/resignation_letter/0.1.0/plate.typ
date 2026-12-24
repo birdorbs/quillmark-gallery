@@ -4,7 +4,8 @@
 #let number-words = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 
 #let d = qm.data
-#let date-pattern = kit.date-pattern(d.paper)
+#let measures = kit.geometry(d.paper)
+#let date-pattern = measures.date
 #let day-pattern = "[weekday]" + if d.paper == "a4" { " " } else { ", " } + date-pattern
 #let date = qm.ink(d, "date", date-pattern)
 #let sender = qm.ink(d, "from.name")
@@ -138,8 +139,7 @@
 #let details = {
   set text(size: kit.size.note)
   set par(leading: kit.leading.note, spacing: kit.leading.note)
-  show regex("@\\b"): it => it + box()
-  kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.phone"), qm.ink(d, "from.email"))
+  kit.held(kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.phone"), qm.ink(d, "from.email")), measures.aside)
 }
 // The dates keep the baselines of the address beside them, with one of its lines empty between.
 #let dates = if date != none or last-day != none {
@@ -156,7 +156,6 @@
     if last-day != none [#label(ends, fill: kit.accent) \ #strong(last-printed(date-pattern))],
   ).filter(part => part != none).join(parbreak())
 }
-#let measures = kit.geometry(d.paper)
 
 #kit.opening(
   field: "from.name",
@@ -164,12 +163,10 @@
   letterhead: grid(
     columns: (measures.measure, 1fr),
     column-gutter: measures.gutter,
-    // The room under the details keeps a long list of them clear of the dates.
-    name, if details != none { pad(bottom: kit.gap, details) },
+    name, details,
   ),
   address: kit.address(
     field: "to.address",
-    warning: fit => "This is too tall for a window envelope, which shows " + str(fit) + " lines from the name down. That matters only if you post the letter in one: then leave out the job title, or put two lines on one.",
     qm.ink(d, "to.name"),
     qm.ink(d, "to.title"),
     employer,

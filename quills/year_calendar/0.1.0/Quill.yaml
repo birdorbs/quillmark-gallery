@@ -42,7 +42,7 @@ schema:
       marked_days:
         type: array
         max: 60
-        description: The days to mark, one to a row, in any order. Each prints as a mark in its square and by name under its month; the page sorts them by day. About six short names fit under a month on Letter and eight on A4; past that, holidays keep their place first, then birthdays and anniversaries, and what does not fit still marks the grid.
+        description: The days to mark, one to a row, in any order. Each prints as a mark in its square and by name under its month; the page sorts them by day. Three lines fit under a month on Letter and four on A4, each with one long name or two short ones; past that, holidays keep their place first, then birthdays and anniversaries, and what does not fit still marks the grid.
         ui:
           layout: table
         items:
@@ -71,20 +71,28 @@ schema:
           - { label: New Year’s Day, day: 2027-01-01, kind: holiday }
           - { label: Martin Luther King Jr. Day, day: 2027-01-18, kind: holiday }
           - { label: Washington’s Birthday, day: 2027-02-15, kind: holiday }
+          - { label: Winter concert, day: 2027-02-25, kind: event }
+          - { label: Ingrid, day: 1987-03-12, kind: birthday }
           - { label: Spring break, day: 2027-03-29, kind: holiday, through: 2027-04-02 }
+          - { label: Piano recital, day: 2027-04-17, kind: event }
           - { label: Ama, day: 2018-05-14, kind: birthday }
           - { label: Memorial Day, day: 2027-05-31, kind: holiday }
+          - { label: Last day of school, day: 2027-06-11, kind: event }
           - { label: Juneteenth (observed), day: 2027-06-18, kind: holiday }
           - { label: Block party, day: 2027-07-04, kind: event }
           - { label: Independence Day (observed), day: 2027-07-05, kind: holiday }
           - { label: Camp Tamarack, day: 2027-07-19, kind: event, through: 2027-07-23 }
+          - { label: Lake cabin, day: 2027-08-07, kind: event, through: 2027-08-14 }
           - { label: Grandma Adaeze, day: 1951-08-21, kind: birthday, show_years: false }
+          - { label: School starts, day: 2027-08-30, kind: event }
           - { label: Labor Day, day: 2027-09-06, kind: holiday }
           - { label: Wedding anniversary, day: 2013-09-14, kind: anniversary }
           - { label: Jonas, day: 2015-10-02, kind: birthday }
           - { label: Columbus Day, day: 2027-10-11, kind: holiday }
+          - { label: Pumpkin run, day: 2027-10-23, kind: event }
           - { label: Veterans Day, day: 2027-11-11, kind: holiday }
           - { label: Thanksgiving Day, day: 2027-11-25, kind: holiday }
+          - { label: Farfar Nils, day: 1949-12-05, kind: birthday }
           - { label: Christmas Day (observed), day: 2027-12-24, kind: holiday }
           - { label: New Year’s Day (observed), day: 2027-12-31, kind: holiday }
 

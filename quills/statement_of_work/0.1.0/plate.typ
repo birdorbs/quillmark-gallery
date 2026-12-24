@@ -45,7 +45,7 @@
 
 // Checks
 
-#let started = d.title != "" or d.services != "" or d.customer.company != "" or d.provider.company != ""
+#let started = (d.title, d.services, d.customer.company, d.customer.name, d.provider.company, d.provider.name).any(filled)
 #let listed(marks) = marks.join(", ", last: " and ")
 
 // What the page cannot settle for the two sides. While any of it is open, a notice names it and no
@@ -90,6 +90,15 @@
 #if d.effective != none and first-day != none and first-day < d.effective {
   qm.warn("effective", "The work starts before this binds the two sides. Check both dates.")
 }
+#if d.governed_by.value == "master_agreement" and (d.effective, d.governed_by.dated).all(filled) and d.effective < d.governed_by.dated {
+  qm.warn("effective", "This binds the two sides before the date of the agreement it is made under. Check both dates.")
+}
+#if started and d.services == "" {
+  qm.warn("services", "Nothing says what the provider will do. Describe the work, so that both sides sign for the same thing.")
+}
+#if deliverables.len() == 0 and d.acceptance.value == "required" {
+  qm.warn("acceptance.value", "There is no deliverable to accept, so the page says nothing about acceptance. List the deliverables, or choose not required.")
+}
 #if deliverables.len() > 0 and d.acceptance.value == "" {
   qm.warn("acceptance.value", "Nothing says who decides that a deliverable is done, or by when. Choose one, unless the master agreement says it.")
 }
@@ -107,8 +116,12 @@
 #if started and d.currency == "" and (sums + fee-figures + (fee.at("rate", default: none),)).any(filled) {
   qm.warn("currency", "Choose the currency. The amounts print without one until you do.")
 }
-#if fee.value == "" and milestones.len() > 0 {
-  qm.warn("fees.value", "Say what the fee is, so that the milestones can be checked against it.")
+#if started and fee.value == "" {
+  qm.warn("fees.value", "Nothing says what the customer pays. State the fee, or choose other and say where it is agreed.")
+}
+#let stated-amounts = ("amount", "limit", "monthly_fee").map(key => ("fees." + key, fee.at(key, default: none))) + if by-milestone { milestones.map(row => (row.at("$path") + "amount", row.amount)) } else { () }
+#for (path, amount) in stated-amounts.filter(((_, amount)) => amount != none and round(amount) != amount) {
+  qm.warn(path, "This has more decimal places than the currency, so it prints as " + money(amount) + ". Write the amount to be paid.")
 }
 #if fee.value == "fixed" and stated == none and milestones.len() > 0 {
   qm.warn("fees.amount", "State the fee, so that the milestones can be checked against it.")

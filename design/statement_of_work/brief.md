@@ -16,7 +16,7 @@ The two sides are Customer and Provider throughout, as in `services_agreement`.
 
 Where `services_agreement` has a field of the same meaning, this quill takes its key, title and type, so that its first statement of work moves here: `effective`, `services`, `deliverables` (`name`, `requirements`, `due`), `acceptance`, `fees`, `currency`, `invoicing`, `payment_days`, `customer_obligations`, `sow_term`, `customer` and `provider` (`company`, `name`, `title`, `notice_address`, `signed`), `governing_law`, `chosen_courts`. There the parts of the work sit inside `statement_of_work`; here they are the document.
 
-What moves needs no rewriting. A lone "None" under an obligation or a deliverable, which that quill asks for, prints nothing, and the two lists of duties are headed by whose they are, so that "Lend one buoy" and "Customer will lend one buoy" both read. Two bounds are wider here, 6,000 characters of services and 30 deliverables against 3,000 and 20, since a statement of work of its own is where the long ones go; one that long does not move back.
+What moves needs no rewriting. A lone "None" under an obligation or a deliverable, which that quill asks for, prints nothing, and the two lists of duties are headed by whose they are, so that "Lend one buoy" and "Customer will lend one buoy" both read. Three bounds are wider here: 6,000 characters of services and 30 deliverables against 3,000 and 20, since a statement of work of its own is where the long ones go, and 240 characters of `notice_address` against 200, the bound of a `project_proposal` address. One that long does not move back.
 
 What follows from a `project_proposal`: its `to` is the `customer` and its `from` the `provider`, with `name` as `company`, `address` as `notice_address`, `signer` as `name` and `signer_title` as `title`. The first and last day of its `schedule` are the `sow_term`, and its price is the fixed fee.
 
@@ -41,11 +41,11 @@ Left out: tax, since the fee is stated before taxes and tax belongs on the invoi
 
 - **Whether it can be signed.** A contract that contradicts itself, or leaves open what only the two sides can decide, prints a list of what is open under Contract and no lines to sign. The list holds: whether it stands alone, which document prevails, the currency, the fee behind a table of milestones, a milestone without an amount, milestones that miss a fixed fee, and an amount under an hourly or monthly one.
 - **The milestones against the fee.** They are added up beside the stated fee. Only where every milestone has an amount and they agree does the last row read "Total, equal to the fee". Where they do not, both figures and the difference print in the table, in red, and the form warns. Where an amount is missing the row says which. The page never corrects a number, since only the writer knows which is wrong.
-- An hourly rate prints with every decimal place it has.
+- An hourly rate prints with every decimal place it has. Any other amount prints to the places of its currency, and one typed with more warns, since the page would state a sum nobody wrote.
 - The numbers D1 and M1, the section numbers, and the sentences on the contract, acceptance, the fee, payment and the force of an assumption. Every period the page words is in calendar days and says so.
-- Warnings, besides those above: a deliverable due outside the SOW Term, one with no test although acceptance is required, no answer about acceptance, a term that ends before it starts or starts before the document binds, and, on a document that stands alone, no governing law, no way to change it, or no other terms. The last is met by any word in the body; the plate cannot read whether it covers ownership or liability.
+- Warnings, besides those above: no fee and no services, a document that binds before the date of its master agreement, acceptance required with nothing to accept, a deliverable due outside the SOW Term, one with no test although acceptance is required, no answer about acceptance, a term that ends before it starts or starts before the document binds, and, on a document that stands alone, no governing law, no way to change it, or no other terms. The last is met by any word in the body; the plate cannot read whether it covers ownership or liability.
 
-A period, a fee or an agreement's name that a chosen term needs and nobody filled prints a rule to complete by hand, and the lines to sign stay, since a pen can settle it.
+A period, a fee or an agreement's name that a chosen term needs and nobody filled prints a rule to complete by hand, and the lines to sign stay, since a pen can settle it. They stay too where no fee is chosen, since the master agreement may hold it.
 
 ## Design
 
@@ -57,7 +57,7 @@ The blank is a **document**: the words "Statement of Work". The lines to sign pr
 
 ## The example
 
-The statement of work that follows the kit's proposal, under a master agreement: the same $115,880 in five milestones, and the proposal's dates with a test for each. The example keeps the options out by name.
+The statement of work that follows the kit's proposal, under a master agreement: the same $115,880 in five milestones, and the proposal's dates with a test for each. The six transfer points alone are due later, on March 19 where the proposal has them in service on March 14: their test measures five weekdays of running. The example keeps the options out by name.
 
 ## Fixtures
 

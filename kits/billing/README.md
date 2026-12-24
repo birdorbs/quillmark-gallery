@@ -42,9 +42,9 @@ The streets, the bank and the people are invented. Addresses in other countries 
 | --- | --- |
 | `palette` | `text`, `accent`, `cream`, `muted`, `hairline` |
 | `font` | The two families, `font.serif` and `font.sans` |
-| `size` | The type scale, seven sizes: `label` 7 pt, `small` 8.5, `body` 9.5, `lead` 15, `name` 21, `figure` 26, `word` 34 |
+| `size` | The type scale, seven sizes: `label` 7.5 pt, `small` 8.5, `body` 9.5, `lead` 15, `name` 21, `word` 28, `figure` 38 |
 | `unit` | 6 pt, of which every vertical space is a multiple; two of them stand between columns |
-| `rule` | `strong`, `light`, `accent` and `signature`, the four strokes |
+| `rule` | `strong`, `light` and `signature`, the three strokes |
 | `widths` | Where a column starts: `date` 0.9 in, `quantity` 0.7 in, `rate` 1.1 in, `amount` 1.3 in, `fact` 1.2 in |
 | `aside` | 3.1 in, the three number columns together. The totals, the foot's second cell and the band's facts start on its left edge, so the page has one line down its right half |
 | `tracks` | The band's columns on that grid: `party` (the space left), `fact`, `figure`. `party-fixed` is the width `party` has beside a figure, for a row of facts without one |
@@ -192,7 +192,7 @@ Say so in the field's description ("The price credited for one unit, as a positi
 
 ## Line items
 
-**`items-table(rows, ..columns, summary: none, closing: none, foot: none, slip: none)`** draws the table. It repeats its headings on every page, never splits a row, and keeps `closing` on one page with the last row, so totals never sit alone. `foot` and `slip` are pinned to the bottom of that page. With no rows it draws only `closing`, `foot` and `slip`. `summary` is a last row under a strong rule, one cell for each column, for a sum under its own column:
+**`items-table(rows, ..columns, summary: none, closing: none, foot: none, slip: none, airy: auto)`** draws the table. It repeats its headings on every page, never splits a row, and keeps `closing` on one page with the last row, so totals never sit alone. `foot` and `slip` are pinned to the bottom of that page. With no rows it draws only `closing`, `foot` and `slip`. A table of six rows or fewer on a page without a `slip` sets its rows wider apart, so a short document fills its sheet; pass `airy: false` where the page holds more than the table, as a quote with extras does. `summary` is a last row under a strong rule, one cell for each column, for a sum under its own column:
 
 ```typst
 #kit.items-table(d.days, kit.date-column(), kit.description-column(key: "task", detail: "note"),
@@ -200,7 +200,7 @@ Say so in the field's description ("The price credited for one unit, as a positi
   summary: (none, [Total], kit.quantity(d.days.map(day => day.hours).sum(default: 0))))
 ```
 
-A column is **`column(heading, cell, width: auto, align: left)`**, where `cell` is a function of `(row, index)`. `heading` is a string or content. A cell function may return `none` for an empty cell. A `width` in `fr` is a share of the space left, for text; a length is where the column starts, and it grows when a cell or a word of the heading is wider; `auto` grows from nothing. Five are ready-made:
+A column is **`column(heading, cell, width: auto, align: left, figure: none)`**, where `cell` is a function of `(row, index)`. `heading` is a string or content. A cell function may return `none` for an empty cell. A `width` in `fr` is a share of the space left, for text; a length is where the column starts, and it grows when a cell or a word of the heading is wider; `auto` grows from nothing. `figure` is a function of `(row, index)` that gives the number a cell prints; a column that has one aligns on the decimal mark, its `summary` cell included, which is then a string from `quantity` in the English style. `quantity-column` has one. Five are ready-made:
 
 | Column | Prints |
 | --- | --- |
@@ -219,9 +219,9 @@ kit.column("Charge", align: right, width: kit.widths.rate,
 
 ## Totals and the closing
 
-**`totals(..rows, width: auto)`** stacks **`total-row(name, value, kind: "plain")`** rows. `kind` is `plain`, `credit` (in the accent, for a discount or a payment), `total` (the sum, in the serif under a strong rule) or `due` (what is owed, under a hairline). A `none` row is left out. The block is `aside` wide, and follows the table's number columns when they grow. Under a table that ends in more than three number columns, such as a timesheet's days, it counts the last three, so the totals and the foot keep to the right half of the page; `width` sets it by hand. **`on-aside(draw)`** calls `draw` with that width, for a part of the plate's own that stands on the same line; put it in the table's `closing`.
+**`totals(..rows, width: auto)`** stacks **`total-row(name, value, kind: "plain")`** rows. `kind` is `plain`, `credit` (in the accent, for a discount or a payment), `sum` (a sum on the way to another, under a hairline), `total` (the figure the block comes to, in the serif under a strong rule) or `due` (what is owed, under a hairline). A `none` row is left out. The block is `aside` wide, and follows the table's number columns when they grow. Under a table that ends in more than three number columns, such as a timesheet's days, it counts the last three, so the totals and the foot keep to the right half of the page; `width` sets it by hand. **`on-aside(draw)`** calls `draw` with that width, for a part of the plate's own that stands on the same line; put it in the table's `closing`.
 
-**`sum-rows(sums, format, style: "en", labels: (:), claims: (:))`** returns the rows for what `sums` returned, and prints only those that say something: a subtotal where a discount or a tax follows, a balance where something was paid, "Credit balance" where the balance is below zero. `labels` replaces any of `subtotal`, `discount`, `tax`, `total`, `paid`, `settled`, `balance`, `credit`. `claims` names the field a click on each row opens: `amounts` (default `"items"`), `discount` (`"discount_rate"`), `tax` (`"tax_rate"`), `paid` (`"amount_paid"`), `settled` (`"status"`); pass `none` for one your schema lacks.
+**`sum-rows(sums, format, style: "en", labels: (:), claims: (:))`** returns the rows for what `sums` returned, and prints only those that say something: a subtotal where a discount or a tax follows, a balance where something was paid, "Credit balance" where the balance is below zero. The figure the document asks for stands in the serif: the balance where one is left, else the total. A `balance` label of `none` leaves a balance out. `labels` replaces any of `subtotal`, `discount`, `tax`, `total`, `paid`, `settled`, `balance`, `credit`. `claims` names the field a click on each row opens: `amounts` (default `"items"`), `discount` (`"discount_rate"`), `tax` (`"tax_rate"`), `paid` (`"amount_paid"`), `settled` (`"status"`); pass `none` for one your schema lacks.
 
 ```typst
 #kit.totals(..kit.sum-rows(sums, money, labels: (tax: qm.ink(d, "tax_label"))))
@@ -241,7 +241,7 @@ kit.column("Charge", align: right, width: kit.widths.rate,
 
 **`closing(note: none, totals: none, note-title: "Notes", room: none)`** is what follows the last row: a note on the left under its label, the totals on the right. Pass it to `items-table` as `closing`. A blank note prints no label. `room` is a second `totals`, never printed, whose height the block keeps free: pass the tallest the totals could become, as the invoice passes its paid totals, and a change of status moves no page break. A note taller than the room makes the block taller, and one longer than a page runs on to the next, so it never prints over the foot.
 
-**`foot(..cells, columns: auto)`** is the row of facts under a short accent rule that closes the last page. Blank cells are left out, each with its column, and with no cell there is no foot. Two cells sit on the grid, the second on the `aside` line. Three share the width; where the third is a QR code, pass `columns: (1fr, 1fr, auto)` to set it on the right margin.
+**`foot(..cells, columns: auto, ruled: true)`** is the row of facts under a strong rule that closes the last page. `ruled: false` leaves the rule out, where the lines above it are there to write on. Blank cells are left out, each with its column, and with no cell there is no foot. Two cells sit on the grid, the second on the `aside` line. Three share the width; where the third is a QR code, pass `columns: (1fr, 1fr, auto)` to set it on the right margin.
 
 **`signature(label, name: none, title: none, date: none, open: false, labels: (:))`** is a line to sign on under a label: a rule for the signature beside a rule for the day, with the signer's `name` and `title` beneath. It fills its cell; give it to `foot`, or set two side by side in a `foot` of two cells. A `date` prints on its rule; without one the rule is left to be written on. `labels` replaces the two captions, `name` and `date`.
 

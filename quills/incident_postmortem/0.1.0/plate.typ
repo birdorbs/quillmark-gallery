@@ -15,7 +15,7 @@
   in_review: (word: "In review", tone: "accent"),
   final: (word: "Final", tone: "good"),
 )
-#let action-types = (prevent: [Prevent], detect: [Detect], mitigate: [Mitigate], process: [Process])
+#let action-types = (prevent: [Prevents a repeat], detect: [Detects it sooner], mitigate: [Mitigates the harm], process: [Changes how we work])
 #let action-states = (
   open: (word: "Open", tone: "neutral"),
   in_progress: (word: "In progress", tone: "accent"),
@@ -30,6 +30,9 @@
 #let field-column(rows, heading, key, ..options) = if rows.any(row => row.at(key) not in ("", none)) { kit.field-column(heading, key, ..options) }
 
 #let unnamed(words) = text(fill: kit.muted, words)
+
+// The rows of a list that hold something.
+#let filled(key) = if d.at(key).len() > 0 { qm.ink(d, key).filter(row => row not in (none, [], "")) } else { () }
 
 // The four moments an incident turns on, those that are known, in the order they should fall.
 
@@ -83,11 +86,19 @@
 }
 #let done = actions.filter(action => action.state == "done")
 
+// An author with no name goes by the role, or else by the address.
+#let authors = d.authors.map(author => {
+  let given = ("name", "role", "email").filter(key => author.at(key) != "").map(key => qm.ink(author, key))
+  if given.len() > 0 { (name: given.first(), detail: given.slice(1)) }
+}).filter(author => author != none)
+#for author in d.authors {
+  if author.name == "" and author.role + author.email != "" {
+    qm.warn(author.at("$path") + "name", "This author has no name, so the role or the address stands in its place.")
+  }
+}
 // More authors than this are named in a line under the title and listed at the end, so that the
 // facts of the incident stay on the first page.
 #let most-authors = 3
-#let authors = kit.byline(..d.authors.map(author => (name: qm.ink(author, "name"), detail: (qm.ink(author, "role"), qm.ink(author, "email")))))
-#let author-names = kit.byline((name: d.authors.filter(author => author.name != "").map(author => qm.ink(author, "name")).join[, ]))
 
 #show: kit.sheet.with(
   paper: d.paper,
@@ -111,9 +122,9 @@
 #let facts = (
   kit.fact[Severity][#if severity != none { kit.lines(mark(d, "severity", severities), qm.region("severity", severity.meaning)) }],
   kit.fact[Happened][#happened],
-  kit.fact[Services][#if d.services.len() > 0 { kit.lines(..qm.ink(d, "services")) }],
+  kit.fact[Services][#kit.lines(..filled("services"))],
   if d.number != "" { kit.fact[Incident][#kit.lines(qm.ink(d, "number"), revised)] } else { kit.fact[Version][#qm.ink(d, "version")] },
-  kit.fact(if d.status != "" [Report] else [Issued])[#kit.lines(mark(d, "status", statuses), qm.ink(d, "issued", kit.dates.short))],
+  if d.status != "" { kit.fact[Status][#kit.lines(mark(d, "status", statuses), if d.issued != none [Issued #qm.ink(d, "issued", kit.dates.short)])] } else { kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)] },
   if actions.len() > 0 { kit.fact[Actions][#qm.region("actions")[#done.len() of #actions.len() done]] },
 ).filter(fact => fact != none)
 
@@ -121,7 +132,7 @@
   if d.title != "" { qm.ink(d, "title") } else [Incident postmortem],
   kicker: (qm.ink(d, "organization"), if d.title != "" [Incident postmortem]).filter(part => part != none).join[ #sym.dot.c ],
   subtitle: qm.ink(d, "subtitle"),
-  byline: if d.authors.len() > most-authors { author-names } else { authors },
+  byline: if authors.len() > most-authors { kit.byline((name: authors.map(author => author.name).join[, ])) } else { kit.byline(..authors) },
   facts: kit.facts(columns: if facts.len() > 4 { (1fr, 1fr, 1fr) } else { auto }, ..facts),
 )
 
@@ -156,11 +167,15 @@
     column-gutter: 3 * kit.unit,
     row-gutter: 1.75 * kit.unit,
     align: horizon,
-    ..if d.time_zone != "" { (none, none, unnamed(text(size: kit.size.running)[Times in #qm.ink(d, "time_zone")]), none) },
+    ..if d.time_zone != "" { (none, none, grid.cell(colspan: 2, unnamed(text(size: kit.size.running)[Times in #qm.ink(d, "time_zone")]))) },
     ..durations.map(row => (
       kit.label(row.word, fill: tones.at(row.tone).label),
       (tones.at(row.tone).figure)(qm.region(row.to, span(d.at(row.to) - d.at(row.from)))),
-      text(size: kit.size.small, fill: kit.muted)[#qm.ink(d, row.from, dated + clock(d.at(row.from))) – #qm.ink(d, row.to, if day-of(d.at(row.from)) != day-of(d.at(row.to)) { dated } + clock(d.at(row.to)))],
+      {
+        let same-day = day-of(d.at(row.from)) == day-of(d.at(row.to))
+        let gap = if one-year or same-day [ ] else { linebreak() }
+        text(size: kit.size.small, fill: kit.muted)[#qm.ink(d, row.from, dated + clock(d.at(row.from))) –#gap#qm.ink(d, row.to, if not same-day { dated } + clock(d.at(row.to)))]
+      },
       lane(row),
     )).flatten(),
   ))
@@ -213,7 +228,7 @@
 #let first-marked = entries.position(row => row.marks.len() > 0)
 #let resolved-at = entries.position(row => row.marks.any(moment => moment.key == "resolved"))
 
-#if d.timeline.len() > 0 {
+#if events.len() > 0 {
   kit.section([Timeline], none)
   block(sticky: true, text(font: kit.sans, size: kit.size.small, fill: kit.muted)[#if d.time_zone != "" [All times are in #qm.ink(d, "time_zone"). ]#if d.started != none [The figures on the right count from the start.]])
   let day = none
@@ -227,7 +242,7 @@
     let elapsed = if d.started != none and is-timed and at != d.started { at - d.started }
     shown.push((
       time: if is-timed { qm.ink(..source, clock(source.first().at(source.last()))) },
-      day: if new-day { row.at.display("[weekday], " + kit.dates.long) },
+      day: if new-day { row.at.display(kit.dates.weekday) },
       mark: if row.marks.len() > 0 { row.marks.map(moment => qm.region(moment.key, moment.word)).join[ #sym.dot.c ] },
       body: if "event" in row { qm.ink(row.event, "event") },
       aside: if elapsed != none { let before = elapsed.seconds() < 0; [#if before { sym.minus } else [+]#span(elapsed, coarse: before)] },
@@ -272,14 +287,16 @@
   kit.section([Root cause], d)
 }
 
-#let points(key) = list(..qm.ink(d, key))
-#if d.contributing_factors.len() > 0 { kit.section([Contributing factors], points("contributing_factors")) }
+#let factors = filled("contributing_factors")
+#if factors.len() > 0 { kit.section([Contributing factors], list(..factors)) }
 
-#let lessons = (went_well: [What went well], went_badly: [What went badly], got_lucky: [Where we got lucky])
-#if lessons.keys().any(key => d.at(key).len() > 0) { kit.section([Lessons], none) }
-#for (key, words) in lessons {
-  if d.at(key).len() > 0 { kit.section(words, points(key), under: 2) }
-}
+#let lessons = (
+  ([What went well], filled("went_well")),
+  ([What went badly], filled("went_badly")),
+  ([Where we got lucky], filled("got_lucky")),
+).filter(((words, points)) => points.len() > 0)
+#if lessons.len() > 0 { kit.section([Lessons], none) }
+#for (words, points) in lessons { kit.section(words, list(..points), under: 2) }
 
 #let due-format = if actions.any(action => action.due != none and (d.issued == none or action.due.year() != d.issued.year())) { kit.dates.short } else { kit.dates.row }
 #if actions.len() > 0 { kit.section([Actions], none) }
@@ -289,9 +306,9 @@
     qm.ink(action, "action")
     if action.type != "" { linebreak() + unnamed(qm.region(action.at("$path") + "type", action-types.at(action.type))) }
   }),
-  kit.column([Owner], width: 0.3fr, (action, i) => if action.owner != "" { qm.ink(action, "owner") } else { unnamed[Unassigned] }),
+  kit.column([Owner], width: 0.45fr, (action, i) => if action.owner != "" { qm.ink(action, "owner") } else { unnamed[Unassigned] }),
   field-column(actions, [Due], "due", format: due-format),
   kit.column([State], (action, i) => mark(action, "state", action-states)),
 ))
 
-#if d.authors.len() > most-authors { kit.labelled([Authors], authors) }
+#if authors.len() > most-authors { kit.kept(kit.labelled([Authors], kit.byline(..authors))) }

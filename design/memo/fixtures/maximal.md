@@ -10,7 +10,7 @@ to:
   - { name: Aïcha Benali, title: Specifications Writer }
   - { name: Peter Lindqvist, title: Model Shop }
   - { name: Rosalind Achterberg, title: Archive and Records }
-  - { name: Henry Tau, title: Summer Associate }
+  - { name: fenner.street.windows.project.team@calderwynn.example }
   - { name: Site visitors with a day pass }
   - { name: Dunmore Restoration Carpentry, title: Shop and site crews }
 from:

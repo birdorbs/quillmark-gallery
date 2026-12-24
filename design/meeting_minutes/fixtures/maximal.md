@@ -33,7 +33,7 @@ items:
   duration_minutes: 15
   actions:
   - action: Fill in https://papers.committee.example/shared/1f40fc92da241694750979ee6cf582f2d5d7d28e18335de05abc54d0560e0f5302860c652bf08d560252aa5e74210546f369fbbbce8c12cfc7957b2652fe9a75
-    owner: Wen Castellane
+    owner: Wilhelmina Konstantinopoulou-Vandenbroucke
     due: '2027-02-06'
   - action: Ask the auditors for a second opinion
     owner: The joint procurement working group of the nine authorities
@@ -164,7 +164,7 @@ items:
   decision: The committee approves the paper as amended. Carried 14 to 2, with one abstention.
   actions:
   - action: Send the revised paper to all nine members
-    owner: Wen Castellane
+    owner: Wilhelmina Konstantinopoulou-Vandenbroucke
     due: '2027-04-19'
   - action: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
     owner: The joint procurement working group of the nine authorities

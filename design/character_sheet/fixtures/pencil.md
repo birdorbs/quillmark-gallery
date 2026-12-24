@@ -24,6 +24,7 @@ skills:
     expertise: true
   insight: true
   investigation: true
+  religion: true
 armor_class: 12
 speed: 30
 hit_point_maximum: 27

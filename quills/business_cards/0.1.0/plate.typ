@@ -250,10 +250,10 @@
   let heading-width = measure-width - mark-width
   let heading-lines = if heading-line != none { line-count(heading-line, heading-width) } else { 1 }
   if heading-lines > 2 {
-    qm.warn("organization.name", "The organisation's name takes " + str(heading-lines) + " lines beside its logo. Shorten it, or leave it blank where the logo says it.")
+    qm.warn("organization.name", "The organization's name takes " + str(heading-lines) + " lines beside its logo. Shorten it, or leave it blank where the logo says it.")
   }
 
-  let name = if person { words(row.name) } else if not wordmark { words(org.name) }
+  let name = if person { cards.curled(words(row.name)) } else if not wordmark { cards.curled(words(org.name)) }
   if name == "" { name = none }
   let name-field = if person { cards.cell-path(row, "name") } else { "organization.name" }
   let title = if person { cards.cell(row, "job_title") }
@@ -267,6 +267,11 @@
   let email = if person { cards.cell(row, "email") }
   let email-field = if email != none { cards.cell-path(row, "email") } else { "organization.email" }
   if email == none { email = qm.ink(d, "organization.email") }
+  // Each is typed back in as it reads, so an apostrophe in an address stays straight.
+  let (phone, website, email) = (phone, website, email).map(it => if it != none {
+    set smartquote(enabled: false)
+    it
+  })
   let base = ()
   if email != none {
     let wide = measure(email).width
@@ -283,7 +288,7 @@
   }
   // The address on one line, its lines joined by commas; where that is too wide, as typed; and,
   // only where the card holds nothing else, its lines joined as far as each line allows.
-  let address = lines-of(org.address)
+  let address = lines-of(org.address).map(cards.curled)
   let joined = address.join(", ", default: "")
   let typed = if address.len() == 0 { () } else if measure(okina-closed(joined)).width <= measure-width { (joined,) } else { address }
   let packed = address.fold((), (lines, line) => if lines.len() > 0 and measure(okina-closed(lines.at(-1) + ", " + line)).width <= measure-width {
@@ -342,7 +347,7 @@
     } else {
       // The way that ends highest, so the rule crosses as little as it can.
       setting = settings.sorted(key: setting => ends(setting)).first()
-      qm.warn(name-field, "This card holds more than fits: shorten the name, the job title or the organisation's address.")
+      qm.warn(name-field, "This card holds more than fits: shorten the name, the job title or the organization's address.")
     }
   }
 
@@ -474,7 +479,7 @@
     let (code, quiet) = made
     let side = code-side - 2 * quiet
     place(top + left, dx: -quiet, dy: room - side - quiet, code)
-    let name = if row != none { words(row.name) } else { words(org.name) }
+    let name = cards.curled(if row != none { words(row.name) } else { words(org.name) })
     let name-field = if row != none { cards.cell-path(row, "name") } else { "organization.name" }
     if name != "" {
       let column = side + code-gap
@@ -501,9 +506,9 @@
   (if d.people.len() > 0 { d.people } else { (none,) }).any(says-anything)
 } else { false }
 #if d.back == "logo" and not has-back {
-  qm.warn("back", "There is no logo, and no letter in the organisation's name to make initials of, to print on the backs, so the cards print one-sided. Add a logo or the organisation's name, or choose Blank.")
+  qm.warn("back", "There is no logo, and no letter in the organization's name to make initials of, to print on the backs, so the cards print one-sided. Add a logo or the organization's name, or choose Blank.")
 } else if d.back == "contact_qr" and not has-back {
-  qm.warn("back", "There is nothing to put in a contact code, so the cards print one-sided. Write a name or the organisation's details, or choose Blank.")
+  qm.warn("back", "There is nothing to put in a contact code, so the cards print one-sided. Write a name or the organization's details, or choose Blank.")
 }
 
 #cards.each-card(

@@ -124,7 +124,7 @@ Names that begin with an underscore, and the measures not listed here, are the k
 | Address starts | 1 in from the left, 2 1/4 in from the top | 25 mm from the left, 62.7 mm from the top |
 | Address holds | 3 1/4 in wide, five lines | 75 mm wide, six lines (27.3 mm) |
 | Notation | The line above the address | In the 12.7 mm above the address |
-| Return address | None; the window has no room | One small line at 45 mm, the window's top edge |
+| Return address | None; the window has no room | One small line with its rule at 50 mm, the foot of a 5 mm band |
 | Folds | 3 2/3 in and 7 1/3 in | 105 mm and 210 mm, with a punch mark at 148.5 mm |
 | Text starts | 3 3/8 in, clear of the window; the first fold falls under the salutation | 98.5 mm, 8.5 mm below the address field |
 | Salutation ends in | A colon | A comma |
@@ -137,7 +137,7 @@ Fold the sheet with the address facing out. The A4 column is the address field, 
 
 **`sheet(paper: "us_letter", title: none, author: none, lang: "en", running: none, page-label: (page, pages) => [Page #page of #pages], footer: none, continued: none, fold-marks: false, banner: none, text-font: serif, label-font: sans, body)`** sets the page, the text and the PDF's title. From the second page on, a header prints `running` (the recipient and the date) with the page number over a hairline. `footer` prints at the foot of the first page, and the page number joins it when the letter runs to more than one page. `continued` prints centered under the text at the foot of every page that another follows, for a news release's "more". `banner` prints across the whole head of every page after the first, over `running` and in place of its hairline, for a notice that has to reach a reader who holds one page alone, such as an embargo. Keep it to one line: about 20 pt fits over the running head. `fold-marks` draws the paper's fold and punch marks at the left edge of the first page.
 
-`sheet` styles the text it wraps, and only that: paragraphs set apart by space with no indent, ragged right and unhyphenated; headings in the text's size, semibold; lists under an en dash; block quotes in italic; tables ruled under each row, their header row semibold.
+`sheet` styles the text it wraps, and only that: paragraphs set apart by space with no indent, ragged right and unhyphenated; headings in the text's size, semibold; lists under an en dash; block quotes in italic; tables ruled under each row to the end of the last column, their header row semibold.
 
 ```typst
 #show: kit.sheet.with(paper: "a4", lang: "de", page-label: (page, pages) => [Seite #page von #pages])
@@ -160,7 +160,7 @@ kit.letterhead(
 )
 ```
 
-**`address(..parts, notation: none, return-address: none, field: none, warning: fit => "…")`** sets the parts one to a line in the window. `notation` prints above them in small capitals. `return-address` prints on A4 only, its lines run together and shrunk a little to fit one line. When the address is taller than the window, the kit warns at the schema field `field` with `warning(fit)`, where `fit` is the number of lines the window holds.
+**`address(..parts, notation: none, return-address: none, field: none, warning: fit => "…")`** sets the parts one to a line in the window. `notation` prints above them in small capitals. `return-address` prints on A4 only, its lines run together and shrunk a little to fit one line, on the foot of its band so that a sheet riding up in the envelope still shows it. When the address is taller than the window, the kit warns at the schema field `field` with `warning(fit)`, where `fit` is the number of lines the window holds, the name included.
 
 **`aside(..parts)`** stacks the date and any **`reference(name, body)`**, a label over its value, on the lines of the address beside it. A blank reference prints no label, and one too wide for the column prints smaller.
 
@@ -211,7 +211,7 @@ Another language supplies its own words: `kit.salutation(d.salutation, name: ..,
 
 ## Small parts
 
-**`label(body, fill: muted)`** is the tracked small-cap label, inline. **`small(body, fill: muted)`** is small type in the label face. **`lines(..parts)`** joins the parts that exist with line breaks and drops the break a `lines` field ends in. **`inline(body, separator: [ · ])`** runs a `lines` value together on one line. **`bounded(draw, width: 180pt, height: 44pt)`** draws a picture inside a box, calling `draw(height: ..)` or, where that would be too wide, `draw(width: ..)`.
+**`label(body, fill: muted)`** is the tracked small-cap label, inline. **`small(body, fill: muted)`** is small type in the label face. **`lines(..parts)`** joins the parts that exist with line breaks and drops the break a `lines` field ends in. **`inline(body, separator: [ · ])`** runs a `lines` value together on one line. **`held(body, width)`** sets `body` for a column `width` wide: a word or a telephone number that fits stays whole, and a longer word, such as an email address, breaks after its `@`, slashes and hyphens first, then after its full stops, and anywhere last. `letterhead` and `address` hold their own; use it for a narrow column of yours. **`bounded(draw, width: 180pt, height: 44pt)`** draws a picture inside a box, calling `draw(height: ..)` or, where that would be too wide, `draw(width: ..)`.
 
 ## Clicks
 

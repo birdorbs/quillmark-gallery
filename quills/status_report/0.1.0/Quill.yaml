@@ -3,7 +3,7 @@ quill:
   name: status_report
   version: "0.1.0"
   backend: typst
-  description: A one-page status report for a project or a team, with its health, workstreams, risks, measures and the decisions it needs
+  description: A short status report for a project or a team, with its health, workstreams, risks, measures and the decisions it needs
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
@@ -159,58 +159,6 @@ schema:
             owner: Amara Nwosu
             due: 2027-03-05
 
-      highlights:
-        type: array
-        max: 12
-        items:
-          type: richtext
-          max: 300
-        description: What was finished or changed this period, one line each, the most important first. Results rather than activity. Leave empty for none.
-        example:
-          - Sent the authority the $115,880 extension proposal
-          - Loaded timetables for four of the six new points
-          - Traced the late positions to the December 9 modems
-
-      next_steps:
-        type: array
-        title: What is next
-        max: 12
-        items:
-          type: richtext
-          max: 300
-        description: What will be finished in the next period, one line each. Printed beside the highlights. Leave empty for none.
-        example:
-          - Return Route 27 to the old modems by December 16
-          - Order the consoles, once approved, by December 18
-          - Load the last two timetables by December 23
-
-      risks:
-        type: array
-        max: 20
-        description: What could still go wrong, one row each, the most serious first. What has already gone wrong belongs in a workstream. Leave empty for none.
-        items:
-          type: object
-          properties:
-            risk:
-              type: richtext
-              max: 300
-              description: What could happen, and what it would do to the goal.
-            mitigation:
-              type: richtext
-              max: 300
-              description: What is being done to prevent it, or will be done if it happens.
-            owner:
-              type: text
-              max: 80
-              description: Who watches it.
-        example:
-          - risk: Consoles arrive too late to fit before March 14
-            mitigation: Order early, and fit the busiest points first
-            owner: Ingrid Halvorsen
-          - risk: Winter running times upset the predictions
-            mitigation: Check against real arrivals every week
-            owner: Tomás Okafor
-
       metrics:
         type: array
         title: Measures
@@ -252,6 +200,58 @@ schema:
           - { name: On-time departures, previous: 90.9, current: 90.4, unit: "%", better_when: higher }
           - { name: Mean hold, previous: 38, current: 37, unit: s }
           - { name: Route 27 feed delay, previous: 6, current: 20, unit: s, better_when: lower }
+
+      highlights:
+        type: array
+        max: 12
+        items:
+          type: richtext
+          max: 300
+        description: What was finished or changed this period, one line each, the most important first. Results rather than activity. Leave empty for none.
+        example:
+          - Sent the authority the $115,880 extension proposal
+          - Loaded timetables for four of the six new points
+          - Traced the late positions to the December 9 modems
+
+      next_steps:
+        type: array
+        title: Next
+        max: 12
+        items:
+          type: richtext
+          max: 300
+        description: What will be finished in the next period, one line each. Printed beside the highlights. Leave empty for none.
+        example:
+          - Return Route 27 to the old modems by December 16
+          - Order the consoles, once approved, by December 18
+          - Load the last two timetables by December 23
+
+      risks:
+        type: array
+        max: 20
+        description: What could still go wrong, one row each, the most serious first. What has already gone wrong belongs in a workstream. Leave empty for none.
+        items:
+          type: object
+          properties:
+            risk:
+              type: richtext
+              max: 300
+              description: What could happen, and what it would do to the goal.
+            mitigation:
+              type: richtext
+              max: 300
+              description: What is being done to prevent it, or will be done if it happens.
+            owner:
+              type: text
+              max: 80
+              description: Who watches it.
+        example:
+          - risk: Consoles arrive too late to fit before March 14
+            mitigation: Order early, and fit the busiest points first
+            owner: Ingrid Halvorsen
+          - risk: Winter running times upset the predictions
+            mitigation: Check against real arrivals every week
+            owner: Tomás Okafor
 
       authors:
         type: array

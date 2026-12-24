@@ -66,14 +66,7 @@
 // A typed value as it should print: trimmed, each run of spaces one space (a no-break space
 // too), and its quotes and apostrophes curled as the page's own markup would curl them.
 #let spaces = regex("\\s+")
-#let opening = "(^|[\\s(\\[{“‘])"
-#let opening-double = regex(opening + "\"")
-#let opening-single = regex(opening + "'")
-#let clean(s) = {
-  s.trim().replace(spaces, " ")
-    .replace(opening-double, m => m.captures.first() + "“").replace("\"", "”")
-    .replace(opening-single, m => m.captures.first() + "‘").replace("'", "’")
-}
+#let clean(s) = cards.curled(s.trim().replace(spaces, " "))
 // A string set in the face that has all its letters.
 #let in-face(s) = if s.contains(beyond-face) { text(font: wide, s) } else { s }
 // What a row prints under `key`, cleaned and tied to its field; `none` where it is blank.
@@ -132,10 +125,7 @@
 #let paper = (letter_sheet: "us_letter", a4_sheet: "a4", one_per_page: none).at(d.print_on, default: "us_letter")
 
 #let event-name = clean(qm.str(d.event))
-#set document(
-  title: if event-name != "" { "Name badges: " + event-name } else { "Name badges" },
-  author: event-name,
-)
+#set document(title: if event-name != "" { "Name badges: " + event-name } else { "Name badges" })
 #set text(font: (face, wide), fallback: false, lang: "en", fill: ink, top-edge: "cap-height", bottom-edge: "baseline", hyphenate: false)
 
 // Letters with a vertical stem stand a little in from where they are set, and diagonals and
@@ -204,15 +194,17 @@
 }
 
 // The name the badge prints large: `known_as`, else the full name's first word after any
-// title or initials, the words that end in a full stop ("J. R. R. Tolkien" prints Tolkien).
+// titles and initials, less a comma after it ("J. R. R. Tolkien" prints Tolkien).
+#let titles = ("dr", "mr", "mrs", "ms", "mx", "miss", "prof", "rev", "sir", "dame")
+#let leads(word) = word.ends-with(".") or lower(word) in titles
 #let called(row) = {
   let known = say(row, "known_as")
   if known != none { return (body: known, word: clean(qm.str(row.known_as)), field: cards.cell-path(row, "known_as")) }
   if row == none { return none }
   let words = clean(qm.str(row.name)).split(" ")
   if words == ("",) { return none }
-  let at = range(words.len() - 1).find(i => not words.at(i).ends-with("."))
-  let first = words.at(if at == none { words.len() - 1 } else { at })
+  let at = range(words.len() - 1).find(i => not leads(words.at(i)))
+  let first = words.at(if at == none { words.len() - 1 } else { at }).trim(",", at: end)
   (body: qm.region(cards.cell-path(row, "name"), in-face(first)), word: first, field: cards.cell-path(row, "name"))
 }
 
@@ -433,6 +425,10 @@
     write-on(at)
     if row != none { qm.warn(cards.cell-path(row, "name"), "This row has no name, so it prints a blank badge to write on.") }
   } else {
+    let from-name = large.field == cards.cell-path(row, "name")
+    if from-name and qm.str(row.name).contains(",") {
+      qm.warn(large.field, "With a comma in it, this name does not say which word is the given name, so the badge prints “" + large.word + "” large. Write the name to print large in Known as.")
+    }
     let fitted(body) = large-name(large, body: body, warn: true)
     show std.heading: it => fitted(it.body)
     on-baseline(at, if heading { std.heading(level: 1, large.body) } else { fitted(large.body) })

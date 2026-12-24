@@ -319,4 +319,5 @@
     },
   ),
   foot: foot,
+  airy: false,
 )

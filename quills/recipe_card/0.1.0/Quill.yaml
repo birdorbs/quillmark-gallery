@@ -16,7 +16,7 @@ schema:
     body:
       description: A note or a story printed after the method, such as how long it keeps, a fan-oven temperature or who made it first. A few sentences, or leave it blank.
       example: |
-        Aunt Odile baked this for every name day. It keeps three days under a cloth, and the crumb is better on the second.
+        Odile’s name-day cake. Better on its second day.
     fields:
       title:
         type: text
@@ -162,7 +162,7 @@ schema:
           - { item: baking powder, quantity: 2, unit: tsp }
           - { item: sugar, quantity: 0.75, unit: cup }
           - { item: lemons, quantity: 2, quantity_to: 3, note: zested }
-          - { item: eggs, quantity: 3, note: at room temperature }
+          - { item: eggs, quantity: 3, note: room temperature }
           - { item: extra-virgin olive oil, quantity: 0.67, unit: cup }
           - { item: whole milk, quantity: 0.5, unit: cup }
           - { item: lemon juice, quantity: 0.33, unit: cup, group: For the syrup }
@@ -179,11 +179,10 @@ schema:
           max: 300
         example:
           - Heat the oven to 350 °F. Oil a 9-inch springform pan and line its base with parchment.
-          - Whisk the flour and baking powder together. In a larger bowl, rub the zest into the sugar until it smells of lemon.
-          - Whisk in the eggs until pale and thick, about 2 minutes, then pour in the oil and the milk in a thin stream.
-          - Fold in the flour in two additions, just until no streaks remain. Scrape into the pan and smooth the top.
-          - Bake 40 to 45 minutes, until golden and a skewer comes out clean. Rest in the pan for 30 minutes.
-          - Warm the lemon juice and sugar until clear. Prick the cake all over, spoon the syrup on and finish with *a pinch* of flaky salt.
+          - Rub the zest into the sugar until it smells of lemon. Whisk in the eggs until pale and thick.
+          - Pour in the oil and milk in a thin stream, then fold in the flour and baking powder.
+          - Bake 40 to 45 minutes, until a skewer comes out clean. Rest in the pan for 30 minutes.
+          - Warm the juice and sugar to a clear syrup. Prick the cake, spoon it over and add *a pinch* of salt.
 
       category:
         type: text

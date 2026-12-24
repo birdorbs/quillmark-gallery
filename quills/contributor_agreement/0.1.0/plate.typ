@@ -4,8 +4,6 @@
 #let d = qm.data
 #let steward = d.steward
 #let contributor = d.contributor
-// Keeps the title on one line on A4.
-#let title-size = 23pt
 #let mailbox = regex("^[^\s@]+@[^\s@]+$")
 #let nonprofit-promise = regex(" In return, [^.]+\.")
 
@@ -69,12 +67,10 @@
 // The source has straight quotation marks throughout.
 #set smartquote(enabled: false)
 
-#kit.title[
-  #text(size: title-size)[Individual Contributor License Agreement] \
-  #text(font: kit.serif, size: kit.size.body, weight: "regular", tracking: 0pt, fill: kit.muted)[("Agreement")]
-]
-
-#v(18pt, weak: true)
+// The width turns the title after "Contributor".
+#block(width: 370pt, below: 28pt, kit.title[
+  Individual Contributor License Agreement #text(font: kit.serif, size: kit.size.body, weight: "regular", tracking: 0pt, fill: kit.muted)[("Agreement")]
+])
 
 #passage(0pt)[
   // Room to write on the rules between the lines.
@@ -121,8 +117,8 @@
 #let semibold = text.with(weight: "semibold")
 #kit.signatures(
   ([],),
-  kit.signature-row(semibold[Please sign:], height: 30pt),
-  kit.signature-row(semibold[Date:], if contributor.signed != none { qm.ink(contributor, "signed", kit.date) } else {
+  kit.signature-row(semibold[Please sign:], height: 36pt),
+  kit.signature-row(semibold[Date:], open: contributor.signed == none, if contributor.signed != none { qm.ink(contributor, "signed", kit.date) } else {
     qm.form-field("signed", field: "contributor.signed", tooltip: "Date signed", width: 200pt, height: 15pt)
   }),
 )

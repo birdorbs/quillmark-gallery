@@ -223,7 +223,7 @@ schema:
         type: enum
         values: [us_food_code, none]
         default: us_food_code
-        description: What the asterisk on a dish marked raw or undercooked points to. US Food Code prints the consumer advisory of the FDA Food Code (§3-603.11), which most US states require on such a menu. None explains the asterisk in plain words only, for a menu outside the US.
+        description: What the asterisk on a dish marked raw or undercooked points to. US Food Code prints the consumer advisory of the FDA Food Code (§3-603.11), for a menu in the US. None explains the asterisk in plain words only, for a menu outside the US.
         ui:
           compact: true
 

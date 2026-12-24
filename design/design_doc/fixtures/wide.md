@@ -8,6 +8,8 @@ authors:
     email: maximilian.featherstonehaugh@brightwater.example
   - name: Tomás Okafor
     role: Staff Engineer
+  - name: Hubert Blaine Wolfeschlegelsteinhausenbergerdorff
+    email: "hubert.o'wolfeschlegelsteinhausenbergerdorff@informatics.uni.example"
 organization: Brightwater Systems
 status: in_review
 issued: 2026-12-07

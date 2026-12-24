@@ -19,7 +19,7 @@ It is a layout and not legal advice, and both descriptions say so. No lawyer has
 | Field | Type | Why |
 | --- | --- | --- |
 | `position` | text | Typed once, printed in the offer, the terms and the acceptance. The fixed wording waits for it, the conditions and the at-will sentence included, and the plate warns where other terms are filled without it. |
-| `start_date`, `end_date` | date | The page adds the weekday. An end date makes a fixed term of any employment type. It warns if it comes before the start. |
+| `start_date`, `end_date` | date | The page adds the weekday. An end date makes a fixed term of any employment type. Warnings where the end comes before the start, or the start before the letter. |
 | `employment_type` | enum | `full_time`, `part_time`, `temporary`, `seasonal`, `internship`. No contractor: a contractor is not employed. |
 | `hours_per_week` | number | What annualizes an hourly rate. |
 | `reports_to` | text | |

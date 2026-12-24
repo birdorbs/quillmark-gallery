@@ -271,7 +271,7 @@ schema:
         type: enum
         values: [draft, approved]
         example: approved
-        description: Whether the group has approved these minutes. The page says which under its heading and at its end, and a draft says so at the foot of every page. Choose draft when an agenda is turned into minutes. Leave blank to print neither.
+        description: Whether the group has approved these minutes. The page says which under its heading and at its end, and a draft says so at the foot of every page. Choose draft until the group approves them. Leave blank to print neither.
         ui:
           compact: true
           blank_title: "(none)"

@@ -36,7 +36,7 @@ The count of workstreams by health; the period as a range; each measure's change
 
 The pill grown to the width of the page: the kit marks a status word with a pale tinted field, and here the overall health is that same field across the whole measure, with the state at 23 pt, the reason in the reading face and the count of workstreams at its right. Its last line counts the decisions, so the band alone is a five-second read. The strip of who wrote it, for whom and when stands above the band with the title, as on the kit's other papers, so that the decisions follow the reason with nothing between. Below it everything is quiet, small and tabular, so the eye has one place to land.
 
-- **Never colour alone.** Each state has a word, a colour and a shape: a disc for on track, a triangle for at risk, a square for off track, a tick for done. The shapes are glyphs of the kit's mono face, so they survive Word and a black and white printer. A verdict on a measure is a word. In the table, off track and at risk are solid pills and the two good states pale ones, so trouble stands out in grey as well.
+- **Never colour alone.** Each state has a word, a colour and a shape: a disc for on track, a triangle for at risk, a square for off track, a tick for done. The shapes are glyphs of the kit's mono face, so they survive a black and white printer. The Word file names the face on them for Western text only, and LibreOffice may draw them as empty boxes where the face is not installed; the word stands beside each. A verdict on a measure is a word. In the table, off track and at risk are solid pills and the two good states pale ones, so trouble stands out in grey as well.
 - **A wider block than the report's.** 6.8 in on both papers, against the kit's 5.2 in: this page is scanned, not read, and its tables hold five columns. The body, when there is one, keeps the kit's 5.2 in measure.
 - **Labels, not section headings.** Seven parts on one page at 16 pt would shout. The kit gained `labelled` for this.
 - Parts stand 3 to 3.25 units apart. Vertical space inside a table is the kit's.
@@ -44,7 +44,7 @@ The pill grown to the width of the page: the kit marks a status word with a pale
 - A row added in the form and not yet typed prints nothing, heading included.
 - Decisions carry the accent on their label, the only part that does, since they are the only one that asks for something.
 - Up to two authors stand in the strip of facts; more get a list at the foot of the report, where it pushes nothing down.
-- The margins are 0.7 in and 0.8 in, so that the full example is one page. The header then has room for one line, so a title past 80 characters is cut short there with an ellipsis.
+- The margins are 0.7 in and 0.8 in, so that the full example is one page. The kit's running header stands 8 mm from the paper's edge there.
 
 The blank is a **document**: "Status report" and the issue date.
 

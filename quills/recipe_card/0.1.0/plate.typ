@@ -22,9 +22,9 @@
 // portrait on the chosen paper.
 
 #let scales = (
-  small: (title: 13pt, numeral: 12pt, body: 8.5pt, label: 7.5pt, aside: 8pt, ruling: 0.25in),
-  card: (title: 16pt, numeral: 14pt, body: 10pt, label: 7.5pt, aside: 8pt, ruling: 0.25in),
-  large: (title: 16pt, numeral: 14pt, body: 11pt, label: 7.5pt, aside: 8pt, ruling: 0.25in),
+  small: (title: 14pt, numeral: 12pt, body: 8.5pt, label: 7.5pt, aside: 8pt, ruling: 0.25in),
+  card: (title: 18pt, numeral: 14pt, body: 10pt, label: 7.5pt, aside: 8pt, ruling: 0.25in),
+  large: (title: 20pt, numeral: 14pt, body: 11pt, label: 7.5pt, aside: 8pt, ruling: 0.25in),
   page: (title: 28pt, numeral: 20pt, body: 13pt, label: 9pt, aside: 11pt, ruling: 20pt),
 )
 
@@ -50,20 +50,22 @@
 #let hairline = 0.5pt + palette.hairline
 #let ruling = 0.5pt + palette.ruling
 #let tracking = 0.09em
-#let leading = 0.42em
-#let ingredient-leading = 0.32em
-#let row-gap = 0.4 * s.body
-#let step-gap = 0.75 * s.body
-#let part-gap = 0.9 * s.body
-#let heading-gap = 1.5 * row-gap // a group heading and its first row
-#let label-gap = 3 * row-gap // a column's label and what it labels
+// The air between lines, rows, steps and parts. A recipe takes the most open that fits the front
+// whole, with lines to spare for Word (`slack`). One that continues all the same takes the more
+// open of the last two that its back holds.
+#let airs = (
+  (leading: 0.5em, rows-leading: 0.36em, row: 0.5, step: 1.15, part: 1.1, head: 1.25, source: 0.55, fact: 0.55em, slack: 1.5),
+  (leading: 0.46em, rows-leading: 0.34em, row: 0.45, step: 0.95, part: 1.0, head: 1.0, source: 0.5, fact: 0.5em, slack: 1.5),
+  (leading: 0.42em, rows-leading: 0.32em, row: 0.4, step: 0.75, part: 0.9, head: 0.9, source: 0.48, fact: 0.45em, slack: 0),
+)
+#let note-gap = 0.75 * s.body // paragraphs of the note
+#let table-inset = 0.4 * s.body // a note's table row and its rule
+#let heading-gap = 0.6 * s.body // a group heading and its first row
+#let label-gap = 1.2 * s.body // a column's label and what it labels
 #let amount-gap = 0.4em // an amount and its words
 #let item-indent = 0.8em // an ingredient's second line
 #let numeral-gap = 4pt // a step's numeral and its text
-#let source-gap = 0.42 * s.title // the title and its source
-#let head-gap = 0.7em // the source and the facts strip
 #let fact-gap = 1.6em // facts side by side
-#let fact-rise = 0.45em // a fact's label and its value
 #let fact-leading = 0.8em // rows of a wrapped facts strip
 #let beside-gap = 0.45em // the oven and what prints beside it
 #let word-gap = 0.6em // a heading and the CONTINUED after it
@@ -233,7 +235,6 @@
 
 #set document(title: if blank-title { "Recipe card" } else { title })
 #set text(font: font.text, size: s.body, fill: palette.ink, lang: "en", hyphenate: false)
-#set par(leading: leading, spacing: leading)
 #set block(spacing: 0pt)
 #show heading.where(level: 1): set text(font: title-font, size: s.title, weight: "semibold", fill: palette.ink)
 // The title keeps no spacing of its own: the head sets every gap around it.
@@ -259,7 +260,7 @@
 
 // The facts strip: tracked labels over values. It wraps between whole facts, never inside one.
 
-#let fact(name, value) = box(stack(spacing: fact-rise, label(name), text(font: font.sans, value)))
+#let fact(air, name, value) = box(stack(spacing: air.fact, label(name), text(font: font.sans, value)))
 
 // A yield of 0 means none was meant, and prints nothing.
 #let serves = lower(qm.str(d.makes_unit)).trim() in ("servings", "serving", "serves", "people", "person", "persons", "portions", "portion")
@@ -297,7 +298,7 @@
 // would add is typed, since a hand fills the rest.
 #let form = (d.ingredients.len() == 0 or d.steps.len() == 0) and facts.any(f => f.ruled and f.value == none)
 
-#let facts-strip = if form {
+#let facts-strip(air) = if form {
   let cells = facts.filter(f => if f.at("total", default: false) {
     f.value != none and facts.all(g => not (g.ruled and g.field.ends-with("_minutes") and g.value == none))
   } else { f.ruled or f.value != none })
@@ -316,7 +317,7 @@
   )
 } else {
   let shown = facts.filter(f => f.value != none).map(f => {
-    let one = fact(f.name, f.value)
+    let one = fact(air, f.name, f.value)
     if f.field == "makes" { one } else { qm.region(f.field, one) }
   })
   // One row of facts is a grid, which Word keeps as a table; a strip too wide for one row wraps.
@@ -370,10 +371,10 @@
 
 // A heading after another group carries the hairline above it, so the two never part. Repeated
 // at the head of a column the group continues into, it says CONTINUED, so it reads as the same part.
-#let group-heading(i, ruled, continued) = block(
+#let group-heading(air, i, ruled, continued) = block(
   sticky: true,
   width: 100%,
-  inset: if ruled { (top: part-gap) } else { 0pt },
+  inset: if ruled { (top: air.part * s.body) } else { 0pt },
   stroke: if ruled { (top: hairline) } else { none },
   {
     text(font: font.sans, weight: "semibold", fill: palette.accent, qm.ink(d.ingredients.at(groups.at(i).last()), "group"))
@@ -382,19 +383,19 @@
   },
 )
 
-#let hairline-gap = {
-  v(part-gap, weak: true)
+#let hairline-gap(air) = {
+  v(air.part * s.body, weak: true)
   line(length: 100%, stroke: hairline)
-  v(part-gap, weak: true)
+  v(air.part * s.body, weak: true)
 }
 
-#let ingredient-list(first, last, width) = {
-  set par(leading: ingredient-leading)
+#let ingredient-list(air, first, last, width) = {
+  set par(leading: air.rows-leading)
   for i in range(first, last) {
     let group = groups.at(i)
     let starts = group != none and (i == first or groups.at(i - 1) != group)
-    if starts and i > first { v(part-gap, weak: true) }
-    if starts { group-heading(i, i > first, i > group.last()); v(heading-gap) } else if i > first { v(row-gap) }
+    if starts and i > first { v(air.part * s.body, weak: true) }
+    if starts { group-heading(air, i, i > first, i > group.last()); v(heading-gap) } else if i > first { v(air.row * s.body) }
     ingredient(i, width)
   }
 }
@@ -409,11 +410,10 @@
   number-align: end + top,
   indent: 0pt,
   body-indent: numeral-gap,
-  spacing: step-gap,
 )
 
-#let method(first, last) = if last > first {
-  enum(start: first + 1, tight: false, ..range(first, last).map(i => enum.item(i + 1, qm.ink(d, "steps." + str(i)))))
+#let method(air, first, last) = if last > first {
+  enum(spacing: air.step * s.body, start: first + 1, tight: false, ..range(first, last).map(i => enum.item(i + 1, qm.ink(d, "steps." + str(i)))))
 }
 
 #let body = d.at("$body", default: "")
@@ -435,14 +435,14 @@
 // headings are the size of its words, and its tables are ruled as the card is.
 #let note = if qm.str(body).trim() != "" {
   let notes = notes-in(body)
-  set par(spacing: step-gap)
-  set block(spacing: step-gap)
+  set par(spacing: note-gap)
+  set block(spacing: note-gap)
   set enum(numbering: "1.", body-indent: 0.5em, spacing: auto)
   set heading(offset: 1)
   show heading: set text(size: s.body)
-  show quote: set block(spacing: step-gap)
+  show quote: set block(spacing: note-gap)
   set table(
-    inset: (x, _) => (left: if x > 0 { gutter } else { 0pt }, right: 0pt, y: row-gap),
+    inset: (x, _) => (left: if x > 0 { gutter } else { 0pt }, right: 0pt, y: table-inset),
     stroke: (x: none, top: none, bottom: hairline),
   )
   show table: set text(number-width: "tabular")
@@ -466,7 +466,7 @@
 // The head: the title with its category in the corner, the source, the facts. A blank title is
 // a labelled rule a full ruling below its label, room for the largest hand on the card.
 
-#let head = {
+#let head(air) = {
   let name = if blank-title {
     qm.region("title", stack(label[Recipe], box(height: s.ruling, width: 100%, align(bottom, line(length: 100%, stroke: ruling)))))
   } else { heading(level: 1, qm.ink(d, "title")) }
@@ -474,19 +474,20 @@
     grid(columns: (1fr, auto), column-gutter: corner-gap, align: (start + bottom, end + top), name, label(qm.ink(d, "category")))
   }
   if d.source != "" {
-    v(source-gap)
+    v(air.source * s.title)
     aside[From #qm.ink(d, "source")]
   } else if blank-title {
-    v(head-gap)
+    v(air.head * s.body)
     qm.region("source", aside[From the kitchen of] + h(rule-gap) + writing-line(kitchen-rule))
   }
-  if facts-strip != none {
-    v(head-gap)
-    facts-strip
+  let strip = facts-strip(air)
+  if strip != none {
+    v(air.head * s.body)
+    strip
   }
-  v(part-gap)
+  v(air.part * s.body)
   line(length: 100%, stroke: hairline)
-  v(part-gap)
+  v(air.part * s.body)
 }
 
 #let row-count = d.ingredients.len()
@@ -497,9 +498,19 @@
 // page, "on page 2") at its foot. The rest goes on: a card's full width on its back, a page's two
 // columns on page 2, both columns starting level under the running title.
 
-#let recipe = context {
+// The front, and the back or none, set with one air.
+#let compose(air) = {
+  let part-gap = air.part * s.body
+  let head = head(air)
+  let hairline-gap = hairline-gap(air)
+  let ingredient-list = ingredient-list.with(air)
+  let method = method.with(air)
+  let lines(body) = {
+    set par(leading: air.leading, spacing: air.leading)
+    body
+  }
   let full = (width: page.width - 2 * margin, height: page.height - 2 * margin)
-  let height(body, width) = measure(block(width: width, body)).height
+  let height(body, width) = measure(block(width: width, lines(body))).height
   let room = full.height - height(head, full.width)
   let where = if is-page [on page 2] else [on the back]
   let marker = aside[Continued #where]
@@ -513,12 +524,14 @@
   let labelled = is-page or row-count == 0 or step-count == 0
   let titled(name, body) = if labelled { label(name); v(label-gap); body } else { body }
   let space = room - word-slack - if labelled { measure(label[Ingredients]).height + label-gap } else { 0pt }
+  // What a column that ends on the front may fill.
+  let whole = space - air.slack * s.body
   let short = space - foot - continued-slack
 
   // Ingredients: a group heading never stays with fewer than two of its rows, and a part never
   // leaves a single row to start the continuation alone.
   let rows = row-count
-  if height(ingredient-list(0, rows, width), left) > space {
+  if height(ingredient-list(0, rows, width), left) > whole {
     while rows > 0 and height(ingredient-list(0, rows, width), left) > short { rows -= 1 }
     let group = groups.at(rows, default: none)
     if group != none and rows - group.last() < 2 { rows = group.last() }
@@ -533,9 +546,11 @@
   let noted = note != none
   if step-count == 0 {
     if noted and room - height(note, right) - part-gap - measure(label[Method]).height < 2 * s.ruling { noted = false }
-  } else if height({ method(0, steps); if noted { hairline-gap; note } }, right) > space {
+  } else if height({ method(0, steps); if noted { hairline-gap; note } }, right) > whole {
     noted = false
     while steps > 0 and height(method(0, steps), right) > short { steps -= 1 }
+    // A cook turns the card for two steps, not for one.
+    if step-count - steps == 1 and steps >= 3 { steps -= 1 }
   }
   let left-rest = rows < row-count
   let right-rest = steps < step-count or (note != none and not noted)
@@ -573,62 +588,83 @@
   }
 
   let markers = if shared { (align(end, marker),) * 2 } else { () }
-  head
-  grid(columns: (left, right), column-gutter: gutter, row-gutter: part-gap, ingredients-column, method-column, ..markers)
+  let front = lines({
+    head
+    grid(columns: (left, right), column-gutter: gutter, row-gutter: part-gap, ingredients-column, method-column, ..markers)
+  })
 
-  if not (left-rest or right-rest) { return }
-  pagebreak()
+  if not (left-rest or right-rest) { return (front: front, back: none) }
   let rest-of-note = if note != none and not noted {
     if steps < step-count { hairline-gap }
     note
   }
 
   if is-page {
-    grid(
+    let back = grid(
       columns: (left, right),
       column-gutter: gutter,
       if left-rest { label[Ingredients, continued]; v(label-gap); ingredient-list(rows, row-count, width) },
       if right-rest { label[Method, continued]; v(label-gap); method(steps, step-count); rest-of-note },
     )
-    return
+    return (front: front, back: lines(back))
   }
 
-  running-title
-  hairline-gap
-  if left-rest {
-    let half = (full.width - gutter) / 2
-    let mid-group(k) = groups.at(k) != none and groups.at(k) == groups.at(k - 1)
-    let sides(k) = (height(ingredient-list(rows, k, width), half), height(ingredient-list(k, row-count, width), half))
-    // A split inside a group leaves at least two of its rows on each side.
-    let group-end(k) = range(k, row-count).find(j => groups.at(j) != groups.at(k))
-    let splits = range(rows + 1, row-count).filter(k => not mid-group(k) or (
-      k - calc.max(rows, groups.at(k).last()) >= 2 and (if group-end(k) == none { row-count } else { group-end(k) }) - k >= 2
-    ))
-    // A split between groups is preferred, unless its shorter column is under a third of the
-    // longer: then the balanced split wins.
-    let between = splits.filter(k => not mid-group(k)).sorted(key: k => calc.max(..sides(k)))
-    let lopsided = between.len() == 0 or {
-      let (a, b) = sides(between.first())
-      calc.min(a, b) < calc.max(a, b) / 3
+  let back = {
+    running-title
+    hairline-gap
+    if left-rest {
+      let half = (full.width - gutter) / 2
+      let mid-group(k) = groups.at(k) != none and groups.at(k) == groups.at(k - 1)
+      let sides(k) = (height(ingredient-list(rows, k, width), half), height(ingredient-list(k, row-count, width), half))
+      // A split inside a group leaves at least two of its rows on each side.
+      let group-end(k) = range(k, row-count).find(j => groups.at(j) != groups.at(k))
+      let splits = range(rows + 1, row-count).filter(k => not mid-group(k) or (
+        k - calc.max(rows, groups.at(k).last()) >= 2 and (if group-end(k) == none { row-count } else { group-end(k) }) - k >= 2
+      ))
+      // A split between groups is preferred, unless its shorter column is under a third of the
+      // longer: then the balanced split wins.
+      let between = splits.filter(k => not mid-group(k)).sorted(key: k => calc.max(..sides(k)))
+      let lopsided = between.len() == 0 or {
+        let (a, b) = sides(between.first())
+        calc.min(a, b) < calc.max(a, b) / 3
+      }
+      let cost(k) = calc.max(..sides(k)) + if mid-group(k) and not lopsided { mid-group-penalty } else { 0pt }
+      let split = if row-count - rows < 4 or splits.len() == 0 { row-count } else { splits.sorted(key: cost).first() }
+      label[Ingredients, continued]
+      v(label-gap)
+      grid(
+        columns: (half, half),
+        column-gutter: gutter,
+        ingredient-list(rows, split, width), ingredient-list(split, row-count, width),
+      )
+      if right-rest { hairline-gap }
     }
-    let cost(k) = calc.max(..sides(k)) + if mid-group(k) and not lopsided { mid-group-penalty } else { 0pt }
-    let split = if row-count - rows < 4 or splits.len() == 0 { row-count } else { splits.sorted(key: cost).first() }
-    label[Ingredients, continued]
-    v(label-gap)
-    grid(
-      columns: (half, half),
-      column-gutter: gutter,
-      ingredient-list(rows, split, width), ingredient-list(split, row-count, width),
-    )
-    if right-rest { hairline-gap }
+    // The method and note keep a measure of about 70 characters, so a cook finds their step. The
+    // hairlines between the back's parts all run the card's full width.
+    let back-measure = calc.min(full.width, 34 * s.body)
+    block(width: back-measure, method(steps, step-count))
+    if note != none and not noted {
+      if steps < step-count { hairline-gap }
+      block(width: back-measure, note)
+    }
   }
-  // The method and note keep a measure of about 70 characters, so a cook finds their step. The
-  // hairlines between the back's parts all run the card's full width.
-  let back-measure = calc.min(full.width, 34 * s.body)
-  block(width: back-measure, method(steps, step-count))
-  if note != none and not noted {
-    if steps < step-count { hairline-gap }
-    block(width: back-measure, note)
+  (front: front, back: lines(back))
+}
+
+#let recipe = context {
+  let full = (width: page.width - 2 * margin, height: page.height - 2 * margin)
+  let holds(back) = measure(block(width: full.width, back)).height <= full.height
+  let composed = compose(airs.first())
+  if composed.back != none {
+    let closer = airs.slice(1).map(compose)
+    composed = closer.find(c => c.back == none)
+    if composed == none { composed = closer.find(c => holds(c.back)) }
+    if composed == none { composed = closer.last() }
+  }
+  composed.front
+  if composed.back != none {
+    pagebreak()
+    composed.back
   }
 }
 

@@ -85,7 +85,7 @@ The maintainer's come first, then the contributor's in one group to leave blank.
 | `steward.email` | text | Where signed forms go. |
 | `steward.privacy_policy` | text | Optional; its sentence comes and goes with it. |
 | `steward.nonprofit_promise` | enum `included`, `left_out` | No default, and a warning until it is answered. |
-| `contributor.name`, `.public_name` | text | The form's two names. The first is titled "Print name" in the editor, as the signer's name is in every member of the kit; the page keeps the source's "Full name:". |
+| `contributor.name`, `.public_name` | text | The form's two names. The first is titled "Full name" in the editor, the label the page prints. The other two members say "Print name", which is what theirs print. |
 | `contributor.family_name_first` | boolean | The form's one checkbox. |
 | `contributor.address`, `.country`, `.email` | text | |
 | `contributor.account_ids` | array of text, up to 4 | People commit from more than one account. Each names its site, since a bare username does not say where. |
@@ -97,7 +97,7 @@ In the app a blank document opens on the steward's group, and one with the stewa
 
 - **The signature comes last**, after the terms, where the source has it. In the kit's other two members it closes the cover page.
 - **The terms run on from the form**, as in the source, so "the license terms below" is literally true. Everything a contributor fills in is still on page 1, the signature and date aside. The agreement is three pages either way; a break after the form left page 1 almost half empty. The definitions may split across two pages.
-- **("Agreement") stands under the title**, which it finishes, small and muted. In the left column it read as the label of the opening paragraph.
+- **The title breaks after "Contributor"**, so it takes the kit's title size on both papers, and ("Agreement") finishes its second line, small and muted. In the left column it read as the label of the opening paragraph.
 - **The blanks are form fields**, as they are in the ASF's PDF. See below.
 - **An unfinished form warns.** Once anything but the paper size is filled in, a blank project, steward's name or address for signed forms warns, since the agreement would name no project, license to nobody or be sent nowhere. The project's rule is no form field, so a contributor could not fill it on screen. The untouched blank stays silent. An address for signed forms that is no email address warns, and so does a privacy policy without `https://`, since each prints with no link.
 - **The header names the contributor** on pages 2 and 3, or the project while there is none, so a loose page finds its way back.

@@ -50,22 +50,25 @@ The form of every vector is checked: that it names version 3.0, 3.1 or 4.0, that
 
 ## Design
 
-Colour belongs to severity. The rest of the page is ink and one graphite, so the first thing seen on any page is how bad it is. The recurring device is the row of four squares, filled to the severity: four for critical, none for information. It stands with its word in the counts, in the list and at the head of each finding, so a black and white print loses nothing.
+Strong colour belongs to severity. Beside it only the pills for a fixed finding and for the report's own status carry a tint, and the rest of the page is ink and one graphite, so the first thing seen on any page is how bad it is. The recurring device is the row of four squares, filled to the severity: four for critical, none for information. It stands with its word in the counts, in the list and at the head of each finding, so a black and white print loses nothing.
 
 - The first page holds five counts under five bars, then the summary, then the findings at a glance, whose numbers are links. A severity with nothing in it still shows its 0, since that is an answer.
 - Once a finding is no longer open, each count says how many stand in each state, in the words of the pills: "3 open, 1 partly fixed, 5 accepted". An accepted risk is never taken for a fixed one.
 - A report that says something and holds no finding prints the five zeros and "No findings", so a clean result is told from an unfinished report.
 - On paper a finding is found by the page number in the list, since they stand by severity and not by number. A page that a finding runs on to names it in the header, "F-07, continued".
+- More than three testers are named on a line under the title and listed with their roles and addresses at the end, so that the findings start on the first page. A cover has room for all of them. A tester with no name goes by the role, with a warning.
+- An affected address and a tested system keep their straight quotes, since a reader may paste them.
 - With several affected addresses, the rest of a long one is set in and the space between two is wider than within one.
 - A finding opens with a heavy rule in its severity's colour and a short table of facts with their labels on the left, so the same fact is in the same place on every finding.
 - The remediation is set apart by a rule, for the reader who comes only for that.
+- Up to ten affected addresses keep to one page with the head of the finding. A longer list breaks, so that it cannot push the finding off a page that has room.
 - A request and its answer keep to one page up to 28 lines. Longer listings break. Lines past 84 characters wrap under themselves with a warning, which is the kit's.
 
 The blank is a **document**: the words "Security report" and today's date.
 
 ## Fixtures
 
-`minimal` (one low finding, two dates), `a4` (the example), `retest` (a cover, six findings in every status and severity, typed numbers, a 4.0 vector, a finding with no body), `maximal` (five testers, 22 systems, ten findings, twelve affected addresses, long tokens, a 46-line log, a finding with no title or severity and with a broken vector and a number already taken, a vector with environmental metrics, and a typed score of 3.7 beside a vector that scores 9.8).
+`minimal` (one low finding, two dates), `a4` (the example), `payloads` (quotes that must stay straight in an address, a target and a command, headings in two remediations, a weakness given as a bare number, a long name beside a long address), `retest` (a cover, six findings in every status and severity, typed numbers, a 4.0 vector, a finding with no body), `maximal` (five testers, 22 systems, ten findings, twelve affected addresses, long tokens, a 46-line log, a finding with no title or severity and with a broken vector and a number already taken, a vector with environmental metrics, and a typed score of 3.7 beside a vector that scores 9.8).
 
 `maximal` prints its warnings on every run of the gate: they are what it shows.
 

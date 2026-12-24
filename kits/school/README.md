@@ -40,7 +40,7 @@ One invented town, Saltmeadow, on the Atlantic coast, held in `kit.yaml` under `
 | --- | --- |
 | `palette` | `ink`, `accent` (`#1F5B4E`), `tint` (the accent at 40% on white), `wash` (at 12%), `muted`, `hairline` |
 | `font` | The two families, `font.serif` (Vollkorn) and `font.sans` (Fira Sans) |
-| `size` | The type scale: `label` 8.5 pt, `small` 10, `body` 11, `reading` 12, `card` 14, `title` 24 |
+| `size` | The type scale: `label` 8.5 pt, `small` 10, `body` 11, `reading` 12, `card` 14, `title` 28 |
 | `unit` | 4 pt, of which every vertical space is a multiple |
 | `rail` | `width` 1.4 in, `gap` 12 pt (kept clear between the rail's text and the column), `measure` (what is left for the rail's text, about 89 pt) |
 | `rule` | `strong`, `light` and `accent`, the three strokes |
@@ -50,7 +50,7 @@ The margins are 0.75 in on both papers, so the column beside the rail is 5.6 in 
 | Size | Its job |
 | --- | --- |
 | `title` | The level-1 heading, in the serif |
-| `card` | A level-3 heading in the serif (a phase, a policy); a figure in the rail (a phase's minutes) |
+| `card` | A level-3 heading in the serif (a phase, a policy); the page's `lead`; a course's code over its title; a figure in the rail (a phase's minutes, their total) |
 | `body`, `reading` | The reading size, set by `sheet`: `body` (11 pt on 15 pt lines, about 78 characters a line on Letter) for a page a teacher keeps, `reading` (12 pt on 16 pt, about 72) for one handed to students, as accessible-syllabus guidance asks. Rail headings take the reading size, in semibold accent |
 | `small` | Fact values, tables in a lesson plan, the school line, clock times |
 | `label` | Tracked capitals: labels, the running header, words inside the bar |
@@ -81,7 +81,9 @@ Lines run 4 pt deeper than their type on body text (11 on 15, 12 on 16) and 3 pt
 
 **`school-line(..parts)`** is the small line over the title: the school's name, then a department. Blank parts are left out, and with none there is no line. **`joined(..parts)`** joins the parts that exist with middle dots, for a running header or "Spring 2027 · Section 02".
 
-**`title(body)`** is the page's one level-1 heading, 24 pt Vollkorn SemiBold. A word too long for the line breaks rather than running off the page.
+**`title(body, code: none)`** is the page's one level-1 heading, 28 pt Vollkorn SemiBold. `code`, such as a course's, prints on its own line over it, 14 pt in the accent, outside the heading; put it in the document's `title` too. A word too long for the line breaks rather than running off the page.
+
+**`lead(body)`** is the one sentence that leads a page, such as a lesson's essential question: 14 pt Vollkorn SemiBold, on the baseline of the rail heading beside it. Pass it to `section`; a page has at most one. `none` where it is blank.
 
 ## Facts
 
@@ -89,13 +91,13 @@ Lines run 4 pt deeper than their type on body text (11 on 15, 12 on 16) and 3 pt
 
 **`stacked(..cells)`** sets facts one under another in a single cell, leaving the blank ones out.
 
-**`facts(..cells, columns: auto)`** sets cells in a row on `columns`, 12 pt apart. A blank cell keeps its place, so two rows on the same columns stay aligned, and a row of blanks prints nothing. The lesson plan's header is two rows on `(2fr, 1fr, 1fr)`; a syllabus's contact panel is one row of two `stacked` cells.
+**`facts(..cells, columns: auto)`** sets cells in a row on `columns`, 12 pt apart. A blank cell keeps its place, so two rows on the same columns stay aligned, and a row of blanks prints nothing. Both members set their head on the page's grid, `(rail.measure, 1fr, 1fr)`, so its second column stands on the rail's edge with everything under it: the lesson plan as two rows, the syllabus's contact panel as one row of three `stacked` cells.
 
 ```typst
-#kit.facts(columns: (2fr, 1fr, 1fr),
+#kit.facts(columns: (kit.rail.measure, 1fr, 1fr),
+  kit.fact[Date][#qm.ink(d, "taught_on", days.full)],
   kit.fact[Teacher][#kit.lines(qm.ink(d, "teacher.name"), kit.email(d.teacher, "email"))],
   kit.fact[Subject][#qm.ink(d, "subject")],
-  kit.fact[Grade][#qm.ink(d, "grade")],
 )
 ```
 
@@ -111,13 +113,13 @@ Every part of the page after its head is a row of the rail: its heading on the l
 
 **`section-head(name)`** is a heading alone on its row, kept on the page of the row after it, for a part whose body is a run of `rail-row`s (a lesson's phases) or a table across the full width (a syllabus's schedule).
 
-**`rail-row(side, body, above: 3 * unit, sticky: false, keep: 30 * unit, foot: none)`** is a row with anything in the rail: a phase's number, minutes and clock times; a schedule's week. A row less than `keep` high (by default about eight lines) never breaks across pages; a longer one breaks between lines, Typst keeping two lines together at each end of a paragraph, and its first lines stay with `side`. `foot` is set under the row across the rail and the column, such as the lesson plan's total under its strong rule, and never opens a page alone: a short row goes over with it whole, and a long one sets it at the end of its column, after the body's last block, so a body that ends in a `block(sticky: true, ..)` carries that block's lines over with it. `section` keeps its rows the same way. The lesson plan keeps a phase whole up to about twelve lines (`keep: 50 * kit.unit`), since a teacher glances at a phase mid-lesson.
+**`rail-row(side, body, above: 3 * unit, sticky: false, keep: 30 * unit, foot: none)`** is a row with anything in the rail: a phase's number, minutes and clock times; a schedule's week. A row less than `keep` high (by default about eight lines) never breaks across pages; a longer one breaks between lines, Typst keeping two lines together at each end of a paragraph, and its first lines stay with `side`. `foot` is set under the row across the rail and the column, such as the lesson plan's light rule between phases and its total under a strong one, and never opens a page alone: a short row goes over with it whole, and a long one sets it at the end of its column, after the body's last block, so a body that ends in a `block(sticky: true, ..)` carries that block's lines over with it. `section` keeps its rows the same way. The lesson plan keeps a phase whole up to about twelve lines (`keep: 50 * kit.unit`), since a teacher glances at a phase mid-lesson.
 
 ```typst
 #kit.section("Assessment", kit.written(qm.ink(d, "assessment")))
 
 #kit.section-head("Sequence")
-#for phase in phases { kit.rail-row(rail-of(phase), body-of(phase), above: 4 * kit.unit) }
+#for phase in phases { kit.rail-row(rail-of(phase), body-of(phase), above: 3.5 * kit.unit) }
 ```
 
 A level-3 heading, as a phase's or a policy's title, sets in 14 pt Vollkorn SemiBold and stays with the lines after it.
@@ -143,7 +145,7 @@ A level-3 heading, as a phase's or a policy's title, sets in 14 pt Vollkorn Semi
 )
 ```
 
-**`bar(segments, mark: none, height: 4 * unit)`** is the kit's recurring device: a bar across the line divided in proportion, the lesson plan's period ruler and the syllabus's grading bar. `segments` is an array of `(amount: number, label: content)`. They alternate the accent and its tint with a 1 pt white gap, so a black-and-white laser still shows each, and a label prints inside a segment only where it fits with 6 pt to spare, in tracked capitals with tabular figures, its Greek set as `caps` sets it, in white on the accent and ink on the tint (both over 7:1). A segment that runs past the mark and is too short before it for its label prints the label in its hatched part instead, in the accent on a small white ground. A label may be an array, longest first, and the first that fits prints: the lesson plan gives `("Explore · 15", "2 · 15")`. `mark` draws a tick at that amount. Where the segments fall short of it, the rest is an open outlined segment, drawn where the first segment with `amount: none` stands (an untimed phase, whose length is the open time) and otherwise at the end; with no mark, such a segment is left out. Where the segments pass the mark, the part past the tick is hatched in the accent. The bar repeats in shape what the page says in words, so it is a PDF artifact a screen reader skips; print the figures in words too. It is `none` where the segments add to nothing.
+**`bar(segments, mark: none, height: 5 * unit, scale: none)`** is the kit's recurring device: a bar across the line divided in proportion, the lesson plan's period ruler and the syllabus's grading bar. `segments` is an array of `(amount: number, label: content)`. They alternate the accent and its tint with a 1 pt white gap, so a black-and-white laser still shows each, and a label prints inside a segment only where it fits with 6 pt to spare, in tracked capitals with tabular figures, its Greek set as `caps` sets it, in white on the accent and ink on the tint (both over 7:1). A segment that runs past the mark and is too short before it for its label prints the label in its hatched part instead, in the accent on a small white ground. A label may be an array, longest first, and the first that fits prints: the lesson plan gives `("Explore · 15", "Explore", "2 · 15")`. `scale` sets words under the boundaries, as a ruler has figures: a function of the amount a boundary stands at, returning its words or `none`, such as the lesson plan's clock times. The two ends and the mark are set first, and a figure that would touch another is left out. `mark` draws a tick at that amount. Where the segments fall short of it, the rest is an open outlined segment, drawn where the first segment with `amount: none` stands (an untimed phase, whose length is the open time) and otherwise at the end; with no mark, such a segment is left out. Where the segments pass the mark, the part past the tick is hatched in the accent. The bar repeats in shape what the page says in words, so it is a PDF artifact a screen reader skips; print the figures in words too. It is `none` where the segments add to nothing.
 
 ```typst
 #kit.bar(phases.map(p => (amount: p.minutes, label: (p.name + " · " + str(p.minutes), str(p.number) + " · " + str(p.minutes)))), mark: d.period_minutes)
@@ -183,9 +185,9 @@ The lesson plan, `quills/lesson_plan/0.1.0/plate.typ`, is the worked example, to
 )
 
 #kit.school-line(qm.ink(d, "school.name"), qm.ink(d, "school.department"))
-#kit.title(if d.title != "" { qm.ink(d, "title") } else [Syllabus])
-#kit.facts(columns: (1fr, 1fr), kit.stacked(..), kit.stacked(..))
-#kit.section("About this course", kit.written(d.at("$body", default: ""), under: 2))
+#kit.title(if d.title != "" { qm.ink(d, "title") } else [Syllabus], code: qm.ink(d, "code"))
+#kit.facts(columns: (kit.rail.measure, 1fr, 1fr), kit.stacked(..), kit.stacked(..), kit.stacked(..))
+#kit.section("About", kit.written(d.at("$body", default: ""), under: 2))
 ```
 
 `provenance.yaml` names the kit, and `npm run kits` brings the package:

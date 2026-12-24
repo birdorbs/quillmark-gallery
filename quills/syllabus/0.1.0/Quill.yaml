@@ -20,10 +20,10 @@ schema:
       Cyrillic print in every field; other scripts show as empty boxes.
     body:
       description: >-
-        What the course is about and who it is for, printed first under About this course. Write
+        What the course is about and who it is for, printed first under About. Write
         to your students as "you". Leave blank for none.
       example: |
-        This course is for anyone who wants to grow some of their own food and has only a balcony, a yard the size of a parking space or a sunny windowsill to do it in. We will plan, plant and tend real containers in the college greenhouse, and you will grow something at home alongside them.
+        This course is for anyone who wants to grow some of their own food and has only a balcony, a yard the size of a parking space or a sunny windowsill to do it in. We plan, plant and tend real containers in the college greenhouse, and you grow something of your own at home.
 
         You do not need any experience. You do need to come each week ready to get your hands dirty, and to write down what you see: most of what a grower knows comes from noticing what happened last time.
     fields:
@@ -38,7 +38,7 @@ schema:
         title: Course code
         max: 24
         example: HORT 120
-        description: The course's code as the catalogue lists it, such as HORT 120. It prints before the title. Leave blank for a course with none.
+        description: The course's code as the catalogue lists it, such as HORT 120. It prints over the title. Leave blank for a course with none.
         ui:
           compact: true
 
@@ -80,9 +80,9 @@ schema:
         shape: lines
         max: 200
         example: |-
-          Tuesdays, 6:00–8:50 p.m., Greenhouse Lab G2
+          Tuesdays, 6:00–8:50 p.m., Greenhouse 2
           Online work each week on the course site
-        description: When and where the class meets, one pattern to a line, such as Tuesdays, 6:00–8:50 p.m., Greenhouse Lab G2.
+        description: When and where the class meets, one pattern to a line, such as Tuesdays, 6:00–8:50 p.m., Greenhouse 2.
 
       course_site:
         type: text
@@ -110,7 +110,7 @@ schema:
       prerequisites:
         type: richtext
         max: 200
-        example: None. HORT 101 helps, but everything it covers is reviewed in the first two weeks.
+        example: None. HORT 101 helps, but we review all of it in the first two weeks.
         description: The courses or skills students need before they start. Write None where there are none; leave blank to print nothing.
 
       outcomes:
@@ -170,10 +170,10 @@ schema:
               max: 60
               description: What is graded, such as Quizzes or Final project.
             weight:
-              type: number
+              type: number?
               min: 0
               max: 100
-              description: Its share of the final grade, as a percentage, such as 25 or 33.3.
+              description: Its share of the final grade, as a percentage, such as 25 or 33.3. A row left without one is left out of the total.
             detail:
               type: text
               max: 160
@@ -183,7 +183,7 @@ schema:
           - { component: Labs, weight: 20, detail: "Eight in-class labs, each marked done or redo" }
           - { component: Plot plan, weight: 25, detail: A planting plan for a real space of your choice }
           - { component: Quizzes, weight: 20, detail: "Four short online quizzes; the lowest is dropped" }
-          - { component: Participation, weight: 10, detail: Greenhouse shifts and the online discussion }
+          - { component: Participation, weight: 10 }
         description: >-
           How the final grade is made up, one component a row, each with its weight as a percentage.
           The page totals the weights, which should come to 100, and draws them as a bar. Leave
@@ -202,10 +202,10 @@ schema:
               max: 12
               description: The letter or mark, such as A, B+ or Merit. A trailing hyphen prints as a minus sign, A−.
             minimum:
-              type: number
+              type: number?
               min: 0
               max: 100
-              description: The lowest percentage that earns it, such as 93. Write 0 for the lowest grade.
+              description: The lowest percentage that earns it, such as 93. Write 0 for the lowest grade; a blank prints the grade alone.
         example:
           - { grade: A, minimum: 93 }
           - { grade: A-, minimum: 90 }
@@ -213,8 +213,7 @@ schema:
           - { grade: B, minimum: 83 }
           - { grade: B-, minimum: 80 }
           - { grade: C+, minimum: 77 }
-          - { grade: C, minimum: 73 }
-          - { grade: C-, minimum: 70 }
+          - { grade: C, minimum: 70 }
           - { grade: D, minimum: 60 }
           - { grade: F, minimum: 0 }
         description: >-
@@ -254,7 +253,7 @@ schema:
               description: Tick for a class that does not meet, such as a break or a holiday. It keeps its date but takes no week number.
         example:
           - { topic: "Light, space and what grows where", prepare: Reader chapter 1 }
-          - { topic: Containers and growing media, prepare: "Log the light in your space for a week (sheet on the site)", due: Light log }
+          - { topic: Containers and growing media, prepare: "Log a week's light in your space (sheet on the site)", due: Light log }
           - { topic: "Seeds: starting, pricking out, transplanting", prepare: Reader chapter 3, due: Quiz 1 (online) }
           - { topic: Spring break, no_class: true }
           - { topic: Feeding plants and testing soil, prepare: Reader chapter 4; bring a soil sample in a jar, due: "Journal, first check" }
@@ -311,7 +310,7 @@ schema:
           - name: Tomasz Ferreira-Lind
             role: Lab assistant
             email: t.ferreira@ferncliff.example
-            office_hours: Tuesdays 5:15–6:00 p.m., Greenhouse Lab G2
+            office_hours: Tuesdays 5:15–6:00 p.m., Greenhouse 2
         description: Teaching or lab assistants students can contact, printed under the instructor. Leave empty for none.
 
       paper:
@@ -360,7 +359,7 @@ schema:
           office:
             type: text
             max: 80
-            example: Building H, Room 104 (the greenhouse office)
+            example: Building H, Room 104
             description: Where your office is. Leave blank for none.
           office_hours:
             type: text

@@ -42,7 +42,7 @@
 #let whole = ((items + options).map(row => (net(row), with-tax(row))).flatten() + price.values()).all(amount => calc.fract(amount) == 0)
 #let money = money-kit.money.with(currency: d.currency, whole: whole)
 #let sum-words(amount) = if amount == 0 [No charge] else { money(amount) }
-#let tax-words = [#if filled(d.tax_label) { qm.ink(d, "tax_label") } else [Tax] #qm.region("tax_rate", money-kit.percent(d.tax_rate))]
+#let tax-words = [#if filled(d.tax_label) { qm.ink(d, "tax_label") } else [Tax]~#qm.region("tax_rate", money-kit.percent(d.tax_rate))]
 // A currency whose symbol is its code already names itself in every amount.
 #let code = if not money-kit.money(1, currency: d.currency).contains(d.currency) { qm.ink(d, "currency") }
 #let in-code = if code != none [ in #code]
@@ -53,6 +53,9 @@
 #if complete and not taxed and d.price_note == "" {
   qm.warn("price_note", "Say whether tax is in the price or comes on top. No tax line prints while the rate is 0.")
 }
+#if complete and price.net < 0 {
+  qm.warn("items", "The price comes to less than nothing. Check the rates, and the size of any discount.")
+}
 
 // Dates
 
@@ -60,6 +63,9 @@
 #let (first-day, last-day) = if days.len() > 0 { (days.first(), days.last()) } else { (none, none) }
 #for row in schedule.filter(row => row.starts != none and row.ends != none and row.ends < row.starts) {
   qm.warn(row.at("$path") + "ends", "This stage ends before it starts. Its dates print in order; check that both are right.")
+}
+#for row in schedule.filter(row => first-day != none and row.starts == none and row.ends == none) {
+  qm.warn(row.at("$path") + "ends", "This stage has no date, so nothing is drawn for it. Give the day it ends.")
 }
 #if first-day != none and (d.issued, d.valid_until).any(day => day != none and first-day <= day) {
   qm.warn("schedule", "The work starts on or before the day this is issued or the offer closes, so a client who accepts on the last day is already late. Check the dates.")
@@ -72,6 +78,7 @@
 }
 
 #let titled = d.title != ""
+#let numbered = if d.number != "" [No. #qm.ink(d, "number")]
 #show: kit.sheet.with(
   paper: d.paper,
   title: (if titled { (qm.str(d.title),) } + ("Proposal",)).join(": "),
@@ -79,7 +86,7 @@
   accent: accent,
   running-title: qm.ink(d, "title"),
   running-note: qm.ink(d, "from.name"),
-  marking: (qm.ink(d, "marking"), qm.ink(d, "number"), if d.version != "" [Version #qm.ink(d, "version")]).filter(part => part != none).join[ #sym.dot.c ],
+  marking: (qm.ink(d, "marking"), numbered, if d.version != "" [Version #qm.ink(d, "version")]).filter(part => part != none).join[ #sym.dot.c ],
 )
 
 #let small(body) = text(font: kit.sans, size: kit.size.small, fill: kit.muted, number-type: "lining", body)
@@ -88,6 +95,12 @@
 #let headed(first, ..rest) = {
   let rest = kit.lines(..rest)
   kit.lines(first, if rest != none { text(fill: kit.muted, rest) })
+}
+// A word too long for its column may break after any few letters. An empty box is not copied.
+#let breakable(row, key) = {
+  let words = qm.str(row.at(key)).split(" ").map(word => word.clusters())
+  if words.all(word => word.len() <= 24) { return qm.ink(row, key) }
+  qm.region(row.at("$path") + key, words.map(word => if word.len() <= 24 { word.join() } else { word.chunks(3).map(array.join).join(box()) }).join(" "))
 }
 
 // The offer: the price, the dates and what the client gets, read before anything else.
@@ -159,7 +172,7 @@
         grid(
           columns: (1fr, 1fr),
           column-gutter: 4 * kit.unit,
-          ..named.chunks(half).map(part => list(..part.map(row => qm.ink(row, "name")))),
+          ..named.chunks(half).map(part => list(..part.map(row => breakable(row, "name")))),
         )
       }
     },
@@ -170,7 +183,7 @@
 #let parties = kit.facts(
   kit.fact[Prepared for][#headed(qm.ink(d, "to.name"), qm.ink(d, "to.address"))],
   kit.fact[From][#headed(qm.ink(d, "from.name"), qm.ink(d, "from.address"), qm.ink(d, "from.phone"), qm.ink(d, "from.tax_id"))],
-  kit.fact[Issued][#headed(qm.ink(d, "issued", kit.dates.long), qm.ink(d, "number"), revised)],
+  kit.fact[Issued][#headed(qm.ink(d, "issued", kit.dates.long), numbered, revised)],
 )
 
 #let opening = if d.cover_page { kit.cover } else { kit.title-block }
@@ -208,6 +221,10 @@
   keys.map(key => qm.ink(row, key, day-pattern)).join[ – ]
 }
 #let span = if first-day != none { (last-day - first-day).days() + 1 } else { 0 }
+// Where the last year has only begun, the calendar runs on past the work to leave its name room.
+#let calendar-span = if one-year or first-day == none { span } else {
+  calc.max(span, calc.ceil((datetime(year: last-day.year(), month: 1, day: 1) - first-day).days() * 1.33))
+}
 #let share(count) = calc.max(0, count) * 1fr
 #let drawn = span >= 7 and schedule.len() > 1
 #let bar(row) = {
@@ -216,17 +233,17 @@
   let before = (ends.first() - first-day).days()
   let length = (ends.last() - ends.first()).days() + 1
   qm.region(row.at("$path") + "ends", if length == 1 {
-    grid(columns: (share(before), auto, share(span - before - 1)), [], text(font: "JetBrains Mono", fill: accent)[◆], [])
+    grid(columns: (share(before), auto, share(calendar-span - before - 1)), [], text(font: "JetBrains Mono", fill: accent)[◆], [])
   } else {
-    pad(y: 0.5pt, grid(columns: (share(before), share(length), share(span - before - length)), [], block(width: 100%, height: bar-height, fill: bar-fill), []))
+    pad(y: 0.5pt, grid(columns: (share(before), share(length), share(calendar-span - before - length)), [], block(width: 100%, height: bar-height, fill: bar-fill), []))
   })
 }
 
 // The months over the bars, as many as fit, or the years of a long schedule, each with a tick on its
-// first day. Where the work spans years, the first month of each names its year.
+// first day. Where the work spans years, each January is named by its year, and the first label carries its own.
 #let months = layout(space => {
   if not drawn or space.width > 10in { return }
-  let at(day) = space.width * ((day - first-day).days() / span)
+  let at(day) = space.width * ((day - first-day).days() / calendar-span)
   let index(day) = day.year() * 12 + day.month() - 1
   let labels-every(step) = {
     let turns = range(calc.quo(index(first-day), step) + 1, calc.quo(index(last-day), step) + 1)
@@ -234,14 +251,14 @@
     let days = (first-day, ..turns.map(turn => datetime(year: calc.quo(turn * step, 12), month: calc.rem(turn * step, 12) + 1, day: 1)))
     let labelled(days) = days.enumerate().map(((i, day)) => {
       let turn = not one-year and (i == 0 or day.year() != days.at(i - 1).year())
-      let word = day.display(if step >= 12 { "[year]" } else if turn { "[month repr:short] [year]" } else { "[month repr:short]" })
+      let word = day.display(if step >= 12 or turn and day.month() == 1 { "[year]" } else if turn { "[month repr:short] [year]" } else { "[month repr:short]" })
       (at: at(day), word: word, end: at(day) + measure(text(weight: "bold", word)).width + 5pt)
     })
     let crowded(labels) = labels.len() > 1 and labels.zip(labels.slice(1)).any(((a, b)) => a.end + 2pt > b.at)
     let labels = labelled(days)
     // The part of a month the work opens with may be too short to name.
     if crowded(labels.slice(0, calc.min(2, labels.len()))) { labels = labelled(days.slice(1)) }
-    if labels.len() > 0 and labels.last().end > space.width { let _ = labels.pop() }
+    if labels.len() > 0 and labels.last().end > space.width { labels.last().word = none }
     if not crowded(labels) { labels }
   }
   let labels = (1, 2, 3, 6, 12, 24, 60, 120, 600, 1200).map(labels-every).filter(labels => labels != none).sorted(key: labels => -labels.len()).first(default: ())
@@ -253,17 +270,11 @@
     ..labels.map(label => grid.cell(stroke: (left: kit.rule.light), inset: (left: 3pt), label.word)),
   )
 })
-// A word too long for its column may break after any few letters. An empty box is not copied.
-#let stage-name(row) = {
-  let name = qm.str(row.stage)
-  if name.split().all(word => word.clusters().len() <= 24) { return qm.ink(row, "stage") }
-  qm.region(row.at("$path") + "stage", name.split(" ").map(word => if word.clusters().len() <= 24 { word } else { word.clusters().chunks(3).map(array.join).join(box()) }).join(" "))
-}
 
 #if schedule.len() > 0 { kit.section([Schedule], none) }
 #kit.kept(kit.data-table(
   schedule,
-  kit.column([Stage], width: 1fr, (row, i) => stage-name(row)),
+  kit.column([Stage], width: 1fr, (row, i) => breakable(row, "stage")),
   if days.len() > 0 { kit.column(if one-year [Dates in #first-day.year()] else [Dates], (row, i) => stage-dates(row)) },
   if drawn { kit.column(months, width: calendar-width, (row, i) => bar(row)) },
 ))
@@ -341,14 +352,15 @@
   let client = if d.to.name != "" { qm.ink(d, "to.name") } else { qm.ink(d, "to.signer") }
   kit.section([Acceptance], none)
   block(width: 100%, breakable: false, {
+    let unbroken = kit.dates.long.replace("] [", "]\u{A0}[").replace(", [", ",\u{A0}[")
     let ticked = [each option ticked in @options#if taxed [, at its price with tax]]
     par(justify: false)[
-      By signing, #client accepts this proposal#if d.issued != none [ of #qm.ink(d, "issued", kit.dates.long)]#if d.conditions != "" [ and its terms]#if complete {
+      By signing, #client accepts this proposal#if d.issued != none [ of #qm.ink(d, "issued", unbroken)]#if d.conditions != "" [ and its terms]#if complete {
         if price.gross == 0 [, at no charge] else [, at a price of #strong(qm.region("items", money(price.gross)))#if code != none [ (#code)]#if taxed [ including #tax-words]]
         if tickable.len() > 0 [, plus #ticked]
       } else if tickable.len() > 0 [, with #ticked].
       #if to-price > 0 [#strong[The price is not complete.] In @price, #lines-to-price #if to-price == 1 [has] else [have] no price yet, so this signature agrees to no total.]
-      #if d.valid_until != none [The offer is open until #strong(qm.ink(d, "valid_until", kit.dates.long)).]
+      #if d.valid_until != none [The offer is open until #strong(qm.ink(d, "valid_until", unbroken)).]
     ]
     kit.signatures(..party("to"), ..party("from"))
   })

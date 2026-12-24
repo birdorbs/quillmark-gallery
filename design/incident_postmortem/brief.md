@@ -23,7 +23,7 @@ Users affected comes first and heaviest, since it is the figure everyone asks fo
 
 An incident with no `resolved` is open. The page says "Ongoing" where it is not mitigated either and "Not resolved" where it is, names no end date, and runs the rail on past the last event.
 
-- They are `datetime` fields, so an incident across midnight or across days is right without further input. The page adds the date to a clock time when the four do not share one, and the year when they span two.
+- They are `datetime` fields, so an incident across midnight or across days is right without further input. The page adds the date to a clock time when the four do not share one, and the year, with the two ends on lines of their own, when they span two.
 - **Seconds are used where they are given.** A clock time shows them, and a length under ten minutes counts them. Other lengths are rounded to the minute, and a lead-up of a day or more to the hour.
 - **`time_zone` is text and applies to every time.** The engine's `datetime` carries no offset. The description tells the writer to use UTC where the clocks changed during the incident, because then local times would give a wrong duration. The default is UTC, which is what most logs hold.
 - A time earlier than the one before it is a mistake. The plate warns at the field and prints no duration, since a wrong one would be quoted.
@@ -34,11 +34,12 @@ An incident with no `resolved` is open. The page says "Ongoing" where it is not 
 | --- | --- | --- |
 | `severity` | enum `sev_1` to `sev_4` | Engineers say "a sev 2", and the form shows the id as "Sev 2". The page adds the word, Major, for the reader who does not know which end of the scale is worse. The description defines each by effect. |
 | `status` | enum `draft`, `in_review`, `final` | The document's, as in `report`. An open incident is one with no `resolved`. |
+| `authors` | the kit's rows | One with no name goes by the role, with a warning, since a team often signs. |
 | `services` | array of `text` | For the reader who wants to know whether it is theirs, and for a script that counts. |
 | `timeline` | rows of `at` and `event` | See below. |
 | Root cause | the body | It needs log lines, code and headings, and every incident's has its own shape. The other parts are short and alike. |
 | `contributing_factors`, `went_well`, `went_badly`, `got_lucky` | arrays of `richtext` | Points, not prose. A field each, because "where we got lucky" is the one that writers skip. |
-| `actions` | rows of `action`, `type`, `owner`, `due`, `state` | `action`, `owner` and `due` are the kit's. `type` prints under the action, which leaves the action half the width of the table. The page counts those done, prints "Unassigned" for a blank owner, and warns where a final document holds an action with neither owner nor date. The due date takes its year where one falls outside the year of issue. |
+| `actions` | rows of `action`, `type`, `owner`, `due`, `state` | `action`, `owner` and `due` are the kit's. `type` prints under the action in words that explain themselves, such as "Prevents a repeat", which leaves the action half the width of the table. The page counts those done, prints "Unassigned" for a blank owner, and warns where a final document holds an action with neither owner nor date. The due date takes its year where one falls outside the year of issue. |
 
 Left out: a list of responders, which puts names back into a blameless document; a separate tracker field, since an action is `richtext` and takes a link; money lost, which belongs in the impact.
 
@@ -70,13 +71,16 @@ An outage during the kit cast's pilot: an expired certificate, found by a bus op
 | `maximal` | Three days, 26 events over seven dates typed in reverse order, eight authors, six services, a table, an equation, code and ten actions |
 | `a4` | The example on A4 |
 | `undetected` | No detection and no resolution, a mitigation days later, turning points that no event shares, an event with no time, a draft |
+| `new-year` | An incident across two years, a time zone by its long name, a long name beside a long address with an apostrophe in it |
 | `seconds` | Times to the second, two events in the closing minute, an unassigned action, a due date in the next year |
+
+A list row left empty prints nothing, heading included.
 
 The out-of-order warning has no fixture, because the gate would print it on every run. It was checked with a detection dated a day early.
 
 ## What Word cannot hold
 
-Checked through LibreOffice. The timeline is a Word table whose rail is a cell border and whose stops, like the rail beside a day's name, are drawings anchored to the text. LibreOffice leaves the heading "Timeline" at the foot of the first page; the heading and the line under it are both marked to keep with what follows, and this was not checked in Word itself. The bars on the first page stand a little above their line and end a little past the margin. Semibold becomes bold.
+Checked through LibreOffice. The timeline is a Word table whose rail is a cell border and whose stops, like the rail beside a day's name, are drawings anchored to the text. A day that runs on to a second page does not repeat its label there (`docx::shape_dropped`, `docx::ink_dropped`). LibreOffice leaves the heading "Timeline", or a day's label, at the foot of the page before; the heading and the line under it are both marked to keep with what follows, and this was not checked in Word itself. The bars on the first page stand a little above their line and end a little past the margin. Semibold becomes bold.
 
 Equations draw in the engine's Noto Sans Math. A math face of its own, as `design_doc` carries, would add a font to every copy for a line that few postmortems have.
 

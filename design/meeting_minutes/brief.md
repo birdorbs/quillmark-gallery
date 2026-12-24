@@ -37,7 +37,7 @@ The list of decisions and the list of actions, gathered from the items; the item
 
 An item that was for decision and has none prints "None recorded", in the record and in the list of decisions on the first page, since a meeting that did not decide is what a reader most needs to be told. Minutes with a status and no decision of any kind say "None recorded" under Decisions, so that nothing decided is told from nothing written down. Once some action has a date, one without says "no date".
 
-It warns at the field when a time does not read, when one could mean the early morning or the afternoon, when the end is the start or more than twelve hours after it, when the next meeting is dated before this one, when the approval is dated before the meeting, when a date of approval stands beside a status that is not approved, when an item has no name, and when a row says who or when but not what.
+It warns at the field when a time does not read, when one could mean the early morning or the afternoon, when the end is the start or more than twelve hours after it, when the next meeting is dated before this one or has a time and no day, when the approval is dated before the meeting, when a date of approval stands beside a status that is not approved, when an item has no name, and when a row says who or when but not what.
 
 ## Design
 
@@ -70,4 +70,4 @@ The meeting of `meeting_agenda`'s example, December 2, 2026, a week later and ap
 
 ## Fields no click reaches
 
-`paper` and an unticked `signature_lines`, which print nothing, and `items.duration_minutes` and `preparation` as above. `attendance` prints as the heading a name stands under, which belongs to several people at once; only "online" opens it. The gate notes these.
+`paper` and an unticked `signature_lines`, which print nothing, and `items.duration_minutes` and `preparation` as above. `attendance` prints as the heading a name stands under, which belongs to several people at once; only "remote" opens it. The gate notes these.

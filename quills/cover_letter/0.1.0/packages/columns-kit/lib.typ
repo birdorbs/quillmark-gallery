@@ -74,7 +74,8 @@
   body
 })
 
-#let set-name = slabbed.with(size: size.name, weight: "semibold", tracking: -0.01em, top-edge: "cap-height", bottom-edge: "baseline")
+// Word spaces wide enough that kerning against V, W or Y does not close them to an extractor.
+#let set-name = slabbed.with(size: size.name, weight: "semibold", tracking: -0.01em, spacing: 125%, top-edge: "cap-height", bottom-edge: "baseline")
 
 // The size at which the name stays on one line of `width`, down to `name-least`.
 #let name-size(name, width) = {
@@ -90,7 +91,7 @@
         size: name-size(name, area.width),
         ..if qm.str(basics.name).contains(regex(unslabbed)) { (font: sans) },
       )
-      let whole = qm.str(basics.name).split(" ").all(word => measure(at(word)).width <= area.width)
+      let whole = qm.str(basics.name).matches(regex("[^ -]+-*")).all(part => measure(at(part.text)).width <= area.width)
       show heading: it => block(above: 0pt, below: 0pt, {
         set par(leading: 0.34em, linebreaks: "simple")
         at(if whole { it.body } else { chopping(it.body, every: 12) })
@@ -199,6 +200,8 @@
 #let dated-sections = ("certificates", "awards", "publications")
 
 #let head(e, narrow) = {
+  // Optimized breaks would leave a title's first word alone to lengthen its last line.
+  set par(linebreaks: "simple") if narrow
   let role = (
     if e.role != none { text(weight: if narrow { "regular" } else { "semibold" }, e.role) },
     e.detail,

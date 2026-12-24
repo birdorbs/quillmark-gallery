@@ -5,7 +5,7 @@
 
 #let purposes = (inform: [For information], discuss: [For discussion], decide: [For decision])
 #let kinds = (draft: [Draft minutes], approved: [Approved minutes])
-#let came = (present: none, remote: [online])
+#let came = (present: none, remote: [remote])
 #let missed = (excused: [Excused], absent: [Absent])
 
 #let block-width = kit.time-width + kit.text-width
@@ -89,6 +89,7 @@
   }
   if ends.len() == 2 and start != none and end != none {
     kit.clock-span(start, end, twelve-hour: twelve-hour).split("–").zip(ends).map(((time, key)) => qm.region(prefix + key, time)).join[–]
+    if end >= 24 * 60 [ #small(if record.held_on != none { (record.held_on + duration(days: 1)).display("[weekday]") } else [next day])]
   } else if ends.len() == 2 { ends.map(key => qm.ink(record, key)).join[ – ] } else {
     if ends.first() == to [Until ]
     let time = if ends.first() == from { start }
@@ -117,6 +118,10 @@
 }
 #if d.next_meeting.held_on != none and d.held_on != none and d.next_meeting.held_on < d.held_on {
   qm.warn("next_meeting.held_on", "The next meeting is before this one. Check the two dates, and the year first.")
+}
+
+#if d.next_meeting.held_on == none and (d.next_meeting.starts_at != "" or d.next_meeting.location != "") {
+  qm.warn("next_meeting.held_on", "The next meeting has a time or a place and no day. Give the day, or leave all three blank.")
 }
 
 #show: kit.sheet.with(
@@ -279,7 +284,7 @@
   if approved { kit.labelled[Approval][#qm.region("status")[Approved]#if d.approved_on != none [ on #qm.ink(d, "approved_on", kit.dates.long)].] }
   if d.signature_lines {
     kit.signatures(
-      ..(("chair", [Chair]), ("note_taker", [Note taker])).map(((key, role)) => (organization: role, name: qm.ink(d, key), title: qm.region("signature_lines", role))),
+      ..(("chair", [Chair]), ("note_taker", [Note taker])).map(((key, role)) => (name: qm.ink(d, key), title: qm.region("signature_lines", role))),
     )
   }
 }) }

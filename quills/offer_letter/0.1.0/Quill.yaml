@@ -227,7 +227,7 @@ schema:
       to:
         type: object
         title: To
-        description: The candidate, as the address should read through the envelope's window. Five lines fit on US Letter and six on A4; a taller address draws a warning.
+        description: The candidate, as the address should read through the envelope's window. Five lines from the name down fit on US Letter and six on A4; more draw a warning.
         properties:
           name:
             type: text
@@ -236,6 +236,7 @@ schema:
             description: The candidate's full name, with a courtesy title if you use one. It also prints under the line they sign on and at the head of the second page.
           greeted_as:
             type: text
+            title: Greeting name
             max: 60
             example: Ms. Duarte
             description: The name after "Dear" in the greeting, such as Ms. Duarte or Elena, without the comma or colon. Leave blank to greet them by the full name above.

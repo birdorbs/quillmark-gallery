@@ -122,6 +122,7 @@
     kit.amount-column(amounts, money),
     closing: closing,
     foot: if not offered { foot },
+    airy: if offered { false } else { auto },
   )
 }
 
@@ -152,6 +153,7 @@
     )),
     closing: if not itemised { closing },
     foot: foot,
+    airy: false,
   )
 }
 

@@ -77,7 +77,7 @@
   tax: if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" },
   total: "Total credit",
   settled: "Refunded",
-  balance: "Credit remaining",
+  balance: none,
 )))
 
 #let given = if itemised {

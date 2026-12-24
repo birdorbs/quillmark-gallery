@@ -33,6 +33,7 @@ The rule: a part is typed where the page does something with the structure, and 
 - **`review_by`, not `due`.** `due` in this kit is an action's date.
 - **`issued` is titled Created.** It is the kit's key for a document's own date. A design document is revised for weeks, so `updated` stands beside it.
 - **A reviewer may be a role.** A team is often asked before a person is named. The page prints the role where the name would stand, counts the row and warns. A row that says nothing but an answer is counted too, so an objection is never lost from the tally.
+- **An author may be a role too**, in the same way.
 - **No `email` for a reviewer.** Reviewers need no contact line, and the table has no room for one. The other two keys agree with the kit.
 - **`severity` for a risk is one judgement**, high, medium or low, not a likelihood and an impact. Two scales invite false precision, and the table has room for one.
 - **No `numbered_sections` or `cover_page`.** Reviewers cite sections by number, and a cover on a document written to be decided puts the decision on page 2.
@@ -41,11 +42,13 @@ The rule: a part is typed where the page does something with the structure, and 
 
 ## What the plate computes
 
+A row that is empty prints nothing, and one that has an owner, a date or a severity but not its main text is left out with a warning. An alternative with no title prints as "Untitled alternative", so that it does not run into the one before. The dates of the reviews and the day to answer by take their year where one falls outside the year of issue.
+
 The approval count; section, table, listing, figure and equation numbers; the G and N numbers; the risks in order of severity; the stage numbers. A table column that no row fills in is left out, except the owner of a question, which prints "Unassigned".
 
-"G4" or "N1" in the text after the goals is a link to that goal, where the document has one of that number; in code it stays as typed. A design that names something else G1, such as the Java collector, and also has goals gets a link it did not ask for, which is the price.
+"G4" or "N1" in the text after the goals is a link to that goal, where the document has one of that number; in code it stays as typed. A design that names something else G1, such as the Java collector, and also has goals gets a link it did not ask for, which is the price. A writer's own link whose words are a goal's number leads to the goal, and its address is lost.
 
-It warns when a document is accepted while a reviewer has not approved, when a superseded one names no replacement, when a replacement is named for one that is not superseded, when a review has no name, when an alternative does not say why it lost, when the document was updated before it was created, when a block is written in Mermaid, which is not drawn, and when a top heading of the body is one the page prints itself, such as "Alternatives considered" or "Risks", naming the field its text belongs in.
+It warns when a document is accepted while a reviewer has not approved, when a superseded one names no replacement, when a replacement is named for one that is not superseded, when a review has no name, when an alternative has no title or does not say why it lost, when the document was updated before it was created, when a block is written in Mermaid, which is not drawn, and when a top heading of the body is one the page prints itself, such as "Alternatives considered" or "Risks", naming the field its text belongs in.
 
 ## Design
 
@@ -69,7 +72,7 @@ A design for the project the kit's cast is working on: ten transfer points make 
 | `maximal` | Every field near its bound: eight authors, twelve reviewers, one with a long note, twelve goals, five alternatives, contents, code, a six-column table, a quotation, a footnote, four heading levels |
 | `a4` | The example on A4 |
 | `superseded` | The notice, non-goals without goals, a risk with no severity, a rollback without stages, an alternative without a body, no document number |
-| `wide` | Diagrams of 85 and 117 characters, code and a log that wrap, a run with no space in it, a long name beside a long address, a reviewer who is only a role |
+| `wide` | Diagrams of 85 and 117 characters, code and a log that wrap, a run with no space in it, a long name beside a long address, one too long to share a line with its address, whose apostrophe stays straight, a reviewer who is only a role |
 
 `wide` prints its warnings on every run of the gate: they are what it shows.
 

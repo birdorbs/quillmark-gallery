@@ -18,8 +18,8 @@ other_terms:
 date: 2026-05-04
 closing: best_regards
 to:
-  name: Priya Raman
-  greeted_as: Priya
+  name: Colm Haverty
+  greeted_as: Colm
 signature:
   name: Nora Haskell
   title: Office Manager

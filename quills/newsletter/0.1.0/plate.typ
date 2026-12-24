@@ -5,6 +5,7 @@
 #let ink-color = rgb("#1E2329")
 #let slate = rgb("#2B4C6F")
 #let muted = rgb("#4F5964")
+#let wash = rgb("#E3E9EF")
 #let hairline-color = rgb("#AEB7C0")
 
 #let display = "DM Serif Display"
@@ -16,9 +17,11 @@
 
 #let nameplate-largest = 46pt
 #let nameplate-smallest = 34pt
-#let lead-size = 24pt
+#let lead-sizes = (30pt, 27pt, 24pt)
+#let lead-lines = 3
 #let headline-size = 17pt
 #let quote-size = 14pt
+#let day-size = 18pt
 #let body-size = 10.5pt
 #let small-size = 8.5pt
 #let body-cap = body-size * 0.668
@@ -49,7 +52,8 @@
 #let half-line = body-pitch / 2
 #let rule-lift = 4pt
 #let label-gap = 5pt
-#let kicker-gap = 8pt
+#let folio-above = 14pt
+#let kicker-gap = 11pt
 #let entry-gap = 8pt
 #let stack-gap = 10pt
 #let notice-foot = 11pt
@@ -212,8 +216,8 @@
     rows: (tile-size * tile-split, tile-size * (1 - tile-split)),
     stroke: tile-rule + slate,
     align: center + horizon,
-    text(size: quote-size, weight: "bold", day.display("[day padding:none]")),
-    grid.cell(fill: slate, text(size: small-size, weight: "bold", tracking: tracking, fill: white, upper(day.display("[month repr:short]")))),
+    text(font: serif, size: day-size, top-edge: "cap-height", bottom-edge: "baseline", day.display("[day padding:none]")),
+    grid.cell(fill: wash, text(size: small-size, weight: "bold", tracking: tracking, fill: slate, upper(day.display("[month repr:short]")))),
   )
   if region == none { face } else { qm.region(region, face) }
 }
@@ -259,7 +263,7 @@
       }
     }
     if mark != none or has-title or tagline != none {
-      block(below: stack-gap, grid(
+      block(below: folio-above, grid(
         columns: if mark != none { (auto, 1fr) } else { (1fr,) },
         column-gutter: logo-gap,
         align: horizon,
@@ -301,18 +305,18 @@
     columns: (tile-size, 1fr),
     column-gutter: tile-gap,
     block(height: row-height, if first != none { tile(first, region: path + "date") }),
-    {
+    pad(bottom: stack-gap, {
       if present(row.event) {
         block(below: pitch(small-pitch, cap: small-cap), {
           set par(leading: pitch(event-pitch))
-          qm.ink(row, "event")
+          strong(qm.ink(row, "event"))
         })
       }
       set par(leading: pitch(small-pitch, cap: small-cap))
       small({
         joined((run-on((when, qm.ink(row, "time")), calendar-text-width), qm.ink(row, "place")), sep: linebreak())
       })
-    },
+    }),
   ))
 }
 
@@ -427,7 +431,15 @@
 // An article as every order its pieces may take, best first. `space` is the height of the first page's columns.
 #let article(card, space, lead: false, last: true) = {
   let path = card.at("$path")
-  let size = if lead { lead-size } else { headline-size }
+  let set-headline(size) = {
+    set par(leading: pitch(size * headline-pitch, cap: serif-cap))
+    text(font: serif, size: size, qm.ink(card, "headline"))
+  }
+  // The lead's headline takes the largest size that sets it in few enough lines.
+  let size = if not lead { headline-size } else {
+    lead-sizes.find(size => height(set-headline(size)) <= size * (headline-pitch * (lead-lines - 1) + 1))
+  }
+  if size == none { size = lead-sizes.last() }
   let body = card.at("$body", default: "")
   let parts = if body == "" { () } else { paragraphs(body) }
   let prose = range(parts.len()).filter(i => is-prose(parts.at(i)))

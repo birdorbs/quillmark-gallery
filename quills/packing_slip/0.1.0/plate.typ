@@ -64,7 +64,9 @@
   let tracking = kit.fact[Tracking number][#qm.region("tracking", qm.ink(d, "tracking"))]
   kit.facts(
     columns: (kit.tracks.party, kit.aside),
-    ..if buyer != none { (buyer, kit.stacked(carrier, tracking)) } else { (carrier, tracking) },
+    // Without a buyer the carrier keeps its place on the right.
+    if buyer != none { buyer } else if carrier != none or tracking != none { box() },
+    kit.stacked(carrier, tracking),
   )
 })
 

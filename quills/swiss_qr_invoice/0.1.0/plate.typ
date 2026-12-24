@@ -215,7 +215,7 @@
   placed-band: true,
   beside: pad(left: clear, kit.stacked(
     if itemised {
-      kit.amount-due(owed.balance, money, currency: currency, settled: owed.paid > 0, labels: (due: words.amount-due, credit: words.credit, settled: words.settled))
+      pad(bottom: kit.unit, kit.amount-due(owed.balance, money, currency: currency, settled: owed.paid > 0, labels: (due: words.amount-due, credit: words.credit, settled: words.settled)))
     },
     grid(
       columns: (if left-window { 40mm } else { 1fr }, 1fr),
@@ -268,7 +268,7 @@
         let rows = kit.sum-rows(owed + (tax-rate: 0, settlement: 0), money, style: style, labels: labels).filter(row => row != none)
         // One rate says in one line what a table says of several.
         if taxed {
-          let at = rows.position(row => row.kind == "total")
+          let at = rows.position(row => row.kind in ("sum", "total"))
           let (rate, base, tax) = owed.groups.first()
           rows.insert(at, kit.total-row(
             [#words.vat #vat-cell(rate) #words.on #qm.region("items", money(base))],
@@ -279,6 +279,7 @@
       }
     },
   ),
+  airy: false,
 )
 
 // The payment part stands at the foot of this page where it fits, and of the next where it does not.

@@ -4,6 +4,7 @@
 // The labels hang in this column, and the values, the text and the attachments share its edge.
 #let hang = 72pt
 #let columns-from = 7
+#let column-gap = 18pt
 
 #let d = qm.data
 #let date = qm.ink(d, "date", kit.date-pattern(d.paper))
@@ -13,19 +14,28 @@
   (qm.ink(row, "name"), qm.ink(row, "title")).filter(part => part != none).join[, ]
 }
 
-#let roll(people) = {
+#let roll(people) = context {
   let columns = if people.len() < columns-from { 1 } else { 2 }
+  let page = kit.geometry(d.paper)
+  let width = (page.measure + page.gutter + page.aside - hang - (columns - 1) * column-gap) / columns
+  let turn = 1em.to-absolute()
   grid(
     columns: (1fr,) * columns,
-    column-gutter: 18pt,
+    column-gutter: column-gap,
     row-gutter: kit.leading.body,
-    ..people.map(it => grid.cell(breakable: false, par(hanging-indent: 1em, it))),
+    ..people.map(it => grid.cell(breakable: false, par(hanging-indent: turn, kit.held(it, width - turn)))),
   )
 }
 
 #let people-entry(name, rows) = {
   let people = rows.filter(row => row.name != "" or row.title != "").map(person)
   if people.len() > 0 { kit.entry(name, roll(people), breakable: people.len() >= columns-from) }
+}
+
+#let written = d.at("$body", default: "") != ""
+
+#if written and d.subject == "" {
+  qm.warn("subject", "The memo does not say what it is about. Type a subject.")
 }
 
 #show: kit.sheet.with(
@@ -40,6 +50,9 @@
   // The space before the words is room for Word, which sets the line a little wider.
   page-label: (page, pages) => [#h(8pt)Page~#page~of~#pages],
 )
+
+#set footnote.entry(separator: pad(left: hang, line(length: 30%, stroke: 0.5pt + kit.ink)))
+#show footnote.entry: pad.with(left: hang, right: -hang)
 
 #kit.opening(letterhead: kit.letterhead(
   name: [Memorandum],
@@ -69,8 +82,6 @@
 ))
 
 #let attachments = qm.ink(d, "attachments").filter(it => it != none)
-
-#let written = d.at("$body", default: "") != ""
 
 #if written { v(kit.gap) }
 #pad(left: hang, right: -hang, {

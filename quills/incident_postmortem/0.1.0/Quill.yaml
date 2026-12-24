@@ -80,10 +80,10 @@ schema:
 
       time_zone:
         type: text
-        max: 24
+        max: 40
         default: UTC
         example: PDT
-        description: The time zone every time in the document is given in, such as UTC or PDT. Write all times in this one zone. If the clocks changed during the incident, use UTC. Leave blank to print none.
+        description: The time zone every time in the document is given in, such as UTC, PDT or Europe/Lisbon. Write all times in this one zone. If the clocks changed during the incident, use UTC. Leave blank to print none.
 
       started:
         type: datetime
@@ -313,7 +313,7 @@ schema:
               type: enum
               values: [prevent, detect, mitigate, process]
               example: prevent
-              description: What it is for. prevent stops a repeat; detect finds it sooner; mitigate shortens or softens it; process changes how people work.
+              description: What it is for, printed in words under the action. prevent stops a repeat; detect finds it sooner; mitigate shortens or softens it; process changes how people work.
               ui:
                 compact: true
             owner:

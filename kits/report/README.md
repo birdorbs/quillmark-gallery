@@ -55,7 +55,7 @@ Every example is the paperwork of one project, held in full in `kit.yaml` under 
 | Numbers | `BW-TR-2026-014` a report, `BW-SR-` a status report, `BW-PR-` a proposal, `BW-SOW-` a statement of work, `BW-SEC-` a security report, `BW-IR-` an incident, `BW-DD-` a design document |
 | The extension | Six more transfer points for $115,880; its four lines are in `kit.yaml` |
 
-Dates in prose and in tables take the American form, "November 20, 2026", since the paper is US Letter.
+Dates in prose and in tables take the American form, "November 20, 2026", on US Letter and the day-first form, "20 November 2026", on A4. `kit.dates` follows the paper by itself; words in an example do not.
 
 ## A page, top to bottom
 
@@ -193,15 +193,18 @@ The kit prints no English of its own except in parameters: `folio` on `sheet`, `
 
 Print every date through `kit.dates`, for `qm.ink` or `datetime.display`:
 
-| Pattern | Prints | Use |
-| --- | --- | --- |
-| `dates.long` | November 20, 2026 | A fact, a sentence |
-| `dates.weekday` | Friday, November 20, 2026 | The day of a meeting |
-| `dates.short` | Nov 20, 2026 | A crowded strip of facts, a table that spans years |
-| `dates.row` | Nov 20 | A table column |
-| `dates.iso` | 2026-11-20 | A log, a timeline |
+| Pattern | Prints on US Letter | On A4 | Use |
+| --- | --- | --- | --- |
+| `dates.long` | November 20, 2026 | 20 November 2026 | A fact, a sentence |
+| `dates.weekday` | Friday, November 20, 2026 | Friday 20 November 2026 | The day of a meeting |
+| `dates.short` | Nov 20, 2026 | 20 Nov 2026 | A crowded strip of facts, a table that spans years |
+| `dates.row` | Nov 20 | 20 Nov | A table column |
+| `dates.day` | November 20 | 20 November | A sentence that needs no year |
+| `dates.iso` | 2026-11-20 | 2026-11-20 | A log, a timeline |
 
-**`date-span(record, from, to)`** prints two date fields of a record, named by their keys, as one range: "December 7–11, 2026", "November 30 – December 11, 2026". One of them alone prints alone, and a click on either end opens its field: `kit.date-span(d, "period_start", "period_end")`. Two in the wrong order print in the right one, so warn of them in the plate.
+The order of day and month is read from the document's `paper` field, so a plate never writes a pattern of its own. A pattern may be joined to another string: `kit.dates.row + ", [hour]:[minute]"`.
+
+**`date-span(record, from, to)`** prints two date fields of a record, named by their keys, as one range: "December 7–11, 2026", "November 30 – December 11, 2026", and "7–11 December 2026" on A4. One of them alone prints alone, and a click on either end opens its field: `kit.date-span(d, "period_start", "period_end")`. Two in the wrong order print in the right one, so warn of them in the plate.
 
 ### Times of day
 
@@ -219,14 +222,14 @@ The engine has no type for a time of day, so a quill declares one as `text` and 
 - `paper` is `us_letter` or `a4`. The side margins centre the text block; `margin` overrides any of `left`, `right`, `top` and `bottom`.
 - `title` and `author`, an array of names, are plain text for the PDF's properties, so take them through `qm.str`: `author: d.authors.map(person => qm.str(person.name)).filter(name => name != "")`.
 - `accent` is the quill's colour: section numbers, links, references, the kicker, and the `accent` tone.
-- `numbered` numbers sections 1, 1.1, 1.1.1. Deeper headings carry no number.
-- `running-title` and `running-note` print left and right in the header from the second page on, over a hairline. `marking` prints in the footer of every page, a cover's included, across from the page number. Each stays on one line while both fit, and the longer wraps when they do not.
+- `numbered` numbers sections 1, 1.1, 1.1.1. Deeper headings carry no number. A heading without one keeps the size of its level.
+- `running-title` and `running-note` print left and right in the header from the second page on, over a hairline. The header is one line: a title too long for it is cut at a word and ends in "…". A top margin of 0.7 in keeps it 8 mm from the paper's edge, and a smaller one would not. `marking` prints in the footer of every page, a cover's included, across from the page number; the longer of the two wraps when both do not fit.
 - `folio` words the page number and is called only when there is more than one page: `folio: (page, total) => [Seite #page von #total]`. `none` prints no number. In Word the two numbers are page fields.
 - `math-font` names a math face the quill carries under `assets/fonts/`; without it equations draw in the engine's Noto Sans Math.
 
-Styling the body is `sheet`'s documented job, so its rules reach all content after it, the quill's own included: justified paragraphs with old-style figures; headings at levels 2 to 5 (level 1 is the title); lists, links, footnotes and thematic breaks; a quotation, whose last paragraph names the speaker where it opens with an em dash; inline and block code in the kit's quiet syntax theme; tables and figures; numbered equations; the bibliography; the outline. No other part of the kit sets a rule that outlives its own content.
+Styling the body is `sheet`'s documented job, so its rules reach all content after it, the quill's own included: justified paragraphs with old-style figures; headings at levels 2 to 5 (level 1 is the title); lists, whose task items carry their box in place of a dash; links, footnotes and thematic breaks; a quotation, whose last paragraph names the speaker where it opens with an em dash; inline and block code in the kit's quiet syntax theme; tables and figures; numbered equations; the bibliography; the outline. No other part of the kit sets a rule that outlives its own content.
 
-**Tables**, a writer's and `data-table`'s alike, take a strong rule above, a medium one under the headings and hairlines between rows, and their first and last columns meet the ends of the rules. A caption stands above a table or a listing and below an image. A captioned table keeps to one page until it is half a page tall; past that it breaks between rows and repeats its headings.
+**Tables**, a writer's and `data-table`'s alike, take a strong rule above, a medium one under the headings and hairlines between rows, and their first and last columns meet the ends of the rules. A caption stands above a table or a listing and below an image. A captioned table keeps to one page until it is half a page tall; past that it breaks between rows and repeats its headings, and starts only where its caption, its headings and a few rows have room.
 
 **What does not fit shrinks, then warns.** A table whose words need more than the text block is set down to 7 pt, then runs on into the right margin, and only then goes smaller, with a `qm.warn` that names it. A display equation too wide for its line shrinks, and warns below three quarters of its size. The warning shows at the field `sections` or `data-table` was printing. A table with its own `stroke` keeps its own design and is left alone.
 
@@ -243,7 +246,7 @@ Styling the body is `sheet`'s documented job, so its rules reach all content aft
 #opening(qm.ink(d, "title"), kicker: qm.ink(d, "organization"), byline: kit.byline(..people), facts: facts)
 ```
 
-**`byline(..people)`** lists people, one to a line: authors, reviewers, those present. Each is `(name: .., detail: ..)`; the detail sits beside the name in small type. An array of details runs on one line between dots, or stands one to a line where it does not fit. A person with a blank name is left out. Where a long name stands beside a long address the names wrap to make room, and where that is not enough the details go under them.
+**`byline(..people)`** lists people, one to a line: authors, reviewers, those present. Each is `(name: .., detail: ..)`; the detail sits beside the name in small type, an email address in the apostrophes it was typed with. An array of details runs on one line between dots, or stands one to a line where it does not fit. A person with a blank name is left out. Where a long name stands beside a long address the names wrap to make room, and where that is not enough the details go under them.
 
 ```typst
 #kit.byline(..d.reviewers.map(person => (name: qm.ink(person, "name"), detail: (qm.ink(person, "role"), qm.ink(person, "email")))))
@@ -265,7 +268,7 @@ Styling the body is `sheet`'s documented job, so its rules reach all content aft
 
 **`lines(..parts)`** joins the parts that exist with line breaks and drops the break a `lines` field ends in.
 
-**`breaking(body)`** is text in which a run of 30 characters or more with no space in it, such as a web address, breaks where the line cannot hold it. It copies as it was typed. `#show par: kit.breaking` does it for every paragraph after it.
+**`breaking(body)`** is text in which a run of 30 characters or more with no space in it, such as a web address, breaks where the line cannot hold it. A double-barrelled name breaks at its own hyphen. It copies as it was typed. `#show par: kit.breaking` does it for every paragraph after it.
 
 **`pill(word, tone: "neutral", solid: false)`** is a status word on a tinted field. `solid: true` sets it in white on the full colour, for the states among several that have to be found first. `tone` is `neutral`, `good`, `warn`, `bad`, `accent` (the quill's colour) or any colour, for a scale the four do not cover:
 
@@ -313,9 +316,9 @@ A hairline opens each item, but not at the top of a page, under the header's own
 
 ## Tables from fields
 
-**`data-table(rows, ..columns, foot: none)`** draws rows from a field in the style of the body's tables. It repeats its headings on every page and keeps a row on one. `foot` closes it under a rule: one row of cells, or an array of rows, the last of them bold. Give a cell for every column passed; a `none` column is left out and takes its foot cells with it. With no rows nothing is drawn.
+**`data-table(rows, ..columns, foot: none)`** draws rows from a field in the style of the body's tables. It repeats its headings on every page and keeps a row on one. `foot` closes it under a rule: one row of cells, or an array of rows, the last of them bold, and keeps the last row beside it on one page. Give a cell for every column passed; a `none` column is left out and takes its foot cells with it. With no rows nothing is drawn.
 
-A column is **`column(heading, cell, width: auto, align: left, breaks: false)`**, where `cell` is a function of `(row, index)`; a computed table passes rows the plate built itself. **`field-column(heading, key, width: auto, align: left, format: none, breaks: false)`** prints the field at `key` with `qm.ink`, and `format` is the pattern a date takes. One column of `width: 1fr` makes the table as wide as the text. `breaks: true` suits a column that may hold a web address or a token: a run of 30 characters or more in it breaks where it must, and leaves the other columns their room.
+A column is **`column(heading, cell, width: auto, align: left, breaks: false)`**, where `cell` is a function of `(row, index)`; a computed table passes rows the plate built itself. **`field-column(heading, key, width: auto, align: left, format: none, breaks: false)`** prints the field at `key` with `qm.ink`, and `format` is the pattern a date takes. One column of `width: 1fr` makes the table as wide as the text; several share the room by weight, and what one does not need goes to the others. `breaks: true` suits a column that may hold a web address or a token: a run of 30 characters or more in it breaks where it must, and leaves the other columns their room. With it a column of a set width still widens to its longest word.
 
 **`kept(body)`** keeps a short table, or a table and the callout under it, to one page until it is two fifths of a page tall, and past that lets it break: `kit.kept(kit.data-table(d.risks, ..))`. A blank body prints nothing.
 
@@ -369,7 +372,7 @@ The plate sorts the entries and words the times. An entry keeps to one page, a d
 
 **`signatures(..parties, lead: none, words: (:))`** is where two parties sign, side by side. Each is `(organization: .., name: .., title: .., date: ..)`: the organisation as a label, then a rule each for the signature, the name, the title and the date. A document signed on paper leaves `date` out. `lead` is the sentence they sign under; it and the rules keep to one page, so the block never stands alone. One party takes the left half; a third starts a second row.
 
-This is the kit's one exception to blank safety. A blank name or title keeps its rule to write on by hand, so the block prints whenever a party is passed; where a document may go unsigned, test for it in the plate. `words` replaces any of `signature`, `name`, `title` and `date`.
+This is the kit's one exception to blank safety. A value of two lines makes its row taller. A blank name or title keeps its rule to write on by hand, so the block prints whenever a party is passed; where a document may go unsigned, test for it in the plate. `words` replaces any of `signature`, `name`, `title` and `date`.
 
 ```typst
 #kit.signatures(

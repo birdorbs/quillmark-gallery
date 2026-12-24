@@ -39,21 +39,13 @@
   qm.warn("period_end", "The period ends before it starts. They print in order; check that both are right.")
 }
 
-// The running header has room for one line above it.
-#let running-title = {
-  let words = qm.str(d.title).clusters()
-  if not titled [Status report] else if words.len() <= 80 { qm.ink(d, "title") } else {
-    qm.region("title", words.slice(0, 80).join().split(" ").slice(0, -1).join(" ").trim(regex("[,;: ]"), at: end) + "…")
-  }
-}
-
 #show: kit.sheet.with(
   paper: d.paper,
   title: (if titled { (qm.str(d.title),) } + ("Status report",)).join(": "),
   author: d.authors.map(author => qm.str(author.name)).filter(name => name != ""),
   numbered: false,
   margin: (left: side-margin, right: side-margin, top: 0.7in, bottom: 0.8in),
-  running-title: running-title,
+  running-title: if titled { qm.ink(d, "title") } else [Status report],
   running-note: period,
   marking: (qm.ink(d, "marking"), qm.ink(d, "number")).filter(part => part != none).join[ #sym.dot.c ],
 )
@@ -61,7 +53,7 @@
 // A day prints without its year while it lies within half a year of the issue date, where no other
 // year's can be meant.
 #let as-of = if d.issued != none { d.issued } else { datetime.today() }
-#let due-pattern(..days) = if days.pos().all(day => day == none or calc.abs((day - as-of).days()) <= 180) { (row: kit.dates.row, prose: "[month repr:long] [day padding:none]") } else { (row: kit.dates.short, prose: kit.dates.long) }
+#let due-pattern(..days) = if days.pos().all(day => day == none or calc.abs((day - as-of).days()) <= 180) { (row: kit.dates.row, prose: kit.dates.day) } else { (row: kit.dates.short, prose: kit.dates.long) }
 
 #let rated = workstreams.filter(row => row.health in states)
 #let tally = if rated.len() > 0 {
@@ -76,6 +68,10 @@
     if count == 1 [1 decision needed] else [#count decisions needed]
     if days.len() > 0 [#if count > 1 [, the first] by #days.first().display(due-pattern(days.first()).prose)]
   })
+}
+
+#for decision in decisions.filter(row => row.due != none and row.due < as-of) {
+  qm.warn(decision.at("$path") + "due", "This answer is needed before the day the report is issued. Check both dates, and the year first.")
 }
 
 #let state = states.at(d.health, default: none)
@@ -231,7 +227,7 @@
     {
       set text(size: kit.size.small, fill: kit.muted)
       if change == 0 { claim("previous")[No change] } else {
-        if verdict != none { claim("better_when", text(fill: verdict.tone, weight: "semibold", verdict.word)) + [, ] }
+        if verdict != none { claim("better_when", text(fill: verdict.tone, weight: "semibold", verdict.word)) + [ ] }
         if change != none {
           claim("unit", text(fill: kit.ink, { if change > 0 [+]; with-unit(to-places(change, count), if unit.close == "%" { points } else { unit }) }))
           [ from#sym.space.nobreak]
