@@ -1,0 +1,416 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: syllabus
+  version: "0.1.0"
+  backend: typst
+  description: A course syllabus with a contact panel, a dated week-by-week schedule and a grading table that totals itself
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Syllabus
+    description: >-
+      What a course is, what it asks of students and how they will be graded, handed out before
+      the first class. The page dates the schedule from the first day, numbers its weeks, totals
+      the grading weights and draws them as a bar. Add a policy card for each policy, such as
+      attendance or late work, in the order students should read them. Latin, Greek and
+      Cyrillic print in every field; other scripts show as empty boxes.
+    body:
+      description: >-
+        What the course is about and who it is for, printed first under About this course. Write
+        to your students as "you". Leave blank for none.
+      example: |
+        This course is for anyone who wants to grow some of their own food and has only a balcony, a yard the size of a parking space or a sunny windowsill to do it in. We will plan, plant and tend real containers in the college greenhouse, and you will grow something at home alongside them.
+
+        You do not need any experience. You do need to come each week ready to get your hands dirty, and to write down what you see: most of what a grower knows comes from noticing what happened last time.
+    fields:
+      title:
+        type: text
+        max: 90
+        example: Growing Food in Small Spaces
+        description: The course's title, without its code, such as Growing Food in Small Spaces. Leave blank to print Syllabus.
+
+      code:
+        type: text
+        title: Course code
+        max: 24
+        example: HORT 120
+        description: The course's code as the catalogue lists it, such as HORT 120. It prints before the title. Leave blank for a course with none.
+        ui:
+          compact: true
+
+      term:
+        type: text
+        max: 40
+        example: Spring 2027
+        description: The term the course runs in, such as Spring 2027 or Autumn term 2027.
+        ui:
+          compact: true
+
+      section:
+        type: text
+        max: 40
+        example: Section 02
+        description: Which class this is, such as Section 02, Period 3 or the group's name. Leave blank if you teach the subject to one group.
+        ui:
+          compact: true
+
+      credits:
+        type: number?
+        min: 0
+        max: 30
+        example: 3
+        description: The credits the course carries, such as 3 or 1.5. Write 0 for a course that carries none. Leave blank to print nothing.
+        ui:
+          compact: true
+
+      format:
+        type: enum
+        values: [in_person, online, hybrid]
+        example: hybrid
+        description: How the course meets. Hybrid is partly in person and partly online. Leave blank to print none.
+        ui:
+          compact: true
+
+      meets:
+        type: text
+        shape: lines
+        max: 200
+        example: |-
+          Tuesdays, 6:00–8:50 p.m., Greenhouse Lab G2
+          Online work each week on the course site
+        description: When and where the class meets, one pattern to a line, such as Tuesdays, 6:00–8:50 p.m., Greenhouse Lab G2.
+
+      course_site:
+        type: text
+        max: 120
+        example: learn.ferncliff.example/hort120
+        description: The address of the course's website or learning-management page. It prints as a live link; https:// is added where you leave it out.
+
+      first_day:
+        type: date
+        example: 2027-03-30
+        description: >-
+          The day of the first class, as YYYY-MM-DD. The schedule's dates count from it, a week a
+          row, and the page prints the term's dates from it. Leave blank to print week numbers
+          only.
+        ui:
+          compact: true
+
+      revised:
+        type: date
+        example: 2027-04-12
+        description: The day you last changed the syllabus, as YYYY-MM-DD, so students can tell they have the latest copy. Leave blank for a first edition.
+        ui:
+          compact: true
+
+      prerequisites:
+        type: richtext
+        max: 200
+        example: None. HORT 101 helps, but everything it covers is reviewed in the first two weeks.
+        description: The courses or skills students need before they start. Write None where there are none; leave blank to print nothing.
+
+      outcomes:
+        type: array
+        max: 8
+        items:
+          type: richtext
+          max: 160
+        example:
+          - plan a container garden for the light, space and water you really have
+          - mix a growing medium and read a plant's leaves for what it lacks
+          - start, transplant and harden off seedlings on a schedule that fits local frost dates
+          - plan successions, so a small space keeps producing all season
+          - keep a growing journal that records what you did, what happened and what you would change
+        description: >-
+          What students will be able to do by the end, one to a line, starting with a verb:
+          plan a container garden. The page prints "By the end of this course you will be able to"
+          once above them, so leave that out.
+
+      materials:
+        type: array
+        max: 10
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            title:
+              type: richtext
+              max: 120
+              description: The book, kit or tool. Put a book's title in italics with *asterisks*.
+            detail:
+              type: text
+              max: 200
+              description: The author and edition, the price, or where to get it. Leave blank for none.
+            need:
+              type: enum
+              values: [required, recommended]
+              default: required
+              description: Whether students must have it or only would do well to.
+        example:
+          - { title: HORT 120 course reader, detail: Free on the course site; printed copies at the campus store at cost, need: required }
+          - { title: "Hand trowel, pruners and garden gloves", detail: A loan kit is free from the greenhouse office, need: required }
+          - { title: A basic soil test kit, detail: "Any N-P-K kit, about $12; we test samples together in class", need: recommended }
+        description: What students need to have, one item a row, each marked required or recommended. Leave empty if the course needs nothing.
+
+      grading:
+        type: array
+        max: 10
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            component:
+              type: text
+              max: 60
+              description: What is graded, such as Quizzes or Final project.
+            weight:
+              type: number
+              min: 0
+              max: 100
+              description: Its share of the final grade, as a percentage, such as 25 or 33.3.
+            detail:
+              type: text
+              max: 160
+              description: What it holds or when it is due, in a few words. Leave blank for none.
+        example:
+          - { component: Growing journal, weight: 25, detail: "Weekly entries, collected twice: Apr 27 and Jun 1" }
+          - { component: Labs, weight: 20, detail: "Eight in-class labs, each marked done or redo" }
+          - { component: Plot plan, weight: 25, detail: A planting plan for a real space of your choice }
+          - { component: Quizzes, weight: 20, detail: "Four short online quizzes; the lowest is dropped" }
+          - { component: Participation, weight: 10, detail: Greenhouse shifts and the online discussion }
+        description: >-
+          How the final grade is made up, one component a row, each with its weight as a percentage.
+          The page totals the weights, which should come to 100, and draws them as a bar. Leave
+          empty for a course with no grade.
+
+      grade_scale:
+        type: array
+        max: 13
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            grade:
+              type: text
+              max: 12
+              description: The letter or mark, such as A, B+ or Merit. A trailing hyphen prints as a minus sign, A−.
+            minimum:
+              type: number
+              min: 0
+              max: 100
+              description: The lowest percentage that earns it, such as 93. Write 0 for the lowest grade.
+        example:
+          - { grade: A, minimum: 93 }
+          - { grade: A-, minimum: 90 }
+          - { grade: B+, minimum: 87 }
+          - { grade: B, minimum: 83 }
+          - { grade: B-, minimum: 80 }
+          - { grade: C+, minimum: 77 }
+          - { grade: C, minimum: 73 }
+          - { grade: C-, minimum: 70 }
+          - { grade: D, minimum: 60 }
+          - { grade: F, minimum: 0 }
+        description: >-
+          The percentage each grade starts at, highest grade first, so A at 93 prints "93% and
+          above". The last row's minimum of 0 prints "below" the one above it. Leave empty for a
+          pass/fail course.
+
+      schedule:
+        type: array
+        max: 40
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            meets_on:
+              type: date
+              title: Date
+              description: >-
+                The day of this class, as YYYY-MM-DD. Leave blank for a week after the row above
+                (the first row falls on the first day). Meeting more than weekly, date each row
+                or write one row a week.
+            topic:
+              type: richtext
+              max: 120
+              description: What the class covers, or for a week off what it is, such as Spring break.
+            prepare:
+              type: richtext
+              max: 160
+              description: What to read or do before the class. Leave blank for nothing.
+            due:
+              type: richtext
+              max: 100
+              description: What is handed in or taken that day, such as Quiz 2. Leave blank for nothing.
+            no_class:
+              type: boolean
+              description: Tick for a class that does not meet, such as a break or a holiday. It keeps its date but takes no week number.
+        example:
+          - { topic: "Light, space and what grows where", prepare: Reader chapter 1 }
+          - { topic: Containers and growing media, prepare: "Log the light in your space for a week (sheet on the site)", due: Light log }
+          - { topic: "Seeds: starting, pricking out, transplanting", prepare: Reader chapter 3, due: Quiz 1 (online) }
+          - { topic: Spring break, no_class: true }
+          - { topic: Feeding plants and testing soil, prepare: Reader chapter 4; bring a soil sample in a jar, due: "Journal, first check" }
+          - { topic: "Watering, drainage and self-watering pots", prepare: Reader chapter 5, due: Quiz 2 }
+          - { topic: "Pests, diseases and companion planting", prepare: Reader chapter 6 }
+          - { topic: Growing up walls and planning successions, prepare: Reader chapter 7, due: Quiz 3 }
+          - { topic: "Harvest, storage and saving seed", prepare: Reader chapter 8, due: Plot plan }
+          - { topic: Plot plans shared, prepare: Bring your plan and one thing you grew, due: "Journal, final check; Quiz 4" }
+        description: >-
+          The classes in order, one a row: the topic, what to prepare and what is due. The page
+          dates each row a week after the one before, from the first day, numbers the weeks and
+          prints the term's dates. Tick No class for a break.
+
+      accessibility:
+        type: richtext
+        shape: lines
+        max: 1500
+        example: >-
+          I want everyone to be able to take full part in this course. If you have a disability,
+          or think you may, and something about how the course is taught or assessed gets in your
+          way, please contact the Accessibility Resource Center
+          ([access@ferncliff.example](mailto:access@ferncliff.example), 555-0147). They will work with you and with me to arrange accommodations. Please also
+          tell me early about anything else that would help you learn: many changes are easy to
+          make for everyone.
+        description: >-
+          How students arrange accommodations for a disability, printed last under
+          Accessibility. Most institutions have required wording: paste it here as given. Leave
+          blank to print none.
+
+      assistants:
+        type: array
+        max: 4
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 48
+              description: The assistant's name as students know it.
+            role:
+              type: text
+              max: 40
+              description: Their role, printed as their label, such as Teaching assistant or Lab assistant. Leave blank to print Assistant.
+            email:
+              type: text
+              max: 48
+              description: Their email address. Leave blank to print none.
+            office_hours:
+              type: text
+              shape: lines
+              max: 120
+              description: When and where students can find them, one time to a line. Leave blank for none.
+        example:
+          - name: Tomasz Ferreira-Lind
+            role: Lab assistant
+            email: t.ferreira@ferncliff.example
+            office_hours: Tuesdays 5:15–6:00 p.m., Greenhouse Lab G2
+        description: Teaching or lab assistants students can contact, printed under the instructor. Leave empty for none.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: >-
+          The paper size the syllabus is printed on. It also sets how dates read: Tue, Mar 30 on
+          US Letter; Tue 30 Mar on A4.
+        ui:
+          compact: true
+
+      teacher:
+        type: object
+        title: Instructor
+        description: Who teaches the course, and how and when students can reach you.
+        properties:
+          name:
+            type: text
+            max: 48
+            example: Priya Halvorsen
+            description: Your name as students and colleagues know it.
+            ui:
+              compact: true
+          pronouns:
+            type: text
+            max: 24
+            example: she/her
+            description: Your pronouns, printed after your name, such as she/her or they/them. Leave blank for none.
+            ui:
+              compact: true
+          email:
+            type: text
+            max: 48
+            example: p.halvorsen@ferncliff.example
+            description: Your school email address. Leave blank to print none.
+            ui:
+              compact: true
+          phone:
+            type: text
+            max: 24
+            example: 555-0132
+            description: An office phone students may call. Leave blank to print none.
+            ui:
+              compact: true
+          office:
+            type: text
+            max: 80
+            example: Building H, Room 104 (the greenhouse office)
+            description: Where your office is. Leave blank for none.
+          office_hours:
+            type: text
+            shape: lines
+            max: 160
+            example: |-
+              Tuesdays 4:30–5:45 p.m., in my office
+              Thursdays 12:00–1:00 p.m., online by video
+            description: When students can drop in or call, one time to a line, with where if it differs from your office.
+          reply_time:
+            type: text
+            max: 60
+            example: Within one working day
+            description: How soon you answer email and messages, such as Within one working day.
+
+      school:
+        type: object
+        title: School
+        description: The school or organisation the course is taught for.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Ferncliff Community College
+            description: The school's name, printed above the title. Leave blank for none.
+          department:
+            type: text
+            max: 80
+            example: Horticulture and Food Systems
+            description: The department or programme, printed after the school's name, such as Horticulture and Food Systems. Leave blank for none.
+          website:
+            type: text
+            max: 80
+            example: ferncliff.example
+            description: The school's website, printed after its name as a live link. Leave blank for none.
+
+  policy:
+    title: Policy
+    description: >-
+      One course policy, such as attendance, late work, academic integrity or the use of AI
+      tools. Add them in the order students should read them; they print under Policies.
+    body:
+      description: The policy itself, written to students as "you". Paragraphs and lists both print.
+      example: |
+        Life happens, so you have **three grace days** for the term. Use one to hand in any journal check, lab write-up or the plot plan a day late, with no questions asked and nothing to fill in: just note it at the top of your work. You can use them one at a time or together.
+
+        Once your grace days are used, late work loses a tenth of its marks each day, for up to five days. If something serious gets in the way, talk to me as early as you can; we can almost always work something out.
+    fields:
+      title:
+        type: text
+        max: 60
+        example: Late work and grace days
+        description: The policy's heading, such as Attendance or Use of AI tools. Leave blank to print Policy.

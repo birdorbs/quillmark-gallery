@@ -95,17 +95,50 @@
 /// The parts that exist, one to a line. `none` where none does.
 #let lines(..parts) = parts.pos().map(_trimmed).filter(part => not _blank(part)).join(linebreak())
 
-// Lets a run of characters too long for its line, such as an email address or a standard's
-// code, break after its punctuation: first after a dot, slash, colon, `@` or the like
-// (`CCSS.` `ELA-LITERACY.` `WHST.` `6-8.1.B`), so a hyphened part such as a grade band `6-8`
-// stays whole; only a part still wider than the line also breaks after its hyphens, and only a
-// piece wider than that between its characters. The breaks are empty boxes, which leave no
-// character behind, so the run copies out as typed and a click on it still reaches its field.
-// A run that fits its line is left whole.
+// An address breaks as the Chicago Manual has it (14.18): after `//`, `:` or `@`, and before every
+// other mark, so that no line ends in a dot or slash that reads as punctuation, nor in a hyphen
+// that reads as a word broken at its end. Each atom, a run with no mark but the one that opens it
+// (and the `//`, `:` or `@` that closes it), is set in a box, so the line breaks between atoms
+// and not inside one. A hyphen stays bare between the atoms, since Word turns a hyphen inside a
+// box into U+2011, which copies out as another character; `hide(sym.wj)` after it refuses the
+// break after the hyphen, and reaches neither the PDF's text nor Word's. An atom wider than
+// `width` breaks between its characters; with no `width`, one wider than the narrowest column
+// a kit address sits in is left bare, for `_breaking` to break. Boxes add no character, so the
+// address copies out as typed.
+#let _atom = regex("[./_?#%~&=,;]*[^-./_?#%~&=,;:@\s]+(?:://|:|@)?(?:[./_?#%~&=,;:@]+$)?")
+#let _atoms(address, width: none) = {
+  let parts = ()
+  let at = 0
+  for found in address.matches(_atom) {
+    if found.start > at { parts.push(address.slice(at, found.start)); parts.push(hide(sym.wj)) }
+    parts.push(context {
+      let wide = measure(found.text).width
+      if width == none and wide > 22 * unit { found.text + box() } else if width != none and wide > width {
+        found.text.clusters().join(box()) + box()
+      } else { box(found.text) }
+    })
+    at = found.end
+  }
+  if at < address.len() { parts.push(address.slice(at)) }
+  parts.join()
+}
+
+// Lets a run of characters too long for its line break. A run with `@` or `://` in it, one that
+// opens `www.`, or one with a lower-case dotted host followed by a slash or by nothing but
+// punctuation (`learn.ferncliff.example/hort120`, `saltmeadow-ms.example.`) is an address, and
+// is set as `_atoms` has it even where it fits, so that it never breaks after a mark. Anything
+// else, such as a standard's code, breaks after its punctuation: first after a dot, slash, colon,
+// `@` or the like (`CCSS.` `ELA-LITERACY.` `WHST.` `6-8.1.B`), so a hyphened part such as a grade
+// band `6-8` stays whole; only a part still wider than the line also breaks after its hyphens,
+// and only a piece wider than that between its characters. The breaks are empty boxes, which
+// leave no character behind, so the run copies out as typed and a click on it still reaches its
+// field. A run that fits its line is left whole.
 #let _parts = regex("[^/.,:;@_]*[/.,:;@_]+|[^/.,:;@_]+")
 #let _pieces = regex("[^/.,:;@_-]*[/.,:;@_-]+|[^/.,:;@_-]+")
+#let _address-like = regex("@|://|^www\.|[a-z0-9-]\.[a-z]{2,}(?:/|\W*$)")
 #let _breaking(body) = layout(cell => {
   show regex("\S{12,}"): run => context {
+    if run.has("text") and run.text.contains(_address-like) { return _atoms(run.text, width: cell.width) }
     if measure(run).width <= cell.width { return run }
     show _parts: part => context {
       if measure(part).width <= cell.width { return part + box() }
@@ -128,14 +161,32 @@
   body
 }
 
+// Greek in capitals drops its accents but keeps its diaeresis and its iota subscript, as ICU's
+// Greek upper-casing and a browser's `text-transform: uppercase` do. An accent on a vowel before
+// ι or υ, where the pair would otherwise read as one sound (αι, ει, οι, υι, αυ, ευ, ου), becomes
+// a diaeresis on the ι or υ (`Μάιος` prints `ΜΑΪΟΣ`), and the disjunctive `ή` ("or"), a word on
+// its own, keeps its accent (`Ή`), unlike the article `Η`. The match takes a whole stretch of
+// Greek words, since tracking stops at each end of a match.
+#let _greek-run = regex("\p{Greek}[\p{Greek}\p{M}]*(?:\s+\p{Greek}[\p{Greek}\p{M}]*)*")
+#let _greek-accent = regex("[\x{300}-\x{36F}--[\x{308}\x{345}]]")
+#let _greek-pair = regex("([αεηιουωΑΕΗΙΟΥΩ])(\p{M}+)([ιυΙΥ])(\p{M}*)")
+#let _greek-strip = regex("\\b([ηΗ])[\x{313}\x{314}]?[\x{300}\x{301}]\\b|[\x{300}-\x{36F}--[\x{308}\x{345}]]")
+#let _greek-caps(run) = {
+  let pairs = run.text.normalize(form: "nfd").replace(_greek-pair, pair => {
+    let (vowel, marks, second, after) = pair.captures
+    if marks.contains(_greek-accent) and not after.contains("\u{308}") { vowel + marks + second + "\u{308}" + after } else { pair.text }
+  })
+  pairs.replace(_greek-strip, mark => if mark.captures.first() != none { mark.captures.first() + "\u{301}" } else { "" }).normalize(form: "nfc")
+}
+// Upper case, with Greek as Greek capitals have it.
+#let _upper(body) = {
+  show _greek-run: _greek-caps
+  upper(body)
+}
+
 /// Tracked capitals, the kit's label.
 #let caps(body, fill: palette.muted) = text(
-  size: size.label,
-  weight: "medium",
-  tracking: 0.08em,
-  fill: fill,
-  number-width: "proportional",
-  upper(body),
+  size: size.label, weight: "medium", tracking: 0.08em, fill: fill, number-width: "proportional", _upper(body),
 )
 
 // The characters of content, for cutting it short: its words and the spaces between them.
@@ -177,16 +228,13 @@
   caps(shortened)
 }
 
-// An address may break after its punctuation, so a long one wraps inside its cell.
-#let _address(body) = {
-  show regex("[/.,:;@_-]+"): mark => mark + box()
-  body
-}
+// A typed address, broken as `_atoms` has it, its click kept on the field it came from.
+#let _address(record, key) = qm.region(record.at("$path") + key, _atoms(qm.str(record.at(key)).trim()))
 
 /// The address at `key` of `record` as a live `mailto:` link. `none` where it is blank.
 #let email(record, key) = {
   let address = record.at(key, default: "")
-  if not _blank(address) { link("mailto:" + qm.str(address).trim(), _address(qm.ink(record, key))) }
+  if not _blank(address) { link("mailto:" + qm.str(address).trim(), _address(record, key)) }
 }
 
 /// The web address at `key` of `record` as a live link, `https://` added where none is typed.
@@ -196,7 +244,7 @@
   if _blank(address) { return }
   let target = qm.str(address).trim()
   if target.find(regex("^[a-zA-Z][a-zA-Z0-9+.-]*://")) == none { target = "https://" + target }
-  link(target, _address(qm.ink(record, key)))
+  link(target, _address(record, key))
 }
 
 // Page
@@ -242,6 +290,11 @@
   set strong(delta: 0)
   show strong: set text(weight: "semibold")
   show link: underline.with(stroke: 0.5pt + palette.accent, offset: 2pt)
+  // An address in running text breaks as one in a fact does, its atoms as wide as the column.
+  let column = (if paper == "a4" { 210mm } else { 8.5in }) - 2 * _margin - rail.width
+  show regex("\S{12,}"): run => if run.has("text") and run.text.contains(_address-like) {
+    _atoms(run.text, width: column)
+  } else { run }
   set list(marker: text(fill: palette.accent, [•]), indent: 0pt, body-indent: 2 * unit, spacing: leading + unit / 2)
   set enum(indent: 0pt, body-indent: 2 * unit, spacing: leading + unit / 2)
   set footnote.entry(indent: 0pt)
@@ -495,19 +548,23 @@
         }
         let labels = if piece.label == none { () } else if type(piece.label) == array { piece.label } else { (piece.label,) }
         let set-label(label, fill) = text(
-          size: size.label, weight: "medium", tracking: 0.08em, fill: fill, number-width: "tabular", upper(label),
+          size: size.label, weight: "medium", tracking: 0.08em, fill: fill, number-width: "tabular", _upper(label),
         )
         let label = labels.map(label => set-label(label, fore)).find(label => measure(label).width + 6pt <= solid)
         let hatched = drawn - solid
+        // Each label sits in a block, never a box: Word gets text in a box as one unbreakable
+        // run, its spaces turned into U+00A0 and its hyphens into U+2011.
         if label != none {
-          place(top + left, dx: x, dy: reach, box(width: solid, height: height, align(center + horizon, label)))
+          place(top + left, dx: x, dy: reach, block(width: solid, height: height, align(center + horizon, label)))
         } else if hatched > 0.1pt {
           // A segment that runs past the tick, too short before it for its label, labels its
           // hatched part, in the accent on a white ground.
-          let chip = labels.map(label => box(fill: white, inset: (x: 3pt), outset: (y: 1pt), set-label(label, palette.accent)))
-            .find(chip => measure(chip).width + 6pt <= hatched)
+          let chip = labels.map(label => {
+            let body = set-label(label, palette.accent)
+            block(width: measure(body).width + 6pt, fill: white, inset: (x: 3pt), outset: (y: 1pt), body)
+          }).find(chip => measure(chip).width + 6pt <= hatched)
           if chip != none {
-            place(top + left, dx: x + solid, dy: reach, box(width: hatched, height: height, align(center + horizon, chip)))
+            place(top + left, dx: x + solid, dy: reach, block(width: hatched, height: height, align(center + horizon, chip)))
           }
         }
       }
