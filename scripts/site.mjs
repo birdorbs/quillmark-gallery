@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { stringify } from 'yaml';
 import { openForm, paintPage } from './acroform.mjs';
 import { exampleMarkdown, picturesOf } from './example.mjs';
-import { BIN, REPO, ROOT, SITE, TODAY, catalogue, leads, notes, quillmark, quills, readYaml, showcase, titleOf, useCommands, version } from './lib.mjs';
+import { BIN, REPO, ROOT, SITE, TODAY, catalogue, featured, leads, notes, quillmark, quills, readYaml, showcase, titleOf, useCommands, version } from './lib.mjs';
 import { readPng, shrink, smallPng } from './picture.mjs';
 
 const strict = process.argv.includes('--strict');
@@ -428,12 +428,10 @@ ${fold('about', 'Licence and source', provenanceList(quill))}
 }
 
 function indexPage(categories) {
-	const sections = categories
-		.map(
-			(category) => `<section class="category" id="${category.id}" aria-labelledby="${category.id}-title">
-<h2 id="${category.id}-title">${escape(category.title)}</h2>
+	const section = (id, title, entries) => `<section class="category" id="${id}" aria-labelledby="${id}-title">
+<h2 id="${id}-title">${escape(title)}</h2>
 <ul class="cards">
-${category.entries
+${entries
 	.map(
 		({ quill, title, thumb }) => `<li class="card">
 <h3><a href="${quill.name}/">${escape(title)}</a></h3>
@@ -442,9 +440,13 @@ ${category.entries
 	)
 	.join('\n')}
 </ul>
-</section>`
-		)
-		.join('\n');
+</section>`;
+	const all = categories.flatMap((category) => category.entries);
+	const start = featured().flatMap((name) => all.find((entry) => entry.quill.name === name) ?? []);
+	const sections = [
+		...(start.length > 0 ? [section('start', 'Start here', start)] : []),
+		...categories.map((category) => section(category.id, category.title, category.entries))
+	].join('\n');
 	const first = categories[0]?.entries[0];
 	const description = 'Pick a document, type in your details, and download it as PDF or Word. Nothing leaves your browser.';
 

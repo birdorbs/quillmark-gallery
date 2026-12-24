@@ -70,6 +70,9 @@ notes:
   w4: Not affiliated with the IRS. PDF only.
   i9: Not affiliated with USCIS or DHS. PDF only.
 
+# The row the home page opens with: one each of four unlike documents, which also stand under their own headings.
+featured: [invoice, resume, menu, certificate]
+
 categories:
   - id: billing
     title: Billing
