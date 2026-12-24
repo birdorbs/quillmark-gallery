@@ -19,13 +19,13 @@ schema:
         min: 1583
         max: 9998
         example: 2027
-        description: The year the calendar starts in, such as 2027. Leave blank for the year of the day it is printed. A calendar that starts after January runs into the next year.
+        description: The year the calendar starts in, such as 2027. Leave blank for the calendar in use two months after the day it is printed, so one printed in November or December shows the coming year. A calendar that starts after January runs into the next year.
 
       title:
         type: text
         max: 40
         example: The Okafor-Lind household
-        description: A name printed beside the year, such as the household's or the club's. Leave blank for none.
+        description: A name printed beside the year, such as the household's or the club's. Latin, Greek and Cyrillic letters print; other scripts, such as Chinese or Japanese, and emoji print as empty boxes. Leave blank for none.
 
       week_starts:
         type: enum
@@ -42,7 +42,7 @@ schema:
       marked_days:
         type: array
         max: 60
-        description: The days to mark, one to a row, in any order. Each prints as a mark in its square and by name under its month; the page sorts them by day.
+        description: The days to mark, one to a row, in any order. Each prints as a mark in its square and by name under its month; the page sorts them by day. About six short names fit under a month on Letter and eight on A4; past that, holidays keep their place first, then birthdays and anniversaries, and what does not fit still marks the grid.
         ui:
           layout: table
         items:
@@ -51,7 +51,7 @@ schema:
             label:
               type: text
               max: 30
-              description: What the day is, as it prints under the month, such as Labor Day or Ama. A birthday's count is added after it.
+              description: What the day is, as it prints under the month, such as Labor Day or Ama. A birthday's count is added after it. Latin, Greek and Cyrillic letters print; other scripts, such as Chinese or Japanese, and emoji print as empty boxes.
             day:
               type: date
               description: The day, as YYYY-MM-DD. For a birthday or an anniversary give the real date it began, such as the date of birth; the page places it in the year shown and counts the years.
@@ -59,10 +59,10 @@ schema:
               type: enum
               values: [holiday, event, birthday, anniversary]
               default: event
-              description: What kind of day it is. A holiday prints as a red pill, a birthday or an anniversary as an outlined pill, an event as a bar under the date. Birthdays and anniversaries come round every year; holidays and events print only on the date given.
+              description: What kind of day it is. A holiday, a day off, prints as a red pill; a public holiday of two days, such as Christmas and Boxing Day, is two rows, and a school break is one holiday with a last day. A birthday or an anniversary prints as an outlined pill, an event as a bar under the date. Birthdays and anniversaries come round every year; holidays and events print only on the date given.
             through:
               type: date
-              description: For a holiday or an event that runs over several days, such as a school break, the last day it runs, as YYYY-MM-DD. The days between print on a grey band. Leave blank for a single day; a birthday or an anniversary ignores it.
+              description: For a break or an event that runs over several days, such as a school holiday or a week of camp, the last day it runs, as YYYY-MM-DD. The days print on a grey band, with a red rule under a holiday's; a public holiday of two days is two rows instead, so each prints red. Leave blank for a single day; a birthday or an anniversary ignores it.
             show_years:
               type: boolean
               default: true

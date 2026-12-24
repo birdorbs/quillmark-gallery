@@ -4,15 +4,17 @@ licence:
   layout: Apache-2.0
   example: MIT-0
   data: Unicode-3.0
-attribution: Month and weekday names from the Unicode Common Locale Data Repository (CLDR), under the Unicode License v3.
+attribution: Month and weekday names from the Unicode Common Locale Data Repository (CLDR), under the Unicode License v3; its copyright and permission notice is in assets/LICENSE-Unicode.txt.
 data:
   name: Unicode CLDR 49, cldr-dates-full, ca-gregorian.json (stand-alone wide month names, stand-alone short weekday names) for en, es, fr, de, it, pt and nl
   url: https://github.com/unicode-org/cldr-json/tree/main/cldr-json/cldr-dates-full
   version: "49.0.0"
   licence: Unicode-3.0
+  licence_file: assets/LICENSE-Unicode.txt
   retrieved: 2026-12-24
   changes: Held as tables in plate.typ. Month names capitalised; the periods of the German and Portuguese weekday names dropped; all set in capitals on the page.
-third_party_files: []
+third_party_files:
+  - { path: assets/LICENSE-Unicode.txt, source: "https://github.com/unicode-org/cldr-json/blob/49.0.0/cldr-json/cldr-dates-full/LICENSE", licence: Unicode-3.0 }
 fonts:
   - { family: Inter, licence: OFL-1.1, licence_file: assets/fonts/OFL-Inter.txt, reserved_name: none, modified: false, source: "https://github.com/rsms/inter/releases/tag/v4.1 (Inter-4.1.zip, extras/ttf)" }
   - { family: Inter Display, licence: OFL-1.1, licence_file: assets/fonts/OFL-Inter.txt, reserved_name: none, modified: false, source: "https://github.com/rsms/inter/releases/tag/v4.1 (Inter-4.1.zip, extras/ttf)" }

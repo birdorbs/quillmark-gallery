@@ -16,7 +16,8 @@ marked_days:
   - { label: Christi Himmelfahrt, day: 2027-05-06, kind: holiday }
   - { label: Pfingstmontag, day: 2027-05-17, kind: holiday }
   - { label: Tag der Deutschen Einheit, day: 2027-10-03, kind: holiday }
-  - { label: Weihnachten, day: 2027-12-25, kind: holiday, through: 2027-12-26 }
+  - { label: 1. Weihnachtstag, day: 2027-12-25, kind: holiday }
+  - { label: 2. Weihnachtstag, day: 2027-12-26, kind: holiday }
   - { label: Sommerferien, day: 2027-07-22, kind: event, through: 2027-09-01 }
   - { label: Herbstferien, day: 2027-10-18, kind: event, through: 2027-10-30 }
   - { label: Fiete, day: 2018-01-04, kind: birthday }
