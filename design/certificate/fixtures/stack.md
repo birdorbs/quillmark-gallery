@@ -3,7 +3,7 @@ $quill: certificate@0.1
 $kind: main
 course: Swimming, Stage Four
 citation: Fifty metres in any stroke, a surface dive, and a jump from the side into deep water.
-place: Millrace Baths
+location: Millrace Baths
 signatories:
   - title: Class teacher
   - title: Head teacher

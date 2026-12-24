@@ -40,6 +40,11 @@ cast:
     deposit: 5000
     paid_on: 2026-03-02
     tax: Sales tax, 5.5%
+  launch:
+    name: The launch, ordered after the rebrand
+    reference: PO HL-2304
+    holds: Launch support by the hour (TS-2026-07) and the printed goods (PS-2026-011)
+    invoiced: INV-2026-016 for the hours, INV-2026-019 for the goods
   numbers:
     quote: QUO-2026-009
     invoice: INV-2026-014
@@ -58,6 +63,7 @@ cast:
     eu:
       from: { name: Lumen & Pine GmbH, address: "Hafenweg 3\n20457 Hamburg\nDeutschland", tax_id: USt-IdNr. DE 000 000 000 }
       bill_to: { name: Harbor Light Coffee B.V., address: "Lantaarnkade 88\n1011 AB Amsterdam\nNederland", tax_id: BTW NL 0000.00.000.B01 }
+      at_home: { name: Harbor Light Kaffee GmbH, address: "Leuchtturmkai 88\n20457 Hamburg" }
     switzerland:
       from: { name: Lumen & Pine Sàrl, address: "Quai des Pins 14\n1201 Genève\nSchweiz", tax_id: CHE-000.000.000 MWST }
       bill_to: { name: Harbor Light Kaffee AG, address: "Leuchtturmgasse 88\n8001 Zürich\nSchweiz" }

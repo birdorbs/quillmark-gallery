@@ -27,7 +27,7 @@ The schema is the quill's interface. A writer sees it as a form, a developer as 
 6. **Type by meaning.** A closed set is an `enum` of stable `snake_case` ids, mapped to words in the plate. A day is a `date`. An amount is a `number` in the currency's major unit beside a `currency` enum of ISO 4217 codes. Text a writer may emphasise is `richtext`; a name, a number or a reference is `text`.
 7. **Bound what the page bounds.** An array the page holds only so many rows of takes `max`. A number that cannot be negative takes `min: 0`. A box of fixed size warns through `qm.warn` when its value does not fit.
 8. **Use `t?` where zero is an answer.** A `number` nobody answered reads `0`; where the plate must tell that from a written zero, the type is optional.
-9. **A repeated record is a row, a written part is a card.** Line items, attendees and skills are arrays of objects. An agenda item with its discussion, a finding with its write-up and an article are cards with a body.
+9. **A repeated record is a row, a written part is a card.** Line items, attendees, skills and the items of an agenda are arrays of objects. A finding with its write-up, an appendix and an article are cards with a body. A record that holds more than one text, or that has to be seen as a list to be put in order, stays a row even where one of its fields is prose.
 10. **Share vocabulary across the gallery.** The same thing carries the same key and shape in every quill, so data moves between them:
 
 | Thing | Shape |
@@ -60,8 +60,9 @@ Job-search quills take their keys from [JSON Resume](https://jsonresume.org/sche
 4. **Set `document(title:, author:)` and `text(lang:)`.** The first heading is level 1, and a title is a heading rather than large text, so the PDF passes as PDF/UA-1.
 5. **Use real typography**: curly quotes, en dashes in ranges, a true minus sign and multiplication sign, lining tabular figures in columns of numbers, old-style or proportional figures in running text where the face offers them.
 6. **Nothing overlaps and nothing falls off the page**, at the minimal and the maximal fixture alike. A table that outgrows its page repeats its header on the next. A block that must stay whole is `breakable: false`.
-7. **A plate reads top to bottom as the page does.** No comment the code carries itself.
-8. **Word export loses nothing it need not.** Render `-f docx` and read the `docx::` warnings; record in the brief what Word cannot hold.
+7. **The page copies out as it was typed.** No kit or plate puts an invisible character, such as a zero-width space, a soft hyphen or a word joiner, into the text: an empty `box()` offers a line break and `hide(sym.wj)` refuses one, and neither is copied. Keep an address or a code out of a `box`, whose hyphens reach Word as U+2011.
+8. **A plate reads top to bottom as the page does.** No comment the code carries itself.
+9. **Word export loses nothing it need not.** Render `-f docx` and read the `docx::` warnings; record in the brief what Word cannot hold.
 
 ## Design
 

@@ -1,0 +1,410 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: statement_of_work
+  version: "0.1.0"
+  backend: typst
+  description: A statement of work with its scope, exclusions, acceptance criteria and milestone payments checked against the fee, under a master agreement or on its own. Not legal advice.
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Statement of work
+    description: What a provider will do for a customer, by when, for how much, and how both will know it is done. Call the two sides Customer and Provider throughout, as the page does. A part left empty does not print. This form is not legal advice, and a contract that matters deserves a lawyer's reading.
+    body:
+      description: >-
+        Any terms the other parts have no place for, as Markdown, printed under the heading Other terms. Use
+        "# Heading" for each. A statement of work that stands alone should say here who owns the deliverables, what is
+        kept confidential, how far each side is liable and how either may end the work. Leave blank for none.
+      example: |
+        This Statement of Work carries out Provider's proposal BW-PR-2026-022 of December 11, 2026, and replaces it.
+    fields:
+      title:
+        type: richtext
+        max: 160
+        example: Extending Transfer Protection
+        description: The name of the project, without the words Statement of Work, which the page adds above it.
+
+      number:
+        type: text
+        title: SOW number
+        max: 32
+        example: BW-SOW-2027-001
+        description: The document's own number in your series, such as BW-SOW-2027-001. Leave blank for none.
+        ui:
+          compact: true
+
+      version:
+        type: text
+        max: 16
+        description: The version, such as "2", while a draft goes back and forth. Quote it in YAML. Leave blank for none.
+        ui:
+          compact: true
+
+      effective:
+        type: date
+        title: Effective Date
+        example: 2027-01-08
+        description: The day this statement of work binds both sides, as YYYY-MM-DD. Write the day itself, not today, which would change each time the page is made. Left blank, the page says it takes effect when the last party signs.
+
+      governed_by:
+        type: enum
+        title: Contract
+        values: [master_agreement, standalone]
+        example: master_agreement
+        description: Whether this statement of work comes under a separate agreement the two sides have signed, or stands alone as the whole contract. The page prints a notice until one is chosen.
+        ui:
+          blank_title: "(choose one)"
+        variants:
+          master_agreement:
+            agreement:
+              type: text
+              max: 160
+              example: Master Services Agreement
+              description: The name of the signed agreement, as its title page gives it.
+            dated:
+              type: date
+              example: 2026-08-14
+              description: The date of that agreement, as YYYY-MM-DD.
+            prevails:
+              type: enum
+              values: [agreement, statement_of_work]
+              example: agreement
+              description: Which one holds where the two disagree. The agreement itself may already say, so read it first.
+          standalone:
+            governing_law:
+              type: text
+              title: Governing Law
+              max: 120
+              example: The laws of the State of Washington
+              description: The law that governs this contract, named in full, such as The laws of the State of Washington.
+            chosen_courts:
+              type: text
+              title: Chosen Courts
+              max: 200
+              example: The state and federal courts located in Seattle, Washington
+              description: The only courts where a lawsuit about this contract may be brought. Leave blank to name none.
+
+      services:
+        type: richtext
+        shape: blocks
+        max: 6000
+        example: |
+          Provider will extend the transfer protection now running on Routes 4, 11 and 27 to six more transfer points: Ferry Terminal, Eastgate Mall, St. Brendan's Hospital, Canal Street, Technical College, and Northfield Park and Ride. It will:
+
+          - load the timetables of the six points into the prediction service and test them against real arrivals;
+          - supply 42 hold consoles, and fit them overnight at Customer's depot;
+          - train Customer's operators in eight sessions; and
+          - put two points of Customer's choice into service on March 1, 2027, and the other four on March 14, 2027.
+        description: What the provider will do, in enough detail to tell whether it was done. Paragraphs and lists are fine.
+
+      exclusions:
+        type: array
+        title: Not included
+        max: 30
+        items:
+          type: richtext
+          max: 400
+        description: Work a reader might expect and will not get at this fee, one entry each, as a full sentence. This is the part that prevents disputes, so name what was discussed and dropped.
+        example:
+          - Countdown displays for riders, and any other sign at a transfer point.
+          - Changes to the timetables themselves.
+          - Replacement of a console damaged after Customer has accepted it.
+          - Monthly results reports after the one listed as D4.
+
+      deliverables:
+        type: array
+        max: 30
+        description: What the provider hands over to the customer, one row each. The page numbers them D1, D2 and so on. If the work hands nothing over, leave this empty and choose not required under Acceptance.
+        example:
+          - name: Hold consoles, fitted
+            requirements: 42 buses each show and clear a test hold within two seconds on a drive around the depot.
+            due: 2027-03-12
+          - name: Operator training
+            requirements: Eight sessions held, and a one-page card delivered for each cab.
+            due: 2027-03-05
+          - name: Six transfer points in service
+            requirements: Over five weekdays, 95 of every 100 holds at each point end within 90 seconds, and no bus already three minutes late is held.
+            due: 2027-03-19
+          - name: Report on the first weeks
+            requirements: Missed connections and on-time departures for each point from March 14 to 27, beside the pilot's, with the data as a CSV file.
+            due: 2027-04-02
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 120
+              description: What is handed over, in a few words.
+            requirements:
+              type: text
+              shape: lines
+              max: 800
+              title: Accepted when
+              description: What it must do or contain to be accepted, as something a person could check and answer yes or no.
+            due:
+              type: date
+              description: The day it is due, as YYYY-MM-DD. Leave blank if it has no date of its own.
+
+      acceptance:
+        type: enum
+        values: [required, not_required]
+        example: required
+        description: Whether the customer reviews each deliverable and may reject it. If required, a deliverable not rejected in time counts as accepted.
+        variants:
+          required:
+            rejection_days:
+              type: integer?
+              title: Rejection Period (days)
+              min: 1
+              max: 365
+              example: 10
+              description: How many days the customer has to reject a deliverable, counted from its delivery. A corrected deliverable starts the same count again.
+            resubmission_days:
+              type: integer?
+              title: Resubmission Period (days)
+              min: 1
+              max: 365
+              example: 10
+              description: How many days the provider has to correct a rejected deliverable and hand it over again, counted from the customer's notice.
+
+      fees:
+        type: enum
+        values: [fixed, hourly, monthly, other]
+        example: fixed
+        description: What the customer pays for the services, before taxes. Choose other for a mix, such as several hourly rates.
+        variants:
+          fixed:
+            amount:
+              type: number?
+              min: 0
+              max: 1000000000000
+              example: 115880
+              description: The whole fee, in the currency's major unit, such as 48000. The page checks that the milestones add up to it.
+          hourly:
+            rate:
+              type: number?
+              min: 0
+              max: 1000000000
+              example: 145
+              description: The price of one hour, such as 145.
+            limit:
+              type: number?
+              min: 0
+              max: 1000000000000
+              example: 30000
+              description: The most the fees may come to, such as 30000. Leave blank for no limit.
+          monthly:
+            monthly_fee:
+              type: number?
+              min: 0
+              max: 1000000000000
+              example: 6000
+              description: The fee for each month of the SOW Term, such as 6000.
+          other:
+            terms:
+              type: text
+              shape: lines
+              max: 1000
+              example: $145 an hour for engineering and $90 an hour for testing.
+              description: How the fees are worked out, in full sentences, one rate or part on each line. Write each amount with its currency symbol.
+
+      currency:
+        type: enum
+        values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+        default: USD
+        description: The ISO 4217 code of the currency every amount is in. The page prints its symbol, and its code beside the fee.
+
+      milestones:
+        type: array
+        max: 30
+        description: The points at which the customer pays, one row each, in order. The page numbers them M1, M2 and so on, adds the amounts up, and shows any difference from a fixed fee. Leave empty where the fee is not paid by milestone.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            milestone:
+              type: text
+              max: 200
+              description: What has to have happened, such as D1 accepted.
+            due:
+              type: date
+              description: The day it is expected, as YYYY-MM-DD. Leave blank for none.
+            amount:
+              type: number?
+              min: 0
+              max: 1000000000000
+              description: What the customer pays then, before taxes, such as 12000.
+        example:
+          - { milestone: Statement of work signed by both sides, due: 2027-01-08, amount: 26880 }
+          - { milestone: Timetables of all six points loaded and tested, due: 2027-01-29, amount: 25500 }
+          - { milestone: Hold consoles and training accepted (D1 and D2), due: 2027-03-22, amount: 23500 }
+          - { milestone: Six transfer points accepted (D3), due: 2027-03-29, amount: 28000 }
+          - { milestone: Report accepted (D4), due: 2027-04-12, amount: 12000 }
+
+      invoicing:
+        type: text
+        title: Invoices
+        shape: lines
+        max: 600
+        example: Provider sends an invoice when it meets each milestone.
+        description: When the provider sends invoices, and for what part of the fees.
+
+      payment_days:
+        type: integer?
+        title: Payment Period (days)
+        min: 1
+        max: 365
+        example: 30
+        description: How many days the customer has to pay an invoice, counted from the date on it.
+
+      expenses:
+        type: text
+        shape: lines
+        max: 600
+        example: The fee includes travel, delivery and materials. Provider bills no expenses.
+        description: Which costs the customer repays on top of the fee, with any limit, or that there are none. Leave blank to say nothing, though a dispute is likelier then.
+
+      customer_obligations:
+        type: text
+        title: Customer Obligations
+        shape: lines
+        max: 1200
+        example: |
+          Choose two points by January 8, 2027.
+          Send timetables by January 15, 2027.
+          Free two buses a night for fitting.
+          Release operators for eight sessions.
+        description: What the provider needs from the customer to do the work, one on each line, with a date where there is one. Start each with a verb.
+
+      provider_obligations:
+        type: text
+        title: Provider Obligations
+        shape: lines
+        max: 1200
+        example: |
+          Return each bus by 5:00 AM.
+          Report progress every Friday.
+          Replace failed consoles for two years.
+          Warn Customer of any risk to a date.
+        description: What the provider promises about how it works, beyond the services and deliverables, one on each line. Start each with a verb.
+
+      assumptions:
+        type: array
+        max: 30
+        items:
+          type: richtext
+          max: 400
+        description: What the fee and the dates take for granted, one entry each, as a full sentence. If one proves wrong, that is a reason to use the change procedure.
+        example:
+          - The consoles on order reach the depot by February 12, 2027.
+          - Every bus on the routes has the wiring found in the pilot's buses.
+          - The vehicle location feed reports each bus at least every ten seconds.
+
+      change_control:
+        type: richtext
+        title: Changes
+        shape: blocks
+        max: 3000
+        example: |
+          Either side may ask for a change in writing. Within five working days Provider states its effect on the services, the dates and the fee. A change binds both sides once each has signed it. Until then the work goes on as written here.
+        description: How the services, dates or fee can be changed once both sides have signed. Leave blank where a master agreement already says.
+
+      marking:
+        type: text
+        max: 60
+        example: Confidential between the parties
+        description: A confidentiality marking in your own words, printed at the foot of every page. Leave blank for none.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the document is printed on.
+
+      sow_term:
+        type: object
+        title: SOW Term
+        description: When the work begins and ends.
+        properties:
+          starts:
+            type: date
+            example: 2027-01-11
+            description: The first day of the work, as YYYY-MM-DD.
+          ends:
+            type: date
+            example: 2027-04-02
+            description: The last day of the work, as YYYY-MM-DD. Leave blank for work with no fixed end.
+
+      customer:
+        type: object
+        title: Customer
+        description: The party that receives the services and pays for them, and who signs for it.
+        properties:
+          company:
+            type: text
+            max: 100
+            example: Lakeshore Transit Authority
+            description: The customer's full legal name. A person buying in their own name writes that name.
+          notice_address:
+            type: text
+            title: Notice Address
+            shape: lines
+            max: 240
+            example: |
+              1 Union Depot Plaza
+              Port Calloway, WA 98011
+            description: The email or postal address where the customer receives notices. Put a postal address on one line per part.
+          name:
+            type: text
+            title: Print Name
+            max: 80
+            example: Lorna Beckett
+            description: The full name of the person signing. Leave blank to write it by hand.
+          title:
+            type: text
+            max: 80
+            example: Chief Operating Officer
+            description: The signer's title at the company. Leave blank to write it by hand.
+          signed:
+            type: date
+            title: Date
+            description: The day the customer signs, as YYYY-MM-DD. Leave blank to date it by hand beside the signature.
+
+      provider:
+        type: object
+        title: Provider
+        description: The party that performs the services, and who signs for it.
+        properties:
+          company:
+            type: text
+            max: 100
+            example: Brightwater Systems
+            description: The provider's full legal name. A person working in their own name writes that name.
+          notice_address:
+            type: text
+            title: Notice Address
+            shape: lines
+            max: 240
+            example: |
+              410 Tidemark Street, Floor 6
+              Port Calloway, WA 98013
+            description: The email or postal address where the provider receives notices. Put a postal address on one line per part.
+          name:
+            type: text
+            title: Print Name
+            max: 80
+            example: Priya Raman
+            description: The full name of the person signing. Leave blank to write it by hand.
+          title:
+            type: text
+            max: 80
+            example: Director of Engineering
+            description: The signer's title at the company. Leave blank to write it by hand.
+          signed:
+            type: date
+            title: Date
+            description: The day the provider signs, as YYYY-MM-DD. Leave blank to date it by hand beside the signature.

@@ -14,7 +14,7 @@ recipients:
 course: Advanced Postgraduate Programme in the Conservation of Maritime Timber and Iron Structures
 citation: "Two academic years of **supervised practice** in survey, desalination and repair, assessed by portfolio, by a *viva voce* examination and by a conservation plan for the lugger *Perseverance* that the harbour trustees have since adopted as written this year."
 completed: 2026-09-28
-place: Saint-Vaast-la-Hougue, Normandy, France
+location: Saint-Vaast-la-Hougue, Normandy, France
 credit: 1,440 hours of instruction and 720 of practice
 signatories:
   - name: Prof. Anneliese Oberhuber-Castellanos, PhD

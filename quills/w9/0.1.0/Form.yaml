@@ -1,0 +1,33 @@
+schema: quillmark/form@0.3.0
+
+# A box cannot space its digits over the printed cells of Part I, so each digit box there is as wide as
+# its digits and high enough to set them at 8.6 pt, a third of a cell each: no divider strikes a digit.
+fields:
+  - { name: name, schema_field: name, page: 0, rect: { x: 58.6, y: 118, w: 517.4, h: 14 } }
+  - { name: business_name, schema_field: business_name, page: 0, rect: { x: 58.6, y: 142, w: 517.4, h: 14 } }
+
+  - { name: tax_classification, schema_field: tax_classification.value, option: individual_or_sole_proprietor, tooltip: "3a. Individual/sole proprietor", page: 0, rect: { x: 73, y: 180.25, w: 8, h: 8 } }
+  - { name: c_corporation, schema_field: tax_classification.value, option: c_corporation, tooltip: 3a. C corporation, page: 0, rect: { x: 180, y: 180.25, w: 8, h: 8 } }
+  - { name: s_corporation, schema_field: tax_classification.value, option: s_corporation, tooltip: 3a. S corporation, page: 0, rect: { x: 252, y: 180.25, w: 8, h: 8 } }
+  - { name: partnership, schema_field: tax_classification.value, option: partnership, tooltip: 3a. Partnership, page: 0, rect: { x: 324, y: 180.25, w: 8, h: 8 } }
+  - { name: trust_or_estate, schema_field: tax_classification.value, option: trust_or_estate, tooltip: "3a. Trust/estate", page: 0, rect: { x: 388.8, y: 180.25, w: 8, h: 8 } }
+  - { name: llc, schema_field: tax_classification.value, option: limited_liability_company, tooltip: 3a. LLC, page: 0, rect: { x: 73, y: 193.5, w: 8, h: 8 } }
+  - { name: llc_tax_code, schema_field: tax_classification.llc_tax_code, page: 0, rect: { x: 417.6, y: 192, w: 28.8, h: 11 } }
+  - { name: other, schema_field: tax_classification.value, option: other, tooltip: 3a. Other, page: 0, rect: { x: 73, y: 230, w: 8, h: 8 } }
+  - { name: other_classification, schema_field: tax_classification.other_classification, page: 0, rect: { x: 162.4, y: 228, w: 284, h: 12 } }
+  - { name: foreign_owners, schema_field: tax_classification.foreign_owners, page: 0, rect: { x: 440.6, y: 263, w: 8, h: 8 } }
+
+  - { name: exempt_payee_code, schema_field: exempt_payee_code, page: 0, rect: { x: 543.6, y: 192, w: 32.4, h: 12 } }
+  - { name: fatca_code, schema_field: fatca_code, page: 0, rect: { x: 500.6, y: 228, w: 75.4, h: 12 } }
+
+  - { name: street_address, schema_field: street_address, page: 0, rect: { x: 58.6, y: 286, w: 329.4, h: 14 } }
+  - { name: city_state_zip, schema_field: city_state_zip, page: 0, rect: { x: 58.6, y: 310, w: 329.4, h: 14 } }
+  - { name: requester, schema_field: requester, page: 0, rect: { x: 389.8, y: 286, w: 186.2, h: 38 } }
+  - { name: account_numbers, schema_field: account_numbers, page: 0, rect: { x: 58.6, y: 334, w: 517.4, h: 14 } }
+
+  - { name: ssn_first_3, schema_field: taxpayer_number.ssn_first_3, page: 0, rect: { x: 430.0, y: 377.4, w: 18.6, h: 13.3 } }
+  - { name: ssn_middle_2, schema_field: taxpayer_number.ssn_middle_2, page: 0, rect: { x: 482.8, y: 377.4, w: 13.8, h: 13.3 } }
+  - { name: ssn_last_4, schema_field: taxpayer_number.ssn_last_4, page: 0, rect: { x: 535.6, y: 377.4, w: 23.4, h: 13.3 } }
+  - { name: applied_for, schema_field: taxpayer_number.wording, page: 0, rect: { x: 432, y: 396.5, w: 144, h: 11 } }
+  - { name: ein_first_2, schema_field: taxpayer_number.ein_first_2, page: 0, rect: { x: 425.2, y: 425.4, w: 13.8, h: 13.3 } }
+  - { name: ein_last_7, schema_field: taxpayer_number.ein_last_7, page: 0, rect: { x: 492.4, y: 425.4, w: 37.8, h: 13.3 } }

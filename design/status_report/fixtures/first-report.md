@@ -14,10 +14,12 @@ highlights:
 next_steps: []
 metrics:
   - { name: Payments per day, current: 5886 }
-  - { name: Failed payments, previous: 1.25, current: 0.9, unit: "%", better: lower }
-  - { name: Cost per payment, previous: 0.31, current: 0.27, unit: $, better: lower }
-  - { name: Mean settlement time, previous: 180, current: 20, unit: min, better: lower }
-  - { name: Refunds waiting, previous: 14, current: 14, better: lower }
+  - { name: Failed payments, previous: 1.25, current: 0.9, unit: percent, better_when: lower }
+  - { name: Cost per payment, previous: 0.31, current: 0.27, unit: $, better_when: lower }
+  - { name: Mean settlement time, previous: 180, current: 20, unit: min, better_when: lower }
+  - { name: Spent on the move so far, previous: 1.2, current: 1.4, unit: $M, better_when: lower }
+  - { name: Old processor's monthly fee, previous: 1350, current: 1200, unit: US$, better_when: lower }
+  - { name: Refunds waiting, previous: 14, current: 14, better_when: lower }
 authors:
   - { name: Marguerite Oyelaran, role: Team lead }
   - { name: Søren Vestergaard, role: Payments engineer }

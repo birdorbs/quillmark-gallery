@@ -7,7 +7,7 @@ recipients:
 course: Foundations of Wooden Boatbuilding
 citation: Twelve weeks of lofting, planking and caulking at the bench, ending with the launch of the *Marsh Heron*.
 completed: 2026-11-14
-place: Astoria, Oregon
+location: Astoria, Oregon
 credit: 120 hours of instruction
 signatories:
   - name: Ingrid Solheim-Baptiste
