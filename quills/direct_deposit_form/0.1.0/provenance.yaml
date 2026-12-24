@@ -1,0 +1,23 @@
+origin: original
+kits: [money]
+blank: paper-form
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+third_party_files: []
+fonts:
+  - family: Atkinson Hyperlegible Next
+    files:
+      - assets/fonts/AtkinsonHyperlegibleNext-Regular.ttf
+      - assets/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf
+      - assets/fonts/AtkinsonHyperlegibleNext-Bold.ttf
+    licence: OFL-1.1
+    licence_file: assets/fonts/OFL-AtkinsonHyperlegibleNext.txt
+    copyright: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+    source: https://github.com/googlefonts/atkinson-hyperlegible-next/tree/7925f50f649b3813257faf2f4c0b381011f434f1/fonts/ttf
+    version: commit 7925f50, the one google/fonts ships
+    reserved_name: none
+    modified: false
+packages:
+  - { name: money-kit, version: 0.1.0, licence: Apache-2.0, source: kits/money/package }
+recheck: none

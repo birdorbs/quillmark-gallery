@@ -15,6 +15,15 @@
 // The code's side, its white border included: room for the largest code the guideline allows.
 #let code-side = 32mm
 
+// The window, narrowed so an address keeps clear of its right edge when the sheet slides.
+#let window = (width: 81mm)
+
+// Four facts under the window, the third on the line where the amount due and the totals start.
+#let gap = 2 * kit.unit
+#let lead = 15 * kit.unit
+#let tail = (kit.aside - gap) / 2
+#let fact-columns = (lead, 100% - lead - kit.aside - 2 * gap, tail, tail)
+
 // Figures
 
 #let currency = if d.currency != "" { d.currency } else { "EUR" }
@@ -30,8 +39,11 @@
 #let owed = kit.sums-by-rate(amounts, rates, currency: currency, discount-rate: d.discount_rate, paid: d.amount_paid)
 
 #let untaxed = rates.dedup().filter(rate => type(rate) == str and rate != "")
+#let taxed = rates.any(rate => type(rate) == float)
 #let mark(treatment) = super[#(untaxed.position(it => it == treatment) + 1)]
-#let vat-cell(rate) = if rate == "" { none } else if type(rate) == str { box[–#mark(rate)] } else { kit.percent(rate, style: style) }
+#let vat-cell(rate, untaxed: _ => [–]) = if rate == "" { none } else if type(rate) == str { box[#untaxed(rate)#mark(rate)] } else {
+  kit.percent(rate, style: style)
+}
 
 // Dates
 
@@ -43,14 +55,15 @@
     qm.ink(d, "supply.until", words.date)
   })
 } else if d.supply.value == "advance_payment" {
-  kit.fact(qm.region("supply.value", words.advance), qm.ink(d, "supply.received", words.date))
+  if d.supply.received != none {
+    kit.fact(qm.region("supply.value", words.advance), qm.ink(d, "supply.received", words.date))
+  } else { kit.fact(words.supplied, qm.region("supply.value", words.advance-open)) }
 } else if d.supply.value == "on_invoice_date" and itemised {
   kit.fact(words.supplied, qm.region("supply.value", day(d.issued)))
 }
 
 // Payment
 
-#let holder = if d.payment.account_holder != "" { "payment.account_holder" } else { "from.name" }
 #let payee = if d.payment.account_holder != "" { qm.str(d.payment.account_holder) } else { seller }
 #let account = kit.iban(qm.str(d.payment.iban))
 #let bic = upper(qm.str(d.payment.bic).replace(" ", ""))
@@ -63,20 +76,61 @@
 #if iban-fault != none { qm.warn("payment.iban", iban-fault) }
 #if bic-fault != none { qm.warn("payment.bic", bic-fault) }
 
-// What the directive asks for and the writer has left out
+// The provision an item goes untaxed under belongs to one treatment, the first of these on the page.
+#let provision = d.exemption_reference
+#let provided = ("exempt", "small_business", "outside_scope").find(it => it in untaxed)
+
+// What the directive asks for and the writer has left out, once there is something to bill
 
 #if itemised {
-  for row in d.items {
-    if taxed-at(row) == "" { qm.warn(row.at("$path") + "vat_rate", "Type the VAT rate of this item, or choose the VAT treatment that puts none on it.") }
+  for (field, value, warning) in (
+    ("number", d.number, "A VAT invoice needs its own number."),
+    ("from.name", d.from.name, "A VAT invoice states the seller's full name."),
+    ("from.address", d.from.address, "A VAT invoice states the seller's full address."),
+    ("bill_to.name", d.bill_to.name, "A VAT invoice states the customer's full name."),
+    ("bill_to.address", d.bill_to.address, "A VAT invoice states the customer's full address."),
+  ) {
+    if qm.str(value).trim() == "" { qm.warn(field, warning) }
   }
-  if d.from.tax_id == "" { qm.warn("from.tax_id", "A VAT invoice states the seller's VAT number.") }
+  for row in d.items {
+    let at(key) = row.at("$path") + key
+    if row.description == "" { qm.warn(at("description"), "Say what this item is.") }
+    if taxed-at(row) == "" {
+      qm.warn(at("vat_rate"), "Type the VAT rate of this item, or choose the VAT treatment that puts none on it.")
+    } else if type(taxed-at(row)) == str and row.vat_rate != none and row.vat_rate > 0 {
+      qm.warn(at("vat_rate"), "This item's VAT treatment adds no VAT, so the rate is not used. Clear it, or set the treatment to taxable.")
+    }
+  }
+  // A seller all of whose items are exempt or out of scope may have no VAT number to state.
+  if d.from.tax_id == "" and rates.any(rate => rate not in ("exempt", "small_business", "outside_scope")) {
+    qm.warn("from.tax_id", "A VAT invoice states the seller's VAT number.")
+  }
   if d.bill_to.tax_id == "" and untaxed.any(it => it in ("reverse_charge", "intra_community_supply")) {
     qm.warn("bill_to.tax_id", "A reverse charge or an intra-Community supply needs the customer's VAT number.")
   }
-  if d.supply.value == "completed" and d.supply.until == none {
-    qm.warn("supply.until", "Type the day the supply was completed.")
+  if provision != "" and provided == none {
+    qm.warn("exemption_reference", "This is not printed, since no item is exempt, small_business or outside_scope. Set that treatment on the items it applies to.")
   }
-  if d.supply.value == "" { qm.warn("supply.value", "Say when the supply was made.") }
+  if d.tax_representative.name != "" {
+    for key in ("address", "tax_id") {
+      if qm.str(d.tax_representative.at(key)).trim() == "" {
+        qm.warn("tax_representative." + key, "The invoice states the tax representative's address and VAT number.")
+      }
+    }
+  }
+}
+#if d.supply.value == "" {
+  if itemised { qm.warn("supply.value", "Say when the supply was made.") }
+} else if d.supply.value == "completed" {
+  let (from, until) = (d.supply.from, d.supply.until)
+  if until == none {
+    if itemised { qm.warn("supply.until", "Type the day the supply was completed.") }
+  } else {
+    if from != none and from > until { qm.warn("supply.from", "The first day is after the day the supply was completed.") }
+    if d.issued != none and until > d.issued { qm.warn("supply.until", "This day is after the invoice date.") }
+  }
+} else if d.supply.value == "advance_payment" and d.supply.received != none and d.issued != none and d.supply.received > d.issued {
+  qm.warn("supply.received", "This day is after the invoice date. Leave it blank if the payment has not arrived.")
 }
 
 #let national = d.national_vat
@@ -105,13 +159,14 @@
 #kit.window-head(
   kit.masthead(
     words.invoice,
-    number: qm.ink(d, "number"),
+    number: kit.lines(qm.ink(d, "number"), if d.self_billed { qm.region("self_billed", words.self-billing) }),
     name: text(size: if long-name { kit.size.lead } else { kit.size.name }, qm.ink(d, "from.name")),
     initials: kit.initials(seller),
     mark: qm.image.with(d.from, "logo", decorative: true),
     details: if d.from.tax_id != "" [#words.vat-number #qm.ink(d, "from.tax_id")],
   ),
   kit.party(d.bill_to, keys: ("attention", "address"), tone: kit.palette.text),
+  window: window,
   return-line: if d.bill_to.name != "" {
     let street = qm.str(d.from.address).split("\n").map(line => line.trim()).filter(line => line != "").join(" · ")
     qm.ink(d, "from.name")
@@ -132,7 +187,7 @@
 )
 
 #kit.facts(
-  columns: (1fr, 1.3fr, 1fr, 1fr),
+  columns: fact-columns,
   kit.fact(words.issued, qm.ink(d, "issued", words.date)),
   supplied,
   kit.fact(words.reference, qm.ink(d, "reference")),
@@ -143,27 +198,69 @@
   place(top + left, dx: 5mm - margin.left, dy: y - 0.7in, pdf.artifact(line(length: length, stroke: kit.rule.light)))
 }
 
+// The foot
+
+#let contact = kit.lines(qm.ink(d, "from.email"), qm.ink(d, "from.phone"), qm.ink(d, "from.website"))
+#let registration = if d.from.registration != "" {
+  text(size: kit.size.small, fill: kit.palette.muted, qm.ink(d, "from.registration"))
+}
+#let account-line = if account != none [IBAN #qm.region("payment.iban", account.printed)]
+#let paying = if account != none {
+  kit.fact(words.payment, kit.lines(
+    if d.payment.account_holder != "" { strong(qm.ink(d, "payment.account_holder")) },
+    account-line,
+    if bic != "" [BIC #qm.region("payment.bic", bic)],
+    qm.ink(d, "payment.bank"),
+    if d.number != "" [#words.quote#qm.ink(d, "number")],
+  ))
+}
+#let scanning = if code != none {
+  // The dark squares, not the white border round them, line up with the label and the margin.
+  // The border starts under the label, which `fact` sets one unit above.
+  let border = 4 * code-side / qr-modules(code)
+  let ink = code-side - 2 * border
+  let raised = kit.unit - 1pt
+  kit.fact(box(width: ink, words.scan), box(width: ink, height: ink + border - raised, move(dx: -border, dy: -raised, qm.region(
+    "payment.iban",
+    qr(code, side: code-side, alt: words.code, field: "payment.iban"),
+  ))))
+}
+// A long letterhead hands its e-mail address and telephone number to the payment's column, so the
+// foot stays low and a short invoice keeps to one page. The IBAN prints on one line.
+#let foot = context {
+  let middle = if code == none { kit.aside } else { calc.min(210pt, calc.max(160pt, measure(account-line).width + 1pt)) }
+  let laid(moved) = kit.foot(
+    columns: (1fr, middle, auto),
+    kit.fact(words.seller, {
+      kit.party(d.from, keys: ("address",))
+      kit.lines(none, if not moved { contact }, registration)
+    }),
+    if moved { kit.stacked(paying, kit.fact(words.questions, contact)) } else { paying },
+    scanning,
+  )
+  let height(moved) = measure(width: page.width - margin.left - margin.right, laid(moved)).height
+  laid(height(true) < height(false))
+}
+
 // The mentions, one line each, and the customer's note
 
 #let wording = (
   reverse_charge: words.reverse-charge,
   intra_community_supply: words.intra-community,
-  exempt: if d.exemption_reference != "" [#words.exempt, #qm.ink(d, "exemption_reference")] else { words.exempt },
-  margin_travel_agents: words.margin-travel-agents,
-  margin_second_hand_goods: words.margin-second-hand-goods,
-  margin_works_of_art: words.margin-works-of-art,
-  margin_collectors_items: words.margin-collectors-items,
+  exempt: words.exempt,
+  small_business: words.small-business,
+  outside_scope: words.outside-scope,
 )
+#let mention(treatment) = {
+  let first = d.items.at(rates.position(rate => rate == treatment))
+  kit.claim(first, "vat_treatment", [#mark(treatment) #strong(wording.at(treatment))])
+  if provision != "" and treatment == provided [#strong(", ")#strong(qm.ink(d, "exemption_reference"))]
+}
+#let rounding = if owed.discount != 0 and owed.groups.len() > 1 { words.rounding-discount } else if owed.tax != 0 { words.rounding }
 #let mentions = kit.lines(
-  if d.self_billed { qm.region("self_billed", strong(words.self-billing)) },
   if d.cash_accounting { qm.region("cash_accounting", strong(words.cash-accounting)) },
-  ..untaxed.map(it => {
-    let first = d.items.at(rates.position(rate => rate == it))
-    kit.claim(first, "vat_treatment", [#mark(it) #strong(wording.at(it))])
-  }),
-  if owed.groups.any(group => type(group.rate) == float and group.rate > 0) {
-    text(size: kit.size.small, fill: kit.palette.muted, words.rounding)
-  },
+  ..untaxed.map(mention),
+  if rounding != none { text(size: kit.size.small, fill: kit.palette.muted, rounding(currency == "JPY")) },
 )
 
 #let remarks = kit.stacked(
@@ -195,10 +292,10 @@
         owed,
         money,
         style: style,
-        label: group => vat-cell(group.rate),
-        headings: (rate: words.rate, base: words.base, tax: words.tax),
+        label: group => vat-cell(group.rate, untaxed: it => words.untaxed.at(it)),
+        headings: (rate: words.rate, base: words.base, tax: words.tax, sum: words.sum),
         labels: (
-          subtotal: words.subtotal, discount: words.discount, total: words.total,
+          subtotal: words.subtotal, discount: words.discount, total: if taxed { words.total-taxed } else { words.total },
           paid: words.paid, balance: words.balance, credit: words.credit,
         ),
         if national.currency != "" and national.exchange_rate != none {
@@ -210,35 +307,5 @@
       )
     },
   ),
-  foot: kit.foot(
-    columns: (5fr, 6fr, auto),
-    kit.fact(words.seller, {
-      kit.party(d.from, keys: ("address",))
-      kit.lines(
-        none,
-        qm.ink(d, "from.email"),
-        qm.ink(d, "from.phone"),
-        qm.ink(d, "from.website"),
-        text(size: kit.size.small, fill: kit.palette.muted, qm.ink(d, "from.registration")),
-      )
-    }),
-    if account != none {
-      kit.fact(words.payment, kit.lines(
-        strong(qm.ink(d, holder)),
-        [IBAN #qm.region("payment.iban", account.printed)],
-        if bic != "" [BIC #qm.region("payment.bic", bic)],
-        qm.ink(d, "payment.bank"),
-        if d.number != "" [#words.quote#qm.ink(d, "number")],
-      ))
-    },
-    if code != none {
-      // The dark squares, not the white border round them, line up with the label and the margin.
-      let border = 4 * code-side / qr-modules(code)
-      let ink = code-side - 2 * border
-      kit.fact(words.scan, box(width: ink, height: ink, move(dx: -border, dy: -border, qm.region(
-        "payment.iban",
-        qr(code, side: code-side, alt: words.code, field: "payment.iban"),
-      ))))
-    },
-  ),
+  foot: foot,
 )

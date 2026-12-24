@@ -32,7 +32,7 @@ items:
   purpose: discuss
   duration_minutes: 15
   actions:
-  - action: Send the revised paper to all nine members
+  - action: Fill in https://papers.committee.example/shared/1f40fc92da241694750979ee6cf582f2d5d7d28e18335de05abc54d0560e0f5302860c652bf08d560252aa5e74210546f369fbbbce8c12cfc7957b2652fe9a75
     owner: Wen Castellane
     due: '2027-02-06'
   - action: Ask the auditors for a second opinion
