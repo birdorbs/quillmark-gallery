@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: gift_certificate
+  version: "0.1.0"
+  backend: typst
+  description: Gift certificates for an amount or a service, three to a sheet with lines to cut by
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Gift certificates
+    description: Gift certificates a business sells or gives, 8 by 3.5 inches, three to a sheet. List them one to a row, each worth an amount or a service. Leave the list empty to print a sheet of cards to fill in by hand at the counter.
+    fields:
+      vouchers:
+        type: array
+        title: Gift certificates
+        description: The certificates to print, one to a row, three to a sheet in this order. An empty list prints one sheet of blank cards.
+        items:
+          type: object
+          properties:
+            recipient:
+              type: text
+              title: For
+              max: 40
+              default: ""
+              description: Who the gift is for, in Latin letters with their accents. Leave blank for a rule to write the name on.
+              example: Priya Raman
+            value:
+              type: number?
+              title: Amount
+              min: 0
+              max: 1000000
+              description: What the card is worth, in the currency below, such as 150. Leave blank where it is for a service.
+              example: 150
+            service:
+              type: text
+              max: 60
+              default: ""
+              description: What the card buys, such as A weekend class in bookbinding for two. It is the headline of a card without an amount, and prints beside the amount of a card that has one. Leave blank for none.
+              example: A weekend class in bookbinding for two
+            code:
+              type: text
+              max: 20
+              default: ""
+              description: The code your till or booking system gave this card, such as AQG-7K4M-02. It prints exactly as typed, and each card needs its own. Leave blank if you do not use codes; the page never makes one up.
+              example: AQG-7K4M-02
+            giver:
+              type: text
+              title: From
+              max: 40
+              default: ""
+              description: Who gives the gift. Leave blank for a rule to write the name on.
+              example: Aunt Meera
+            message:
+              type: richtext
+              max: 80
+              default: ""
+              description: A line from the giver, such as Happy birthday. Leave blank for none.
+              example: Happy birthday. Build the boat you keep *drawing*.
+        example:
+          - recipient: Priya Raman
+            value: 150
+            code: AQG-7K4M-02
+            giver: Aunt Meera
+            message: Happy birthday. Build the boat you keep *drawing*.
+          - recipient: Łukasz Wiśniewski
+            service: A weekend class in bookbinding for two
+            code: AQG-9T2X-03
+            giver: Everyone at the bench
+            message: Bring Zoë. She has the steadier hands.
+          - value: 75
+            service: Toward tools and timber in the school shop
+            code: AQG-3H8R-04
+
+      currency:
+        type: enum
+        values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+        default: USD
+        description: The ISO 4217 code of the currency every amount is in. A code prints beside the amount where the symbol, such as $, belongs to several currencies.
+        ui:
+          compact: true
+
+      issued:
+        type: date
+        title: Date issued
+        example: 2026-12-01
+        description: The day the cards are sold or given, as YYYY-MM-DD. Leave blank for a rule to write the date on.
+        ui:
+          compact: true
+
+      expires:
+        type: date
+        title: Expiry date
+        description: The last day a card can be used, as YYYY-MM-DD. Leave blank and the card states no expiry. Many places set by law whether a gift card may expire and how soon, so look up the rule where you sell before you set a date.
+        ui:
+          compact: true
+
+      terms:
+        type: richtext
+        max: 180
+        example: Good for any class, tool or timber at the school. Whatever you do not spend stays on the card. We cannot replace a lost card.
+        description: How the card is used, in a sentence or two of small print, such as where it is good, what happens to a balance and whether a lost card is replaced. Leave blank for none.
+
+      redeem_at:
+        type: text
+        title: Redemption address
+        max: 80
+        example: alderquay.example/gift/{code}
+        description: The web address where a card is redeemed or its balance checked, printed as a QR code in the ring. Write {code} where each card's own code belongs. Leave blank for an ornament instead.
+
+      title:
+        type: text
+        max: 30
+        default: Gift Certificate
+        description: What the card is called, such as Gift Certificate or Gift Voucher.
+
+      accent:
+        type: enum
+        values: [forest, indigo, oxblood, bronze, graphite]
+        default: forest
+        description: The ink of the border, the title and the amount. Choose graphite for a black and white printer.
+        ui:
+          compact: true
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper the cards are cut from. The cards are one size on both. US Letter writes a date as December 1, 2026 and A4 as 1 December 2026.
+        ui:
+          compact: true
+
+      from:
+        type: object
+        title: Your business
+        description: The business that sells the cards and honours them.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Alder Quay School of Craft
+            description: The name the customer knows. Leave blank for a rule to write or stamp it on.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 300 pixels tall. A square mark stands beside the name; a wide wordmark takes its place. Leave blank to print the name alone.
+          address:
+            type: text
+            shape: lines
+            max: 60
+            example: 14 Cannery Row, Astoria, Oregon
+            description: Where a card can be used in person, printed small on one line under the name. Leave blank for none.
+          phone:
+            type: text
+            max: 24
+            example: 503-555-0142
+            description: A telephone number for questions about a card. Leave blank for none.
+          website:
+            type: text
+            max: 40
+            example: alderquay.example
+            description: Your web address, without https. Leave blank for none.

@@ -61,4 +61,4 @@ A dictionary of any of `group`, `decimal` and `trailing` is a style of the plate
 
 ## Large numbers
 
-A number too large for a float to hold exactly, about 9 × 10¹⁵ minor units, prints grouped with zeros for the places it has lost rather than stopping the render. Bound the field in the schema, as the invoice bounds `rate` and `quantity`.
+A number too large for a float to hold exactly, about 9 × 10¹⁵ minor units, prints grouped with zeros for the places it has lost rather than stopping the render. This holds for all four functions, and `quantity` and `percent` drop decimal places as a number grows past what they can hold. Bound the field in the schema, as the invoice bounds `rate` and `quantity`.

@@ -15,7 +15,7 @@ pay_schedule: every_two_weeks
 bonus: |
   A signing bonus of $7,500, paid with your first paycheck and repayable if you leave within a year.
   A performance bonus of **up to 12% of salary** each December, at the partners' discretion.
-equity: 1,200 non-voting units in Calder & Wynn Architects LLC, vesting in four equal parts on each anniversary of your start date, subject to the partners' approval and to the unit agreement.
+equity: 1,200 non-voting units in Calder & Wynn Architects LLC, vesting in two equal parts on the first and second anniversaries of your start date, subject to the partners' approval and to the unit agreement.
 benefits:
   - 25 days of paid vacation a year, public holidays, and the week between Christmas and the New Year
   - Health, dental and vision insurance for you and your dependents from your first day
@@ -32,6 +32,10 @@ contingencies:
   - a current Rhode Island architect's registration, or an application for one lodged before your start date
   - your signature of the practice's confidentiality agreement, a copy of which is enclosed with this letter
 termination: at_will
+other_terms:
+  - { name: Overtime, detail: "Exempt: the salary covers all the hours you work, including open days and the two conferences." }
+  - { name: Outside work, detail: "You may teach and write. Please ask us before taking on paid design work for anyone else." }
+  - { name: Earlier discussions, detail: "This letter replaces anything we have said or written to each other about the position." }
 respond_by: 2026-07-31
 date: 2026-07-13
 closing: respectfully
@@ -53,6 +57,7 @@ signature:
   title: Principal, for and on behalf of Calder & Wynn Architects LLC
 from:
   name: Calder & Wynn
+  legal_name: Calder & Wynn Architects LLC
   tagline: Architecture and Preservation
   address: |
     The Old Tannery
@@ -66,4 +71,4 @@ from:
 
 It has taken us two years to find the right person to run the laboratory, and an afternoon to know that it was you. The committee was struck by how plainly you explained the failure of the lime at the Allegheny depot, and by how carefully you credited the masons who had warned of it.
 
-You would begin with the twelve buildings now on the bench, and with a free hand in how the work is recorded and published. We expect the laboratory to be better known in five years than the practice is.
+You would begin with the twelve buildings now on the bench, and with a free hand in how the work is recorded and published. We expect the laboratory to be better known in two years than the practice is.
