@@ -14,7 +14,7 @@ entries:
   - date: 2026-04-20
     kind: payment
     number: RCT-2026-040
-    detail: Paid ahead for the spring catalogue
+    detail: Paid ahead for the spring catalog
     amount: 750
 currency: EUR
 bill_to:

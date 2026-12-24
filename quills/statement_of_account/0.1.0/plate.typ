@@ -7,12 +7,7 @@
 #let money-column = 1in
 #let balance-column = kit.aside - 2 * money-column
 #let adding = ("invoice", "charge", "refund")
-#let buckets = (
-  (30, "1 to 30 days late"),
-  (60, "31 to 60 days"),
-  (90, "61 to 90 days"),
-  (calc.inf, "Over 90 days"),
-)
+#let ages = ((0, "Not yet due"), (30, "1 to 30 days late"), (60, "31 to 60 days"), (90, "61 to 90 days"), (calc.inf, "Over 90 days"))
 
 #let currency = if d.currency != "" { d.currency } else { "USD" }
 #let money = kit.money.with(currency: currency)
@@ -22,7 +17,8 @@
 
 #let opening = round(d.opening_balance)
 #let entries = d.entries.sorted(key: row => if row.date == none { "9999" } else { row.date.display(kit.dates.iso) })
-#let adds(row) = row.kind in adding
+#let kind(row) = if row.kind == "" { "invoice" } else { row.kind }
+#let adds(row) = kind(row) in adding
 #let signed(row) = round(if adds(row) { row.amount } else { -row.amount })
 #let balances = entries.fold((opening,), (run, row) => run + (round(run.last() + signed(row)),))
 #let closing = balances.last()
@@ -31,35 +27,54 @@
 #let used = entries.len() > 0 or opening != 0
 
 // What is still owed, by how late it is: every payment and credit clears the oldest amount first.
-// The opening balance is as old as the day before the period.
+// An amount whose date nobody typed has no age. What the opening invoices leave unexplained of
+// the opening balance is one, and the oldest.
 
+#let before = d.opening_invoices.map(row => (row.date, round(row.amount)))
+#let explained = round(before.map(pair => pair.last()).sum(default: 0))
+#let brought = "Brought forward"
+#let undated = "No date"
+#let owed = {
+  ()
+  if opening > explained { ((brought, none, round(opening - explained)),) }
+  for (date, amount) in before.sorted(key: pair => if pair.first() == none { "" } else { pair.first().display(kit.dates.iso) }) {
+    ((if date == none { brought }, date, amount),)
+  }
+  for row in entries.filter(adds) { ((if row.date == none { undated }, row.date, signed(row)),) }
+}
 #let ageing = {
-  let first = if d.period_start != none { d.period_start } else { entries.map(row => row.date).find(date => date != none) }
-  let owed = entries.filter(adds).map(row => (row.date, signed(row)))
-  if opening > 0 { owed.insert(0, (if first != none { first - duration(days: 1) }, opening)) }
   let cleared = credited - calc.min(0, opening)
-  let sorted = (current: 0, ..buckets.map(((_, name)) => (name, 0)).to-dict())
-  for (date, amount) in owed {
+  let sorted = (brought, ..ages.map(age => age.last()), undated).map(name => (name, 0)).to-dict()
+  for (name, date, amount) in owed {
     let left = calc.max(0, round(amount - cleared))
     cleared = calc.max(0, round(cleared - amount))
     let due = kit.due-date(date, d.terms)
-    let late = if due != none and d.issued != none { (d.issued - due).days() } else { 0 }
-    let bucket = if late <= 0 { "current" } else { buckets.find(((days, _)) => late <= days).last() }
-    sorted.at(bucket) = round(sorted.at(bucket) + left)
+    let age = if name != none { name } else if due != none and d.issued != none {
+      ages.find(((days, _)) => (d.issued - due).days() <= days).last()
+    }
+    if age != none { sorted.at(age) = round(sorted.at(age) + left) }
   }
   sorted
 }
 #let aged = closing > 0 and d.issued != none and kit.terms-words(d.terms) != none
-#let overdue = round(closing - ageing.current)
+#let shown = ageing.pairs().filter(((name, amount)) => amount != 0 or name not in (brought, undated))
+#let overdue = round(ages.slice(1).map(age => ageing.at(age.last())).sum())
 
 #let dated = entries.map(row => row.date).filter(date => date != none)
 #let ledger = if dated.map(date => date.year()).dedup().len() > 1 { kit.dates.short } else { kit.dates.ledger }
-#for row in entries.filter(row => row.date != none) {
-  let early = d.period_start != none and row.date < d.period_start
-  let late = d.period_end != none and row.date > d.period_end
-  if early or late {
-    qm.warn(row.at("$path") + "date", "This date falls outside the period the statement covers.")
-  }
+#let checked(row, wrong, message) = if wrong { qm.warn(row.at("$path") + "date", message) }
+#for row in entries {
+  checked(row, row.date == none, "Type the date, so the entry takes its place and the page can say how late it is.")
+  checked(
+    row,
+    row.date != none and (
+      (d.period_start != none and row.date < d.period_start) or (d.period_end != none and row.date > d.period_end)
+    ),
+    "This date falls outside the period the statement covers.",
+  )
+}
+#if explained > calc.max(0, opening) {
+  qm.warn("opening_invoices", "These come to more than the opening balance they are part of.")
 }
 
 #let sender = qm.str(d.from.name)
@@ -96,7 +111,13 @@
       kit.headline(
         [#if closing < 0 [Credit balance] else [Balance due] · #qm.region("currency", currency)],
         qm.region("entries", money(calc.abs(closing))),
-        note: if aged and overdue > 0 { qm.region("terms")[#money(overdue) is past due] },
+        note: if closing == 0 { qm.region("entries")[Nothing is owed] } else if aged {
+          if overdue > 0 {
+            qm.region("terms")[#money(overdue) #if ageing.at(brought) > 0 [or more ]is past due]
+          } else if ageing.at(brought) > 0 {
+            qm.region("opening_balance")[#money(ageing.at(brought)) brought forward]
+          }
+        },
       )
     },
   )
@@ -106,29 +127,31 @@
 #let running = if opening != 0 { balances } else { balances.slice(1) }
 #let opens(row) = row.kind == "opening"
 
+// Lets a long run of characters, such as a transfer reference, break to stay in its column.
+#let breaking(body) = {
+  show regex("\S{24,}"): run => run.text.clusters().join(box())
+  body
+}
+
 #let strip = if aged {
-  block(above: 4 * kit.unit, below: 0pt, breakable: false, {
-    grid(
-      columns: (1fr, auto),
-      kit.caps[How late it is],
-      text(size: kit.size.small, fill: kit.palette.muted)[Payments and credits clear the oldest amounts first.],
+  let cell((name, amount)) = {
+    let quiet = amount == 0
+    block(below: 0.75 * kit.unit, text(size: kit.size.small, fill: kit.palette.muted, name))
+    text(
+      weight: if quiet { "regular" } else { "semibold" },
+      fill: if quiet { kit.palette.muted } else { kit.palette.text },
+      qm.region(if name == brought { "opening_balance" } else if name == undated { "entries" } else { "terms" }, money(amount)),
     )
-    v(-0.5 * kit.unit)
-    line(length: 100%, stroke: kit.rule.light)
-    block(above: 1.5 * kit.unit, below: 0pt, grid(
-      columns: (1fr,) * ageing.len(),
-      column-gutter: 2 * kit.unit,
-      ..ageing.pairs().map(((bucket, amount)) => {
-        let quiet = amount == 0
-        block(below: 0.75 * kit.unit, text(size: kit.size.small, fill: kit.palette.muted, if bucket == "current" [Not yet due] else { bucket }))
-        text(
-          weight: if quiet { "regular" } else { "semibold" },
-          fill: if quiet { kit.palette.muted } else { kit.palette.text },
-          qm.region("terms", money(amount)),
-        )
-      }),
-    ))
-  })
+  }
+  block(above: 4 * kit.unit, below: 0pt, breakable: false, grid(
+    columns: (1fr,) * (shown.len() - 3) + (kit.aside / 3,) * 3,
+    row-gutter: 1.25 * kit.unit,
+    grid.cell(colspan: shown.len() - 3, kit.caps[How late it is]),
+    grid.cell(colspan: 3, text(size: kit.size.small, fill: kit.palette.muted)[Payments and credits clear the oldest first.]),
+    grid.hline(stroke: kit.rule.light),
+    ..shown.map(pair => pad(top: 1.25 * kit.unit, bottom: 1.25 * kit.unit, cell(pair))),
+    grid.hline(stroke: kit.rule.light),
+  ))
 }
 
 #kit.items-table(
@@ -138,12 +161,12 @@
     set par(leading: 0.5em)
     if opens(row) { return text(weight: "medium", qm.region("opening_balance")[Opening balance]) }
     text(weight: "medium", {
-      kit.claim(row, "kind", words.at(row.kind, default: "Entry"))
+      kit.claim(row, "kind", words.at(kind(row)))
       if row.number != "" [ #qm.ink(row, "number")]
     })
     if row.detail != "" {
       linebreak()
-      text(size: kit.size.small, fill: kit.palette.muted, qm.ink(row, "detail"))
+      text(size: kit.size.small, fill: kit.palette.muted, kit.claim(row, "detail", breaking(qm.ink(row, "detail"))))
     }
   }),
   kit.column("Charges", width: money-column, align: right, (row, i) => if adds(row) { kit.claim(row, "amount", money(row.amount)) }),

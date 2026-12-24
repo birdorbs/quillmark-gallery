@@ -9,7 +9,7 @@ entries:
   - date: 2026-04-01
     kind: invoice
     number: INV2026-0000000000000014
-    detail: https://lumenandpine.example/catalogue/parts/ax-0099182-blk-0004451-rev-c-0001-pneumatic-grinder-adapter
+    detail: 0099182BLK0004451REVC0001PNEUMATICGRINDERADAPTER0099182BLK0004451REVC0001PNEUMATICGRINDERADAPTER
     amount: 987654321.5
   - kind: payment
     amount: 12.34

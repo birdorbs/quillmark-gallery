@@ -16,7 +16,7 @@ schema:
     body:
       description: A note to the client, printed beside the totals. Keep it to a few sentences, or leave it blank.
       example: |
-        Your credit note of March 10 has gone toward the February photography invoice. The rest of it fell due on March 25, so please include it with your next payment.
+        Your credit note of March 10 has gone toward the February invoice for launch support. The rest of that invoice fell due on March 25, so please include it with your next payment.
     fields:
       number:
         type: text
@@ -57,7 +57,7 @@ schema:
         title: Payment terms
         values: [due_on_receipt, net_7, net_10, net_14, net_15, net_30, net_45, net_60, net_90, other]
         default: net_30
-        description: How many days the client has to pay an invoice, counted from its date. The page sorts what is owed by how late it is from this. Choose other to type a number of days of your own.
+        description: How many days the client has to pay an invoice, counted from its date. The page sorts what is owed by how late it is from this. Charges and refunds fall due on the same terms. Choose other to type a number of days of your own.
         ui:
           compact: true
         variants:
@@ -75,9 +75,28 @@ schema:
         max: 1000000000
         default: 0
         example: 1240
-        description: What the client owed when the period began, which is the closing balance of the last statement. Negative if they were in credit. Leave at 0 for a new account.
+        description: What the client owed when the period began, which is the closing balance of the last statement. Negative if they were in credit. Leave at 0 for a new account. Until a payment clears it, the page shows it as brought forward, since a balance alone does not say how late it is.
         ui:
           compact: true
+
+      opening_invoices:
+        type: array
+        title: Unpaid from before
+        description: The unpaid invoices that make up the opening balance, one row each, so the page can say how late each one is. They are already in the opening balance and are not added to it. Leave empty if there are none, or if the client has paid them since.
+        max: 40
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            date:
+              type: date
+              description: The date on the invoice, as YYYY-MM-DD.
+            amount:
+              type: number
+              min: 0
+              max: 1000000000
+              description: What was still owed on it when the period began.
 
       entries:
         type: array
@@ -120,10 +139,10 @@ schema:
           - { date: 2026-01-08, kind: payment, number: RCT-2026-003, detail: "Bank transfer, for INV-2025-118", amount: 1240 }
           - { date: 2026-01-26, kind: payment, number: RCT-2026-015, detail: Deposit on the rebrand, amount: 5000 }
           - { date: 2026-02-16, kind: invoice, number: INV-2026-014, detail: The Harbor Light rebrand, amount: 17534.1 }
-          - { date: 2026-02-23, kind: invoice, number: INV-2026-016, detail: Café photography, amount: 2480 }
+          - { date: 2026-02-23, kind: invoice, number: INV-2026-016, detail: "Launch support, week of February 9", amount: 6161.2 }
           - { date: 2026-03-02, kind: payment, number: RCT-2026-031, detail: "Bank transfer, for INV-2026-014", amount: 12534.1 }
           - { date: 2026-03-10, kind: credit_note, number: CN-2026-002, detail: Two bag designs and part of a photography day, amount: 1371.5 }
-          - { date: 2026-03-16, kind: invoice, number: INV-2026-019, detail: Launch signage and menu boards, amount: 3692.5 }
+          - { date: 2026-03-16, kind: invoice, number: INV-2026-019, detail: "Menu boards, cards and window vinyl", amount: 3692.5 }
 
       currency:
         type: enum
