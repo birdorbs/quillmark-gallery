@@ -107,4 +107,5 @@ organization:
   address: |-
     4100 Mill Race Lane, Building C
     Hood River, Oregon 97031
+  email: enquiries.and.orders@fernhollow-joinery-co.example
 ~~~

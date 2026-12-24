@@ -22,6 +22,6 @@ people:
     email: tomas@whitcombe-ruiz.example
 back: contact_qr
 organization:
-  name: Whitcombe; Ruiz, Engineers
+  name: Whitcombe & Ruiz Engineers
   phone: (503) 555-0140
 ~~~

@@ -29,7 +29,9 @@
 #let name-shrunk = 12pt
 #let name-floor = 9.5pt
 #let spaced = 0.09em
+#let dot-gap = 0.2em
 #let monogram-size = 28pt
+#let monogram-spaced = 0.04em
 
 // Space, baseline to baseline: the organisation to the name, the name to the title, the rule
 // to the first contact line, and the least air between the title and the rule.
@@ -51,6 +53,7 @@
 #let logo-height = 8mm
 #let logo-width = 25mm
 #let logo-gap = 3mm
+#let under-logo = 2.4pt
 #let wordmark-height = 7mm
 #let wordmark-width = 45mm
 #let wordmark-ratio = 2.5
@@ -95,7 +98,7 @@
   }
 }
 
-#for key in ("name", "website", "phone", "address") {
+#for key in ("name", "address", "email", "phone", "website") {
   check-letters(org.at(key), "organization." + key)
 }
 #for row in d.people {
@@ -111,7 +114,7 @@
 // The front
 
 // Two parts of a line joined by a middle dot, held to both by no-break spaces.
-#let separated(left, right) = [#left#h(0.2em)~·~#h(0.2em)#right]
+#let separated(left, right) = [#left#h(dot-gap)~·~#h(dot-gap)#right]
 
 // A logo `wordmark-ratio` times as wide as it is tall, or wider, is a wordmark: it already says
 // the name.
@@ -131,17 +134,47 @@
   calc.round(measure(block(width: width, { set par(leading: leading); body })).height / leading) + 1
 }
 
-// A name breaks only at its spaces, never at a hyphen inside a word: each word is a box as wide
-// as the word, which cannot wrap inside itself.
-#let whole-words(body) = {
-  show regex("\S+"): it => context box(width: measure(it).width, it)
-  body
-}
-#let name-text(body, size) = whole-words(text(font: serif, weight: "medium", size: size, body))
+#let name-text(body, size) = text(font: serif, weight: "medium", size: size, body)
+
+#let words-of(name) = qm.str(name).split(regex("\s+")).filter(word => word != "")
 
 // The widest word of `name` set by `setting`.
-#let widest-word(name, setting) = {
-  qm.str(name).split(regex("\s+")).map(word => measure(setting(word)).width).fold(0pt, calc.max)
+#let widest-word(name, setting) = words-of(name).map(word => measure(setting(word)).width).fold(0pt, calc.max)
+
+// A name breaks only at its spaces, never at a hyphen inside a word, so the plate breaks it
+// itself: the lines of `name` set by `setting` in `width`, as strings, the fewest it takes and
+// then the most even (the narrowest width that still takes that many). A word wider than
+// `width` keeps a line to itself. Nothing is boxed and no character is added, so the name
+// copies out of the PDF and the Word file as typed.
+#let lines-at-spaces(name, setting, width) = {
+  let parts = words-of(name)
+  let wide(line) = measure(setting(line)).width
+  let fill(limit) = {
+    let lines = ()
+    for part in parts {
+      if lines.len() > 0 and wide(lines.at(-1) + " " + part) <= limit {
+        lines.at(-1) = lines.at(-1) + " " + part
+      } else { lines.push(part) }
+    }
+    lines
+  }
+  let lines = fill(width)
+  let widest = parts.map(wide).fold(0pt, calc.max)
+  if lines.len() < 2 or widest > width { return lines }
+  if fill(widest).len() <= lines.len() { return fill(widest) }
+  let (low, high) = (widest, width)
+  for _ in range(10) {
+    let middle = (low + high) / 2
+    if fill(middle).len() > lines.len() { low = middle } else { high = middle }
+  }
+  fill(high)
+}
+
+// The lines set by `setting`, one under the next, in a block `width` wide or as wide as the
+// widest, so that none can wrap again (at a hyphen) inside it. `wrap` takes the set lines.
+#let set-lines(lines, setting, width, wrap: body => body) = {
+  let widest = lines.map(line => measure(setting(line)).width).fold(width, calc.max)
+  block(width: widest, wrap(setting(lines.map(line => [#line]).join(linebreak()))))
 }
 
 // The narrowest width at which `body` still takes as many lines as at `width`, so that a
@@ -158,7 +191,7 @@
   high
 }
 
-#let named(body, size) = heading(level: 1, bookmarked: paper == none, outlined: false, name-text(body, size))
+#let named(body) = heading(level: 1, bookmarked: paper == none, outlined: false, body)
 
 // The ways to set a name, best first: one line, shrinking half a point at most; two lines; one
 // line shrinking to the floor. So a team's names print at 12.5 or 12 pt, one line or two, and
@@ -174,8 +207,8 @@
     }
     size -= 0.5pt
   }
-  let wrapped = line-count(name-text(name, name-size), width, leading: name-step)
-  if wrapped == 2 and widest-word(name, word => name-text(word, name-size)) <= width { found.push((name-size, 2)) }
+  let setting = word => name-text(word, name-size)
+  if lines-at-spaces(name, setting, width).len() == 2 and widest-word(name, setting) <= width { found.push((name-size, 2)) }
   let size = name-shrunk - 0.5pt
   while size >= name-floor {
     if fits(size) {
@@ -207,39 +240,48 @@
     qm.warn("organization.name", "The organisation's name takes " + str(heading-lines) + " lines beside its logo. Shorten it, or leave it blank where the logo says it.")
   }
 
-  let name = if person { cards.cell(row, "name") } else if not wordmark { qm.ink(d, "organization.name") }
+  let name = if person { words(row.name) } else if not wordmark { words(org.name) }
+  if name == "" { name = none }
   let name-field = if person { cards.cell-path(row, "name") } else { "organization.name" }
   let title = if person { cards.cell(row, "job_title") }
   let pronouns = if person { cards.cell(row, "pronouns") }
 
-  // The contact lines, from the foot up.
+  // The contact lines, from the foot up. A person with no number or address of their own
+  // prints the organisation's.
   let phone = if person { cards.cell(row, "phone") }
   if phone == none { phone = qm.ink(d, "organization.phone") }
   let website = qm.ink(d, "organization.website")
   let email = if person { cards.cell(row, "email") }
-  let contacts = ()
+  let email-field = if email != none { cards.cell-path(row, "email") } else { "organization.email" }
+  if email == none { email = qm.ink(d, "organization.email") }
+  let base = ()
   if email != none {
     let wide = measure(email).width
     if wide > measure-width {
-      qm.warn(cards.cell-path(row, "email"), "This address is too long for one line of the card, so it prints smaller than the 8 pt a print shop asks for. Shorten it if you can.")
-      contacts.push(text(size: small * (measure-width / wide), email))
-    } else { contacts.push(email) }
+      qm.warn(email-field, "This address is too long for one line of the card, so it prints smaller than the 8 pt a print shop asks for. Shorten it if you can.")
+      base.push(text(size: small * (measure-width / wide), email))
+    } else { base.push(email) }
   }
   if phone != none and website != none and measure(separated(phone, website)).width <= measure-width {
-    contacts.push(separated(phone, website))
+    base.push(separated(phone, website))
   } else {
-    if phone != none { contacts.push(phone) }
-    if website != none { contacts.push(website) }
+    if phone != none { base.push(phone) }
+    if website != none { base.push(website) }
   }
+  // The address on one line, its lines joined by commas; where that is too wide, as typed; and,
+  // only where the card holds nothing else, its lines joined as far as each line allows.
   let address = lines-of(org.address)
-  if address.len() > 0 {
-    let joined = address.join(", ")
-    let shown = if measure(joined).width <= measure-width { (joined,) } else { address }
-    contacts += shown.map(line => qm.region("organization.address", line))
-  }
-  let contact-lines = contacts.map(line => line-count(line, measure-width)).sum(default: 0)
+  let joined = address.join(", ", default: "")
+  let typed = if address.len() == 0 { () } else if measure(joined).width <= measure-width { (joined,) } else { address }
+  let packed = address.fold((), (lines, line) => if lines.len() > 0 and measure(lines.at(-1) + ", " + line).width <= measure-width {
+    lines.slice(0, -1) + (lines.at(-1) + ", " + line,)
+  } else { lines + (line,) })
+  let contacts-with(address) = base + address.map(line => qm.region("organization.address", line))
   // The rule rides over the contact lines; with none, where it would stand over three.
-  let rule-at = room - ((if contact-lines > 0 { contact-lines } else { 3 }) - 1) * step - after-rule
+  let rule-over(contacts) = {
+    let lines = contacts.map(line => line-count(line, measure-width)).sum(default: 0)
+    room - ((if lines > 0 { lines } else { 3 }) - 1) * step - after-rule
+  }
 
   // The name and the title, set the first way that leaves air above the rule. With no line of
   // the organisation above it (on the organisation's own card, or with no name and no wordmark)
@@ -250,7 +292,7 @@
   if on-top { name-at = name-cap(name-size) } else if wordmark {
     name-at = measure(mark).height + after-organization
   } else if mark != none {
-    name-at = calc.max(name-at, measure(mark).height + name-ascent + 2.4pt)
+    name-at = calc.max(name-at, measure(mark).height + name-ascent + under-logo)
   }
   let title-block(width) = if title != none {
     let title = text(weight: "medium", title)
@@ -269,12 +311,22 @@
     let (size, lines) = setting
     name-at + (lines - 1) * name-step + if title-lines > 0 { after-name + (title-lines - 1) * step } else { 0pt }
   }
-  let setting = settings.find(setting => ends(setting) + least-air <= rule-at)
+  let fits-under(rule-at) = settings.find(setting => ends(setting) + least-air <= rule-at)
+  let contacts = contacts-with(typed)
+  let rule-at = rule-over(contacts)
+  let setting = fits-under(rule-at)
+  if setting == none and packed.len() < typed.len() {
+    contacts = contacts-with(packed)
+    rule-at = rule-over(contacts)
+    setting = fits-under(rule-at)
+  }
   if name != none and setting == none {
-    setting = settings.at(0, default: (name-floor, 2))
     if settings.len() == 0 {
+      setting = (name-floor, 2)
       qm.warn(name-field, "This name is too long for the card, even on two lines. Shorten it.")
     } else {
+      // The way that ends highest, so the rule crosses as little as it can.
+      setting = settings.sorted(key: setting => ends(setting)).first()
       qm.warn(name-field, "This card holds more than fits: shorten the name, the job title or the organisation's address.")
     }
   }
@@ -284,12 +336,16 @@
     place(top + left, dy: org-cap, block(width: balanced(heading-line, heading-width), heading-line))
   }
   if name != none {
-    let (size, lines) = setting
+    let (size, _) = setting
     if on-top { name-at = name-cap(size) }
-    let width = balanced(name-text(name, size), name-width, leading: name-step, least: widest-word(name, word => name-text(word, size)))
-    place(top + left, dy: name-at, block(width: width, { set par(leading: name-step); named(name, size) }))
+    let setting = line => name-text(line, size)
+    let lines = lines-at-spaces(name, setting, name-width)
+    place(top + left, dy: name-at, qm.region(name-field, {
+      set par(leading: name-step)
+      set-lines(lines, setting, name-width, wrap: named)
+    }))
     if titles.len() > 0 {
-      let below = name-at + (lines - 1) * name-step + after-name
+      let below = name-at + (lines.len() - 1) * name-step + after-name
       let width = balanced(titles.first(), name-width)
       place(top + left, dy: below, block(width: width, titles.join(linebreak())))
     }
@@ -306,23 +362,29 @@
 
 // The monogram: the first letter of each word of the organisation's name, but the small words
 // and a closing word that says what kind of firm it is ("Saltmarsh & Reed Architects" is SR);
-// at most three.
+// at most three. The kind goes only while a word that is not small is left, so "The Studio" is
+// S; a name of small words alone gives the first letter of each.
 #let initials(name) = {
   let small-words = ("and", "of", "the", "for", "&", "+")
   let kinds = (
     "architects", "associates", "co", "co.", "company", "corp", "corp.", "engineers", "gmbh", "group",
     "inc", "inc.", "llc", "llp", "ltd", "ltd.", "limited", "partners", "plc", "studio", "studios",
   )
-  let parts = words(name).split(regex("\s+")).filter(word => word != "")
-  while parts.len() > 1 and lower(parts.last().trim(",")) in kinds { parts = parts.slice(0, -1) }
-  let letters = (
-    parts.join(" ").split(regex("[\s-]+")).filter(word => word != "" and lower(word) not in small-words)
-  ).map(word => upper(word.clusters().first()))
-  letters.slice(0, calc.min(letters.len(), 3)).join()
+  let small(word) = lower(word) in small-words
+  let parts = words-of(words(name))
+  while (
+    parts.len() > 1 and lower(parts.last().trim(",")) in kinds and parts.slice(0, -1).any(word => not small(word))
+  ) { parts = parts.slice(0, -1) }
+  // A word's first letter or figure, past any quote or bracket before it.
+  let first(word) = word.clusters().find(cluster => cluster.match(regex("^[\\p{L}\\p{N}]")) != none)
+  let pieces = parts.join(" ", default: "").split(regex("[\\s-]+")).filter(word => word != "")
+  let letters = pieces.filter(word => not small(word)).map(first).filter(letter => letter != none)
+  if letters.len() == 0 { letters = pieces.map(first).filter(letter => letter != none) }
+  letters.slice(0, calc.min(letters.len(), 3)).map(upper).join(default: "")
 }
 
 // What a contact code holds for `row` (the organisation's for `none`), as the arguments of
-// `vcard.vcard`.
+// `vcard.vcard`: the organisation's phone and email where the person has none, as the card prints.
 #let contact-of(row) = {
   let field(key) = if row != none { words(row.at(key)) } else { "" }
   (
@@ -331,7 +393,7 @@
     organization: words(org.name),
     title: field("job_title"),
     phone: if field("phone") != "" { field("phone") } else { words(org.phone) },
-    email: field("email"),
+    email: if field("email") != "" { field("email") } else { words(org.email) },
     website: words(org.website),
     address: lines-of(org.address),
   )
@@ -382,8 +444,8 @@
 // and beside it the rule rides over whose contact it is, on the same foot.
 #let back(row) = context qm.region("back", if d.back == "logo" {
   let mark = logo(height: back-logo-height, width: back-logo-width)
-  align(center + horizon, if mark != none { mark } else if org.name != "" {
-    let letters = text(font: serif, weight: "medium", size: monogram-size, tracking: 0.04em, top-edge: "cap-height", initials(org.name))
+  align(center + horizon, if mark != none { mark } else if initials(org.name) != "" {
+    let letters = text(font: serif, weight: "medium", size: monogram-size, tracking: monogram-spaced, top-edge: "cap-height", initials(org.name))
     stack(
       spacing: after-monogram,
       qm.region("organization.name", letters),
@@ -396,28 +458,34 @@
     let (code, quiet) = made
     let side = code-side - 2 * quiet
     place(top + left, dx: -quiet, dy: room - side - quiet, code)
-    let name = if row != none { cards.cell(row, "name") } else { qm.ink(d, "organization.name") }
-    if name != none {
+    let name = if row != none { words(row.name) } else { words(org.name) }
+    let name-field = if row != none { cards.cell-path(row, "name") } else { "organization.name" }
+    if name != "" {
       let column = side + code-gap
       let width = measure-width - column
       // In the sans, condensed to keep a long name to two lines; Cyrillic, which the sans lacks,
-      // falls to the serif that prints it on the front.
-      let caption = text(font: (sans, serif), weight: "medium", name)
+      // falls to the serif that prints it on the front. A word too wide for the column is set
+      // smaller to fit, as a long email is on the front.
+      let size = small
       let widest = widest-word(name, word => text(font: (sans, serif), weight: "medium", word))
-      if widest <= width { caption = whole-words(caption) }
-      let lines = line-count(caption, width)
-      place(top + left, dx: column, dy: room - (lines - 1) * step - after-rule, qm.region("accent", line(length: rule-length, stroke: rule-weight + accent)))
-      place(bottom + left, dx: column, block(width: balanced(caption, width, least: calc.min(widest, width)), caption))
+      if widest > width {
+        size = small * (width / widest)
+        qm.warn(name-field, "A word of this name is too long for its line beside the contact code, so it prints there smaller than the 8 pt a print shop asks for. Shorten it if you can.")
+      }
+      let setting = line => text(font: (sans, serif), weight: "medium", size: size, line)
+      let lines = lines-at-spaces(name, setting, width)
+      place(top + left, dx: column, dy: room - (lines.len() - 1) * step - after-rule, qm.region("accent", line(length: rule-length, stroke: rule-weight + accent)))
+      place(bottom + left, dx: column, qm.region(name-field, set-lines(lines, setting, width)))
     }
   }
 })
 
 // A back with nothing to print is no back: the cards print one-sided, and the form says why.
-#let has-back = if d.back == "logo" { org.logo != none or words(org.name) != "" } else if d.back == "contact_qr" {
+#let has-back = if d.back == "logo" { org.logo != none or initials(org.name) != "" } else if d.back == "contact_qr" {
   (if d.people.len() > 0 { d.people } else { (none,) }).any(says-anything)
 } else { false }
 #if d.back == "logo" and not has-back {
-  qm.warn("back", "There is no logo or organisation name to print on the backs, so the cards print one-sided. Add a logo or the organisation's name, or choose Blank.")
+  qm.warn("back", "There is no logo, and no letter in the organisation's name to make initials of, to print on the backs, so the cards print one-sided. Add a logo or the organisation's name, or choose Blank.")
 } else if d.back == "contact_qr" and not has-back {
   qm.warn("back", "There is nothing to put in a contact code, so the cards print one-sided. Write a name or the organisation's details, or choose Blank.")
 }

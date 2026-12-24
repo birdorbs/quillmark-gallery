@@ -1,0 +1,11 @@
+---
+area: docx
+severity: friction
+quill: business_cards
+title: A card sheet's table rows export short by their inferred cell margins, so the cards climb the sheet
+---
+The cards kit lays a sheet out as `grid(columns: (3.5in,) * 2, rows: 2in, ..)`, each cell a `block(width: 3.5in, height: 2in, ..)`. Business cards draw everything in a card with `place`. Exported to Word (`design/business_cards/fixtures/letter-sheet.md`, `-f docx`), each row of fronts is written `<w:trHeight w:val="2393" w:hRule="atLeast"/>` with `<w:tcMar>` top 242 and bottom 245, and each row of backs `trHeight 253` with margins 2443 and 184. Each triple adds up to the card's 2880 twips, so the export treats `trHeight` as the height inside the margins. Word's model, and LibreOffice's, counts the cell margins inside the row height. Through LibreOffice the rows of fronts are 119.65 pt apart and the rows of backs 132.35 pt, against 144 pt in the PDF. By the fifth row a card's text sits over the ticks of the row above. No `docx::` warning was raised, and `check --strict` passes.
+
+What I tried in the plate, with no change to the numbers: `v(100%)` after the placed content, `box(width: 100%, height: 100%)` as flow, an unstroked rectangle and a white-filled one, and white 0.1 pt hairlines placed at the head and the foot. The margins are inferred from the first and last line of text, as `gift_certificate--docx-fixed-row-loses-cell-margins.md` found. A 1 pt text holding a space at the head took the top margin to 0, but the row was still 226 twips short. A text at the foot too would close it, but that puts a character the writer did not type into every card's copy-out, so I left it out. The brief now says the sheets do not survive Word and that the PDF is the file to print.
+
+Expected: a grid row of fixed height to export as `w:trHeight` equal to that height (margins included), with `w:hRule="exact"`, so the rows keep the sheet's pitch whatever the cell holds. This is not the kit's to fix, since the kit already gives the row its height. The cards README says a sheet exports "with the cards in the same places, through LibreOffice at least". That holds for the gift certificate only because its cards' text reaches their edges. It should say so until the export is fixed.

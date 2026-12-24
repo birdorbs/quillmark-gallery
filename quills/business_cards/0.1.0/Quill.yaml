@@ -12,7 +12,7 @@ quill:
 schema:
   main:
     title: Business cards
-    description: Business cards for everyone in a team, from one form. List the people, one to a row; each row prints its own cards over the organisation's name, website, phone and address. Leave the list empty to print the organisation's own card.
+    description: Business cards for everyone in a team, from one form. List the people, one to a row; each row prints its own cards over the organisation's name, address, email, phone and website. Leave the list empty to print the organisation's own card.
     fields:
       people:
         type: array
@@ -32,18 +32,18 @@ schema:
               type: text
               max: 60
               default: ""
-              description: The person's role, such as Founder and Lead Joiner. A long title prints on two lines. Leave blank for none.
+              description: The person's role, such as Founder and Lead Joiner. A long title prints on two lines. Its typeface prints Latin letters, not Cyrillic, Greek, Chinese or Japanese. Leave blank for none.
               example: Founder and Lead Joiner
             pronouns:
               type: text
               max: 20
               default: ""
-              description: The pronouns the person wants printed, such as she/her or they/them, after the job title. Leave blank for none.
+              description: The pronouns the person wants printed, such as she/her or they/them, after the job title, in Latin letters. Leave blank for none.
             email:
               type: text
               max: 50
               default: ""
-              description: The person's own email address, printed as typed on one line. Leave blank for none.
+              description: The person's own email address, printed as typed on one line. Leave blank to print the organisation's email instead.
               example: ines@fernhollow.example
             phone:
               type: text
@@ -107,21 +107,11 @@ schema:
           name:
             type: text
             max: 40
-            description: The organisation's name, printed in capitals at the top of every person's card, beside a square logo. A wordmark logo prints in its place. Leave blank where the logo already says it.
+            description: The organisation's name, printed in capitals at the top of every person's card, beside a square logo. A wordmark logo prints in its place. Its typeface prints Latin letters, not Cyrillic, Greek, Chinese or Japanese. Leave blank where the logo already says it.
             example: Fernhollow Joinery
           logo:
             type: image
             description: A logo, PNG or JPEG, at least 300 pixels tall, on a white or transparent ground. A square or upright mark prints at the top right of each card, at most 8 mm tall; a wordmark, more than two and a half times as wide as it is tall, prints at the top left in place of the organisation's name. A logo back prints it large.
-          website:
-            type: text
-            max: 32
-            description: The website, printed as typed, such as fernhollow.example. The contact code adds https:// where it has no scheme. Leave blank for none.
-            example: fernhollow.example
-          phone:
-            type: text
-            max: 20
-            description: The main number, printed on the card of anyone with no direct number. Leave blank for none.
-            example: (541) 555-0127
           address:
             type: text
             shape: lines
@@ -130,3 +120,18 @@ schema:
             example: |-
               41 Mill Race Lane
               Hood River, OR 97031
+          email:
+            type: text
+            max: 50
+            default: ""
+            description: The general address, such as hello@fernhollow.example, printed as typed on the organisation's own card and on the card of anyone with no address of their own. Leave blank for none.
+          phone:
+            type: text
+            max: 20
+            description: The main number, printed on the card of anyone with no direct number. Leave blank for none.
+            example: (541) 555-0127
+          website:
+            type: text
+            max: 32
+            description: The website, printed as typed, such as fernhollow.example. The contact code adds https:// where it has no scheme. Leave blank for none.
+            example: fernhollow.example
