@@ -18,6 +18,14 @@ schema:
       notice card for each call for help or announcement, in the order they should print. The first
       article is the lead. Every word of the issue goes in an article or a notice.
     fields:
+      volume:
+        type: text
+        max: 8
+        example: "6"
+        description: The volume, usually the year of publication counted from the first, such as 6 or VI. Printed as Vol. 6 before the issue number. Leave blank for none.
+        ui:
+          compact: true
+
       number:
         type: text
         title: Issue number
@@ -122,20 +130,14 @@ schema:
         example: Notes and news for Wren Street families
         description: A line under the name saying whose newsletter it is or what it covers. Leave blank for none.
 
-      volume:
-        type: text
-        max: 8
-        example: "6"
-        description: The volume, usually the year of publication counted from the first, such as 6 or VI. Printed as Vol. 6 before the issue number. Leave blank for none.
-        ui:
-          compact: true
-
       contacts:
         type: array
         max: 6
         description: >-
           The people readers can ask, one row each, printed in the contact box at the end of the issue.
-          Include the editor. Six at most; leave empty to list none.
+          Include the editor. Six at most; leave empty to list none. The typefaces cover the accented
+          letters of Western European languages: Greek prints in a plainer fallback, and Cyrillic, Japanese
+          and letters such as Vietnamese ơ and ư print as empty boxes.
         ui:
           layout: table
         items:
@@ -203,7 +205,7 @@ schema:
             description: The group's name, such as Wren Street Elementary PTA. Printed at the head of the first page and in the contact box.
           logo:
             type: image
-            description: The group's logo or the school's crest, as a PNG or JPEG at least 300 pixels tall, printed beside the newsletter's name. Leave blank for none.
+            description: The group's logo or the school's crest, as a PNG or JPEG at least 300 pixels tall, printed beside the newsletter's name. It is treated as decoration, since the name beside it says the same, so a screen reader skips it and no alt text is needed. Leave blank for none.
           address:
             type: text
             shape: lines
@@ -235,8 +237,9 @@ schema:
       a larger headline. Articles print in the order you add them, flowing down the columns.
     body:
       description: >-
-        The article, as Markdown paragraphs. A pull quote prints after the second paragraph (after the
-        first, for an article of two), so write at least two to have one.
+        The article, as Markdown paragraphs. Start a line with # (or ##) for a subhead within it. A pull
+        quote prints after the second paragraph (after the first, for an article of two), or further on
+        when that is beside the sentence it repeats, so write at least two paragraphs to have one.
       example: |
         February is the month the school starts to look forward. The days are a little longer, the garden committee has its seed catalogues out, and the fifth grade has begun counting the weeks to its overnight trip to the coast. It is also the month we ask the most of you, and I want to thank you for how often you say yes.
 
@@ -259,10 +262,10 @@ schema:
         type: text
         max: 64
         example: Dr. Imani Castellanos, Principal
-        description: Who wrote it, such as Dr. Imani Castellanos, Principal. Printed under the headline. Leave blank for none.
+        description: Who wrote it, such as Dr. Imani Castellanos, Principal. Printed under the headline. Letters outside Western European Latin, such as Vietnamese ơ and ư, may print as empty boxes. Leave blank for none.
       photo:
         type: image
-        description: A photograph for the article, printed across the column under the byline. Describe it in the alt text for readers who cannot see it. Use a JPEG under about 2 MB so the PDF stays small enough to email. Leave blank for none.
+        description: A photograph for the article, printed across the column under the byline, or after a paragraph when the column has no room for it there. A photo taller than it is wide prints smaller, at most as tall as the column is wide, so crop to landscape where you can. Describe it in the alt text for readers who cannot see it. Use a JPEG under about 2 MB so the PDF stays small enough to email. Leave blank for none.
       caption:
         type: text
         max: 160
@@ -271,17 +274,19 @@ schema:
       pull_quote:
         type: text
         max: 160
-        example: You do not need to know any science, only to ask good questions and listen to the answers.
+        example: It is also the month we ask the most of you, and I want to thank you for how often you say yes.
         description: >-
-          One sentence from the article, printed large between rules after its second paragraph to
-          catch a skimming eye. Copy it from the article; leave blank for none. An article of one
-          paragraph prints none.
+          One sentence from the article, printed large between rules to catch a skimming eye: after the
+          second paragraph (the first, for an article of two), or further on if that is beside the
+          sentence it repeats. Copy it from the article, best from its first paragraph or its later ones,
+          so it does not stand next to itself. Leave blank for none; an article of one paragraph prints none.
 
   notice:
     title: Notices
     description: >-
       A short announcement in a box: a call for volunteers, a lost and found, a change of time. Say what
-      readers should do and by when. Notices print where you add them among the articles.
+      readers should do and by when, in a few sentences: a notice never breaks across columns, so a long
+      one leaves space above it. Notices print where you add them among the articles.
     body:
       description: The notice, in a few sentences.
       example: |
