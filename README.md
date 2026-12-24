@@ -124,6 +124,9 @@ Certificates, tickets and badges, one page or one card for each name on a list.
 | <img src="previews/certificate.png" width="140" alt="The first page of the example Certificate"> | [Certificate](https://quillmark.dev/gallery/certificate/)<br>[`certificate`](quills/certificate/0.1.0) | Certificates of completion for a whole class, one landscape page for each recipient on the list |
 | <img src="previews/award_certificate.png" width="140" alt="The first page of the example Award"> | [Award](https://quillmark.dev/gallery/award_certificate/)<br>[`award_certificate`](quills/award_certificate/0.1.0) | Awards and prizes for one winner or a whole list, one landscape page each with its own result and citation |
 | <img src="previews/gift_certificate.png" width="140" alt="The first page of the example Gift certificates"> | [Gift certificates](https://quillmark.dev/gallery/gift_certificate/)<br>[`gift_certificate`](quills/gift_certificate/0.1.0) | Gift certificates for an amount or a service, three to a sheet with lines to cut by |
+| <img src="previews/event_ticket.png" width="140" alt="The first page of the example Event ticket"> | [Event ticket](https://quillmark.dev/gallery/event_ticket/)<br>[`event_ticket`](quills/event_ticket/0.1.0) | Numbered admission tickets with a tear-off stub, as a run or one for each seat on a list, eight to a sheet or one to a page for a print shop |
+| <img src="previews/name_badge.png" width="140" alt="The first page of the example Name badges"> | [Name badges](https://quillmark.dev/gallery/name_badge/)<br>[`name_badge`](quills/name_badge/0.1.0) | Name badges for an event, one for each person on a list, sized for the inserts badge holders take |
+| <img src="previews/business_cards.png" width="140" alt="The first page of the example Business cards"> | [Business cards](https://quillmark.dev/gallery/business_cards/)<br>[`business_cards`](quills/business_cards/0.1.0) | Business cards for each person in a small team, over one shared organisation, for a print shop or for sheets of perforated card |
 
 ### School and community
 
@@ -132,6 +135,7 @@ Plans and papers for a class or a club.
 | Preview | Quill | What it is |
 | --- | --- | --- |
 | <img src="previews/lesson_plan.png" width="140" alt="The first page of the example Lesson plan"> | [Lesson plan](https://quillmark.dev/gallery/lesson_plan/)<br>[`lesson_plan`](quills/lesson_plan/0.1.0) | A one-lesson plan with objectives, timed phases and a period ruler, its clock times and total computed |
+| <img src="previews/syllabus.png" width="140" alt="The first page of the example Syllabus"> | [Syllabus](https://quillmark.dev/gallery/syllabus/)<br>[`syllabus`](quills/syllabus/0.1.0) | A course syllabus with a contact panel, a dated week-by-week schedule and a grading table that totals itself |
 | <img src="previews/newsletter.png" width="140" alt="The first page of the example Newsletter"> | [Newsletter](https://quillmark.dev/gallery/newsletter/)<br>[`newsletter`](quills/newsletter/0.1.0) | A school or club newsletter in two columns, with a nameplate, a sorted calendar of dates, articles, notices and a contact box |
 
 ### Home and hobby
@@ -142,6 +146,8 @@ Pages for the kitchen, the wall and the game table.
 | --- | --- | --- |
 | <img src="previews/year_calendar.png" width="140" alt="The first page of the example Year calendar"> | [Year calendar](https://quillmark.dev/gallery/year_calendar/)<br>[`year_calendar`](quills/year_calendar/0.1.0) | A whole year on one sheet, twelve months with the household's holidays, birthdays and events marked in red and in shape |
 | <img src="previews/recipe_card.png" width="140" alt="The first page of the example Recipe card"> | [Recipe card](https://quillmark.dev/gallery/recipe_card/)<br>[`recipe_card`](quills/recipe_card/0.1.0) | A recipe on an index card or a page, with fractions, times, oven conversions and a card that continues on its back |
+| <img src="previews/menu.png" width="140" alt="The first page of the example Menu"> | [Menu](https://quillmark.dev/gallery/menu/)<br>[`menu`](quills/menu/0.1.0) | A centred menu for a restaurant, cafe or dinner, with prices, diet and allergy marks and their key computed per page |
+| <img src="previews/character_sheet.png" width="140" alt="The first page of the example Character"> | [Character](https://quillmark.dev/gallery/character_sheet/)<br>[`character_sheet`](quills/character_sheet/0.1.0) | A two-page fifth-edition character sheet that works out modifiers, saves, skills and spell numbers from the scores you type, with room to pencil what changes at the table |
 | <img src="previews/zine.png" width="140" alt="The first page of the example Zine"> | [Zine](https://quillmark.dev/gallery/zine/)<br>[`zine`](quills/zine/0.1.0) | A small self-published zine, typed page by page and printed as a sheet to fold, or as a booklet to staple |
 
 ### Official forms
