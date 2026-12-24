@@ -1,0 +1,204 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: recipe_card
+  version: "0.1.0"
+  backend: typst
+  description: A recipe on an index card or a page, with fractions, times, oven conversions and a card that continues on its back
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Recipe card
+    description: One recipe, as an index card for the recipe box or a full page. Type the amounts as numbers and the times in minutes; the card prints fractions, the total time and the oven in a second scale, and continues on its back when the front is full.
+    body:
+      description: A note or a story printed after the method, such as how long it keeps, a fan-oven temperature or who made it first. A few sentences, or leave it blank.
+      example: |
+        Aunt Odile baked this for every name day. It keeps three days under a cloth, and the crumb is better on the second.
+    fields:
+      title:
+        type: text
+        max: 60
+        example: Lemon olive-oil cake
+        description: The recipe's name, such as Lemon olive-oil cake. About 40 characters keeps it on one line of a 4 x 6 card.
+
+      source:
+        type: text
+        max: 80
+        example: Aunt Odile Marchetti
+        description: Whose recipe it is or where it comes from, as a name or a title only, such as Aunt Odile Marchetti or The Fernhill Kitchen, p. 42. The card prints From before it. Leave blank for none.
+
+      makes:
+        type: number?
+        title: Serves or makes
+        min: 0
+        max: 10000
+        example: 10
+        description: How many it serves or how much it makes, as a number, such as 10. For a range, type the bottom here and the top in Up to. Leave blank to print no yield.
+        ui:
+          compact: true
+
+      makes_to:
+        type: number?
+        title: Up to
+        min: 0
+        max: 10000
+        description: The top of a range, such as 6 for serves 4 to 6. Leave blank for a single number.
+        ui:
+          compact: true
+
+      makes_unit:
+        type: text
+        title: Yield unit
+        max: 24
+        default: servings
+        description: What the number counts. Servings, people, persons or portions print as Serves 10; anything else, such as muffins or loaves, prints as Makes 12 muffins. Leave blank to print Makes and the number alone.
+        ui:
+          compact: true
+
+      prep_minutes:
+        type: integer
+        title: Prep (minutes)
+        min: 0
+        max: 10080
+        default: 0
+        example: 20
+        description: Hands-on time in minutes, such as 20. Leave at 0 to print none. The card adds the times into a total.
+        ui:
+          compact: true
+
+      cook_minutes:
+        type: integer
+        title: Cook (minutes)
+        min: 0
+        max: 10080
+        default: 0
+        example: 45
+        description: Time on the heat or in the oven, in minutes. Leave at 0 to print none.
+        ui:
+          compact: true
+
+      rest_minutes:
+        type: integer
+        title: Rest (minutes)
+        min: 0
+        max: 10080
+        default: 0
+        example: 30
+        description: Time to rest, rise, chill or cool, in minutes, such as 30, or 720 for overnight. Leave at 0 to print none.
+        ui:
+          compact: true
+
+      oven:
+        type: number?
+        title: Oven temperature
+        min: 0
+        max: 1000
+        example: 350
+        description: The oven temperature as a number, such as 350, for a conventional oven. Put a fan-oven temperature in the note. Leave blank, or 0, for a recipe with no oven.
+        ui:
+          compact: true
+
+      temperature_unit:
+        type: enum
+        values: [fahrenheit, celsius]
+        default: fahrenheit
+        description: The scale the oven temperature is typed in.
+        ui:
+          compact: true
+
+      also_show:
+        type: enum
+        title: Also show
+        values: [other_scale, gas_mark, neither]
+        default: other_scale
+        description: What prints beside the oven temperature. Other scale prints 180 °C beside 350 °F, or the reverse; gas mark prints the nearest gas mark, from ¼ to 9.
+        ui:
+          compact: true
+
+      ingredients:
+        type: array
+        description: What to gather, one ingredient a row, in the order the method uses them. Type each amount as a number; the card prints 0.5 as ½ and 0.33 as ⅓.
+        max: 30
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            item:
+              type: text
+              max: 60
+              description: The ingredient, such as all-purpose flour or eggs.
+              example: all-purpose flour
+            quantity:
+              type: number?
+              min: 0
+              max: 100000
+              description: How much, as a number. Type fractions as decimals, 0.125, 0.25, 0.33, 0.5, 0.67 or 0.75, and 1.5 for one and a half. Leave blank, or 0, for an ingredient with no amount, such as salt to taste.
+              example: 1.67
+            quantity_to:
+              type: number?
+              title: Up to
+              min: 0
+              max: 100000
+              description: The top of a range, such as 3 for 2 to 3 cloves. Leave blank for a single amount.
+            unit:
+              type: text
+              max: 16
+              description: The unit as it should print, such as cups, tbsp, g or ml, plural where the amount is. Leave blank for a count, such as 3 eggs.
+              example: cups
+            note:
+              type: text
+              max: 40
+              description: Preparation or a remark, printed after a comma, such as sifted, zested or to taste. Leave blank for none.
+            group:
+              type: text
+              max: 32
+              description: A heading for a recipe in parts, such as For the syrup, typed on the first row of its part. Leave blank on later rows of the same part, and on every row of a recipe in one part.
+        example:
+          - { item: all-purpose flour, quantity: 1.67, unit: cups, group: For the cake }
+          - { item: baking powder, quantity: 2, unit: tsp }
+          - { item: sugar, quantity: 0.75, unit: cup }
+          - { item: lemons, quantity: 2, quantity_to: 3, note: zested }
+          - { item: eggs, quantity: 3, note: at room temperature }
+          - { item: extra-virgin olive oil, quantity: 0.67, unit: cup }
+          - { item: whole milk, quantity: 0.5, unit: cup }
+          - { item: lemon juice, quantity: 0.33, unit: cup, group: For the syrup }
+          - { item: sugar, quantity: 3, unit: tbsp }
+          - { item: flaky salt, note: to taste }
+
+      steps:
+        type: array
+        title: Method
+        description: The method, one step to a row, in order. The card numbers them, so type no step numbers. Keep a step to two or three sentences.
+        max: 16
+        items:
+          type: richtext
+          max: 300
+        example:
+          - Heat the oven to 350 °F. Oil a 9-inch springform pan and line its base with parchment.
+          - Whisk the flour and baking powder together. In a larger bowl, rub the zest into the sugar until it smells of lemon.
+          - Whisk in the eggs until pale and thick, about 2 minutes, then pour in the oil and the milk in a thin stream.
+          - Fold in the flour in two additions, just until no streaks remain. Scrape into the pan and smooth the top.
+          - Bake 40 to 45 minutes, until golden and a skewer comes out clean. Rest in the pan for 30 minutes.
+          - Warm the lemon juice and sugar until clear. Prick the cake all over, spoon the syrup on and finish with *a pinch* of flaky salt.
+
+      category:
+        type: text
+        max: 24
+        example: Cakes
+        description: The section of the recipe box it files under, such as Cakes or Soups, printed small in the top corner. Leave blank for none.
+
+      format:
+        type: enum
+        values: [card_3x5, card_4x6, card_a6, card_5x7, page]
+        default: card_4x6
+        description: "The size to print. A card is landscape and continues on its back: print it two-sided on card stock and flip on the short edge, so the back reads upright when the card turns top over bottom. A front holds about 11 ingredients and 3 steps on 3 x 5, 15 and 4 on 4 x 6, 16 and 5 on A6, and 20 and 6 on 5 x 7. The 3 x 5 card is small, for the box more than the counter. A page is portrait, on the paper size below, and holds the longest recipe on two pages."
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size of the page format. A card ignores it.

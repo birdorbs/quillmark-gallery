@@ -10,6 +10,7 @@ terms: due_on_receipt
 items:
   - { description: "Création d’étiquettes", detail: "Trois cafés de saison, par étiquette", quantity: 3, rate: 640.5, vat_rate: 0 }
 currency: EUR
+amount_paid: 900
 language: french
 bill_to:
   name: L’Atelier du Café «Zum Ölberg» GmbH

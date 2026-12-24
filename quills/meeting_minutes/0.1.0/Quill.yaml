@@ -35,6 +35,7 @@ schema:
       time_zone:
         type: text
         max: 40
+        example: Pacific Time
         description: The time zone, for a meeting joined from more than one, such as Pacific Time or CET. Leave blank for none.
         ui:
           compact: true
@@ -68,6 +69,7 @@ schema:
         type: text
         title: Online link
         max: 300
+        example: meet.brightwater.example/steering
         description: The web address the meeting was joined at, or its recording. Leave blank for none.
 
       objective:
@@ -97,7 +99,7 @@ schema:
         type: richtext
         shape: blocks
         max: 1200
-        example: The hold stays on the three pilot routes for good. Six more transfer points follow by March 14, if the consoles arrive in time.
+        example: The pilot did what it was meant to do, and the group now wants the hold across the network. The supplier of the consoles is the risk, and nobody has yet seen how the hold does in winter.
         description: The outcome in one to three sentences, for someone who was not there. The page lists the decisions and the actions right under it, so do not list them here. Leave blank for none.
 
       items:
@@ -127,7 +129,7 @@ schema:
             purpose:
               type: enum
               values: [inform, discuss, decide, break]
-              description: What the item was for, printed beside it. Where it is decide and the decision is blank, the page says that no decision is recorded. A break takes no number. Leave blank for a welcome or a close.
+              description: What the item was for, printed beside it. Where it is decide and the decision is blank, the page says that none is recorded, here and in the list at the top. A break takes no number. Leave blank for a welcome or a close.
               ui:
                 blank_title: "(none)"
             background:
@@ -168,24 +170,28 @@ schema:
                     description: The one person or team who will do it, spelled the same way on every action, since the page groups them by it. A blank prints as Unassigned.
                   due:
                     type: date
-                    description: When it is due, as YYYY-MM-DD.
+                    description: When it is due, as YYYY-MM-DD. Left blank, the page says that the action has no date.
         example:
           - title: Results of the pilot
             presenter: Priya Raman
+            duration_minutes: 20
             purpose: inform
+            background: Missed connections fell from 14.3% to 6.0%. The time is for questions.
             discussion: |
-              Missed connections fell from 14.3% to 6.0% of 61,699 attempted transfers, and on-time departures slipped from 91.4% to 90.6%. The group accepted the results. Winter was not tested, so the figures will be checked again in January.
+              On-time departures slipped from 91.4% to 90.6%. The group accepted the results. Winter was not tested, so January will be checked too.
             actions:
               - { action: Report January's missed connections to the group, owner: Priya Raman, due: 2027-02-05 }
           - title: What operators told us
             presenter: Amara Nwosu
+            duration_minutes: 10
             purpose: inform
             discussion: |
-              Operators value not having to decide for themselves. Two asked what to do when the light comes on and no bus is in sight. The answer is to wait: the light clears by itself after 90 seconds.
+              Operators value not having to decide for themselves. If the light comes on and no bus is in sight, they wait: it clears by itself after 90 seconds.
             actions:
               - { action: Add the empty-street case to the operators' guide, owner: Amara Nwosu, due: 2027-01-22 }
           - title: Make the 90-second hold permanent
             presenter: Devon Pryce
+            duration_minutes: 15
             purpose: decide
             background: Whether Routes 4, 11 and 27 keep the hold now that the pilot is over.
             discussion: |
@@ -193,21 +199,26 @@ schema:
             decision: Routes 4, 11 and 27 keep the 90-second hold for good.
           - title: Where the hold goes next
             presenter: Ingrid Halvorsen
+            duration_minutes: 25
             purpose: discuss
-            background: Six more transfer points have room for two buses. Can all of them open by March 14?
+            background: Six more transfer points have room for two buses. Can all of them open by March 14, and if not, which come first?
             discussion: |
-              All six can open with the spring service change if the 42 consoles are ordered this month. The supplier's delivery time is the risk. If it slips, two points open first and the other four follow in the summer.
+              All six can open with the spring service change if the 42 consoles are ordered this month. If the supplier is late, four points wait for the summer.
             decision: The hold goes to all six transfer points by March 14, 2027. If the consoles are late, two open first.
             actions:
               - { action: Get a delivery date for 42 consoles in writing, owner: Ingrid Halvorsen, due: 2026-12-11 }
               - { action: Name the two transfer points that would open first, owner: Devon Pryce, due: 2027-01-08 }
           - title: Ask Brightwater for a priced proposal
             presenter: Lorna Beckett
+            duration_minutes: 10
             purpose: decide
             decision: Brightwater will price the extension to all six points as one fixed sum.
             actions:
               - { action: Send the priced proposal, owner: Ingrid Halvorsen, due: 2026-12-11 }
               - { action: Confirm that the extension fits this year's budget, owner: Lorna Beckett, due: 2026-12-16 }
+          - title: Actions and next meeting
+            presenter: Lorna Beckett
+            duration_minutes: 5
 
       attendees:
         type: array
@@ -240,8 +251,8 @@ schema:
           - { name: Lorna Beckett, role: Chief Operating Officer, attendance: present }
           - { name: Devon Pryce, role: Director of Service Planning, attendance: present }
           - { name: Amara Nwosu, role: Bus Operations, attendance: present }
-          - { name: Ingrid Halvorsen, role: Brightwater, attendance: present }
           - { name: Priya Raman, role: Brightwater, attendance: remote }
+          - { name: Ingrid Halvorsen, role: Brightwater, attendance: present }
           - { name: Tomás Okafor, role: Brightwater, attendance: excused }
 
       preparation:
@@ -251,13 +262,16 @@ schema:
         items:
           type: richtext
           max: 300
+        example:
+          - Read the summary of *Holding the Connection*
+          - Devon Pryce to bring the draft March timetable
         description: What the agenda asked people to do beforehand, kept so that an agenda opened as minutes loses nothing. It is not printed. Leave empty in new minutes.
 
       status:
         type: enum
         values: [draft, approved]
         example: approved
-        description: Whether the group has approved these minutes. The page says which under its heading and at its end, and a draft says so at the foot of every page. Leave blank to print neither.
+        description: Whether the group has approved these minutes. The page says which under its heading and at its end, and a draft says so at the foot of every page. Choose draft when an agenda is turned into minutes. Leave blank to print neither.
         ui:
           compact: true
           blank_title: "(none)"

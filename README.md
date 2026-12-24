@@ -93,6 +93,7 @@ Correspondence that fits a window envelope, and the office forms around it.
 | <img src="previews/offer_letter.png" width="140" alt="The first page of the example Offer letter"> | [Offer letter](https://quillmark.dev/gallery/offer_letter/)<br>[`offer_letter`](quills/offer_letter/0.1.0) | A job offer as a letter, with the terms in one table and a block for the candidate to sign. A layout, not legal advice |
 | <img src="previews/resignation_letter.png" width="140" alt="The first page of the example Resignation letter"> | [Resignation letter](https://quillmark.dev/gallery/resignation_letter/)<br>[`resignation_letter`](quills/resignation_letter/0.1.0) | A short letter of resignation from a person to an employer, with the last working day counted from the notice |
 | <img src="previews/press_release.png" width="140" alt="The first page of the example Press release"> | [Press release](https://quillmark.dev/gallery/press_release/)<br>[`press_release`](quills/press_release/0.1.0) | A news release in the standard form, for immediate release or under an embargo that prints on every page |
+| <img src="previews/direct_deposit_form.png" width="140" alt="The first page of the example Direct deposit form"> | [Direct deposit form](https://quillmark.dev/gallery/direct_deposit_form/)<br>[`direct_deposit_form`](quills/direct_deposit_form/0.1.0) | A US direct deposit form that splits net pay across up to three bank accounts, with a digit box for every number, checks on each routing number and on the split, and a blank to fill in by pen |
 
 ### Engineering
 
@@ -123,6 +124,25 @@ Certificates, tickets and badges, one page or one card for each name on a list.
 | <img src="previews/certificate.png" width="140" alt="The first page of the example Certificate"> | [Certificate](https://quillmark.dev/gallery/certificate/)<br>[`certificate`](quills/certificate/0.1.0) | Certificates of completion for a whole class, one landscape page for each recipient on the list |
 | <img src="previews/award_certificate.png" width="140" alt="The first page of the example Award"> | [Award](https://quillmark.dev/gallery/award_certificate/)<br>[`award_certificate`](quills/award_certificate/0.1.0) | Awards and prizes for one winner or a whole list, one landscape page each with its own result and citation |
 | <img src="previews/gift_certificate.png" width="140" alt="The first page of the example Gift certificates"> | [Gift certificates](https://quillmark.dev/gallery/gift_certificate/)<br>[`gift_certificate`](quills/gift_certificate/0.1.0) | Gift certificates for an amount or a service, three to a sheet with lines to cut by |
+
+### School and community
+
+Plans and papers for a class or a club.
+
+| Preview | Quill | What it is |
+| --- | --- | --- |
+| <img src="previews/lesson_plan.png" width="140" alt="The first page of the example Lesson plan"> | [Lesson plan](https://quillmark.dev/gallery/lesson_plan/)<br>[`lesson_plan`](quills/lesson_plan/0.1.0) | A one-lesson plan with objectives, timed phases and a period ruler, its clock times and total computed |
+| <img src="previews/newsletter.png" width="140" alt="The first page of the example Newsletter"> | [Newsletter](https://quillmark.dev/gallery/newsletter/)<br>[`newsletter`](quills/newsletter/0.1.0) | A school or club newsletter in two columns, with a nameplate, a sorted calendar of dates, articles, notices and a contact box |
+
+### Home and hobby
+
+Pages for the kitchen, the wall and the game table.
+
+| Preview | Quill | What it is |
+| --- | --- | --- |
+| <img src="previews/year_calendar.png" width="140" alt="The first page of the example Year calendar"> | [Year calendar](https://quillmark.dev/gallery/year_calendar/)<br>[`year_calendar`](quills/year_calendar/0.1.0) | A whole year on one sheet, twelve months with the household's holidays, birthdays and events marked in red and in shape |
+| <img src="previews/recipe_card.png" width="140" alt="The first page of the example Recipe card"> | [Recipe card](https://quillmark.dev/gallery/recipe_card/)<br>[`recipe_card`](quills/recipe_card/0.1.0) | A recipe on an index card or a page, with fractions, times, oven conversions and a card that continues on its back |
+| <img src="previews/zine.png" width="140" alt="The first page of the example Zine"> | [Zine](https://quillmark.dev/gallery/zine/)<br>[`zine`](quills/zine/0.1.0) | A small self-published zine, typed page by page and printed as a sheet to fold, or as a booklet to staple |
 
 ### Official forms
 

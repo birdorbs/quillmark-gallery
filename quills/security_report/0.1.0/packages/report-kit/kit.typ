@@ -526,6 +526,14 @@
   body
 }
 
+/// Text in which a run of 30 characters or more with no space in it, such as a web address, breaks
+/// where a line cannot hold it. It copies as it was typed.
+#let breaking(body) = breakable(30, body)
+
+// Which columns of `data-table` break their long runs, and the most such a run may claim of the width.
+#let table-breaks = state("report-kit-breaks", none)
+#let break-floor = 1.25in
+
 // Fits a table to the width it stands in: smaller type and narrower gaps where its words need
 // them. A cell's own width is what sets an `auto` column's, since a show rule that drew a new
 // table would nest it in this one, which neither a tagged PDF nor Word can hold.
@@ -574,6 +582,8 @@
     }
     let least = widest(least-width)
     for x in range(count) { if type(tracks.at(x)) == length { (natural.at(x), least.at(x)) = (tracks.at(x), 0pt) } }
+    let breaks = table-breaks.get()
+    if asked != none and breaks != none { least = least.zip(breaks).map(((width, breaks)) => if breaks { calc.min(width, break-floor) } else { width }) }
     let reach = space.width + if space.width > text-width - 1pt { calc.max(0pt, theme.get().margin.to-absolute() - table-edge) } else { 0pt }
     let tries = table-sizes.readable.map(type-size => (type-size, space.width))
     tries += (table-sizes.readable + table-sizes.small).map(type-size => (type-size, reach))
@@ -1051,8 +1061,9 @@
 /// and with the next one where it is `sticky`; one that runs on repeats its number over the word
 /// `continued`. `numbered: false` takes the number off, as for a break. `outcomes` are further rows,
 /// each `(name: .., body: ..)` with the name as a label in the column on the left, level with the
-/// first line of a body set at `size`, in the colour `fill`.
-#let timed-section(title, source, time: none, note: none, detail: none, aside: none, after: none, outcomes: (), field: none, sticky: false, ruled: true, numbered: true, width: time-width, continued: [continued]) = {
+/// first line of a body set at `size`, in the colour `fill`. `continued-line` gives the number and the
+/// word `continued` a line of their own, over what runs on.
+#let timed-section(title, source, time: none, note: none, detail: none, aside: none, after: none, outcomes: (), field: none, sticky: false, ruled: true, numbered: true, width: time-width, continued: [continued], continued-line: false) = {
   set heading(numbering: none) if not numbered
   let small(body) = text(font: sans, size: size.small, fill: muted, number-type: "lining", body)
   show heading.where(level: 2): it => {
@@ -1091,7 +1102,7 @@
         // with no change to the height of its row, which would move what it is measured from.
         let opening = query(selector(<report-kit-timed>).before(here())).last()
         let word = label(fill: outcome.at("fill", default: muted), outcome.name)
-        if here().page() > opening.location().page() and here().position().y < theme.get().top + 3.5 * unit { move(dy: 2.25 * unit, word) } else { word }
+        if not continued-line and here().page() > opening.location().page() and here().position().y < theme.get().top + 3.5 * unit { move(dy: 2.25 * unit, word) } else { word }
       }),
       grid.cell(colspan: 2, outcome.body),
     )).flatten(),
@@ -1113,10 +1124,11 @@
     // Typst would draw a cell's own rule again over the rest of it.
     let head = if tall {
       grid.header(grid.cell(colspan: 3, context if opening != none and here().page() > opening.location().page() {
-        place(top + left, dy: 2 * unit + 0.75pt, small({
+        let word = small({
           if numbered and not blank(title) { counter(heading).display((..numbers) => str(numbers.pos().at(1, default: 0))) + [, ] }
           continued
-        }))
+        })
+        if continued-line { pad(top: 2 * unit, word) } else { place(top + left, dy: 2 * unit + 0.75pt, word) }
       } else if ruled { line(length: 100%, stroke: rule.light) }))
     }
     block(width: 100%, breakable: tall, whole(ruled, head: if tall { (head,) } else { () }))
@@ -1195,15 +1207,27 @@
 // Tables from fields
 
 /// One column of `data-table`: its heading, and the function that prints a cell from
-/// `(row, index)`. `width` is any table column width; `align` is `left`, `right` or `center`.
-#let column(heading, cell, width: auto, align: left) = (heading: heading, cell: cell, width: width, align: align)
+/// `(row, index)`. `width` is any table column width; `align` is `left`, `right` or `center`. `breaks`
+/// lets a long run with no space in it, such as a web address, break instead of widening the column.
+#let column(heading, cell, width: auto, align: left, breaks: false) = (
+  heading: heading,
+  cell: if breaks { (row, i) => breaking(cell(row, i)) } else { cell },
+  width: width,
+  align: align,
+  breaks: breaks,
+)
 
 /// A column printing the field at `key` with `qm.ink`, so a click on a cell opens it.
-#let field-column(heading, key, width: auto, align: left, format: none) = column(
+#let field-column(heading, key, width: auto, align: left, format: none, breaks: false) = column(
   heading,
   width: width,
   align: align,
-  (row, i) => if format == none { qm.ink(row, key) } else { qm.ink(row, key, format) },
+  breaks: breaks,
+  (row, i) => {
+    let value = if format == none { qm.ink(row, key) } else { qm.ink(row, key, format) }
+    // A run that breaks no longer carries the field it came from, so its cell claims it.
+    if breaks and not blank(value) { qm.region(row.at("$path", default: "") + key, value) } else { value }
+  },
 )
 
 /// A table of rows from a field, in the style of the body's own tables. It repeats its headings
@@ -1219,6 +1243,7 @@
   let address = if type(rows.first()) == dictionary { rows.first().at("$path", default: "") } else { "" }
   let field = address.match(regex("^([^$].*)\.\d+\.$"))
   table-tracks.update(columns.map(column => column.width))
+  table-breaks.update(columns.map(column => column.at("breaks", default: false)))
   from-field(if field != none { field.captures.first() }, table(
     columns: columns.len(),
     align: (x, _) => columns.at(x).align + top,
@@ -1233,6 +1258,7 @@
     }).flatten(),
   ))
   table-tracks.update(none)
+  table-breaks.update(none)
 }
 
 /// Keeps `body`, such as a short table and the callout under it, to one page until it is two fifths of

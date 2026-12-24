@@ -1,5 +1,6 @@
-// The form of a CVSS vector: its version, and whether each metric is one that version has, holds a
-// value it allows and stands once, with none of the base metrics missing. It works out no score.
+// CVSS vectors: whether one is well formed, and what a version 3 vector scores. The equations and
+// weights are those of FIRST's specifications of versions 3.0 and 3.1. Version 4.0 has no equation: its
+// scores are looked up in a table, which this file does not hold.
 
 #let base-3 = (AV: "NALP", AC: "LH", PR: "NLH", UI: "NR", S: "UC", C: "HLN", I: "HLN", A: "HLN")
 #let further-3 = (
@@ -39,4 +40,59 @@
   }
   let missing = base.keys().filter(metric => metric not in seen)
   if missing.len() > 0 { return "This vector leaves out " + missing.join(", ") + ", which every CVSS " + named + " vector has." }
+  // Version 3 takes its metrics in any order.
+  let places = seen.map(metric => metrics.keys().position(key => key == metric))
+  if named == "4.0" and places != places.sorted() { return "CVSS 4.0 fixes the order of its metrics, and this vector does not keep to it. Copy the vector again from the calculator." }
+}
+
+#let weights = (
+  AV: (N: 0.85, A: 0.62, L: 0.55, P: 0.2),
+  AC: (L: 0.77, H: 0.44),
+  PR: (U: (N: 0.85, L: 0.62, H: 0.27), C: (N: 0.85, L: 0.68, H: 0.5)),
+  UI: (N: 0.85, R: 0.62),
+  impact: (H: 0.56, L: 0.22, N: 0),
+  requirement: (X: 1, H: 1.5, M: 1, L: 0.5),
+  E: (X: 1, H: 1, F: 0.97, P: 0.94, U: 0.91),
+  RL: (X: 1, U: 1, W: 0.97, T: 0.96, O: 0.95),
+  RC: (X: 1, C: 1, R: 0.96, U: 0.92),
+)
+
+// The smallest number of one decimal that is not less than `value`. Version 3.1 first drops what lies
+// past the fifth decimal; in 3.0 only the noise of binary arithmetic is dropped.
+#let round-up(value, named) = calc.ceil(calc.round(value, digits: if named == "3.1" { 5 } else { 12 }) * 10 - 1e-9) / 10
+
+/// What a well-formed vector of version 3.0 or 3.1 scores: its `base` score, its `temporal` and
+/// `environmental` ones where it holds such metrics and `none` where it does not, and `overall`, the
+/// last of them that it has. `none` for a vector of another version.
+#let scores(vector) = {
+  let named = version(vector)
+  if named not in ("3.0", "3.1") { return none }
+  let typed = vector.split("/").slice(1).map(part => part.split(":")).to-dict()
+  let further(metric) = typed.at(metric, default: "X")
+  let modified(metric) = if further("M" + metric) != "X" { typed.at("M" + metric) } else { typed.at(metric) }
+
+  let exploitability(at) = 8.22 * weights.AV.at(at("AV")) * weights.AC.at(at("AC")) * weights.PR.at(at("S")).at(at("PR")) * weights.UI.at(at("UI"))
+  let together(at, impact) = {
+    if impact <= 0 { return 0 }
+    round-up(calc.min((if at("S") == "C" { 1.08 } else { 1 }) * (impact + exploitability(at)), 10), named)
+  }
+
+  let base = {
+    let at(metric) = typed.at(metric)
+    let loss = 1 - ("C", "I", "A").map(metric => 1 - weights.impact.at(at(metric))).product()
+    together(at, if at("S") == "C" { 7.52 * (loss - 0.029) - 3.25 * calc.pow(loss - 0.02, 15) } else { 6.42 * loss })
+  }
+  let maturity = ("E", "RL", "RC").map(metric => weights.at(metric).at(further(metric))).product()
+  let environmental = {
+    let loss = calc.min(1 - (("C", "CR"), ("I", "IR"), ("A", "AR")).map(((metric, requirement)) => 1 - weights.requirement.at(further(requirement)) * weights.impact.at(modified(metric))).product(), 0.915)
+    let impact = if modified("S") == "U" { 6.42 * loss } else if named == "3.0" { 7.52 * (loss - 0.029) - 3.25 * calc.pow(loss - 0.02, 15) } else {
+      7.52 * (loss - 0.029) - 3.25 * calc.pow(loss * 0.9731 - 0.02, 13)
+    }
+    round-up(together(modified, impact) * maturity, named)
+  }
+
+  let holds(metrics) = metrics.any(metric => further(metric) != "X")
+  let temporal = if holds(("E", "RL", "RC")) { round-up(base * maturity, named) }
+  let environmental = if holds(further-3.keys().filter(metric => metric not in ("E", "RL", "RC"))) { environmental }
+  (base: base, temporal: temporal, environmental: environmental, overall: (environmental, temporal, base).find(score => score != none))
 }

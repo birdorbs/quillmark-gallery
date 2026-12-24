@@ -215,4 +215,4 @@ Word keeps the rail as a two-column table, the facts, the tables with their repe
 | Vollkorn 5.000 | SemiBold | OFL 1.1, `package/fonts/OFL-Vollkorn.txt` |
 | Fira Sans 4.203 | Regular, Italic, Medium, SemiBold, SemiBold Italic | OFL 1.1, `package/fonts/OFL-FiraSans.txt` |
 
-No other quill or kit in the gallery uses either. Both cover Latin, Greek and Cyrillic, with the true minus, ×, en dash and curly quotes; Fira Sans carries tabular figures, which the rail, the tables and the bar use. Another script, such as Chinese, draws empty boxes and the engine's `typst::missing_glyph` warning. Vollkorn draws `?` and `!` with a wide left side, so the kit closes that gap in its serif headings.
+No other quill or kit uses Vollkorn or the pairing; Fira Sans is also the body face of `kits/columns`. Both cover Latin, Greek and Cyrillic, with the true minus, ×, en dash and curly quotes; Fira Sans carries tabular figures, which the rail, the tables and the bar use. Another script, such as Chinese, draws empty boxes and the engine's `typst::missing_glyph` warning. Vollkorn draws `?` and `!` with a wide left side, so the kit closes that gap in its serif headings.

@@ -3,7 +3,7 @@ $quill: project_proposal@0.1
 $kind: main
 title: Extending Transfer Protection
 subtitle: The hold light at six more transfer points by March 14
-summary: The autumn pilot cut missed connections by more than half on three routes. We propose to bring the same hold light to six more transfer points, and to have all six working when the timetable changes on March 14.
+summary: A rider who steps off a late bus finds the next one still waiting. On three routes this autumn, that cut missed connections by more than half. We propose it for six more points, all in service by March 14.
 problem: |-
   On Routes 4, 11 and 27, a rider changing buses now misses 6 connections in 100, where a year ago it was 14. Everywhere else in the network nothing has changed. The six points in this proposal carry 4,615 transfers on a weekday, and a rider who misses the bus at any of them waits up to half an hour for the next.
 
@@ -78,16 +78,16 @@ options:
     quantity: 6
     rate: 950
 price_note: The price is fixed and includes travel and delivery. No sales tax applies to the authority.
-terms: |-
-  - **Payment.** We invoice as five milestones are met, the first when you sign and the last when you accept the report. Each invoice is due in 30 days.
+conditions: |-
+  - **Payment.** We invoice as five milestones are met, the first when you sign the statement of work and the last when you accept the report. Each invoice is due in 30 days.
 
-  - **Consoles.** The supplier needs eight weeks, so the March 14 date holds only if you release the console order by December 18, ahead of the rest.
+  - **Consoles.** We order them the day you accept. The supplier needs eight weeks, so to be ready by March 14 this offer closes on December 18.
 
   - **Changes.** Work beyond this proposal starts once we have both agreed its price in writing.
 
-  - **Agreement.** The work falls under our Master Services Agreement of August 14, 2026. A statement of work with the acceptance criteria follows your signature.
+  - **Agreement.** The work falls under our Master Services Agreement of August 14, 2026. A statement of work follows in January.
 issued: "2026-12-11"
-valid_until: "2027-01-08"
+valid_until: "2026-12-18"
 number: BW-PR-2026-022
 authors:
   - name: Ingrid Halvorsen

@@ -91,16 +91,12 @@
 
 #let _paths(record, name: none) = (name: if name == none { record + ".name" } else { name }, street: record + ".street", town: record + ".town")
 
-// The Swiss cross of 6.4.2, with its white border: 7 mm.
-#let _cross = {
-  let side = 7mm
-  let square = 6mm
-  let (long, wide) = (3.9mm, 1.17mm)
-  box(width: side, height: side, fill: white, align(center + horizon, box(width: square, height: square, fill: black, {
-    place(center + horizon, rect(width: long, height: wide, fill: white))
-    place(center + horizon, rect(width: wide, height: long, fill: white))
-  })))
-}
+// The Swiss cross of 6.4.2, with its white border: 7 mm. A picture, since Word keeps one whole
+// over the code, and boxes not.
+#let _cross = pdf.artifact(image(width: 7mm, format: "svg", bytes(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 700'><path fill='#fff' d='M0 0h700v700H0z'/>"
+    + "<path d='M50 50h600v600H50z'/><path fill='#fff' d='M155 291.5h390v117H155zM291.5 155h117v390h-117z'/></svg>",
+)))
 
 /// The slip for a `bill`: `payload`, `account`, `reference`, `message`, `creditor`, `debtor` (`none`
 /// for the payer to fill in), `currency`, `amount` (likewise), and `holder`, the field that names the

@@ -1,0 +1,309 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: newsletter
+  version: "0.1.0"
+  backend: typst
+  description: A school or club newsletter in two columns, with a nameplate, a sorted calendar of dates, articles, notices and a contact box
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Newsletter
+    description: >-
+      One issue of a newsletter from a PTA, club or residents' association. Fill in the issue's number
+      and date, the dates coming up and who to contact; then add an article card for each story and a
+      notice card for each call for help or announcement, in the order they should print. The first
+      article is the lead. Every word of the issue goes in an article or a notice.
+    fields:
+      volume:
+        type: text
+        max: 8
+        example: "6"
+        description: The volume, usually the year of publication counted from the first, such as 6 or VI. Printed as Vol. 6 before the issue number. Leave blank for none.
+        ui:
+          compact: true
+
+      number:
+        type: text
+        title: Issue number
+        max: 8
+        example: "3"
+        description: This issue's number within the volume, such as 3. Printed as No. 3 at the head of the page. Leave blank for none.
+        ui:
+          compact: true
+
+      issued:
+        type: date
+        title: Issue date
+        default: today
+        example: 2027-02-01
+        description: The day the issue goes out, as YYYY-MM-DD, or today. The head of the page prints its month and year.
+        ui:
+          compact: true
+
+      edition:
+        type: text
+        max: 32
+        description: A name for the issue, such as Spring 2027 or Back to school, printed in place of the month and year. Leave blank to print the month and year.
+        ui:
+          compact: true
+
+      calendar:
+        type: array
+        title: Dates
+        max: 10
+        description: >-
+          The dates coming up, one row each, in any order: the page sorts them by day and prints each
+          day's weekday and month. For something that runs over several days, such as spring break,
+          give the last day as well. Ten rows at most; leave empty for no calendar.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            event:
+              type: text
+              max: 40
+              example: Science fair
+              description: What is happening, in a few words.
+            date:
+              type: date
+              title: Day
+              example: 2027-02-11
+              description: The day, or the first day, as YYYY-MM-DD.
+            until:
+              type: date
+              title: Last day
+              description: The last day of something that runs over several days, as YYYY-MM-DD. Leave blank for a single day.
+            time:
+              type: text
+              max: 20
+              default: ""
+              example: 6:30–8 pm
+              description: When, as you would say it, such as 6:30–8 pm, All day or After school. Leave blank for none.
+            place:
+              type: text
+              max: 32
+              default: ""
+              example: Gym
+              description: Where, such as Gym or Library. Leave blank for none.
+        example:
+          - event: Science fair
+            date: 2027-02-11
+            time: 6:30–8 pm
+            place: Gym
+          - event: Early release day
+            date: 2027-02-12
+            time: Out at 12:30 pm
+          - event: No school, Presidents' Day
+            date: 2027-02-15
+          - event: PTA meeting
+            date: 2027-02-23
+            time: 7–8 pm
+            place: Library and online
+          - event: Spring book swap
+            date: 2027-03-04
+            until: 2027-03-05
+            time: After school
+            place: Front hall
+          - event: Kindergarten open house
+            date: 2027-03-10
+            time: 9–10:30 am
+            place: Room 4
+          - event: Spring break
+            date: 2027-03-22
+            until: 2027-03-26
+
+      title:
+        type: text
+        title: Newsletter name
+        max: 30
+        example: The Wren Street Window
+        description: The newsletter's name, the same in every issue. Printed large at the head of the first page, at the top of later pages, and as the PDF's title.
+
+      tagline:
+        type: text
+        max: 80
+        example: Notes and news for Wren Street families
+        description: A line under the name saying whose newsletter it is or what it covers. Leave blank for none.
+
+      contacts:
+        type: array
+        max: 6
+        description: >-
+          The people readers can ask, one row each, printed in the contact box at the end of the issue.
+          Include the editor. Six at most; leave empty to list none. The typefaces cover the accented
+          letters of Western European languages: Greek prints in a plainer fallback, and Cyrillic, Japanese
+          and letters such as Vietnamese ơ and ư print as empty boxes.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            role:
+              type: text
+              max: 24
+              example: Principal
+              description: Their role, such as Principal, PTA chair or Newsletter editor.
+            name:
+              type: text
+              max: 40
+              example: Dr. Imani Castellanos
+              description: Their name as readers know it.
+            email:
+              type: text
+              max: 48
+              default: ""
+              example: principal@wrenstreet.example
+              description: An address readers can write to. Leave blank for none.
+            phone:
+              type: text
+              max: 20
+              default: ""
+              example: (503) 555-0161
+              description: A telephone number. Leave blank for none.
+        example:
+          - role: Principal
+            name: Dr. Imani Castellanos
+            email: principal@wrenstreet.example
+            phone: (503) 555-0161
+          - role: PTA chair
+            name: Owen Haddad
+            email: chair@wrenstreetpta.example
+          - role: Volunteer coordinator
+            name: Grace Okafor
+            email: volunteer@wrenstreetpta.example
+            phone: (503) 555-0174
+          - role: Newsletter editor
+            name: Marisol Bergstrom
+            email: window@wrenstreetpta.example
+
+      layout:
+        type: enum
+        values: [two_column, one_column]
+        default: two_column
+        description: Two columns for an issue printed on paper; one narrower column for an issue read on a screen, zoomed in.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the issue is printed on.
+
+      from:
+        type: object
+        title: Published by
+        description: The group that publishes the newsletter. Its name heads the page and its details head the contact box.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Wren Street Elementary PTA
+            description: The group's name, such as Wren Street Elementary PTA. Printed at the head of the first page and in the contact box.
+          logo:
+            type: image
+            description: The group's logo or the school's crest, as a PNG or JPEG at least 300 pixels tall, printed beside the newsletter's name. It is treated as decoration, since the name beside it says the same, so a screen reader skips it and no alt text is needed. Leave blank for none.
+          address:
+            type: text
+            shape: lines
+            max: 160
+            example: |
+              1180 Wren Street
+              Portland, OR 97214
+            description: The group's postal address, one line each. Leave blank for none.
+          email:
+            type: text
+            max: 48
+            example: hello@wrenstreetpta.example
+            description: The group's general address. Leave blank for none.
+          phone:
+            type: text
+            max: 20
+            example: (503) 555-0150
+            description: The group's or the school office's telephone number. Leave blank for none.
+          website:
+            type: text
+            max: 48
+            example: wrenstreetpta.example
+            description: The group's website, without https://. Leave blank for none.
+
+  article:
+    title: Articles
+    description: >-
+      One story, with its headline and its text. The first article in the issue is the lead and prints
+      a larger headline. Articles print in the order you add them, flowing down the columns.
+    body:
+      description: >-
+        The article, as Markdown paragraphs. Start a line with # (or ##) for a subhead within it. A pull
+        quote prints after the second paragraph (after the first, for an article of two), or further on
+        when that is beside the sentence it repeats, so write at least two paragraphs to have one.
+      example: |
+        February is the month the school starts to look forward. The days are a little longer, the garden committee has its seed catalogues out, and the fifth grade has begun counting the weeks to its overnight trip to the coast. It is also the month we ask the most of you, and I want to thank you for how often you say yes.
+
+        At the science fair on February 11, every class from kindergarten up will show what it has been testing since January. Last year more than three hundred families came through the gym. We need eight more judges this year. You do not need to know any science, only to ask good questions and listen to the answers.
+
+        Finally, school ends at 12:30 pm on Friday, February 12, so that teachers can plan spring conferences, and there is no school on Presidents' Day. Thank you for all you do for Wren Street.
+    fields:
+      headline:
+        type: text
+        max: 60
+        example: A month of saying yes
+        description: The article's headline, without a full stop. Keep it under ten words.
+      section:
+        type: text
+        title: Section label
+        max: 32
+        example: From the principal
+        description: A short label printed above the headline in capitals, such as From the principal or Around the school. Leave blank for none.
+      byline:
+        type: text
+        max: 64
+        example: Dr. Imani Castellanos, Principal
+        description: Who wrote it, such as Dr. Imani Castellanos, Principal. Printed under the headline. Letters outside Western European Latin, such as Vietnamese ơ and ư, may print as empty boxes. Leave blank for none.
+      photo:
+        type: image
+        description: A photograph for the article, printed across the column under the byline, or after a paragraph when the column has no room for it there. A photo taller than it is wide prints smaller, at most as tall as the column is wide, and on the first page under a long list of dates a square one may print smaller too, so crop to landscape where you can. Describe it in the alt text for readers who cannot see it. Use a JPEG under about 2 MB so the PDF stays small enough to email. Leave blank for none.
+      caption:
+        type: text
+        max: 160
+        default: ""
+        description: A line under the photo saying who or what it shows. Leave blank for none, or when there is no photo.
+      pull_quote:
+        type: text
+        max: 160
+        example: It is also the month we ask the most of you, and I want to thank you for how often you say yes.
+        description: >-
+          One sentence from the article, printed large between rules to catch a skimming eye: after the
+          second paragraph (the first, for an article of two), or further on if that is beside the
+          sentence it repeats. Copy it from the article, best from its first paragraph or its later ones,
+          so it does not stand next to itself. Leave blank for none; an article of one paragraph prints none.
+
+  notice:
+    title: Notices
+    description: >-
+      A short announcement in a box: a call for volunteers, a lost and found, a change of time. Say what
+      readers should do and by when, in a few sentences: a notice never breaks across columns, so a long
+      one leaves space above it. Notices print where you add them among the articles.
+    body:
+      description: The notice, in a few sentences.
+      example: |
+        Judges visit five or six projects, ask the students about them and fill in a short form. No science background is needed. Briefing and pizza at 5:30 pm.
+    fields:
+      heading:
+        type: text
+        max: 48
+        example: Science fair judges wanted
+        description: What the notice is about, in a few words.
+      action:
+        type: text
+        max: 100
+        example: Sign up with Ms. Okafor at volunteer@wrenstreetpta.example
+        description: What readers should do, such as Sign up with Ms. Okafor in the office. Printed in bold at the end of the notice. Leave blank for none.
+      reply_by:
+        type: date
+        title: Reply by
+        example: 2027-02-08
+        description: The last day to respond, as YYYY-MM-DD, printed as a date beside the notice, or under it when the notice holds a long email or web address. Leave blank for none.

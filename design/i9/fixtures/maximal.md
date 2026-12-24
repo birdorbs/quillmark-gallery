@@ -47,64 +47,55 @@ section_2:
   business_address: 12480 Martin Luther King Jr. Boulevard NW, Suite 2100, Escanaba, MI 49829-2110
 supplement_a:
   preparers:
-  - last_name: Featherstonehaugh-Papadimitriou
-    first_name: Maximiliana-Josephine
+  - last_name: Papadimitriou-Castellanos
+    first_name: Alexandrina-Theodora
     middle_initial: W
     street_address: 12480 Martin Luther King Junior Boulevard NW, Suite 2100
     city: Rancho Santa Margarita
     state: CA
     zip_code: '92688'
-  - last_name: Featherstonehaugh-Papadimitriou
-    first_name: Maximiliana-Josephine
-    middle_initial: X
-    street_address: 12480 Martin Luther King Junior Boulevard NW, Suite 2101
-    city: Rancho Santa Margarita
+  - last_name: Oyelaran-Whitcombe
+    first_name: Folasade-Josephine
+    middle_initial: T
+    street_address: 77 Superior Street, Office of International Scholars, Room 14
+    city: Marquette Charter Township
     state: MI
     zip_code: '49855'
-  - last_name: Featherstonehaugh-Papadimitriou
-    first_name: Maximiliana-Josephine
-    middle_initial: Y
-    street_address: 12480 Martin Luther King Junior Boulevard NW, Suite 2102
-    city: Rancho Santa Margarita
+  - last_name: Beauchamp-Lafontaine
+    first_name: Marie-Ghislaine
+    middle_initial: R
+    street_address: 340 Rue Sparks, Tour Ouest, Bureau 1200
+    city: Ottawa
     state: CAN
-    zip_code: K1A0B1
-  - last_name: Featherstonehaugh-Papadimitriou
-    first_name: Maximiliana-Josephine
-    middle_initial: Z
-    street_address: 12480 Martin Luther King Junior Boulevard NW, Suite 2103
-    city: Rancho Santa Margarita
+    zip_code: 'K1A0B1'
+  - last_name: Villanueva de la Garza
+    first_name: Guillermo Alejandro
+    middle_initial: E
+    street_address: Avenida Insurgentes Norte 1450, Interior 302
+    city: Ciudad de México
     state: MEX
     zip_code: '06600'
 supplement_b:
   reverifications:
-  - rehired: 01/12/2029
+  - rehired: 01/08/2029
     new_last_name: Featherstonehaugh-Oyelaran
-    new_first_name: Folasade-Josephine
-    new_middle_initial: A
+    new_first_name: Maximiliana-Josephine
+    new_middle_initial: Q
     document_title: Employment Authorization Document
     document_number: XXX0000000000
-    document_expires: 10/28/2029
+    document_expires: 01/07/2030
     representative: Marchetti-Papadimitriou, Odile
-    additional_information: Employee presented a renewed document before the earlier one expired; copy kept with this form.
+    additional_information: Rehired on return from a year abroad, after marriage; the document was examined by live video and a copy is kept with this form.
     alternative_procedure: true
-  - rehired: 02/12/2029
-    new_last_name: Featherstonehaugh-Oyelaran
-    new_first_name: Folasade-Josephine
-    new_middle_initial: B
-    document_title: Employment Authorization Document
+  - document_title: Employment Authorization Document
     document_number: XXX0000000001
-    document_expires: 11/28/2029
+    document_expires: 01/06/2032
+    representative: Wierzbicki-Fennimore, Tomasz
+    additional_information: Renewed document presented on 12/14/2029, before the earlier one expired.
+  - rehired: 09/03/2030
+    new_last_name: Featherstonehaugh-Papadimitriou
+    new_first_name: Maximiliana-Josephine
+    new_middle_initial: Q
     representative: Marchetti-Papadimitriou, Odile
-    additional_information: Employee presented a renewed document before the earlier one expired; copy kept with this form.
-    alternative_procedure: true
-  - rehired: 03/12/2029
-    new_last_name: Featherstonehaugh-Oyelaran
-    new_first_name: Folasade-Josephine
-    new_middle_initial: C
-    document_title: Employment Authorization Document
-    document_number: XXX0000000002
-    document_expires: 12/28/2029
-    representative: Marchetti-Papadimitriou, Odile
-    additional_information: Employee presented a renewed document before the earlier one expired; copy kept with this form.
-    alternative_procedure: true
+    additional_information: Rehired after a summer away and former name resumed; the document recorded above is still valid, so none was asked for.
 ~~~

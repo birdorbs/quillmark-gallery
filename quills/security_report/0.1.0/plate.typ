@@ -36,23 +36,29 @@
 // The findings, numbered in the order of their cards and then put in order of severity and score.
 
 #let written(card) = card.pairs().any(((key, value)) => (key == "$body" or not key.starts-with("$")) and key != "status" and value not in ("", none, ()))
+// What the vector scores, for a sound one of version 3, and the score that prints: the one typed, else that.
+#let vector-text(card) = qm.str(card.cvss_vector).trim()
+#let computed(card) = if vector-text(card) != "" and cvss.fault(vector-text(card)) == none { cvss.scores(vector-text(card)) }
+#let one-decimal(score) = {
+  let text = str(calc.round(score, digits: 1))
+  if "." in text { text } else { text + ".0" }
+}
 #let findings = d.at("$cards", default: ()).filter(card => card.at("$kind") == "finding" and written(card)).enumerate(start: 1).map(((i, card)) => (
   ..card,
   id: if card.number != "" { qm.str(card.number) } else { "F-" + if i < 10 { "0" } + str(i) },
   rank: if card.severity == "" { "unrated" } else { card.severity },
-)).sorted(key: finding => (severities.keys().position(id => id == finding.rank), -(if finding.cvss_score == none { 0 } else { finding.cvss_score })))
+  scores: computed(card),
+)).map(finding => (
+  ..finding,
+  score: if finding.cvss_score != none { finding.cvss_score } else if finding.scores != none { finding.scores.overall },
+)).sorted(key: finding => (severities.keys().position(id => id == finding.rank), -(if finding.score == none { 0 } else { finding.score })))
 #let number(finding) = qm.region(finding.at("$path") + "number", finding.id)
-// A run with no space in it, such as the name of a function, breaks where a line cannot hold it.
-#let breaking(body) = {
-  show regex("\\S{30,}"): run => run.text.clusters().chunks(3).map(chunk => chunk.join()).join(box())
-  body
-}
-#let title(finding) = if finding.title != "" { breaking(qm.ink(finding, "title")) } else { qm.region(finding.at("$path") + "title")[Untitled finding] }
+#let title(finding) = if finding.title != "" { kit.breaking(qm.ink(finding, "title")) } else { qm.region(finding.at("$path") + "title")[Untitled finding] }
 #let anchor(finding) = label(finding.at("$path"))
-#let score(finding) = if finding.cvss_score != none {
-  qm.region(finding.at("$path") + "cvss_score", str(calc.round(finding.cvss_score, digits: 1)) + if calc.fract(calc.round(finding.cvss_score, digits: 1)) == 0 { ".0" })
+#let score(finding) = if finding.score != none {
+  qm.region(finding.at("$path") + if finding.cvss_score != none { "cvss_score" } else { "cvss_vector" }, one-decimal(finding.score))
 }
-#let is-open(finding) = finding.status in ("", "open", "partly_fixed")
+#let state-of(finding) = if finding.status == "" { "open" } else { finding.status }
 
 #for finding in findings {
   let path = finding.at("$path")
@@ -64,7 +70,18 @@
   if finding.cvss_vector != "" {
     let fault = cvss.fault(qm.str(finding.cvss_vector).trim())
     if fault != none { qm.warn(path + "cvss_vector", fault) }
-    if finding.cvss_score == none { qm.warn(path + "cvss_score", "There is a CVSS vector and no score. Copy the score from the calculator that made the vector.") }
+    if fault == none and finding.score == none { qm.warn(path + "cvss_score", "There is a CVSS 4.0 vector and no score, which the page does not work out for that version. Copy the score from the calculator that made the vector.") }
+  }
+  if finding.cvss_score != none and calc.abs(finding.cvss_score - calc.round(finding.cvss_score, digits: 1)) > 1e-9 {
+    qm.warn(path + "cvss_score", "A CVSS score has one decimal, so " + str(finding.cvss_score) + " prints as " + one-decimal(finding.cvss_score) + ".")
+  } else if finding.cvss_score != none and finding.scores != none and finding.scores.values().all(score => score == none or calc.abs(score - finding.cvss_score) > 0.01) {
+    qm.warn(path + "cvss_score", "The score typed is " + one-decimal(finding.cvss_score) + ", and the vector scores " + one-decimal(finding.scores.overall) + ". Leave the score blank to print that one, or correct the vector.")
+  }
+  if finding.status == "fixed" and finding.retested_on == none {
+    qm.warn(path + "retested_on", "This finding is marked as fixed, with no day on which the fix was checked. Give the day, or leave the finding open.")
+  }
+  if finding.retested_on != none and d.period_start != none and finding.retested_on < d.period_start {
+    qm.warn(path + "retested_on", "The fix was checked before the testing began. Check the two dates.")
   }
   if d.status == "final" and finding.remediation == "" and finding.severity not in ("", "informational") {
     qm.warn(path + "remediation", "The report is final and this finding does not say what to do about it.")
@@ -78,7 +95,25 @@
 #let squares(level) = box(text(font: kit.mono, size: 0.95em, tracking: 0.12em, "■" * level + "□" * (4 - level)))
 #let severity(finding, word: true) = {
   let entry = severities.at(finding.rank)
-  qm.region(finding.at("$path") + "severity", text(fill: entry.colour, weight: "semibold")[#entry.word#if entry.level != none [~#squares(entry.level)]])
+  qm.region(finding.at("$path") + "severity", text(fill: entry.colour, weight: "semibold")[#entry.word#if entry.level != none [~#h(0.2em)#squares(entry.level)]])
+}
+
+// Parts between dots, or one to a line where a line would not hold them.
+#let dotted(..parts, most: 60, stacked: linebreak()) = {
+  let parts = parts.pos().filter(((text, body)) => text != "")
+  parts.map(((text, body)) => body).join(if parts.map(((text, body)) => text.clusters().len()).sum(default: 0) > most { stacked } else [ #sym.dot.c ])
+}
+
+// The finding that runs on from the page before, named at the head of each page it runs on to.
+#let running-on = context {
+  let page = here().page()
+  let opened = query(<finding-start>).filter(mark => mark.location().page() < page)
+  if opened.len() > 0 {
+    let (path, id) = opened.last().value
+    let closed = query(<finding-end>).find(mark => mark.value == path)
+    // The mark of one that filled the page before stands at the very top of this one.
+    if closed != none and (closed.location().page() > page or closed.location().page() == page and closed.location().position().y > kit.margins.top + 1pt) [#id, continued #sym.dot.c ]
+  }
 }
 
 #show: kit.sheet.with(
@@ -87,9 +122,14 @@
   author: d.authors.map(author => qm.str(author.name)).filter(name => name != ""),
   accent: accent,
   running-title: qm.ink(d, "title"),
-  running-note: [Security report],
-  marking: (qm.ink(d, "marking"), qm.ink(d, "number"), if d.version != "" [Version #qm.ink(d, "version")]).filter(part => part != none).join[ #sym.dot.c ],
+  running-note: [#running-on#[Security report]],
+  marking: dotted(
+    (qm.str(d.marking), qm.ink(d, "marking")),
+    (qm.str(d.number), qm.ink(d, "number")),
+    (qm.str(d.version), [Version #qm.ink(d, "version")]),
+  ),
 )
+#show par: kit.breaking
 
 // A listing of ordinary length, such as a request and its answer, keeps to one page.
 #show raw.where(block: true): it => if it.lines.len() <= longest-whole-listing { block(width: 100%, breakable: false, it) } else { it }
@@ -99,13 +139,15 @@
   kit.fact[Prepared for][#qm.ink(d, "prepared_for")],
   kit.fact[Tested][#tested],
   kit.fact[Approach][#if d.approach in approaches { qm.region("approach", approaches.at(d.approach)) }],
-  kit.fact[Issued][#kit.lines(qm.ink(d, "issued", kit.dates.long), mark(d, "status", statuses))],
+  kit.fact[Issued][#qm.ink(d, "issued", kit.dates.long)],
   kit.fact(if d.number != "" [Report] else [Version])[#kit.lines(qm.ink(d, "number"), if d.version != "" [Version #qm.ink(d, "version")])],
+  kit.fact[Status][#mark(d, "status", statuses)],
 ).filter(fact => fact != none)
 #let opening = if d.cover_page { kit.cover } else { kit.title-block }
 #opening(
   if d.title != "" { qm.ink(d, "title") } else [Security report],
-  kicker: (qm.ink(d, "organization"), if d.title != "" [Security report]).filter(part => part != none).join[ #sym.dot.c ],
+  // A line break in a justified line costs the Word file its structure.
+  kicker: dotted(most: 55, stacked: parbreak(), (qm.str(d.organization), qm.ink(d, "organization")), (if d.title != "" { "Security report" } else { "" }, [Security report])),
   subtitle: qm.ink(d, "subtitle"),
   byline: kit.byline(..d.authors.map(author => (name: qm.ink(author, "name"), detail: (qm.ink(author, "role"), qm.ink(author, "email"))))),
   facts: kit.facts(columns: if facts.len() > 3 { (1.2fr, 1.42fr, 0.6fr) } else { auto }, ..facts),
@@ -114,9 +156,11 @@
 // The count by severity. A severity with nothing in it still shows, since that is an answer too.
 
 #let count(rank) = findings.filter(finding => finding.rank == rank)
-#if findings.len() > 0 {
+// A report of tests that found nothing says so, once it holds something to report on.
+#let reported = findings.len() > 0 or d.summary != "" or d.period_start != none or d.period_end != none or d.scope.any(row => row.target != "")
+#if reported {
   let shown = severities.pairs().filter(((rank, entry)) => rank != "unrated" or count(rank).len() > 0)
-  let settled = findings.any(finding => not is-open(finding))
+  let settled = findings.any(finding => state-of(finding) != "open")
   set text(font: kit.sans, size: kit.size.small, number-type: "lining")
   set par(justify: false, leading: 0.5em)
   block(breakable: false, above: 3 * kit.unit, below: 4 * kit.unit, grid(
@@ -133,7 +177,12 @@
         block(above: 0pt, below: kit.unit, text(size: kit.size.title, weight: "semibold", fill: if some { entry.colour } else { kit.muted }, [#found.len()]))
         text(weight: if some { "semibold" } else { "regular" }, fill: if some { entry.colour } else { kit.muted }, entry.word)
         if entry.level != none { linebreak() + text(fill: if some { entry.colour } else { kit.muted }, squares(entry.level)) }
-        if some and settled { linebreak() + text(fill: kit.muted)[#found.filter(is-open).len() open] }
+        if some and settled {
+          for (state, entry) in finding-states {
+            let standing = found.filter(finding => state-of(finding) == state).len()
+            if standing > 0 { linebreak() + text(fill: kit.muted)[#standing #lower(entry.word)] }
+          }
+        }
       },
     )),
   ))
@@ -146,24 +195,30 @@
   })
 }
 
-#kit.labelled([Findings], kit.data-table(
+#if reported and findings.len() == 0 { kit.labelled([Findings at a glance])[No findings.] }
+#kit.labelled([Findings at a glance], kit.data-table(
   findings,
   kit.column([No.], (finding, i) => link(anchor(finding), number(finding))),
-  kit.column([Finding], width: 1fr, (finding, i) => title(finding)),
+  kit.column([Finding], width: 1fr, breaks: true, (finding, i) => title(finding)),
   kit.column([Severity], (finding, i) => severity(finding)),
-  if findings.any(finding => finding.cvss_score != none) { kit.column([CVSS], align: right, (finding, i) => score(finding)) },
+  if findings.any(finding => finding.score != none) { kit.column([CVSS], align: right, (finding, i) => score(finding)) },
   kit.column([Status], (finding, i) => mark(finding, "status", finding-states)),
+  kit.column([Page], align: right, (finding, i) => context link(anchor(finding), str(counter(page).at(anchor(finding)).first()))),
 ))
 
-#if d.scope.len() > 0 or d.out_of_scope.len() > 0 { kit.section([Scope], none) }
+// The rows of a list that hold something.
+#let filled(record, key) = if record.at(key).len() > 0 { qm.ink(record, key).filter(row => not (row in (none, [], ""))) } else { () }
+#let scope = d.scope.filter(row => row.target != "" or row.detail != "")
+#let untested = filled(d, "out_of_scope")
+#let strengths = filled(d, "strengths")
+
+#if scope.len() > 0 or untested.len() > 0 { kit.section([Scope], none) }
 #kit.data-table(
-  d.scope.filter(row => row.target != "" or row.detail != ""),
-  kit.field-column([Tested], "target", width: 1fr),
-  if d.scope.any(row => row.detail != "") { kit.field-column([What it is], "detail", width: 1fr) },
+  scope,
+  kit.field-column([Tested], "target", width: 1fr, breaks: true),
+  if scope.any(row => row.detail != "") { kit.field-column([What it is], "detail", width: 1fr, breaks: true) },
 )
-#if d.out_of_scope.len() > 0 {
-  kit.kept(kit.section([Not tested], list(..qm.ink(d, "out_of_scope").filter(row => row != none)), under: 2))
-}
+#if untested.len() > 0 { kit.kept(kit.section([Not tested], list(..untested), under: 2)) }
 
 #if d.methodology != "" { kit.section([Method], qm.ink(d, "methodology"), field: "methodology") }
 
@@ -178,13 +233,14 @@
   )
 }
 // One to a line, the rest of a long one set in so that the next is seen to be another.
-#let apart(lines) = {
-  set par(hanging-indent: 1em)
-  for line in lines.filter(line => line != none) { block(above: 0.5em, below: 0pt, line) }
+#let apart(finding) = {
+  for (i, line) in qm.ink(finding, "affected").enumerate() {
+    if line not in (none, [], "") { block(above: 0.95em, below: 0pt, par(hanging-indent: 1.5em, qm.region(finding.at("$path") + "affected." + str(i), kit.breaking(line)))) }
+  }
 }
 // A long vector breaks between two metrics.
 #let vector(finding) = if finding.cvss_vector != "" {
-  qm.region(finding.at("$path") + "cvss_vector", text(font: kit.mono, size: kit.size.small, qm.str(finding.cvss_vector).trim().split("/").join("/" + box())))
+  qm.region(finding.at("$path") + "cvss_vector", text(font: kit.mono, size: kit.size.small, vector-text(finding).split("/").join("/" + box())))
 }
 
 #if findings.len() > 0 { kit.section([Findings], none) }
@@ -195,6 +251,7 @@
     let named = qm.str(finding.cwe).match(regex("(?i)^\\s*CWE-(\\d+)"))
     if named != none { link("https://cwe.mitre.org/data/definitions/" + named.captures.first() + ".html", qm.ink(finding, "cwe")) } else { qm.ink(finding, "cwe") }
   }
+  let references = filled(finding, "references")
   let lead = text(fill: accent, number(finding)) + h(0.6em)
   show heading.where(level: 3): it => context block(
     width: 100%,
@@ -206,27 +263,26 @@
     block(inset: (left: measure(lead).width), h(-measure(lead).width) + it.body),
   )
   kit.section(
-    [#lead#title(finding)#metadata(none)#anchor(finding)],
+    [#lead#title(finding)#metadata(none)#anchor(finding)#metadata((path: path, id: finding.id))<finding-start>],
     if finding.at("$body", default: "") != "" { finding },
     under: 2,
     numbered: false,
     facts: particulars(
       ([Severity], severity(finding)),
       ([Status], {
-        sym.zws // Gives a pill standing alone the height of a line of text.
+        box(height: 0.7em) // Gives a pill standing alone the height of a line of text.
         mark(finding, "status", finding-states)
         if finding.retested_on != none [ checked #qm.ink(finding, "retested_on", kit.dates.long)]
       }),
-      ([CVSS], (if finding.cvss_score != none { strong(score(finding)) }, vector(finding)).filter(part => part != none).join(h(0.75em))),
+      ([CVSS], (if finding.score != none { strong(score(finding)) }, vector(finding)).filter(part => part != none).join(h(0.75em))),
       ([Weakness], weakness),
-      ([Affected], if finding.affected.len() > 0 { apart(qm.ink(finding, "affected")) }),
+      ([Affected], if finding.affected.any(line => line != "") { apart(finding) }),
     ),
   )
   if finding.evidence != "" { kit.section([Evidence], qm.ink(finding, "evidence"), under: 3, numbered: false, field: path + "evidence") }
   if finding.remediation != "" { kit.callout(title: [Remediation], kit.sections(qm.ink(finding, "remediation"), under: 3, field: path + "remediation")) }
-  if finding.references.len() > 0 {
-    kit.section([References], under: 3, numbered: false, text(size: kit.size.fact, list(..qm.ink(finding, "references").filter(row => row != none))))
-  }
+  if references.len() > 0 { kit.section([References], under: 3, numbered: false, text(size: kit.size.fact, list(..references))) }
+  [#metadata(path)<finding-end>]
 }
 
-#if d.strengths.len() > 0 { kit.section([What held up], list(..qm.ink(d, "strengths").filter(row => row != none))) }
+#if strengths.len() > 0 { kit.section([What held up], list(..strengths)) }

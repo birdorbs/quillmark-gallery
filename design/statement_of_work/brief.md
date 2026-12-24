@@ -16,14 +16,19 @@ The two sides are Customer and Provider throughout, as in `services_agreement`.
 
 Where `services_agreement` has a field of the same meaning, this quill takes its key, title and type, so that its first statement of work moves here: `effective`, `services`, `deliverables` (`name`, `requirements`, `due`), `acceptance`, `fees`, `currency`, `invoicing`, `payment_days`, `customer_obligations`, `sow_term`, `customer` and `provider` (`company`, `name`, `title`, `notice_address`, `signed`), `governing_law`, `chosen_courts`. There the parts of the work sit inside `statement_of_work`; here they are the document.
 
+What moves needs no rewriting. A lone "None" under an obligation or a deliverable, which that quill asks for, prints nothing, and the two lists of duties are headed by whose they are, so that "Lend one buoy" and "Customer will lend one buoy" both read. Two bounds are wider here, 6,000 characters of services and 30 deliverables against 3,000 and 20, since a statement of work of its own is where the long ones go; one that long does not move back.
+
+What follows from a `project_proposal`: its `to` is the `customer` and its `from` the `provider`, with `name` as `company`, `address` as `notice_address`, `signer` as `name` and `signer_title` as `title`. The first and last day of its `schedule` are the `sow_term`, and its price is the fixed fee.
+
 | Field | Type | Why |
 | --- | --- | --- |
 | `title`, `number`, `version`, `marking`, `paper` | the report kit's | |
-| `governed_by` | enum `master_agreement`, `standalone`, no default | Whether the document is a whole contract is the most important fact about it, and a default would answer it in silence. Until it is chosen, a notice prints under Contract and the form warns. |
-| `governed_by.agreement`, `.dated`, `.prevails` | text, date, enum | Which agreement, and which document holds where they disagree. The plate warns while `prevails` is blank. |
+| `governed_by` | enum `master_agreement`, `standalone`, no default | Whether the document is a whole contract is the most important fact about it, and a default would answer it in silence. |
+| `governed_by.agreement`, `.dated`, `.prevails` | text, date, enum | Which agreement, and which document holds where they disagree. The page says "made under", never "subject to", which would answer the second question on its own. |
+| `currency` | enum, no default | As in `services_agreement`: a contract does not guess the currency of its fee. |
 | `exclusions` | list of richtext | A section of its own, "Not included", directly after the services. |
-| `deliverables.requirements` | text of lines | The other quill's key, titled "Accepted when" as on the page. |
-| `milestones` | rows of `milestone`, `due`, `amount` | `amount` is `number?`, since a blank is not zero. |
+| `deliverables.requirements` | text of lines | The other quill's key. The column is headed "Accepted when" where Customer may reject and "Requirements" where it may not, since a test for an acceptance nobody gives would contradict the sentence below it. |
+| `milestones` | rows of `milestone`, `due`, `amount` | `amount` is `number?`, since a blank is not zero. Under an hourly or monthly fee a milestone is a date and has no amount: the same work would otherwise have two prices. |
 | `expenses` | text of lines | The question a fee leaves open most often. |
 | `provider_obligations` | text of lines | The pair of `customer_obligations`, in the same shape. The plate sets each line as a numbered duty, side by side. |
 | `assumptions` | list of richtext | |
@@ -34,11 +39,13 @@ Left out: tax, since the fee is stated before taxes and tax belongs on the invoi
 
 ## What the plate computes
 
-- **The milestones against the fee.** They are added up beside the stated fee. Where they agree, the last row reads "Total, equal to the fee". Where they do not, both figures and the difference print in the table, in red, and the form warns. A cap on hourly fees is checked the same way, and warns only when the milestones pass it. The page never corrects either number, since only the writer knows which is wrong.
-- The numbers D1 and M1, the section numbers, and the sentences on the contract, acceptance, the fee and payment.
-- Warnings, besides those above: a deliverable due outside the SOW Term, one with no test although acceptance is required, a milestone with no amount, a term that ends before it starts, no governing law on a document that stands alone.
+- **Whether it can be signed.** A contract that contradicts itself, or leaves open what only the two sides can decide, prints a list of what is open under Contract and no lines to sign. The list holds: whether it stands alone, which document prevails, the currency, the fee behind a table of milestones, a milestone without an amount, milestones that miss a fixed fee, and an amount under an hourly or monthly one.
+- **The milestones against the fee.** They are added up beside the stated fee. Only where every milestone has an amount and they agree does the last row read "Total, equal to the fee". Where they do not, both figures and the difference print in the table, in red, and the form warns. Where an amount is missing the row says which. The page never corrects a number, since only the writer knows which is wrong.
+- An hourly rate prints with every decimal place it has.
+- The numbers D1 and M1, the section numbers, and the sentences on the contract, acceptance, the fee, payment and the force of an assumption. Every period the page words is in calendar days and says so.
+- Warnings, besides those above: a deliverable due outside the SOW Term, one with no test although acceptance is required, no answer about acceptance, a term that ends before it starts or starts before the document binds, and, on a document that stands alone, no governing law, no way to change it, or no other terms. The last is met by any word in the body; the plate cannot read whether it covers ownership or liability.
 
-A period or a fee that a chosen term needs and nobody filled prints a rule to complete by hand.
+A period, a fee or an agreement's name that a chosen term needs and nobody filled prints a rule to complete by hand, and the lines to sign stay, since a pen can settle it.
 
 ## Design
 
@@ -46,7 +53,7 @@ A period or a fee that a chosen term needs and nobody filled prints a rule to co
 
 The strip under the title holds the facts of the contract in two columns, one for each party, then the dates and the fee.
 
-The blank is a **document**: the words "Statement of Work". The lines to sign print for both sides once either is named.
+The blank is a **document**: the words "Statement of Work". The lines to sign print for both sides once either is named and nothing is open, each under its party's name and whether it is Customer or Provider.
 
 ## The example
 
@@ -59,10 +66,11 @@ The statement of work that follows the kit's proposal, under a master agreement:
 | `minimal` | A master agreement, two sentences and a fee, on one page |
 | `maximal` | Every field near its bound, 30 of each row, signed dates, amounts in CHF |
 | `a4` | The example on A4 |
-| `standalone` | Governing law and courts, no acceptance, hourly fees under a limit, pounds, a term with no end, terms in the body |
-| `unsettled` | The notice, milestones that miss the fee by $250, periods left to write in, a deliverable outside the term and without a test |
+| `standalone` | Governing law and courts, no acceptance, hourly fees under a limit with milestones as dates, pounds, a term with no end, changes, terms in the body |
+| `other-fee` | A fee in words with amounts by milestone in Canadian dollars, requirements without acceptance, this document prevailing, duties worded as `services_agreement` words them |
+| `unsettled` | The list of what is open and no lines to sign: no contract chosen, no currency, milestones that miss the fee by 250. Also periods left to write in, a deliverable outside the term and without a test |
 
-`unsettled` prints its four warnings on every run of the gate: they are what it shows.
+`unsettled` prints its five warnings on every run of the gate: they are what it shows.
 
 ## Known limits
 
@@ -71,7 +79,7 @@ The statement of work that follows the kit's proposal, under a master agreement:
 
 ## What Word cannot hold
 
-Checked through LibreOffice: the tables, the numbered lists, the two columns of duties and the signature lines hold. Semibold becomes bold.
+Checked through LibreOffice: the tables, the numbered lists, the two columns of duties and the signature lines hold. Semibold becomes bold. The example keeps its three pages, the last one full.
 
 ## Fields no click reaches
 
