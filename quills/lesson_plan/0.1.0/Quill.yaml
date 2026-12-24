@@ -1,0 +1,299 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: lesson_plan
+  version: "0.1.0"
+  backend: typst
+  description: A one-lesson plan with objectives, timed phases and a period ruler, its clock times and total computed
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Lesson plan
+    description: >-
+      The plan for one lesson: what students will be able to do by the end, how the period is
+      spent, and how you will know it worked. Add a phase card for each part of the lesson, in
+      order; the page totals their minutes, draws them on a ruler and works out each one's clock
+      times from the start time.
+    body:
+      description: >-
+        Notes for a substitute or an observer, printed last under Notes: where things are, who
+        can help, anything the plan above does not say. Leave blank for none.
+      example: |
+        The species cards and the yarn are in the blue tub under the window, one bag a group. The groups of four are posted on the board by the door.
+
+        The science lead in Room 216 knows the class and can help with anything that goes wrong.
+    fields:
+      title:
+        type: text
+        max: 80
+        example: "Who eats whom? Building a food web"
+        description: The lesson's title, as students would see it on the board. Leave blank to print Lesson plan.
+
+      subject:
+        type: text
+        max: 40
+        example: Life science
+        description: The subject or course, such as Life science or Year 9 English.
+        ui:
+          compact: true
+
+      grade:
+        type: text
+        max: 24
+        example: Grade 7
+        description: The grade, year or level, as your school writes it, such as Grade 7, K–2, Year 9 or Adult.
+        ui:
+          compact: true
+
+      section:
+        type: text
+        max: 40
+        example: Period 3, Room 214
+        description: Which class this is, such as Period 3, Room 214, or the group's name. Leave blank if you teach the subject to one group.
+        ui:
+          compact: true
+
+      unit:
+        type: text
+        max: 80
+        example: "Unit 4: Ecosystems, lesson 6 of 12"
+        description: The unit and the lesson's place in it, such as Unit 4, Ecosystems, lesson 6 of 12.
+
+      taught_on:
+        type: date
+        example: 2027-03-09
+        description: The day you teach the lesson, as YYYY-MM-DD. The page adds the weekday. Leave blank for a plan you reuse.
+        ui:
+          compact: true
+
+      start_time:
+        type: text
+        max: 5
+        example: "9:05"
+        description: >-
+          When the lesson starts, on the 24-hour clock, as 9:05 or 13:05. The page works out each
+          phase's clock times from it, printing them on the 12-hour clock on US Letter. Leave
+          blank to print no clock times.
+        ui:
+          compact: true
+
+      period_minutes:
+        type: integer?
+        title: Period length (minutes)
+        min: 1
+        max: 480
+        example: 50
+        description: How long the lesson runs, in minutes, such as 50. The page checks the phases against it and marks it on the ruler. Leave blank for a lesson with no fixed length.
+        ui:
+          compact: true
+
+      objectives:
+        type: array
+        max: 5
+        items:
+          type: richtext
+          max: 160
+        example:
+          - model the flow of energy through a salt-marsh food web, from producers to top predators
+          - explain why a web, not a single chain, describes who eats whom
+          - predict how losing one species changes the populations that depend on it
+        description: >-
+          What students will be able to do by the end, one to a line, starting with a verb you
+          could observe: model energy flow in a food web. The page prints "By the end of the
+          lesson, students will be able to" once above them, so leave that out.
+
+      standards:
+        type: array
+        max: 4
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            code:
+              type: text
+              max: 24
+              description: The standard's published code, such as MS-LS2-3 or CCSS.ELA-LITERACY.RI.7.1.
+            summary:
+              type: text
+              max: 200
+              description: What the standard asks, in a sentence of your own.
+        example:
+          - { code: MS-LS2-3, summary: Students build a model of how energy moves and matter cycles through the living and non-living parts of an ecosystem. }
+          - { code: MS-LS2-4, summary: Students argue from evidence that a change to one part of an ecosystem changes the populations living in it. }
+        description: The standards the lesson works toward, one a row, each with its code and a short summary. Leave empty if your school asks for none.
+
+      essential_question:
+        type: richtext
+        max: 160
+        example: What happens to everyone else when one species disappears?
+        description: The one open question the lesson, or its unit, keeps coming back to. Leave blank for none.
+
+      assessment:
+        type: richtext
+        shape: lines
+        max: 600
+        example: >-
+          An exit ticket: each student draws the three-link chain that runs through the marsh
+          periwinkle and predicts, in one sentence, what happens to the blue crabs if the
+          periwinkles vanish. Sort the tickets into *got it*, *nearly* and *not yet* to plan
+          Thursday's warm-up.
+        description: How you will know the objectives were met, such as an exit ticket, a quiz or what you will listen for.
+
+      vocabulary:
+        type: array
+        max: 12
+        items:
+          type: text
+          max: 40
+        example: [producer, primary consumer, secondary consumer, decomposer, food chain, food web, energy pyramid]
+        description: The words students meet or use in the lesson, one to a line. The page prints them as one run. Latin, Greek and Cyrillic print; other scripts show as empty boxes.
+
+      materials:
+        type: array
+        max: 16
+        items:
+          type: text
+          max: 80
+        example:
+          - Salt-marsh species cards, a set of 12 per group
+          - Yarn in two colours, cut in 40 cm strands
+          - Butcher paper and markers
+          - Projector and the marsh photo
+          - Exit-ticket half-sheets
+          - Timer
+        description: What you need to have ready, one thing to a line. The page prints them as a list to tick off.
+
+      support:
+        type: richtext
+        shape: lines
+        title: Support and scaffolds
+        max: 600
+        example: >-
+          English learners new to the school sit with a bilingual partner for Explore, and their
+          groups get species cards labelled in English and Spanish. A word bank of the seven terms
+          sits on every table, and sentence starters for the prediction ("If the … disappear,
+          then …") go on the board.
+        description: How you will support students who need it, including language support, such as partners, sentence starters or a word bank.
+
+      extension:
+        type: richtext
+        shape: lines
+        max: 400
+        example: Groups that finish early add the decomposers (fiddler crabs, marsh bacteria) and decide where their arrows lead back into the mud.
+        description: What students who finish early or want more will do.
+
+      accommodations:
+        type: richtext
+        shape: lines
+        max: 400
+        example: >-
+          Large-print cards for students with visual-access plans. Extra time on the exit ticket,
+          finished at lunch, where a plan allows it. Seats near the front for any
+          preferential-seating plan.
+        description: >-
+          Changes the lesson makes for students' learning plans, written by need, such as large
+          print or extra time. Don't name students: observers and shared drives see the plan,
+          outside the student's records.
+
+      homework:
+        type: richtext
+        max: 200
+        example: Find a food chain three links long on your way home, and write it down with an arrow for each link.
+        description: What students do before the next lesson. Leave blank for none.
+
+      reflection:
+        type: richtext
+        shape: lines
+        max: 800
+        description: Written after the lesson, what worked, what didn't and what to change next time. Leave blank until then.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: >-
+          The paper size the plan is printed on. It also sets how dates and times read: Tue, Mar 9,
+          2027 and 1:05 on US Letter; Tue 9 Mar 2027 and 13:05 on A4.
+        ui:
+          compact: true
+
+      teacher:
+        type: object
+        title: Teacher
+        description: Who teaches the lesson, so a substitute or an observer can reach you.
+        properties:
+          name:
+            type: text
+            max: 48
+            example: Dana Okafor
+            description: Your name as students and colleagues know it.
+            ui:
+              compact: true
+          email:
+            type: text
+            max: 48
+            example: d.okafor@saltmeadow-ms.example
+            description: Your school email address. Leave blank to print none.
+            ui:
+              compact: true
+
+      school:
+        type: object
+        title: School
+        description: The school or organisation the lesson is taught for.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Saltmeadow Middle School
+            description: The school's name, printed above the title. Leave blank for none.
+
+  phase:
+    title: Phase
+    description: >-
+      One part of the lesson, such as Engage, Explore or Model. Add them in the order you teach
+      them. Common sequences are Engage, Explore, Explain, Elaborate, Evaluate (5E); Anticipatory
+      set, Instruction, Guided practice, Independent practice, Closure (Hunter); and I do, We do,
+      You do (gradual release).
+    body:
+      description: What you and the students do in this phase, step by step. Lists and paragraphs both print.
+      example: |
+        Groups of four lay out the twelve species cards and join them with yarn: green for *is eaten by*, red for *competes with*. Each group tapes its web to a sheet of butcher paper.
+
+        Circulate and ask each group two questions:
+
+        - Which card has the most strands, and what does that tell you?
+        - Where does the energy in the heron first come from?
+    fields:
+      name:
+        type: text
+        max: 40
+        example: Explore
+        description: The phase's name, such as Explore or Guided practice. Leave blank to print Phase and its number.
+      minutes:
+        type: integer?
+        min: 1
+        max: 240
+        example: 15
+        description: >-
+          How many minutes the phase takes. The page totals the phases and works out their clock
+          times. Leave blank for a phase you don't time; clock times stop at the first untimed
+          phase.
+        ui:
+          compact: true
+      grouping:
+        type: enum
+        values: [whole_class, small_groups, pairs, individual]
+        example: small_groups
+        description: How students work in this phase. Leave blank to print none.
+        ui:
+          compact: true
+      check_for_understanding:
+        type: richtext
+        max: 200
+        example: Does every group's web rest on at least one producer?
+        description: The question you ask, or what you look for, to know the phase landed before moving on. Leave blank for none.

@@ -1,0 +1,43 @@
+name: school
+title: School
+description: A teacher's paperwork, from the plan for one lesson to the syllabus of a course, over one design for reading at a glance and one set of shapes for school, class and teacher.
+package: school-kit
+version: 0.1.0
+cast:
+  town: Saltmeadow, an invented tidal-marsh town on the Atlantic coast
+  schools:
+    middle:
+      name: Saltmeadow Middle School
+      about: A public middle school, grades 6 to 8
+      website: saltmeadow-ms.example
+      teacher:
+        name: Dana Okafor
+        email: d.okafor@saltmeadow-ms.example
+        teaches: Grade 7 life science, Period 3, Room 214
+    college:
+      name: Ferncliff Community College
+      about: The town's community college, which runs credit and evening courses
+      website: ferncliff.example
+      department: Horticulture and Food Systems
+      instructor:
+        name: Priya Halvorsen
+        teaches: "HORT 120: Growing Food in Small Spaces, Spring 2027, Section 02"
+      access_office: the Accessibility Resource Center (access@ferncliff.example, 555-0147)
+  lesson:
+    title: "Who eats whom? Building a food web"
+    taught_on: 2027-03-09
+    start_time: "9:05"
+    period_minutes: 50
+    phases:
+      - { name: Engage, minutes: 5, grouping: whole_class }
+      - { name: Explore, minutes: 15, grouping: small_groups }
+      - { name: Explain, minutes: 12, grouping: whole_class }
+      - { name: Elaborate, minutes: 12, grouping: pairs }
+      - { name: Evaluate, minutes: 6, grouping: individual }
+  course:
+    first_day: 2027-03-30
+    last_day: 2027-06-01
+    revised: 2027-04-12
+members:
+  - lesson_plan
+  - syllabus

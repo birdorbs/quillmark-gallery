@@ -1,0 +1,25 @@
+origin: original
+licence:
+  code: Apache-2.0
+third_party_files: []
+fonts:
+  - family: Vollkorn
+    files: [fonts/Vollkorn-SemiBold.ttf]
+    licence: OFL-1.1
+    licence_file: fonts/OFL-Vollkorn.txt
+    copyright: Copyright 2017 The Vollkorn Project Authors (https://github.com/FAlthausen/Vollkorn-Typeface)
+    source: https://github.com/FAlthausen/Vollkorn-Typeface/tree/38ab7a896bd6b163ac7f834ec696d6c68e5dedd6/fonts/ttf
+    version: "5.000"
+    reserved_name: none
+    modified: false
+  - family: Fira Sans
+    files: [fonts/FiraSans-Regular.ttf, fonts/FiraSans-Italic.ttf, fonts/FiraSans-Medium.ttf, fonts/FiraSans-SemiBold.ttf, fonts/FiraSans-SemiBoldItalic.ttf]
+    licence: OFL-1.1
+    licence_file: fonts/OFL-FiraSans.txt
+    copyright: Copyright (c) 2012-2015, The Mozilla Foundation and Telefonica S.A.
+    source: https://github.com/google/fonts/tree/main/ofl/firasans
+    version: "4.203"
+    reserved_name: none
+    modified: false
+packages:
+  - { name: quillmark-helper, version: 0.2.0, licence: Apache-2.0, source: supplied by the Quillmark engine }
