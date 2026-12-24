@@ -1,0 +1,59 @@
+# Quote
+
+## The document's job
+
+A quote tells a client what a job would cost and lets them say yes. The person selling writes it; the client reads it, often beside two others, for four things: what they get, what it costs, until when the price holds, and how to accept. The band answers the second and third, the offer and the table the first, and the foot takes the signature.
+
+## Convention
+
+A quote has no governing standard. The page carries what a client expects of one: the word, a number, the date, an expiry, both parties, the priced lines, tax, a total, payment terms, what the price leaves out, and somewhere to sign. "Quote" covers a fixed price and an estimate alike; a writer who means an estimate says so in the offer.
+
+## Fields
+
+Shared with the invoice, key for key: `number`, `issued`, `reference`, `items`, `currency`, `discount_rate`, `tax_label`, `tax_rate`, `terms`, `paper`, `bill_to`, `from`. An accepted quote's `items` become the invoice's.
+
+| Field | Type | Why |
+| --- | --- | --- |
+| `valid_for` | integer days, 0 to 365, default 30 | The page computes the last day, as the invoice computes its due date from its terms, so the date cannot disagree with the issue date. 0 prints none, the kit's habit for "leave at 0 for no line". |
+| `project` | text | What the job is called. A quote sells one thing, and its name is the heading over the offer. |
+| body | richtext | The offer in prose, above the prices, where a reader wants it. |
+| `options` | rows, the shape of `items`, at most 12 | Extras the client may add. They are priced and never counted, so the total stays the price of the job as offered. Rates and quantities start at 0: an extra that lowers the price is a discount, which is a line item. |
+| `deposit` | number, an amount | What is due on accepting. An amount and not a percentage, since it becomes the invoice's `amount_paid` unchanged. |
+| `terms` | enum, default `net_30` | How long the client has to pay the invoices that follow. No due date prints, since nothing is due yet. |
+| `conditions` | richtext, blocks | What the price rests on: exclusions and what changes it. Beside the total, because it qualifies the total. |
+
+Left out on purpose: an expiry date to type (computed); a status or a stamp (a quote is open until it is signed, and an accepted one is a signed copy); a name under "Accepted by" (the writer rarely knows who signs); ticked options that add themselves to the total (the tick is the client's, made on the page).
+
+## What the plate computes
+
+Each amount, the subtotal, discount, tax and total through the kit; each extra's amount; the last day the price holds; the balance after the deposit. A deposit larger than the total warns at the field, since it is most often a percentage typed by mistake, and prints no negative balance.
+
+## Design
+
+The kit's band, table and foot, with one device of its own: **the page is made to be answered**. The offer sits under the project's name in the serif. The extras follow the total in a second table whose first column is a box to tick, with a line that says they are not in the total and whether tax is still to come. "Accepted by" stands on the totals' line at the foot, so the client ticks, signs and returns one sheet.
+
+- The offer is held to 5.4 in, about 85 characters, so it reads as prose above a full-width table.
+- With no `options` the first table carries the foot; with them the second does, so the signature is always last.
+- Alone in the foot, the signature keeps the width it has beside a contact.
+
+The blank is a **document**: the word, today's date, the last day of thirty and the default terms.
+
+## Fonts and scripts
+
+The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints, but in the Noto Sans Math the engine falls back to, so it looks foreign beside Figtree and takes no semibold. Cyrillic and Japanese draw empty boxes, and the render warns with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
+
+## What Word cannot hold
+
+- `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its short accent rule sits close under the line above.
+- `docx::font_weight_flattened`: medium weight becomes regular.
+- The two rules of a signature meet in one line.
+
+Everything else, the band, the table with its repeating header, the totals and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
+
+## Fields no click reaches
+
+In the example, `discount_rate` (0 prints no line) and `paper` (it sets the page). A discount above 0 is reachable.
+
+## Fixtures
+
+`minimal`; `maximal` (35 rows, 12 extras, four pages); `a4` (GBP, no extras or conditions); `plain` (JPY, no expiry, a reduction, no offer); `unbroken` (long tokens, `terms: other` with no days, a deposit above the total, which warns on purpose).
