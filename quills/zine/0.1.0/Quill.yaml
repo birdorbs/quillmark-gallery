@@ -32,17 +32,6 @@ schema:
         ui:
           compact: true
 
-      format:
-        type: enum
-        values: [mini, booklet]
-        default: mini
-        description: >-
-          Mini is eight small pages on one side of one sheet, folded and cut into a booklet with no
-          staple: the covers and six inside pages. Booklet is sheets printed on both sides, folded in
-          half and stapled on the fold, at half the paper's size, with up to 38 inside pages.
-        ui:
-          compact: true
-
       author:
         type: text
         max: 64
@@ -92,10 +81,21 @@ schema:
         description: >-
           Whether readers may copy the zine, printed at the foot of the back cover. Copy freely
           prints "Copy this and pass it on." The Creative Commons choices print the licence and its
-          web address. All rights reserved prints a copyright line with the author and the year
-          issued. Leave blank to print none.
+          web address. All rights reserved prints a copyright line with the year issued and the
+          author. Leave blank to print none.
         ui:
           blank_title: (no licence line)
+
+      format:
+        type: enum
+        values: [mini, booklet]
+        default: mini
+        description: >-
+          Mini is eight small pages on one side of one sheet, folded and cut into a booklet with no
+          staple: the covers and six inside pages. Booklet is sheets printed on both sides, folded in
+          half and stapled on the fold, at half the paper's size, with up to 38 inside pages.
+        ui:
+          compact: true
 
       output:
         type: enum
@@ -112,9 +112,10 @@ schema:
         type: boolean
         default: true
         description: >-
-          Print fold and cut marks and a line on how to print. They print on the print sheet only,
-          in the sheet's edges, and stay on the folded zine; turn them off for a final run once the
-          fold works.
+          Print fold and cut marks, a line on how to print, and the dotted outlines and labels of
+          empty pages. They print on the print sheet only and stay on the folded zine; turn them
+          off for a final run once the fold works. With them off, an empty page prints only its
+          page number.
         ui:
           compact: true
 
@@ -130,7 +131,8 @@ schema:
     title: Page
     description: >-
       One inside page, in reading order: the first card is page 2. Each page holds what is written
-      for it, and words never run on to the next page. A mini holds six pages and a booklet 38.
+      for it, and words never run on to the next page. A card left empty prints as an empty page,
+      to draw or paste on after printing. A mini holds six pages and a booklet 38.
     fields:
       heading:
         type: text
@@ -147,8 +149,8 @@ schema:
         type: image
         description: >-
           A picture, PNG or JPEG, in high-contrast black and white, with a one-line description as
-          its alt text. Alone it fills the page; with words it takes the top half and the words go
-          under it.
+          its alt text. Alone it fills the page under the heading. With words, the picture comes
+          first and takes the room the words leave, at least a third of the page.
     body:
       description: >-
         The page's words. A mini page holds about 500 characters and a booklet page about 2,000; a

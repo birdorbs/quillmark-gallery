@@ -40,7 +40,7 @@ MM = INCH / 25.4
 SHEETS = {"us_letter": (11 * INCH, 8.5 * INCH), "a4": (297 * MM, 210 * MM)}
 MARGINS = {  # spine, fore-edge, head, foot, as the brief sets them
     "mini": (6 * MM, 0.4 * INCH, 6 * MM, 0.3 * INCH),
-    "booklet": (0.5 * INCH, 0.4 * INCH, 0.4 * INCH, 0.5 * INCH),
+    "booklet": (0.5 * INCH, 0.4 * INCH, 0.5 * INCH, 0.5 * INCH),
 }
 # The one-sheet mini zine: page -> (column, row, turned), from the convention in the brief.
 MINI = {1: (3, 1, False), 2: (3, 0, True), 3: (2, 0, True), 4: (1, 0, True),

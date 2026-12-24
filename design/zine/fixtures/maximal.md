@@ -44,7 +44,7 @@ heading: "Twelve things to do with too many runner beans in August"
 by: "by Kofi and Abena Mensah, plots 21 and 22"
 ~~~
 
-1. Give them away. 2. Give them away again, to the same people, who will pretend not to mind. 3. Salt them in a crock, in layers, as Abena's grandmother did. 4. Pickle them with mustard seed. 5. Freeze them, blanched for two minutes first. 6. Piccalilli. 7. Stir-fry with garlic. 8. Dry them for seed. 9. Compost. 10. Rabbits. 11. Plant fewer. 12. Do not plant fewer.
+In order: 1. Give them away. 2. Give them away again, to the same people, who will pretend not to mind. 3. Salt them in a crock, in layers, as Abena's grandmother did. 4. Pickle them with mustard seed. 5. Freeze them, blanched for two minutes first. 6. Piccalilli. 7. Stir-fry with garlic. 8. Dry them for seed. 9. Compost. 10. Rabbits. 11. Plant fewer. 12. Do not plant fewer.
 
 ~~~
 $kind: page
