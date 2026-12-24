@@ -1,0 +1,99 @@
+# Services Agreement
+
+## The document's job
+
+A customer hires a provider for a piece of work. The two agree what will be done, for how much and by when, and also what happens if it goes wrong. A founder, a freelancer or a buyer fills in the form; the other side and often a lawyer read it; both sign it. Common Paper's standard terms settle everything that can be settled in advance and leave twenty-odd terms to the parties. This cover page is where those terms are set.
+
+It is the second member of the agreements kit, after `mutual_nda`.
+
+## The source, and whose words are whose
+
+Common Paper publishes the Professional Services Agreement in [its own repository](https://github.com/CommonPaper/PSA). The licence statement, read in the repository's `README.md` on 2026-12-24:
+
+> ## What license is this agreement released under?
+>
+> Common Paper agreements are free to use and modify under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+**Common Paper's:** the thirteen sections that print under the second "Professional Services Agreement" title. `assets/standard-terms.md` is the published `psa.md` byte for byte, unchanged since the repository's tag `1.1`, whose merge reads "Add PSA 1.1 changes". The file itself names no version.
+
+**Ours:** the whole cover page. The README tells readers to "download a copy of the Cover Page", but the repository holds none, and commonpaper.com could not be reached from the build machine, so theirs was neither seen nor copied. Every label, note and checkbox sentence was written for this gallery. The page says so in three places: its first row names the Standard Terms as Common Paper's; a line under the signatures says who wrote the Cover Page and that Common Paper has not reviewed or endorsed it; the licence line closes the terms.
+
+`node design/services_agreement/verify.mjs` checks the file against its recorded sha256 and compares it with every rendered PDF: 22,726 characters, whitespace aside, 0 differences.
+
+**A lawyer has not reviewed the cover page.** Its choices are legal wording, short as they are. The ones that carry most weight are listed under Decisions.
+
+## Where each term comes from
+
+The rows are found from the text, not from habit. The source links 27 words and phrases to the cover page; `verify.mjs` checks that each has a row, and that each section a row names exists and uses the term. Reading the text for what it leaves to the SOW or the Key Terms without a link gives six more, marked *.
+
+| Row | Used in |
+| --- | --- |
+| Customer, Provider, each with a Notice Address* | 1.1 and throughout; 12.8 |
+| Effective Date | 5.1 |
+| Services* | 1.1, 13.17: "the services described in a SOW" |
+| SOW Term | 5.1, 6.4 |
+| Deliverables, with their requirements | 1.4, 2.1, 6.3 |
+| Acceptance*, with the Rejection Period and Resubmission Period | 1.4: "If according to the SOW Deliverables are subject to this section" |
+| Time of Assignment | 2.1 |
+| Third-Party Materials* | 2.4(a): "only if allowed in the SOW" |
+| Fees, and their currency | 4.1, 4.2 |
+| Invoices* | 4.1: "will send invoices for Fees as described in the SOW" |
+| Payment Period | 4.2, 4.4 |
+| Customer Obligations, Insurance Minimums | 1.6, 10.1 |
+| Governing Law, Chosen Courts | 12.3 |
+| General Cap Amount, Increased Claims, Increased Cap Amount, Unlimited Claims | 8.1, 8.3 |
+| Provider Covered Claims, Customer Covered Claims | 9.1, 9.2 |
+| Additional Warranties | 6.1(d) |
+| Customer Policies, Security Policy, DPA | 1.1, 3.2, 3.1 |
+| Other Termination Rights* | 5.3(a): "pursuant to Section 5.2(a) or the Key Terms" |
+
+SOW Term and Insurance Minimums carry the source's key-terms class, but the text says "SOW Term" and "required in the SOW", so they stand in the Statement of Work.
+
+**Left out on purpose.** The standard terms name no row for changes to them, and say nothing of which prevails if the cover page and the terms disagree. Adding either would be a term of ours, so the page has neither. A pair that needs to change the terms should have a lawyer write it.
+
+## Fields
+
+`effective` and `paper`, then four groups in the order a writer works: `customer`, `provider`, `statement_of_work`, `key_terms`. The parties have the keys and the order of `mutual_nda`'s: `name`, `title`, `company`, `notice_address`, `signed`.
+
+| Field | Type | Why |
+| --- | --- | --- |
+| `services` | richtext, blocks | The one part people write at length. |
+| `deliverables` | rows of `name`, `requirements`, `due` | Section 6.3 warrants each against its requirements, so they are a field and not an afterthought. |
+| `acceptance`, `time_of_assignment`, `fees`, `general_cap`, `increased_cap` | enum with variants | Each choice prints as a checkbox and carries only its own blanks. |
+| `rejection_days`, `resubmission_days`, `payment_days` | integer?, 1 to 365 | Optional, so an unanswered count prints a rule and not "0 days". |
+| amounts | number?, through `kits/money` | Whole amounts print without cents, as in a contract; an hourly rate of 92.5 prints €92.50. |
+| `currency` | the gallery's enum, default USD | Section 4.1 itself makes U.S. dollars the default, so this default adds nothing. It is the only key term with one. |
+| The "if any" terms | text, lines | Their help says to write None, so a signed page leaves nothing open. |
+
+## Decisions
+
+- **Ours, and worth a lawyer's eye.** The Payment Period counts from the date of the invoice, since that is written on it. The Rejection Period counts from delivery and the Resubmission Period from the customer's notice. A cap by multiple is of the Fees "paid or owed under this Agreement for the 12 months before the claim arose". No value for any of them is suggested on the page or stored as a default.
+- **The first SOW is on the cover page.** Section 13.6 lets a Cover Page hold a SOW, Key Terms or both, and a first engagement needs both. A later SOW is a separate paper.
+- **Notes under each name** say what the term is for and where the standard terms use it. A reader who meets "Resubmission Period" can go to Section 1.4; from the PDF's terms, the blue words link back to the rows.
+- **A choice not taken** prints muted and short, with nothing left to fill in.
+- **An hourly rate with no limit** prints none. On the blank form both blanks print.
+- **Two mistakes are caught**: an SOW that ends before it starts, and an Increased Cap Amount no higher than the general one. Both warn at the field and still render.
+- **A row stays whole** unless what it holds is taller than a third of a page. Services and Deliverables always may continue, with their names repeated.
+
+The blank is a **paper form**: three pages of rules and boxes, then the terms.
+
+## Design
+
+- **The idea: an index to the contract.** Each row pairs a plain sentence with the section that calls on it, so the cover page reads as a map of the nine pages behind it.
+- Everything else is the kit's: the agreement in Literata, the parties in Schibsted Grotesk and a pen's dark blue, one grid from the first row to the last definition.
+- Two section titles, Statement of Work and Key Terms, split business from law, so a manager and a lawyer each find their half.
+
+## What Word cannot hold
+
+- `docx::font_weight_flattened`: the medium weight of the parties' words becomes regular. The typeface and the blue remain.
+- Word joins the hairlines across the gutter, since a Word table has none.
+- A section of the standard terms is one table row, and a long one breaks earlier in LibreOffice's rendering than in the PDF, leaving white space at the foot of the page where the terms begin. No text is lost.
+- On the blank form's Word file, seen in LibreOffice, the first rule of a row sits close to the hairline above it, and the rules beside "Name:" run slightly past the margin. Print the blank from the PDF.
+
+## Fields no click reaches
+
+In the example, `paper`, which sets the page. `customer.signed` and `provider.signed` are blank there, for dating by hand.
+
+## Scripts
+
+As for `mutual_nda`: Latin in full; Greek and Cyrillic values print in Literata; Chinese, Japanese and Korean draw a `typst::missing_glyph` warning.

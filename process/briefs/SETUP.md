@@ -49,3 +49,13 @@ Be concrete and honest; five precise entries beat twenty vague ones. Do not inve
 ## Speed
 
 Four cores are shared by several agents. Keep each script you write to about a minute, run independent renders side by side but at most 2 or 3 at once, and gate only your own quills (`npm run check -- <name>`).
+
+## Frozen kits
+
+`billing`, `money`, `cards`, `report`, `letter` and `resume` are frozen: read the kit's `README.md` in full first, it is written for you. Build from its components; never copy one into a plate. A kit may gain a new function or a new optional parameter whose default leaves every existing page unchanged. It may not change what an existing call draws. After any kit edit, run `npm run kits`, then `npm run references -- <member>` for every finished member of that kit; each must say `same`. If you believe a frozen component is wrong, leave it and say so in your report. Another owner may be working in the same kit at the same moment: re-read the file just before you edit it, make small additive edits, and never revert lines you did not write.
+
+## Owning more than one quill
+
+Take them one at a time, each through every stage of `OWNER.md` to done, before starting the next. Each has its own brief, fixtures, looking and self-review; the second does not get less care because the first is finished. A family shares its vocabulary (same field name, same meaning, same order) but each document has its own reason for its layout, so do not ship one page with the title changed.
+
+When a quill is done, make its references and preview: `npm run references -- --update <name>`.

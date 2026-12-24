@@ -23,18 +23,20 @@ It must not pass for a government or accredited credential, so there is no crest
 | `place` | text | Prints under the date. |
 | `credit` | text | "120 hours of instruction", "6 CPD points", "0.6 CEU". Units are set by each profession and are not a closed set, and the page computes nothing from the number, so number and unit are one phrase. |
 | `signatories` | rows of `name`, `title`, `image`, max 3 | An entry with a title and no name prints a rule captioned "Signature" over the title, for whoever signs that day. |
-| `verify_at` | text | An address with `{number}` where each certificate's number goes, so one field serves the class. It prints as words and as a QR code. A row without the number it asks for warns. |
+| `verify_at` | text | An address with `{number}` where each certificate's number goes, so one field serves the class. It prints as words and as a QR code. A row without the number it asks for warns, and so does a number used twice. |
 | `title` | text, default "Certificate of Completion" | Free text: attendance, training and achievement are all real. |
 | `accent` | enum `indigo`, `forest`, `oxblood`, `graphite` | Issuers have a colour. Four pairs of inks chosen to work together, rather than a colour the writer types. |
 | `paper` | enum `us_letter`, `a4` | Also decides how the date is written. |
-| `wording` | object: `before_name`, `after_name` | The fixed phrases, so that "attended" can replace "has completed", and a certificate can be set in another language. |
+| `wording` | object: `before_name`, `after_name` | The fixed phrases, so that "attended" can replace "has completed". The rest of the page (No., Verify at, Date, Signature, the months) is English, so this does not translate a certificate. |
 | `from` | object: `name`, `logo` | The gallery's shared party, titled "Issued by". No address: a certificate prints none. |
 
 Left out: an expiry date (the citation can say it, and few have one), a stored count of recipients, a seal image (an uploaded seal is where false credentials begin), and a body, since the page has no prose beyond the citation.
 
 ## What the plate computes
 
-A page per row; the date each prints; the name's size, so it keeps to one line; the verification address and its QR code; and the PDF's title.
+A page per row; the date each prints; the name's size and whether it takes one line or two; the verification address and its QR code; and the PDF's title and bookmarks, which list the recipients.
+
+It warns at the row for a missing name, a missing or repeated number, and a name with letters the typefaces lack. A row without a name still prints, since the writer may want the blank.
 
 ## The blank
 
@@ -42,23 +44,27 @@ A **paper form**. With no recipients it prints one page with a rule wherever som
 
 ## Design
 
-**One idea: a single line.** Eight hairline threads weave round the page and, at the lower right, run on through a whole turn and close on themselves as a ring. The border *is* the seal. In the ring sits the thing that makes the certificate worth believing, the code that verifies it, or a rosette of the same threads.
+**One idea: a single line.** Eight hairline threads weave round the page as a cord and, at the lower right, loop once over themselves. The border *is* the seal. In the loop sits the thing that makes the certificate worth believing, the code that verifies it, or a rosette of the same threads.
 
-- Where the line runs into the ring it lies over itself, and a narrow clearing of white parts the two passes, so the crossing reads as a cord tucked under itself and not as a dark patch. The clearing holds on a black and white printer.
-- The ornament is computed (`kits/recognition/package/weave.typ`): six sine waves in the first ink and two in the second, 60° and 180° apart. The ring's radius is solved so that the ring holds a whole number of waves and so does the way round the page, which is what lets the line pass over itself without a break.
-- **The page hangs from one line**, 128 pt in from the margin: the title, the name and its rule, the course, the citation and the first signature all start there. The margin column holds what leads to them, "This certifies that" beside the name and "has completed" beside the course, each on the line it introduces, and the date at its foot. So the page reads across as a sentence and down as a list, the contents stand near the middle of the page whatever their length, and the ring stays the one counterweight.
-- **Fraunces**, light, in its 144 pt optical cut, whose hairlines are of a weight with the ornament; its 9 pt cut for the text. **Archivo Expanded**, for the look of an engraver's gothic, in the small type.
-- Scale: 6.5 label, 8 small, 11.5 text, 21 issuer, 25 course, 30 title, 60 name. The name is twice anything else.
-- The name stands on its rule in the filled page too, since a certificate is a form that has been answered. Everything is placed from the title down and never from the name's size, so all pages of a class register exactly.
+- The cord crosses itself once, at 75°. An earlier ring that ran tangent to the border had no place to cross: two bands that nearly coincide cut each other into slivers. The loop lies clear of both sides and the line leans in and out of it, so the crossing is a crossing.
+- Each thread beneath ends exactly on the outermost thread of the cord above and starts again on the far side, so nothing hangs free and no white is painted over anything.
+- The ornament is computed (`kits/recognition/package/weave.typ`): six sine waves in the first ink and two in the second, 60° and 180° apart, a whole number of them to the way round.
+- **The page hangs from one line**, 140 pt in from the margin: the title, the name and its rule, the course, the citation and the first signature all start there. The margin column holds what leads to them, "This certifies that" beside the name and "has completed" beside the course, each on the line it introduces, and the date at its foot. So the page reads across as a sentence and down as a list, the contents stand near the middle of the page whatever their length, and the ring stays the one counterweight.
+- **Fraunces**, light. The 144 pt optical cut sets a name of 40 pt or more, where its hairlines are of a weight with the ornament; the 72 pt cut sets display type from 20 pt, and the 9 pt cut the rest. The hairline of the 144 pt cut is 0.0065 em, a single dot of a 600 dpi printer at 20 pt; with the three cuts none is under a quarter of a point. **Archivo Expanded**, for the look of an engraver's gothic, in the small type.
+- Scale: 6.5 label, 8 small, 11.5 text, 14 distinction, 21 issuer, 25 course, 30 title, 60 name. The name is twice anything else until it takes two lines, and then larger than the title up to some seventy characters.
+- The name stands on its rule in the filled page too, since a certificate is a form that has been answered. On the blank the phrase beside it drops to the rule, where the pen will write.
+- The head has one height whatever the address, and everything is placed from the title down and never from the name's size, so all pages of a class register. Only the line of hours moves, down by one line on the page of someone with a distinction.
+- The distinction has a line of its own in the accent's italic, since it is what sets one graduate apart.
 - Two inks and no solid colour. Converted to grey it loses nothing; `graphite` is for a printer with only black. It has not been through a real laser printer.
-- A long name shrinks to its line. Twenty characters print at full size and eighty, the cap, at about 16 pt. The title and the course shrink the same way.
+- A name of up to about 22 characters prints at full size and shrinks from there. Past about 40 it goes on two lines of about one length, at up to 34 pt, broken between words, and at a hyphen only where the name would otherwise fall under the title; eighty characters print at about 27 pt. The course folds the same way, and the title shrinks.
+- A certificate's number is an identifier and prints as typed, never in capitals. The printed address breaks at a slash or between the parts of its query, so no hyphen at a line's end can be misread.
 - A long `before_name` or `after_name` wraps in the margin column and rises from its line, into the space over it.
 
 The QR code is black in every accent, because a tinted module prints as a dot screen on a laser printer. Codes in the example, the wordmark and the maximal fixture, and in the Word file, were decoded from their renders with jsQR or ZXing; none has been scanned from paper.
 
 ## Fonts and scripts
 
-Fraunces and Archivo cover Latin with the accents of the European languages, Turkish and Vietnamese: Zoë, Łukasz, Şebnem, Nguyễn, Świętosławski and Róisín are in the examples. The ʻokina (Kahaʻi) is in neither, and the kit draws it as a left single quotation mark. Names in Greek, Cyrillic, Arabic or CJK draw `typst::missing_glyph`.
+Fraunces and Archivo cover Latin with the accents of the European languages, Turkish and Vietnamese: Zoë, Łukasz, Şebnem, Nguyễn, Świętosławski and Róisín are in the examples. The ʻokina (Kahaʻi) is in neither, and the kit draws it as a left single quotation mark. Any other letter, such as Greek, Cyrillic, Arabic or CJK, prints as a box and warns at the row that holds it; the engine's fallback faces are off, since a Greek name would otherwise print in a mathematical face with no warning. The name's description says so to the writer.
 
 ## Speed
 

@@ -1,0 +1,77 @@
+# Incident postmortem
+
+## The document's job
+
+A postmortem turns one bad day into changes that keep it from happening again. The writer is an engineer who was there, usually with a chat log beside them, or an AI agent given that log and asked to fill the fields. The readers are the team, who check the story; engineers elsewhere, who look for the lesson; and a manager or client, who reads the first page. All of them look for the same thing first: when did it start, when did anyone know, and when did it stop hurting.
+
+## Convention
+
+No standard governs it. The parts are those that published site-reliability practice has settled on: severity, times, impact, timeline, root cause, contributing factors, what went well and badly and where the team was lucky, and actions with an owner, a type and a date. The writing is blameless: roles and not names in the story, conditions and not faults in the causes. The descriptions in the schema ask for this, since a model follows them. No organisation's template was used.
+
+## The four times
+
+`started`, `detected`, `mitigated` and `resolved` are the only times the document stores beside the timeline. The plate computes the rest:
+
+| Printed | From | To |
+| --- | --- | --- |
+| Time to detect | started | detected |
+| Time to mitigate | detected, or started where detection is not known | mitigated |
+| Time to resolve | detected | resolved |
+| Total duration | started | resolved |
+
+Teams disagree on where "time to resolve" begins. The page settles it by printing the two clock times and a bar beside each figure, so no reader has to know the convention.
+
+- They are `datetime` fields, so an incident across midnight or across days is right without further input. The page adds the date to a clock time when the four do not share one.
+- **`time_zone` is text and applies to every time.** The engine's `datetime` carries no offset. The description tells the writer to use UTC where the clocks changed during the incident, because then local times would give a wrong duration. The default is UTC, which is what most logs hold.
+- A time earlier than the one before it is a mistake. The plate warns at the field and prints no duration, since a wrong one would be quoted.
+
+## Other fields
+
+| Field | Form | Why |
+| --- | --- | --- |
+| `severity` | enum `sev1` to `sev4` | Engineers say "a sev 2". The page adds the word, Major, for the reader who does not know which end of the scale is worse. The description defines each by effect. |
+| `status` | enum `draft`, `in_review`, `final` | The document's, as in `report`. An open incident is one with no `resolved`. |
+| `services` | array of `text` | For the reader who wants to know whether it is theirs, and for a script that counts. |
+| `timeline` | rows of `at` and `event` | See below. |
+| Root cause | the body | It needs log lines, code and headings, and every incident's has its own shape. The other parts are short and alike. |
+| `contributing_factors`, `went_well`, `went_badly`, `got_lucky` | arrays of `richtext` | Points, not prose. A field each, because "where we got lucky" is the one that writers skip. |
+| `actions` | rows of `action`, `type`, `owner`, `due`, `state` | `action`, `owner` and `due` are the kit's. `type` shows at a glance whether every action is of one kind. The page counts those done. |
+
+Left out: a list of responders, which puts names back into a blameless document; a separate tracker field, since an action is `richtext` and takes a link; money lost, which belongs in the impact.
+
+## Design
+
+The timeline is the document's centre. It is a rail down the page, drawn heavy in the accent from the start to the resolution and as a hairline before and after, so that the incident has a visible length inside its history. The four turning points are filled stops with a label; every other event is an open one. The clock stands to the left of the rail and the time elapsed at the far right, before the start as a negative figure.
+
+The writer types only a time and a sentence. The plate sorts the rows, starts a stretch for each day with its weekday, counts the elapsed time, and turns the event that shares a minute with one of the four times into that turning point. Where no event does, the turning point stands alone. An event without a time stays under the row it was typed after.
+
+The first page carries the same incident as four bars on one scale, each beside its figure. Together they show what the figures alone do not: whether the time went into noticing or into repairing.
+
+The accent is a deep violet, clear of the kit's status colours. Severity, status and action state are words in pills, and the turning points differ from other stops by fill, size and label, so nothing rests on colour.
+
+The rail is a new part of the report kit, `timeline`, since a security report's disclosure history or an agenda could use it. The bars stay in the plate.
+
+The blank is a **document**: the words "Incident postmortem" and today's date.
+
+## The example
+
+An outage during the kit cast's pilot: an expired certificate, found by a bus operator before any alert. It is dated inside the pilot and its figures agree with the report's (6.0% missed in the pilot, 14.3% before). It has a lead-up a month long, so the timeline shows all three of its parts.
+
+## Fixtures
+
+| Fixture | Shows |
+| --- | --- |
+| `minimal` | A start, an end, a summary, one action and two sentences of cause. No timeline |
+| `maximal` | Three days, 26 events over seven dates typed in reverse order, eight authors, six services, a table, an equation, code and ten actions |
+| `a4` | The example on A4 |
+| `undetected` | No detection and no resolution, a mitigation days later, turning points that no event shares, an event with no time, a draft |
+
+The out-of-order warning has no fixture, because the gate would print it on every run. It was checked with a detection dated a day early.
+
+## What Word cannot hold
+
+Checked through LibreOffice. The timeline is a Word table whose rail is a cell border and whose stops are drawings anchored to the text, and the page breaks agree with the PDF. The bars on the first page stand a little above their line and end a little past the margin. Semibold becomes bold.
+
+## Fields no click reaches
+
+`paper` prints nothing.

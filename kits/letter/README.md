@@ -74,7 +74,7 @@ The kit formats no numbers. A plate that prints amounts takes the money kit too:
 
 ### A header of your own
 
-A cover letter passes its own header to `opening` as `letterhead`, and its faces to `sheet` as `text-font` and `label-font`.
+A cover letter passes its own header to `opening` as `letterhead`, and its faces to `sheet` as `text-font` and `label-font`. Where that header has a right part taller than its left, pass the left part again as `nameplate`: only what stands over the address can push it out of the window.
 
 ### No envelope
 
@@ -147,7 +147,7 @@ Fold the sheet with the address facing out. The A4 column is the address field, 
 
 ## The first page
 
-**`opening(letterhead: none, address: none, aside: none, field: none, warning: "…")`** places the three parts of the head: the letterhead at the top, the address in the envelope window, and the aside level with the address in the narrow column. The text after it starts at the paper's `body`, whichever part of the letter comes first. Nothing overlaps: tall details move the aside down by whole lines and leave the address in the window; an address or an aside that runs long moves the text down. Where a letterhead is so tall on the left that the address leaves the window, the kit warns at the schema field `field`. With neither an address nor an aside, the text starts under the letterhead.
+**`opening(letterhead: none, nameplate: none, address: none, aside: none, field: none, warning: "…")`** places the three parts of the head: the letterhead at the top, the address in the envelope window, and the aside level with the address in the narrow column. The text after it starts at the paper's `body`, whichever part of the letter comes first. Nothing overlaps: tall details move the aside down by whole lines and leave the address in the window; an address or an aside that runs long moves the text down. Where a letterhead is so tall on the left that the address leaves the window, the kit warns at the schema field `field`. With neither an address nor an aside, the text starts under the letterhead.
 
 **`letterhead(name: none, tagline: none, mark: none, details: ())`** prints `name` as a wordmark, any `&` in it in the accent italic, over `tagline` in small capitals. `details` is one group or an array of groups (the address, then the contact lines) set in the narrow column. `mark` is a logo, given as a function of size arguments so the kit can hold it inside 180 × 44 pt; it replaces the wordmark, and the name then opens the details. It takes its own width, so it also works outside `opening`.
 
@@ -196,6 +196,18 @@ The sign-off never opens a page alone. A last paragraph of up to three lines mov
 **`postscript(body, mark: "P.S.")`** prints a postscript.
 
 Another language supplies its own words: `kit.salutation(d.salutation, name: .., words: (dear: "Sehr geehrte"))`, `kit.sign-off(closing: "regards", words: (regards: "Mit freundlichen Grüßen"), mark: "")`, `kit.postscript(.., mark: "PS")`, `kit.acceptance(.., title: [Einverstanden], date: [Datum])`. The kit prints no other fixed word: the note labels, the reference labels and the page label are all passed in.
+
+## The ledger
+
+**`ledger(..rows, names: 72pt)`** sets facts as ruled rows from **`entry(name, value)`** rows: each label in a column `names` wide, its value beside it on the same baseline, hairlines between and around. A row stays whole across a page break. A blank value takes its row and its label with it, and a ledger with no rows prints nothing. It is as wide as what holds it: the text column by itself, the whole page inside `across`. The memo's heading and the offer letter's terms are ledgers.
+
+```typst
+#kit.ledger(
+  names: 96pt,
+  kit.entry([Position], qm.ink(d, "position")),
+  kit.entry([Reports to], qm.ink(d, "reports_to")),
+)
+```
 
 ## Small parts
 
