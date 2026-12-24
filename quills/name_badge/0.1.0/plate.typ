@@ -63,14 +63,14 @@
 #let back-gap = 12pt // Between the back's event line and its message.
 #let caption-drop = 14pt // The blank badge's "Name" caption, its baseline below the rule.
 
-// A typed value as it should print: trimmed, each run of spaces one space, and its quotes and
-// apostrophes curled as the page's own markup would curl them.
+// A typed value as it should print: trimmed, each run of spaces one space (a no-break space
+// too), and its quotes and apostrophes curled as the page's own markup would curl them.
 #let spaces = regex("\\s+")
 #let opening = "(^|[\\s(\\[{“‘])"
 #let opening-double = regex(opening + "\"")
 #let opening-single = regex(opening + "'")
 #let clean(s) = {
-  s.trim().replace(spaces, m => if m.text == "\u{a0}" { m.text } else { " " })
+  s.trim().replace(spaces, " ")
     .replace(opening-double, m => m.captures.first() + "“").replace("\"", "”")
     .replace(opening-single, m => m.captures.first() + "‘").replace("'", "’")
 }
@@ -95,8 +95,8 @@
 // `first` below the name's, or more where a run's ink needs it (see `lift`), and each line
 // after it `step` below the last, plus half of what the full name above it is larger than the
 // details. A line that wraps keeps `step` to its second line (the full name, `full-pitch`) and
-// adds `group`, a quarter step, after it, so a wrapped line reads as one item. `raise` is the share of the spare height that goes below
-// the name block rather than above it.
+// adds `group`, a quarter step, after it, so a wrapped line reads as one item. `raise` is the
+// share of the spare height that goes below the name block rather than above it.
 
 #let clear = 5mm
 #let low = (
@@ -174,7 +174,7 @@
     if field != none { qm.warn(field, warning) }
   }
   let line = set-in(size)
-  move(dx: -share * size, box(width: measure(line).width, line))
+  move(dx: -share * size, block(width: measure(line).width, line))
 }
 
 // The badge's parts
@@ -196,10 +196,10 @@
       set-in(0em, size: event-size * (room / measure(set-in(0em)).width))
     }
   }
-  let slot(body) = box(height: event-height, align(horizon, body))
+  // Each part is placed on the line's middle, not boxed, so its words reach Word as typed.
   block(height: event-height, width: measure-width, {
-    if logo != none { slot(logo); h(logo-gap) }
-    slot(words)
+    if logo != none { place(left + horizon, logo) }
+    if words != none { place(left + horizon, dx: measure-width - room, words) }
   })
 }
 
@@ -220,23 +220,37 @@
 #let large-name(large, body: auto, warn: false) = fit(if body == auto { large.body } else { body }, badge.names,
   lead: large.word, weight: "bold", field: if warn { large.field }, warning: name-warning)
 
-// The lines under the large name. Each is an item: `single`, the line as one run; `boxed`, the
-// same with each word in a box, so that it breaks only between words, never at a hyphen or
-// inside an address; `words`, its plain words in the face they set in; `lead`, the text whose
-// first letter sets its bearing; and `field`, where a warning goes.
+// The lines under the large name. Each is an item: `single`, the line as one run; `count`, its
+// words, the prefix's included; `part(a, b)`, its words from the `a`th up to the `b`th, to
+// measure; `split(n)`, the line with a `linebreak()` after its `n`th word, so that it breaks
+// only between words, never at a hyphen or inside an address, and nothing is boxed or added;
+// `lead`, the text whose first letter sets its bearing; and `field`, where a warning goes.
 #let item(row, key, prefix: none) = {
   let said = say(row, key)
   if said == none { return none }
   let s = clean(qm.str(row.at(key)))
   let font = if s.contains(beyond-face) { wide } else { face }
   let path = cards.cell-path(row, key)
-  let boxed = qm.region(path, text(font: font, s.split(" ").map(box).join(" ")))
-  if prefix == none { return (single: said, boxed: boxed, words: s.split(" ").map(w => (w, font)), lead: s, field: path) }
+  let words = s.split(" ")
+  let led = if prefix == none { () } else { prefix.split(" ") }
+  let fonts = led.map(_ => face) + words.map(_ => font)
+  let all = led + words
+  // `ws` joined by spaces, the space after the `at`th word a line break.
+  let broken(ws, at) = if at <= 0 or at >= ws.len() { ws.join(" ") } else {
+    [#ws.slice(0, at).join(" ")#linebreak()#ws.slice(at).join(" ")]
+  }
+  let value(at) = qm.region(path, text(font: font, broken(words, at)))
+  let split(n) = if led == () { value(n) } else if n == led.len() {
+    [#text(fill: muted, prefix)#linebreak()#value(0)]
+  } else {
+    [#text(fill: muted, broken(led, n)) #value(n - led.len())]
+  }
   (
-    single: [#text(fill: muted, prefix) #said],
-    boxed: [#text(fill: muted, prefix.split(" ").map(box).join(" ")) #boxed],
-    words: prefix.split(" ").map(w => (w, face)) + s.split(" ").map(w => (w, font)),
-    lead: prefix,
+    single: if prefix == none { said } else { [#text(fill: muted, prefix) #said] },
+    count: all.len(),
+    part: (a, b) => range(a, b).map(i => text(font: fonts.at(i), all.at(i))).join(" "),
+    split: split,
+    lead: if prefix == none { s } else { prefix },
     field: path,
   )
 }
@@ -247,16 +261,19 @@
   let share = bearing(it.lead)
   let room = measure-width + share * size
   let one = text(size: size, it.single)
-  if measure(one).width <= room { return (body: move(dx: -share * size, box(width: measure(one).width, one)), lines: 1) }
+  let width = measure(one).width
+  if width <= room { return (body: move(dx: -share * size, block(width: width, one)), lines: 1) }
   if not wrap { return none }
-  let widest = calc.max(..it.words.map(((w, font)) => measure(text(size: size, font: font, w)).width))
-  if widest > room { return none }
+  // The first line takes as many words as fit, and the rest must fit the second.
+  let wide(a, b) = measure(text(size: size, (it.part)(a, b))).width
+  let n = range(1, it.count).rev().find(n => wide(0, n) <= room)
+  if n == none or wide(n, it.count) > room { return none }
   let height = measure(one).height
-  let wrapped = block(width: room, {
+  // A hair wider than the measure, so that no rounding re-breaks a line at a hyphen.
+  let wrapped = block(width: room + 1pt, {
     set par(leading: pitch - height, justify: false)
-    text(size: size, it.boxed)
+    text(size: size, (it.split)(n))
   })
-  if measure(wrapped).height > height + pitch + 0.5pt { return none }
   (body: move(dx: -share * size, wrapped), lines: 2)
 }
 
@@ -345,7 +362,6 @@
   let lines = lay(stack(sets, size), group)
   if deepest(lines) <= limit { lines } else { lay(stack(sets, size), 0pt) }
 }
-
 
 #let bar(row) = {
   if not barred(row) { return }
@@ -441,8 +457,10 @@
   } else {
     let set-in(size) = block(width: measure-width, {
       set text(size: size, top-edge: 0.8em, bottom-edge: -0.25em)
-      set par(leading: 0.35em, spacing: 0.9em, hanging-indent: 1em, justify: false)
-      show linebreak: it => it + h(-1em)
+      // Each of its lines is a paragraph of its own, as far from the next as a wrapped line's
+      // second, so the indent hangs only the lines that wrap.
+      set par(leading: 0.35em, spacing: 0.35em, hanging-indent: 1em, justify: false)
+      show linebreak: parbreak()
       message
     })
     let fits(size) = measure(set-in(size)).height <= message-room

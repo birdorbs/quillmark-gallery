@@ -38,7 +38,7 @@ schema:
               type: text
               max: 14
               default: ""
-              description: The name to print large, such as Bea for Beatriz, or Dr. Ruiz. Leave blank to print the first word of the full name; fill it in where the family name comes first. It prints as large as it fits, smaller the longer it is.
+              description: The name to print large, such as Bea for Beatriz, or Dr. Ruiz. Leave blank to print the full name's first word after any title or initials; fill it in where the family name comes first. It prints as large as it fits, smaller the longer it is.
               example: Priya
             pronouns:
               type: text
