@@ -7,7 +7,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, SITE, catalogue, quills, titleOf, useCommands } from './lib.mjs';
+import { ROOT, SITE, catalogue, ownCommands, quills, titleOf } from './lib.mjs';
 
 const check = process.argv.includes('--check');
 const README = join(ROOT, 'README.md');
@@ -19,8 +19,7 @@ function catalogueLists(categories) {
 }
 
 function useBlock(quill) {
-	const [download, serve] = useCommands(quill);
-	return `\`\`\`sh\n${[...download.lines, ...serve.lines].join('\n')}\n\`\`\``;
+	return `\`\`\`sh\n${ownCommands(quill).join('\n')}\n\`\`\``;
 }
 
 const all = quills();
