@@ -1,7 +1,6 @@
 // Proves the site in dist/ the way a visitor meets it, under a path of its own: every link and
-// anchor resolves, and a showcase opens in the app with its document and its pictures, or a quill
-// does where none has one. Quillmark App documents its link and not where it keeps a picture, so
-// this is what says that a release moved it.
+// anchor resolves, and the quill with the most pictures opens in its page's editor, fetches them all
+// and downloads as a PDF.
 //
 // Usage: node scripts/site-check.mjs      after npm run site; needs Google Chrome, or CHROME naming a Chromium
 // Exits 1 on any failure.
@@ -71,26 +70,26 @@ for (const file of ['llms.txt', 'sitemap.xml']) {
 console.log(`${links} links on ${pages.length} pages`);
 
 const names = pages.filter((page) => /^[^/]+\/index\.html$/.test(page)).map((page) => page.split('/')[0]);
-const linked = names.filter((name) => /class="button primary" href="(open\/|[^"]*#doc=)/.test(readFileSync(join(DIST, name, 'index.html'), 'utf8')));
-const picturesOf = (each) => (existsSync(join(DIST, each, 'example')) ? walk(join(DIST, each, 'example')).length : 0);
-// The one with the most pictures: a picture inside a closed row of the form is not drawn there.
-const name = linked.sort((a, b) => picturesOf(b) - picturesOf(a))[0] ?? names[0];
-const what = linked.length > 0 ? `the showcase of ${name}` : name;
-const pictures = picturesOf(name);
+const picturesOf = (each) => (existsSync(join(DIST, each, 'example')) ? walk(join(DIST, each, 'example')) : []);
+const name = names.sort((a, b) => picturesOf(b).length - picturesOf(a).length)[0];
+const pictures = picturesOf(name).map((path) => `${base}${name}/example/${path}`);
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
 try {
 	const tab = await browser.newPage();
+	const fetched = new Set();
+	tab.on('response', (response) => response.ok() && fetched.add(response.url()));
 	await tab.goto(`${base}${name}/`);
-	await tab.locator('.button.primary').click();
-	await tab.getByTestId(linked.length > 0 ? 'sent-name' : 'download-doc').waitFor({ timeout: 30_000 });
-	await tab.waitForFunction(
-		(wanted) => new Set([...document.images].filter((image) => image.naturalWidth > 0).map((image) => image.src)).size >= wanted,
-		pictures,
-		{ timeout: 30_000 }
-	);
-	console.log(`${what} opens in the app${pictures > 0 ? ` with its ${pictures} pictures` : ''}`);
+	await tab.locator('.editor-page canvas').first().waitFor({ timeout: 30_000 });
+	const [file] = await Promise.all([
+		tab.waitForEvent('download', { timeout: 30_000 }),
+		tab.getByRole('button', { name: 'Download PDF' }).click()
+	]);
+	if (!readFileSync(await file.path(), 'latin1').startsWith('%PDF-')) throw new Error(`${file.suggestedFilename()} is no PDF`);
+	const missing = pictures.filter((address) => !fetched.has(address));
+	if (missing.length > 0) throw new Error(`the editor did not fetch ${missing.join(', ')}`);
+	console.log(`${name} opens in its editor with its ${pictures.length} pictures and downloads as a PDF`);
 } catch (error) {
-	fail(`${what} does not open whole in the app: ${error.message}`);
+	fail(`${name} does not open whole in its editor: ${error.message}`);
 } finally {
 	await browser.close();
 }

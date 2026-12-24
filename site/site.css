@@ -253,8 +253,7 @@ pre {
 	background: var(--desk);
 	border-radius: 10px;
 }
-.well img,
-.sheet img {
+.well img {
 	background: #fff;
 	box-shadow: var(--sheet-shadow);
 	outline: 1px solid var(--sheet-edge);
@@ -306,60 +305,165 @@ pre {
 	}
 }
 
-/* A quill's page: its actions, its pages on the desk, then what it takes */
-.actions {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.75rem 1rem;
-	margin-top: 1.75rem;
-}
-.button {
-	display: inline-flex;
-	align-items: center;
-	padding: 0.6rem 1.1rem;
-	border: 1px solid var(--ink);
-	border-radius: 999px;
-	color: var(--ink);
-	font-weight: 600;
-	font-size: 0.9375rem;
-	text-decoration: none;
-}
-.button:hover {
-	background: color-mix(in srgb, var(--ink) 8%, transparent);
-}
-.button.primary {
-	background: var(--ink);
-	color: var(--paper);
-}
-.button.primary:hover {
-	background: color-mix(in srgb, var(--ink) 86%, var(--paper));
-}
+/* A quill's page: its editor, then what it takes */
 .caveat {
 	max-width: 40rem;
 	margin-top: 1.25rem;
 	font-size: 0.875rem;
 	color: var(--quiet);
 }
-.desk {
-	background: var(--desk);
-	padding-block: clamp(1.5rem, 5vw, 3.5rem);
+.editor {
+	--qm-bg: var(--panel);
+	--qm-fg: var(--ink);
+	--qm-accent: var(--accent);
+	--qm-font: var(--sans);
+	--qm-tail: 1rem;
+	container-type: inline-size;
+	overflow: hidden;
+	border: 1px solid var(--rule);
+	border-radius: 12px;
+	background: var(--panel);
+	box-shadow: var(--sheet-shadow);
 }
-.sheets {
+.editor-bar {
 	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	align-items: flex-start;
-	gap: clamp(1rem, 3vw, 2rem);
-	margin-block: 0;
-	padding-block: 0;
-	list-style: none;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 3.5rem;
+	padding: 0.5rem 0.75rem 0.5rem 1rem;
+	border-bottom: 1px solid var(--rule);
 }
-.sheet {
-	max-width: 100%;
+.editor-bar button {
+	min-height: 2.25rem;
+	margin: 0;
+	padding: 0 0.875rem;
+	border: 1px solid var(--rule);
+	border-radius: 8px;
+	background: none;
+	color: var(--ink);
+	font: 500 0.875rem/1.25 var(--sans);
+	cursor: pointer;
 }
-.sheets.many .sheet {
-	max-width: calc((100% - 2 * clamp(1rem, 3vw, 2rem)) / 3);
+.editor-bar button:hover {
+	border-color: var(--quiet);
+}
+.editor-bar button.lead {
+	border-color: var(--ink);
+	background: var(--ink);
+	color: var(--paper);
+}
+.editor-bar button:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+.editor-said {
+	flex: 1;
+	min-width: 0;
+	font-size: 0.875rem;
+	line-height: 1.4;
+	color: var(--quiet);
+}
+.editor-downloads {
+	display: flex;
+	gap: 0.5rem;
+}
+.editor-switch {
+	display: none;
+}
+.editor-panes {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	/* A letter page at the preview's width, with the preview's margins */
+	grid-template-rows: calc((50cqi - 4rem) * 11 / 8.5 + 2rem);
+}
+.editor-form,
+.editor-page {
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+}
+.editor-form {
+	background: var(--paper);
+}
+.editor-page {
+	border-inline-start: 1px solid var(--rule);
+	background: var(--desk);
+}
+.editor-form > .qm-editor,
+.editor-page > .qm-preview {
+	height: 100%;
+}
+.editor-form > .qm-editor {
+	background: var(--paper);
+}
+.editor-page > .qm-preview {
+	background: var(--desk);
+}
+/* Over the inline background the preview gives its pages */
+.editor-page .qm-page-slot[data-page='0'] {
+	background: #fff var(--opening) 0 0 / 100% 100% !important;
+}
+.editor-page > img {
+	max-width: calc(100% - 4rem);
+	margin: 1rem auto;
+	background: #fff;
+	box-shadow: var(--sheet-shadow);
+}
+.editor-wait {
+	display: grid;
+	place-items: center;
+	height: 100%;
+	font-size: 0.875rem;
+	color: var(--quiet);
+}
+@container (max-width: 50rem) {
+	.editor-bar {
+		flex-wrap: wrap;
+		padding-inline: 0.75rem;
+	}
+	.editor-bar button {
+		padding-inline: 0.625rem;
+	}
+	.editor-switch {
+		display: flex;
+		gap: 2px;
+		padding: 2px;
+		border-radius: 8px;
+		background: var(--desk);
+	}
+	.editor-bar .editor-switch button {
+		border-color: transparent;
+		border-radius: 6px;
+		color: var(--quiet);
+	}
+	.editor-bar .editor-switch button[aria-pressed='true'] {
+		background: var(--panel);
+		color: var(--ink);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+	}
+	.editor-downloads {
+		margin-inline-start: auto;
+	}
+	.editor-said {
+		order: 1;
+		flex-basis: 100%;
+	}
+	.editor-said:empty {
+		display: none;
+	}
+	.editor-panes {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: calc((100cqi - 4rem) * 11 / 8.5 + 2rem);
+	}
+	.editor-form,
+	.editor-page {
+		grid-area: 1 / 1;
+		border: 0;
+	}
+	[data-shown='page'] > .editor-form,
+	[data-shown='edit'] > .editor-page {
+		visibility: hidden;
+	}
 }
 @media (max-width: 40rem) {
 	.steps .copy pre,
@@ -367,39 +471,6 @@ pre {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
-	.sheets.many .sheet {
-		max-width: calc((100% - clamp(1rem, 3vw, 2rem)) / 2);
-	}
-	.sheets.many .sheet:first-child {
-		max-width: 100%;
-	}
-}
-.rest {
-	margin-top: clamp(1rem, 3vw, 2rem);
-	border: 0;
-	background: none;
-}
-.rest summary {
-	width: fit-content;
-	margin-inline: auto;
-}
-.rest .sheets {
-	margin-top: 1rem;
-	padding-inline: 0;
-}
-.rest .sheets.many .sheet:first-child {
-	max-width: calc((100% - 2 * clamp(1rem, 3vw, 2rem)) / 3);
-}
-@media (max-width: 40rem) {
-	.rest .sheets.many .sheet:first-child {
-		max-width: calc((100% - clamp(1rem, 3vw, 2rem)) / 2);
-	}
-}
-.sheet a {
-	display: block;
-}
-.sheet img {
-	width: 100%;
 }
 .parts {
 	display: grid;
@@ -661,7 +732,8 @@ dd {
 }
 @media print {
 	.head nav,
-	.actions,
+	.editor-bar,
+	.editor-form,
 	.copy button {
 		display: none;
 	}
