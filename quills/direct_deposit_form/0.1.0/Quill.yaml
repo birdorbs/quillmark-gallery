@@ -1,0 +1,160 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: direct_deposit_form
+  version: "0.1.0"
+  backend: typst
+  description: A US direct deposit form that splits net pay across up to three bank accounts, with a digit box for every number, checks on each routing number and on the split, and a blank to fill in by pen
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Direct deposit form
+    description: An employee's instruction to pay their wages into one, two or three US bank or credit union accounts, signed by hand. Payroll fills in the employer once and prints a stack of blanks; an employee types their part and prints it to sign, or fills in a blank by pen. The page checks each routing number and that the split adds up. Its authorization is sample wording to check against your state's rules, not legal advice. A filled form holds bank account numbers, so keep it in a locked file and never send it by email.
+    fields:
+      action:
+        type: enum
+        title: What you want to do
+        values: [start, change, stop]
+        description: What the form does. Choose start for a first direct deposit, change to replace every earlier instruction with the accounts below, or stop to be paid another way. A stop form prints no accounts. Leave blank on a form to tick by hand.
+        example: start
+
+      accounts:
+        type: array
+        max: 3
+        description: The accounts your net pay goes to, up to three, in the order they are paid. Fixed amounts and percentages are paid first and one account takes the rest. Leave the list empty to print three empty boxes to fill in by hand.
+        items:
+          type: object
+          properties:
+            bank_name:
+              type: text
+              title: Bank or credit union
+              max: 32
+              description: The name of the bank or credit union that holds the account, as on your statement.
+              example: Thistledown Savings Bank
+            routing:
+              type: text
+              title: Routing number
+              max: 11
+              description: The nine-digit routing number, the first group of digits along the bottom of a check, or from your bank. Never the check number. The page checks it and warns if a digit looks wrong.
+              example: "000000000"
+            account_number:
+              type: text
+              max: 24
+              description: Your account number, up to 17 letters and digits; spaces and hyphens are left out. On a check it follows the routing number. Do not add the check number that comes after it.
+              example: "000005550142"
+            account_type:
+              type: enum
+              values: [checking, savings]
+              description: Whether this is a checking or a savings account.
+              example: checking
+            deposit:
+              type: enum
+              values: [rest, amount, percent]
+              default: rest
+              description: How much of your net pay goes to this account. Choose rest for whatever is left after the other accounts; exactly one account takes the rest unless the percentages make 100. Choose amount for a fixed sum in dollars each payday, or percent for a share of net pay, and type the figure below.
+              example: rest
+            figure:
+              type: number
+              title: Dollars or percent
+              min: 0
+              max: 9999.99
+              default: 0
+              description: With amount, the dollars paid to this account each payday, such as 150. With percent, the share of net pay, such as 25 for 25%. Leave at 0 for the rest.
+              example: 150
+        example:
+          - bank_name: Kestrel Lake Credit Union
+            routing: "000000000"
+            account_number: "000005550187"
+            account_type: savings
+            deposit: amount
+            figure: 150
+          - bank_name: Thistledown Savings Bank
+            routing: "000000000"
+            account_number: "000005550142"
+            account_type: checking
+            deposit: rest
+
+      verification:
+        type: enum
+        title: Proof of the numbers
+        values: [voided_check, bank_letter]
+        description: What you attach so payroll can check the numbers before the first deposit. Choose voided check for a check marked VOID across its face, or bank letter for a letter or form from your bank that shows the routing and account numbers. Leave blank on a form to tick by hand.
+        example: voided_check
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the form is printed on.
+
+      employee:
+        type: object
+        title: Employee
+        description: The person being paid, as payroll's records have them.
+        properties:
+          name:
+            type: text
+            title: Full name
+            max: 34
+            description: Your full legal name, as on your employment records. It also prints beside your signature.
+            example: Jordan Ellery
+          employee_id:
+            type: text
+            title: Employee ID
+            max: 12
+            description: Your employee or payroll number, if you have one. Leave blank if you do not know it.
+            example: TT-0418
+            ui:
+              compact: true
+          department:
+            type: text
+            max: 20
+            description: The department or team you work in. Leave blank if there is none.
+            example: Upholstery
+            ui:
+              compact: true
+
+      employer:
+        type: object
+        title: Employer
+        description: The business that pays, as it prints at the head of every copy. Fill it in once and print a stack.
+        properties:
+          name:
+            type: text
+            max: 44
+            description: The employer's name. It heads the page and is named in the authorization; leave blank to read “my employer”.
+            example: Tern & Thimble Studio
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, printed at the top left in a box 20 mm wide and 12 mm tall. Leave blank for none.
+          address:
+            type: text
+            shape: lines
+            max: 46
+            description: The employer's address, one line each. It prints on one line, joined with commas.
+            example: |
+              27 Bobbin Lane
+              Ashford, VT 05601
+          email:
+            type: text
+            max: 30
+            description: Where employees send questions about pay. Leave blank for none.
+            example: payroll@ternandthimble.example
+          phone:
+            type: text
+            max: 14
+            description: A telephone number for payroll questions, such as (802) 555-0164. Leave blank for none.
+            example: (802) 555-0164
+          form_number:
+            type: text
+            max: 32
+            description: Your own name for this form and its revision, such as PR-02 (rev. 2026-01), printed under the title. Leave blank for none.
+            example: PR-02 (rev. 2026-01)
+          instructions:
+            type: richtext
+            max: 110
+            description: One or two short lines for employees, printed under the heading, such as where to return the form, when a change takes effect and, where your state requires it, that direct deposit is voluntary. Leave blank for none.
+            example: Return this form to Payroll with a voided check. Changes start on the first payday ten days after we get it.
