@@ -15,7 +15,7 @@ from:
   name: Lumen & Pine Sàrl
   postal_code: "1201"
   town: Genève
-  tax_id: CHE-000.000.000 MWST
+  tax_id: CHE-000.000.000 TVA
 payment:
   iban: CH58 3199 9000 0555 0142 0
   reference: 00 00000 00000 00000 20260 01408

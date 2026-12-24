@@ -30,7 +30,15 @@ Read on 2026-12-24 from www.six-group.com, linked from [its QR-bill page](https:
 The network refused the sites of the federal administration and the Swiss Post, so these rest on general knowledge or a second-hand source, and need a check by someone who can open them:
 
 - **VAT.** That an invoice names both parties, the seller's VAT number, the date or period of supply, what was supplied, the price, and the rate and amount of tax (Article 26 of the VAT Act), and that only registered sellers may show tax (Article 27). The rates 8.1, 2.6 and 3.8 % appear only in a description and in sample rows; the plate knows none.
-- **The window.** The address starts 118 mm (right window) or 22 mm (left) from the paper's left edge and 60 mm down, with the return line from 45 mm. The figures are those of [briefli](https://github.com/oliverjanka/briefli), an open-source letter template for Swiss envelopes. SN 010130 is sold, and was not read. Nobody has put the page in an envelope.
+- **The window.** SN 010130 is sold, and was not read. Three second-hand sources disagree, so the address keeps to the part of the window they share:
+
+  | Source | Right window | Left window |
+  | --- | --- | --- |
+  | [briefli](https://github.com/samvdst/briefli), an open-source letter template | address from 118 mm across, 60 mm down | address from 22 mm across, 60 mm down |
+  | KOMA-Script's `SN.lco` and `SNleft.lco`, as the critic read them | 112 to 202 mm across, 45 to 90 mm down | 20 to 120 mm across, 35.5 to 80.5 mm down |
+  | The formatting guide of ePost, a Swiss Post company, as the critic read it | 52 and 84 mm among its vertical figures, unlabelled | the same |
+
+  The address starts 118 or 22 mm across and 53 mm down, 56 under a return line of two lines, and is set smaller where it would pass 84 mm. Six lines end above 80.5 mm. With a left window the amount due and the facts start at 122 mm, out of a window that reaches 120, and the seller's e-mail address and telephone number leave the band, whose lower edge such a window shows, for the facts. Nobody has put the page in an envelope.
 
 ## Fields
 
@@ -47,20 +55,26 @@ Shared fields keep the keys, order and descriptions of `invoice` and `eu_invoice
 | `payment.reference` | text | One field for both kinds. The IBAN decides which is right, so nobody has to know the names. |
 | `payment.message` | text | Blank writes the invoice's number, but only where there is no reference, since for EUR the two together may not arrive. |
 | `payment.account_holder` | text | Only where the account is not in the seller's name. |
-| `payment.open_amount` | boolean | A blank amount, for a donation. |
+| `payment.open_amount` | boolean | A blank amount, for a donation. With no items the page is then an appeal and not an invoice: it prints no "Invoice", dates itself "Date", and sets the body without the label "Notes". |
 | `payment.perforated` | boolean | A PDF must show lines and "Separate before paying in"; perforated paper needs neither. |
 
 There is no `paper`: the slip fits A4 only. There are no payment terms on the page beside the due date, which says the same.
 
 Left out: the coded "billing information" and the alternative procedures (eBill), which are optional and serve software; the "do not use for payment" slip for a paid bill, since a page with nothing to pay prints no slip; rounding to five centimes, since the QR-bill pays to the centime.
 
+### Warnings
+
+A field warns where a fact an invoice states is missing (its number, the seller's or customer's name, an item's description, a VAT rate, the days of `other` terms), where a day cannot be right (a supply that ends before it begins, a supply or an advance after the invoice date), and where an advance payment has arrived but `amount_paid` is 0, since the page would ask for all of it again. They begin once there is an item, except the impossible days. A seller with a VAT number may leave the customer's name out up to CHF 400, the limit for simplified receipts; that figure is general knowledge and not checked at its source.
+
+An advance payment without a date prints "Advance payment" under the date of supply, so the page still says what it bills.
+
 ### Languages
 
-The payment part's words are Annex C's, in German, French, Italian and English, and the invoice's own words come in the same four from one table, `words.typ`. Annex C also gives Romansh since January 2026. It is not offered, because no one here can vouch for the invoice's own words in it. The French, German and Italian were written by the maker and not read by a native speaker. Dates outside English are numeric, since Typst prints month names in English only.
+The payment part's words are Annex C's, in German, French, Italian and English, and the invoice's own words come in the same four from one table, `words.typ`. Annex C also gives Romansh since January 2026. It is not offered, because no one here can vouch for the invoice's own words in it. The French, German and Italian were written by the maker and not read by a native speaker. Dates outside English are numeric, since Typst prints month names in English only. The wording follows Swiss use (MWST, TVA, IVA; "Zwischentotal", "Rabais") with the choices made for `eu_invoice` where they hold in Switzerland too: "Acompte reçu le", "Prix unitaire HT", "Montant HT", "Total TTC", "Anzahlung erhalten am". One label covers goods and services, a day and a period: "Liefer-/Leistungsdatum", "Livraison ou prestation", "Consegna o prestazione". Annex C prints "A détacher"; the slip gives the capital its accent.
 
 ## Computation
 
-Quantity × unit price, rounded; summed for each rate; less the discount, rounded; VAT on that, rounded once for each rate. All to the centime, half away from zero (`sums-by-rate` in the kit).
+Quantity × unit price, rounded; summed for each rate; less the discount, rounded; VAT on that, rounded once for each rate. All to the centime, half away from zero (`sums-by-rate` in the kit). A discount spread over several rates can differ by a centime from the percentage of the whole, so the page then says how it is rounded. One rate prints as one line, "VAT 8.1% on 2'350.00"; several print as a table with a labelled sum.
 
 ## The payment part
 
@@ -68,17 +82,23 @@ Quantity × unit price, rounded; summed for each rate; less the discount, rounde
 
 The code's dark squares fill 46 mm, with its white border outside them. The guidelines ask for modules of at least 0.4 mm, and allow version 25, whose modules at 46 mm are 0.393 mm; the quill allows version 25.
 
-A word processor's quotation marks, dashes and ellipsis are outside the code's character set, so they become the keyboard's, in the code and on the slip alike. Any other foreign character is refused.
+A word processor's quotation marks, dashes and ellipsis are outside the code's character set, so they become the keyboard's, in the code and on the slip alike. An accent that is a character of its own joins its letter, and characters nobody sees are dropped. Any other foreign character is refused.
+
+**Addresses.** The postal code goes without a country (4.2.2). Where the letters typed before it name the country beside it, as in CH-1003, FL-9490 or D-78462, they are left out of the code; other letters are warned about. A code in Switzerland or Liechtenstein has four digits. The country is checked against the 249 codes of ISO 3166-1, with the right one named for UK, EL and FL. Kosovo's XK is not among them and is refused. A house number typed in the street is warned about and accepted, as in 4.3.1. A hyphen in an IBAN is ignored.
 
 **When it does not print.** With nothing to pay, there is none and no warning. Where the code would be unusable there is none either, and the field at fault says why: the IBAN's check digits, length, country, or a QR-IBAN in EUR; the reference's check digits, or the wrong kind for the account; a missing or overlong part of the seller's address; a foreign character; an amount over 999 999 999.99; more data than version 25 holds. A customer's address that is incomplete does not stop the payment: the payer's box is printed empty, and the field is warned about.
 
-**Where it stands.** At the foot of the invoice's last page where there is room, else at the foot of a page of its own. Tried with 1 to 30 rows, the invoice's text always ended at least 10 mm above the slip, and 6 mm above the "Separate before paying in" line.
+**Where it stands.** At the foot of the invoice's last page where there is room, else at the foot of a page of its own. Tried with 1 to 40 rows in five shapes, 200 documents: the last baseline of the invoice stands at least 9 mm above the slip.
+
+**Capacity.** With the slip on the same page: eight one-line items at one rate, five with a detail line, four with a detail line at two rates, two with three rates, a discount, a deposit and a long note. From a left window, seven one-line items.
+
+The plate floats the slip with `place` and does not pass it to `items-table` as the kit's README shows. That argument keeps a slip on one page with the totals and the last row, which would move them to a second page together; floating, the invoice stays whole and only the slip moves.
 
 ### Proof
 
-`measure.py` measures a rendered PDF against 33 to 51 rules and dimensions of the two guides, from the PDF's own coordinates and a raster at 1200 ppi. Every fixture with a slip passes; the greatest deviation is 0.02 mm. Style Guide dimensions marked as open to variation are kept too, save two: the receipt's details stop 2 mm above their section's foot, and the empty amount box starts 14 mm from the payment part's edge, clear of the payer's box.
+`measure.py` measures a rendered PDF against 33 to 51 rules and dimensions of the two guides, from the PDF's own coordinates and a raster at 1200 ppi. The example and every fixture with a slip pass; the greatest deviation is 0.02 mm. Style Guide dimensions marked as open to variation are kept too, save two: the receipt's details stop 2 mm above their section's foot, and the empty amount box starts 14 mm from the payment part's edge, clear of the payer's box.
 
-`decode.py` works out the 31 lines from each document independently of the quill, then reads them back from rasters at 150 and 300 ppi with ZXing and OpenCV. ZXing read every code, line for line. OpenCV agreed on all but the maximal fixture at 150 ppi, which it could read only at 300. Nine of the eighteen samples SIX publishes, typed into the form, come back byte for byte; the other nine use combined addresses, which are no longer allowed, or hold no slip data. Twenty faulty documents print no code and warn at the right field.
+`decode.py` works out the 31 lines from each document independently of the quill, then reads them back from rasters at 150 and 300 ppi with ZXing and OpenCV. ZXing read every code, byte for byte. OpenCV agreed on all but the maximal fixture at 150 ppi, which it could read only at 300. Nine of the eighteen samples SIX publishes, typed into the form, come back byte for byte; the other nine use combined addresses, which are no longer allowed, or hold no slip data. Twenty-four faulty documents print no code and warn at the right field.
 
 Not done: the code was not put through SIX's online validation portal, and none was scanned from paper or with a banking app.
 
@@ -92,15 +112,15 @@ The blank is a **document**: the word and the date.
 
 ## What Word cannot hold
 
-- The window and the slip are placed by measure and belong to the PDF. Through LibreOffice the band starts lower, the monogram is missing, the amount due and the return line lie over the band's lower part, and the totals fall to a second page. Word's slip is not to be paid from. Send the PDF.
-- `docx::rasterized`: the code is a picture. `docx::font_weight_flattened`: medium weight prints regular.
+- Through LibreOffice the example is the same single page, with the address, the totals and the slip in place, and the code with its cross still scans. The heading words stand a millimetre or two lower, and the slip's details 1 to 2 mm higher than their prescribed place. A plate cannot leave a part out of Word, so the slip is there; its measures are guaranteed in the PDF only. Send the PDF. Word itself has not been tried.
+- `docx::rasterized`: the code and its cross are pictures. `docx::font_weight_flattened`: medium weight prints regular.
 
 ## Fields no click reaches
 
-In the example `discount_rate`, `amount_paid`, `open_amount` and `perforated` print nothing at their defaults; `language` and `window` print as the whole page; the two `country` fields print only across a border.
+In the example `discount_rate`, `amount_paid`, `open_amount` and `perforated` print nothing at their defaults; `language` and `window` print as the whole page; the two `country` fields print only across a border. Switzerland and Liechtenstein count as one country there, since they share their postal codes; on the slip the guidelines ask for `LI-`.
 
 ## Fixtures
 
-`minimal` (a seller without VAT); `maximal` (40 items, every part of both addresses near its limit); `german` (three rates, a discount, a deposit, perforated paper, the slip on its own page); `french` (EUR, a creditor reference, a customer in Germany, an advance payment); `italian` (a Liechtenstein seller, the left window, another account holder); `open-amount` (no amount, no payer); `credit` (overpaid, so no slip); `unusable` (a QR-IBAN in EUR and a customer without a postal code).
+`minimal` (a seller without VAT); `maximal` (40 items, every part of both addresses near its limit); `german` (three rates, a discount, a deposit, perforated paper, the slip on its own page); `french` (EUR, a creditor reference, a customer in Germany, an advance payment partly settling the bill); `advance` (German, an advance not yet received, a discount at one rate, a customer in Liechtenstein); `paid` (French, an advance that settled it all, so no slip); `italian` (a Liechtenstein seller, the left window, another account holder); `open-amount` (no amount, no payer); `credit` (overpaid, so no slip); `unusable` (a QR-IBAN in EUR and a customer without a postal code).
 
 `npm run check` prints two warning notes on `unusable`. They are there on purpose.

@@ -15,7 +15,9 @@ schema:
     description: >-
       Records that an employer checked a new employee's identity and permission to work in the United States.
       This is the government's own form, edition 01/20/25, expiring 05/31/2027; look for a newer one at www.uscis.gov/i-9 before you use it.
-      Two people fill it: the employee fills and signs Section 1 no later than the first day of work, and the employer fills and signs Section 2 within three business days after that day. Neither fills the other's part.
+      Two people fill it: the employee fills and signs Section 1 no later than the first day of work, and the employer fills and signs Section 2 within three business days after that day, or, for a job of less than three business days, no later than the first day of work. Neither fills the other's part.
+      The employer must make the instructions for Form I-9 available to the employee; they are not part of this file and are at www.uscis.gov/i-9.
+      Every date is two-digit month and day and four-digit year, as in 01/04/2027. Dates and numbers are not checked, so read the page before you sign.
       Print the form to sign and date it by hand. Leave blank whatever does not apply. The employer keeps it and does not send it to USCIS.
       The finished file holds a birth date, a social security number and identity document numbers, so keep it private.
       Not affiliated with or endorsed by USCIS or DHS.
@@ -29,12 +31,12 @@ schema:
             type: text
             title: Last name (family name)
             example: Wierzbicki
-            description: Current legal last name, with any hyphens and punctuation. Someone with only one name enters it here. It also prints at the top of Supplements A and B.
+            description: Current legal last name, with any hyphens and punctuation. Someone with only one name enters it here. It also prints at the top of Supplements A and B. A letter outside the Western European ones, such as ễ or Ł, may print as a question mark or not at all, so check it on the page.
           first_name:
             type: text
             title: First name (given name)
             example: Tomasz
-            description: Current legal first name. Someone with only one name enters Unknown here.
+            description: Current legal first name. Someone with only one name enters Unknown here. A letter outside the Western European ones, such as ễ or Ł, may print as a question mark or not at all, so check it on the page.
           middle_initial:
             type: text
             max: 1
@@ -115,12 +117,12 @@ schema:
                   type: text
                   title: USCIS A-Number
                   max: 10
-                  description: Item 4 asks for only one of the next three numbers. This one has seven to nine digits, with or without the leading A.
+                  description: Item 4 asks for one of the next three numbers, never two and never none. This one has seven to nine digits, with or without the leading A.
                 i94_admission_number:
                   type: text
                   title: Form I-94 admission number
                   max: 11
-                  description: Eleven characters. Leave blank if you gave a USCIS A-Number or a foreign passport.
+                  description: Eleven digits. Leave blank if you gave a USCIS A-Number or a foreign passport.
                 foreign_passport:
                   type: text
                   title: Foreign passport number and country
@@ -142,7 +144,7 @@ schema:
                 document_1:
                   type: object
                   title: List A document
-                  description: The document presented.
+                  description: The document presented. For a receipt accepted in its place, see the Lists of Acceptable Documents on page 2 and the M-274, the Handbook for Employers.
                   properties: &document
                     title:
                       type: text
@@ -150,7 +152,7 @@ schema:
                       description: The document's title, such as U.S. Passport. Common abbreviations are allowed.
                     issuing_authority:
                       type: text
-                      description: Who issued the document.
+                      description: Who issued the document, such as U.S. Department of State.
                     number:
                       type: text
                       title: Document number
@@ -252,7 +254,7 @@ schema:
       supplement_a:
         type: object
         title: "Supplement A: filled by a preparer or translator"
-        description: Only for someone who helped the employee complete Section 1. Leave it empty if nobody did; the employer then need not keep page 3.
+        description: Only for someone who helped the employee complete Section 1. Leave it empty if nobody did; page 3 still prints with the employee's name and then need not be printed or kept.
         properties:
           preparers:
             type: array
@@ -295,7 +297,11 @@ schema:
       supplement_b:
         type: object
         title: "Supplement B: filled by the employer, later"
-        description: Leave it empty for a new hire. It is for an employee whose work authorization must be verified again, who is rehired within three years of the first Form I-9, or whose legal name changes.
+        description: >-
+          Leave it empty for a new hire; page 4 still prints with the employee's name and then need not be printed or kept.
+          It is for an employee whose work authorization must be verified again, who is rehired within three years of the first Form I-9, or whose legal name changes.
+          The instructions say: "You should not reverify the employment authorization of U.S. citizens and noncitizen nationals, or lawful permanent residents (including conditional residents) who presented a Permanent Resident Card (Form I-551) or other employment authorization documentation that is not subject to reverification (such as an unrestricted Social Security card). Reverification does not apply to List B documentation."
+          For a Form I-9 already signed, fill only the employee's name in Section 1 and the entry here, print page 4 alone and attach it to the completed form.
         properties:
           reverifications:
             type: array
@@ -322,7 +328,7 @@ schema:
                   description: One letter, only after a legal name change.
                 document_title:
                   type: text
-                  description: The List A or List C document that shows the employee may still work. The employee chooses it. Leave blank if none was needed.
+                  description: The List A or List C document, never one from List B, that shows the employee may still work. The employee chooses it. Leave blank if none was needed, as for a U.S. citizen, a noncitizen national, or a lawful permanent resident who presented a Permanent Resident Card.
                 document_number:
                   type: text
                   description: The document's number. Leave blank for none.

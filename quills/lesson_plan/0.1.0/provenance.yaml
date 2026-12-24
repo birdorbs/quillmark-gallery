@@ -1,0 +1,11 @@
+origin: original
+kit: school
+blank: document
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+third_party_files: []
+fonts: []
+packages:
+  - { name: school-kit, version: 0.1.0, licence: Apache-2.0, source: kits/school/package }
+recheck: none

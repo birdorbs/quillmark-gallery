@@ -20,18 +20,26 @@ The two fill it days apart. The employee's PDF stays fillable, or the document i
 
 | Field | Why |
 | --- | --- |
-| Dates | `text` in the form's mm/dd/yyyy. A `date` would be checked, but the engine prints it as 2027-01-04, and this form prescribes its format. The cap is ten characters. |
+| Dates | `text` in the form's mm/dd/yyyy. A `date` would be checked, but the engine prints it as 2027-01-04, and this form prescribes its format. The cap is ten characters, which is all the schema language can check of a text: it has no pattern, so 13/45/2030 passes, and the form's description says that dates are not checked. `w4` does the same. |
 | `social_security_number` | Nine digits without hyphens, as the form's nine cells ask. |
-| `status` | An enum of the four boxes. `lawful_permanent_resident` carries its number, `authorized_to_work` its expiry and one of three numbers. Item 4 asks for one of the three. An enum within an enum would enforce that, and the engine refuses one, so each description says it instead. |
+| `status` | An enum of the four boxes. `lawful_permanent_resident` carries its number, `authorized_to_work` its expiry and one of three numbers. Item 4 asks for one of the three. An enum within an enum would enforce that, and the engine refuses one, so each description says it instead. All three together pass without a warning, and so does none. |
 | `documents` | An enum: List A, or List B and List C together. The instructions forbid recording both, so choosing one hides the other and warns about anything already entered there. List A has the form's three sets of lines. |
 | `alternative_procedure` | The box for documents examined remotely. |
-| `preparers`, `reverifications` | Arrays capped at the four and three blocks the pages hold. The instructions allow more on further sheets, which means a second document. |
+| `preparers`, `reverifications` | Arrays capped at the four and three blocks the pages hold. The instructions allow more on further sheets, which means a second document. The group's description quotes the instructions on whom not to reverify, and says how to use page 4 alone for a form already signed. |
 
 The employee's name at the head of both supplements is Section 1's, bound to the same fields, so it is typed once. It prints there on an unused supplement too. An employer need not keep those pages if unused.
 
 Not fields: the nine signatures, which are written by hand. USCIS's file has text boxes on those lines, whose own help text on Supplement A says "This field cannot be signed electronically. Please print and sign in ink." A typed name there could be taken for a signature, so the quill gives those lines no box. The dates beside them keep a box, bound to no field, for the signer to fill on the day.
 
+`additional_information` prints at 12 pt, larger than its neighbours, since its box is high and the engine offers no size; a lower box would cost it the lines.
+
+The social security number is nine digits at 10.5 pt, two to a cell, because a box cannot spread them; no divider strikes one.
+
 The engine warns of nothing across fields and matches no pattern: a date in the wrong order, or a first day of work before an expiry, passes.
+
+## Letters outside Windows-1252
+
+The engine draws a value in Helvetica with Windows-1252's letters and puts `?` for any other, with a warning; viewers that redraw the field drop such a letter or take it from another face. `Łukasz Nguyễn` prints as `?ukasz Nguy?n` in the engine's picture, and other viewers lose one or both letters. The name must match the legal name, so the name fields tell the writer to check the page. The field itself keeps the full text.
 
 ## Numbers in the example
 
@@ -51,4 +59,4 @@ None: every field has a box.
 
 ## Fixtures
 
-`minimal` (Section 1 alone, as the employee hands it over), `list-a` (a permanent resident, one List A document, examined remotely), `maximal` (item 4, three List A documents, both supplements full).
+`minimal` (Section 1 alone, as the employee hands it over), `list-a` (a permanent resident, one List A document, examined remotely), `maximal` (an exchange visitor: item 4, three List A documents, four people who helped, and a rehire, a renewal and a second rehire).

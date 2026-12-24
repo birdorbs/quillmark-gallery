@@ -9,8 +9,8 @@
 #let bar-fill = accent.lighten(35%)
 #let bar-height = 6pt
 #let price-size = kit.size.title
+#let calendar-width = 1.9in
 
-#let long(day) = day.display(kit.dates.long)
 #let round(x) = money-kit.round-money(x, currency: d.currency)
 #let filled(value) = value not in ("", none)
 
@@ -19,26 +19,39 @@
 #let used(rows) = rows.filter(row => row.pairs().any(((key, value)) => not key.starts-with("$") and key != "quantity" and filled(value)))
 #let (deliverables, schedule, team, items, options) = (d.deliverables, d.schedule, d.team, d.items, d.options).map(used)
 
-// Price
+// Price. A line nobody has priced leaves the price incomplete, and no part of the page then states
+// a total as if it were whole.
 
-#let cost(row) = if row.rate == none { 0 } else { round(row.quantity * row.rate) }
-#let total-of(rows) = {
-  let net = round(rows.map(cost).sum(default: 0))
-  let tax = round(net * d.tax_rate / 100)
-  (net: net, tax: tax, gross: round(net + tax))
-}
-#let price = total-of(items)
-#let extras = total-of(options)
-#let priced(rows) = rows.any(row => row.rate != none)
-#let whole = (items + options).map(cost).all(amount => calc.fract(amount) == 0) and (price, extras).all(sums => calc.fract(sums.tax) == 0)
-#let money = money-kit.money.with(currency: d.currency, whole: whole)
 #let taxed = d.tax_rate > 0
-#let tax-words = [#if filled(d.tax_label) { qm.ink(d, "tax_label") } else [Tax] #qm.region("tax_rate", money-kit.percent(d.tax_rate))]
+#let net(row) = if row.rate == none { 0 } else { round(row.quantity * row.rate) }
+#let tax-on(amount) = round(amount * d.tax_rate / 100)
+#let with-tax(row) = round(net(row) + tax-on(net(row)))
+#let has-price(row) = row.rate != none
+#let price = {
+  let before = round(items.map(net).sum(default: 0))
+  let tax = tax-on(before)
+  (net: before, tax: tax, gross: round(before + tax))
+}
+// Each option carries its own tax, so that any of them add up with the price.
+#let extras = (net: round(options.map(net).sum(default: 0)), gross: round(options.map(with-tax).sum(default: 0)))
+#let to-price = items.filter(row => not has-price(row)).len()
+#let complete = items.len() > 0 and to-price == 0
+#let tickable = options.filter(has-price)
+#let lines-to-price = if to-price == 1 [1 line] else [#to-price lines]
 
-#for (key, rows) in (items: items, options: options) {
-  for row in rows.filter(row => row.rate == none) {
-    qm.warn(row.at("$path") + "rate", "This line has no price, so a dash prints and the total leaves it out. Write 0 if it is included at no charge.")
-  }
+#let whole = ((items + options).map(row => (net(row), with-tax(row))).flatten() + price.values()).all(amount => calc.fract(amount) == 0)
+#let money = money-kit.money.with(currency: d.currency, whole: whole)
+#let sum-words(amount) = if amount == 0 [No charge] else { money(amount) }
+#let tax-words = [#if filled(d.tax_label) { qm.ink(d, "tax_label") } else [Tax] #qm.region("tax_rate", money-kit.percent(d.tax_rate))]
+// A currency whose symbol is its code already names itself in every amount.
+#let code = if not money-kit.money(1, currency: d.currency).contains(d.currency) { qm.ink(d, "currency") }
+#let in-code = if code != none [ in #code]
+
+#for row in items.filter(row => not has-price(row)) {
+  qm.warn(row.at("$path") + "rate", "This line has no price, so the page says the price is not complete and the client signs for no total. Write 0 if it is included at no charge.")
+}
+#if complete and not taxed and d.price_note == "" {
+  qm.warn("price_note", "Say whether tax is in the price or comes on top. No tax line prints while the rate is 0.")
 }
 
 // Dates
@@ -47,6 +60,12 @@
 #let (first-day, last-day) = if days.len() > 0 { (days.first(), days.last()) } else { (none, none) }
 #for row in schedule.filter(row => row.starts != none and row.ends != none and row.ends < row.starts) {
   qm.warn(row.at("$path") + "ends", "This stage ends before it starts. Its dates print in order; check that both are right.")
+}
+#if first-day != none and (d.issued, d.valid_until).any(day => day != none and first-day <= day) {
+  qm.warn("schedule", "The work starts on or before the day this is issued or the offer closes, so a client who accepts on the last day is already late. Check the dates.")
+}
+#for row in deliverables.filter(row => row.due != none and last-day != none and row.due > last-day) {
+  qm.warn(row.at("$path") + "due", "This is ready after the last stage of the schedule ends. Check the date, or add the stage it belongs to.")
 }
 #if d.valid_until != none and d.issued != none and d.valid_until < d.issued {
   qm.warn("valid_until", "The offer closes before the day it is made. Check both dates.")
@@ -81,23 +100,34 @@
 #let headline(body) = text(size: kit.size.subsection, weight: "semibold", body)
 #let weeks = if first-day != none and first-day != last-day {
   let count = (last-day - first-day).days() + 1
-  if count >= 14 { str(calc.ceil(count / 7)) + " weeks" } else { str(count) + " days" }
+  if count >= 14 { str(int(calc.round(count / 7))) + " weeks" } else { str(count) + " days" }
 }
-#let price-cell = if priced(items) {
-  figure-cell(
-    [Price #sym.dot.c #qm.ink(d, "currency")],
-    qm.region("items", text(size: price-size, weight: "semibold", fill: accent, tracking: -0.012em, money(price.gross))),
-    note: if taxed [Including #tax-words],
-  )
+#let price-cell = if items.len() + tickable.len() > 0 {
+  let name = [Price #sym.dot.c #qm.ink(d, "currency")]
+  if complete {
+    figure-cell(
+      name,
+      qm.region("items", text(size: price-size, weight: "semibold", fill: accent, tracking: -0.012em, sum-words(price.gross))),
+      note: if taxed [Including #tax-words],
+    )
+  } else if items.len() == 0 {
+    figure-cell(name, headline(qm.region("options")[By what you choose]), note: [Priced one by one in @options])
+  } else if items.any(has-price) {
+    figure-cell(name, headline(qm.region("items")[Not yet complete]), note: [#money(price.gross) so far#if taxed [, with tax] \ #lines-to-price not yet priced])
+  } else { figure-cell(name, headline(qm.region("items")[Not yet priced])) }
 }
-#let date-cells = (
-  if first-day != none {
-    figure-cell([Work], headline(qm.region("schedule", if first-day == last-day { long(first-day) } else [#long(first-day) \ to #long(last-day)])), note: weeks)
-  },
-  if d.valid_until != none { figure-cell([Accept by], headline(qm.ink(d, "valid_until", kit.dates.long))) },
-).filter(cell => cell != none)
+#let date-cells(pattern) = {
+  let shown(day) = day.display(pattern)
+  (
+    if first-day != none {
+      figure-cell([Work], headline(qm.region("schedule", if first-day == last-day { shown(first-day) } else [#shown(first-day) \ to #shown(last-day)])), note: weeks)
+    },
+    if d.valid_until != none { figure-cell([Accept by], headline(qm.ink(d, "valid_until", pattern))) },
+  ).filter(cell => cell != none)
+}
+#let dated = first-day != none or d.valid_until != none
 #let named = deliverables.filter(row => row.name != "")
-#let offer = if price-cell != none or date-cells.len() > 0 or named.len() > 0 {
+#let offer = if price-cell != none or dated or named.len() > 0 {
   block(
     width: 100%,
     breakable: false,
@@ -110,17 +140,20 @@
       set text(font: kit.sans, size: kit.size.fact, number-type: "lining")
       set par(justify: false, leading: 0.5em)
       let row(cells) = grid(columns: cells.map(_ => auto), column-gutter: 1fr, ..cells)
-      // A price of many digits takes a line of its own above the dates.
+      // Where the long dates leave the price no room they are shortened, and a price of many digits
+      // takes a line of its own above them.
       layout(space => {
-        let cells = ((price-cell,) + date-cells).filter(cell => cell != none)
-        let width = cells.map(cell => measure(cell).width).sum(default: 0pt) + 2.5 * kit.unit * (cells.len() - 1)
-        if width <= space.width { row(cells) } else {
+        let row-of(pattern) = ((price-cell,) + date-cells(pattern)).filter(cell => cell != none)
+        let fits(cells) = cells.map(cell => measure(cell).width).sum(default: 0pt) + 2.5 * kit.unit * (cells.len() - 1) <= space.width
+        let cells = (kit.dates.long, kit.dates.short).map(row-of).find(fits)
+        if cells != none { row(cells) } else {
+          let dates = date-cells(kit.dates.long)
           price-cell
-          block(above: 3 * kit.unit, below: 0pt, grid(columns: date-cells.map(_ => 1fr), ..date-cells))
+          if dates.len() > 0 { block(above: 3 * kit.unit, below: 0pt, grid(columns: dates.map(_ => 1fr), ..dates)) }
         }
       })
       if named.len() > 0 {
-        if price-cell != none or date-cells.len() > 0 { block(above: 2.5 * kit.unit, below: 2.5 * kit.unit, line(length: 100%, stroke: 0.5pt + accent.lighten(70%))) }
+        if price-cell != none or dated { block(above: 2.5 * kit.unit, below: 2.5 * kit.unit, line(length: 100%, stroke: 0.5pt + accent.lighten(70%))) }
         block(above: 0pt, below: 1.5 * kit.unit, kit.label[What you get])
         let half = calc.ceil(named.len() / 2)
         grid(
@@ -136,7 +169,7 @@
 #let revised = if d.version != "" [Version #qm.ink(d, "version")]
 #let parties = kit.facts(
   kit.fact[Prepared for][#headed(qm.ink(d, "to.name"), qm.ink(d, "to.address"))],
-  kit.fact[From][#headed(qm.ink(d, "from.name"), qm.ink(d, "from.address"), qm.ink(d, "from.phone"))],
+  kit.fact[From][#headed(qm.ink(d, "from.name"), qm.ink(d, "from.address"), qm.ink(d, "from.phone"), qm.ink(d, "from.tax_id"))],
   kit.fact[Issued][#headed(qm.ink(d, "issued", kit.dates.long), qm.ink(d, "number"), revised)],
 )
 
@@ -167,7 +200,8 @@
 
 // A stage as a bar on the calendar of the whole work, from the first of its columns to the last.
 
-#let day-pattern = if first-day != none and first-day.year() == last-day.year() { kit.dates.row } else { kit.dates.short }
+#let one-year = first-day != none and first-day.year() == last-day.year()
+#let day-pattern = if one-year { kit.dates.row } else { kit.dates.short }
 #let stage-dates(row) = {
   let keys = ("starts", "ends").filter(key => row.at(key) != none).sorted(key: key => row.at(key))
   if keys.len() == 2 and row.starts == row.ends { keys = ("ends",) }
@@ -187,68 +221,115 @@
     pad(y: 0.5pt, grid(columns: (share(before), share(length), share(span - before - length)), [], block(width: 100%, height: bar-height, fill: bar-fill), []))
   })
 }
-#let months = if drawn {
-  let starts = (first-day,)
-  let (year, month) = (first-day.year(), first-day.month())
-  while true {
-    (year, month) = if month == 12 { (year + 1, 1) } else { (year, month + 1) }
-    let next = datetime(year: year, month: month, day: 1)
-    if next > last-day { break }
-    starts.push(next)
+
+// The months over the bars, as many as fit, or the years of a long schedule, each with a tick on its
+// first day. Where the work spans years, the first month of each names its year.
+#let months = layout(space => {
+  if not drawn or space.width > 10in { return }
+  let at(day) = space.width * ((day - first-day).days() / span)
+  let index(day) = day.year() * 12 + day.month() - 1
+  let labels-every(step) = {
+    let turns = range(calc.quo(index(first-day), step) + 1, calc.quo(index(last-day), step) + 1)
+    if turns.len() > 24 { return }
+    let days = (first-day, ..turns.map(turn => datetime(year: calc.quo(turn * step, 12), month: calc.rem(turn * step, 12) + 1, day: 1)))
+    let labelled(days) = days.enumerate().map(((i, day)) => {
+      let turn = not one-year and (i == 0 or day.year() != days.at(i - 1).year())
+      let word = day.display(if step >= 12 { "[year]" } else if turn { "[month repr:short] [year]" } else { "[month repr:short]" })
+      (at: at(day), word: word, end: at(day) + measure(text(weight: "bold", word)).width + 5pt)
+    })
+    let crowded(labels) = labels.len() > 1 and labels.zip(labels.slice(1)).any(((a, b)) => a.end + 2pt > b.at)
+    let labels = labelled(days)
+    // The part of a month the work opens with may be too short to name.
+    if crowded(labels.slice(0, calc.min(2, labels.len()))) { labels = labelled(days.slice(1)) }
+    if labels.len() > 0 and labels.last().end > space.width { let _ = labels.pop() }
+    if not crowded(labels) { labels }
   }
-  let every = calc.ceil(starts.len() / 5)
-  let kept = starts.enumerate().filter(((i, _)) => calc.rem(i, every) == 0).map(array.last)
-  let ends = kept.slice(1) + (last-day + duration(days: 1),)
+  let labels = (1, 2, 3, 6, 12, 24, 60, 120, 600, 1200).map(labels-every).filter(labels => labels != none).sorted(key: labels => -labels.len()).first(default: ())
+  if labels.len() == 0 { return }
+  let stops = labels.map(label => label.at) + (space.width,)
   grid(
-    columns: kept.zip(ends).map(((from, to)) => share((to - from).days())),
-    ..kept.zip(ends).map(((from, to)) => if (to - from).days() / span > 0.1 { box(width: 0pt, box(width: 4em, from.display("[month repr:short]"))) }),
+    columns: (labels.first().at, ..stops.zip(stops.slice(1)).map(((from, to)) => to - from)),
+    [],
+    ..labels.map(label => grid.cell(stroke: (left: kit.rule.light), inset: (left: 3pt), label.word)),
   )
+})
+// A word too long for its column may break after any few letters. An empty box is not copied.
+#let stage-name(row) = {
+  let name = qm.str(row.stage)
+  if name.split().all(word => word.clusters().len() <= 24) { return qm.ink(row, "stage") }
+  qm.region(row.at("$path") + "stage", name.split(" ").map(word => if word.clusters().len() <= 24 { word } else { word.clusters().chunks(3).map(array.join).join(box()) }).join(" "))
 }
 
 #if schedule.len() > 0 { kit.section([Schedule], none) }
 #kit.kept(kit.data-table(
   schedule,
-  kit.field-column([Stage], "stage", width: if drawn { 1fr } else { auto }),
-  if days.len() > 0 { kit.column([Dates], (row, i) => stage-dates(row)) },
-  if drawn { kit.column(months, width: 1.35fr, (row, i) => bar(row)) },
+  kit.column([Stage], width: 1fr, (row, i) => stage-name(row)),
+  if days.len() > 0 { kit.column(if one-year [Dates in #first-day.year()] else [Dates], (row, i) => stage-dates(row)) },
+  if drawn { kit.column(months, width: calendar-width, (row, i) => bar(row)) },
 ))
 
 #if team.len() > 0 { kit.section([The team], none) }
 #kit.kept(kit.data-table(
   team,
-  kit.column([Who], (row, i) => headed(strong-sans(qm.ink(row, "name")), qm.ink(row, "role"))),
+  kit.column([Who], width: if team.any(row => row.detail != "") { auto } else { 1fr }, (row, i) => headed(strong-sans(qm.ink(row, "name")), qm.ink(row, "role"))),
   if team.any(row => row.detail != "") { kit.field-column([What they do for you], "detail", width: 1fr) },
 ))
 
-#let price-table(rows, first, sums, total, total-with-tax, ticked: false) = kit.data-table(
-  rows,
-  if ticked { kit.column([], (row, i) => text(font: "JetBrains Mono", size: 11pt)[□]) },
+#let on-line(row, key, body) = qm.region(row.at("$path") + key, body)
+#let line-columns(first) = (
   kit.column(first, width: 1fr, (row, i) => headed(qm.ink(row, "description"), qm.ink(row, "detail"))),
-  kit.column([Quantity], align: right, (row, i) => qm.region(row.at("$path") + "quantity", money-kit.quantity(row.quantity))),
-  kit.column([Rate], align: right, (row, i) => if row.rate not in (none, 0) { qm.region(row.at("$path") + "rate", money-kit.money(row.rate, currency: d.currency, whole: whole, exact: true)) }),
-  kit.column([Amount], align: right, (row, i) => qm.region(row.at("$path") + "rate", if row.rate == none [–] else if row.rate == 0 { if ticked [No charge] else [Included] } else { money(cost(row)) })),
-  foot: {
-    let line(words, amount) = (none, words, none, none, amount)
-    if taxed { (line([Before tax], money(sums.net)), line(tax-words, money(sums.tax)), line(total-with-tax, money(sums.gross))) } else { (line(total, money(sums.net)),) }
-  },
+  kit.column([Quantity], align: right, (row, i) => on-line(row, "quantity", money-kit.quantity(row.quantity))),
+  kit.column([Rate], align: right, (row, i) => if row.rate not in (none, 0) { on-line(row, "rate", money-kit.money(row.rate, currency: d.currency, whole: whole, exact: true)) }),
 )
+#let note(body) = block(above: 2 * kit.unit, below: 2 * kit.unit, { set par(justify: false); small(body) })
+#let price-note = if d.price_note != "" { note(qm.ink(d, "price_note")) }
 
-#if items.len() > 0 or d.price_note != "" { kit.section([Price], none) }
-#kit.kept(price-table(items, [For], price, [Total price], [Total price with tax]))
-#if d.price_note != "" { block(above: 2 * kit.unit, below: 2 * kit.unit, { set par(justify: false); small(qm.ink(d, "price_note")) }) }
+#if items.len() > 0 {
+  [#heading(level: 2)[Price] <price>]
+  kit.kept({
+    kit.data-table(
+      items,
+      ..line-columns[For],
+      kit.column([Amount], align: right, (row, i) => on-line(row, "rate", if not has-price(row) [Not yet priced] else if row.rate == 0 [Included] else { money(net(row)) })),
+      foot: if items.any(has-price) {
+        let line(words, amount) = (words, none, none, amount)
+        let whose = if complete [Total price] else [Total of the priced lines]
+        if taxed {
+          (line(if complete [Before tax] else [Priced lines before tax], money(price.net)), line(tax-words, money(price.tax)), line([#whose with tax#in-code], sum-words(price.gross)))
+        } else { line([#whose#in-code], sum-words(price.net)) }
+      },
+    )
+    price-note
+  })
+}
 
 #if options.len() > 0 [
   #heading(level: 2)[Options] <options>
   #kit.kept({
-    price-table(options, [Tick to add], extras, [All options], [All options with tax], ticked: true)
-    block(above: 2 * kit.unit, below: 2 * kit.unit, small({
-      [None of these is in the price.]
-      if priced(items) and options.all(row => row.rate != none) [ With every one of them it comes to #qm.region("options", strong-sans(money(round(price.gross + extras.gross)))).]
-    }))
+    let priced = tickable.len() > 0
+    let last(row, amount) = on-line(row, "rate", if not has-price(row) [On request] else if row.rate == 0 [No charge] else { money(amount) })
+    kit.data-table(
+      options,
+      if priced { kit.column([], (row, i) => if has-price(row) { text(font: "JetBrains Mono", size: 11pt)[□] }) },
+      ..line-columns(if not priced [Option] else if items.len() > 0 [Tick to add] else [Tick to choose]),
+      if taxed { kit.column([Before tax], align: right, (row, i) => if row.rate not in (none, 0) { on-line(row, "rate", money(net(row))) }) },
+      kit.column(if taxed [With tax] else [Amount], align: right, (row, i) => last(row, with-tax(row))),
+      foot: if priced {
+        (none, [#if tickable.len() == options.len() [All options] else [All the priced options]#in-code], none, none, if taxed { money(extras.net) }, sum-words(extras.gross))
+      },
+    )
+    if items.len() == 0 { price-note }
+    if items.len() > 0 or priced and (taxed or tickable.len() < options.len()) { note({
+      if items.len() > 0 [None of these is in the price.]
+      if taxed and priced [ The last column has #tax-words added.]
+      if tickable.len() < options.len() [ One on request has no price yet, so it cannot be ticked. Ask us for its price.]
+      if complete and tickable.len() == options.len() [ With every one of them the price comes to #qm.region("options", strong-sans(money(round(price.gross + extras.gross))))#if taxed [, tax included].]
+    }) }
   })
 ]
+#if items.len() + options.len() == 0 { price-note }
 
-#if d.terms != "" { kit.section([Terms], qm.ink(d, "terms"), field: "terms") }
+#if d.conditions != "" { kit.section([Terms], qm.ink(d, "conditions"), field: "conditions") }
 
 #let party(key) = {
   let party = d.at(key)
@@ -260,8 +341,13 @@
   let client = if d.to.name != "" { qm.ink(d, "to.name") } else { qm.ink(d, "to.signer") }
   kit.section([Acceptance], none)
   block(width: 100%, breakable: false, {
+    let ticked = [each option ticked in @options#if taxed [, at its price with tax]]
     par(justify: false)[
-      By signing, #client accepts this proposal#if d.issued != none [ of #qm.ink(d, "issued", kit.dates.long)]#if d.terms != "" [ and its terms]#if priced(items) [, at a price of #strong(qm.region("items", money(price.gross)))#if options.len() > 0 [ plus each option ticked in @options]].
+      By signing, #client accepts this proposal#if d.issued != none [ of #qm.ink(d, "issued", kit.dates.long)]#if d.conditions != "" [ and its terms]#if complete {
+        if price.gross == 0 [, at no charge] else [, at a price of #strong(qm.region("items", money(price.gross)))#if code != none [ (#code)]#if taxed [ including #tax-words]]
+        if tickable.len() > 0 [, plus #ticked]
+      } else if tickable.len() > 0 [, with #ticked].
+      #if to-price > 0 [#strong[The price is not complete.] In @price, #lines-to-price #if to-price == 1 [has] else [have] no price yet, so this signature agrees to no total.]
       #if d.valid_until != none [The offer is open until #strong(qm.ink(d, "valid_until", kit.dates.long)).]
     ]
     kit.signatures(..party("to"), ..party("from"))

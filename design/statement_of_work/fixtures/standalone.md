@@ -18,9 +18,11 @@ fees:
   limit: 9000
 currency: GBP
 milestones:
-  - { milestone: End of April, due: 2027-04-30, amount: 4500 }
-  - { milestone: End of May, due: 2027-05-31, amount: 4500 }
+  - { milestone: The first shop runs on the new system, due: 2027-04-30 }
+  - { milestone: The second shop runs on it, due: 2027-05-31 }
+invoicing: Provider sends an invoice at the end of each month for the hours worked in it.
 payment_days: 14
+change_control: A change to the work, the dates or the fee binds both sides once each has agreed to it in writing.
 provider_obligations: |
   Work on site on Mondays.
   Keep a daily copy of the records.
@@ -51,4 +53,4 @@ Neither side owes the other more than the fees paid under this Statement of Work
 
 # Ending the work
 
-Either side may end the work on 14 days' written notice. Customer then pays for the hours worked.
+Either side may end the work on 14 days' written notice. Customer then pays for the hours worked. If the fees reach the limit before the system is delivered, Provider stops and the two sides decide together whether to raise it.
