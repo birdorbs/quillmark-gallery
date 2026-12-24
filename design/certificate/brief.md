@@ -56,8 +56,8 @@ A **paper form**. With no recipients it prints one page with a rule wherever som
 - The head has one height whatever the address, and everything is placed from the title down and never from the name's size, so all pages of a class register. Only the line of hours moves, down by one line on the page of someone with a distinction.
 - The distinction has a line of its own in the accent's italic, since it is what sets one graduate apart.
 - Two inks and no solid colour. Converted to grey it loses nothing; `graphite` is for a printer with only black. It has not been through a real laser printer.
-- A name of up to about 22 characters prints at full size and shrinks from there. Past about 40 it goes on two lines of about one length, at up to 34 pt, broken between words, and at a hyphen only where the name would otherwise fall under the title; eighty characters print at about 27 pt. The course folds the same way, and the title shrinks.
-- A certificate's number is an identifier and prints as typed, never in capitals. The printed address breaks at a slash or between the parts of its query, so no hyphen at a line's end can be misread.
+- A name of up to about 22 characters prints at full size and shrinks from there. Past about 40 it goes on two lines of about one length, at up to 34 pt, broken between words, and at a hyphen only where the name would otherwise fall under 27 pt, so that most double surnames stay whole; eighty characters print at about 27 pt. The course folds the same way, and the title shrinks.
+- A certificate's number is an identifier and prints as typed, never in capitals. The printed address breaks at a slash or between the parts of its query, so no hyphen at a line's end can be misread, and it copies out of the PDF and of Word letter for letter.
 - A long `before_name` or `after_name` wraps in the margin column and rises from its line, into the space over it.
 
 The QR code is black in every accent, because a tinted module prints as a dot screen on a laser printer. Codes in the example, the wordmark and the maximal fixture, and in the Word file, were decoded from their renders with jsQR or ZXing; none has been scanned from paper.

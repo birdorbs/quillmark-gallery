@@ -1,0 +1,43 @@
+# What scripts/form-mapping.mjs proves of this quill. Labels are the form's own printed words.
+background: { source: fw4.pdf, pages: 8 }
+cases:
+  - set: { first_name: "Maximiliana-Josephine Alexandrina Q." }
+    places: [{ page: 1, label: First name and middle, at: below }]
+  - set: { last_name: "Featherstonehaugh-Papadimitriou de la Vega" }
+    places: [{ page: 1, label: Last name, at: below }]
+  - set: { social_security_number: 000-12-3456 }
+    places: [{ page: 1, label: (b) Social security, at: below }]
+  - set: { street_address: "12480 Martin Luther King Junior Boulevard Northwest, Building C, Apartment 2100" }
+    places: [{ page: 1, label: Address, at: below }]
+  - set: { city_state_zip: "Rancho Santa Margarita-Las Flores Junction, CA 92688-2110" }
+    places: [{ page: 1, label: "City or town,", at: below }]
+
+  - set: { withholding: { value: withhold_tax, filing_status: single_or_married_filing_separately } }
+    places: [{ page: 1, label: Single or Married, at: left }]
+  - set: { withholding: { value: withhold_tax, filing_status: married_filing_jointly_or_surviving_spouse } }
+    places: [{ page: 1, label: Married filing jointly or Qualifying, at: left }]
+  - set: { withholding: { value: withhold_tax, filing_status: head_of_household } }
+    places: [{ page: 1, label: Head of household, at: left }]
+  - set: { withholding: { value: withhold_tax, two_jobs_total: true } }
+    places: [{ page: 1, label: Step 2(b) is more accurate, at: right, reach: 200 }]
+  - set: { withholding: { value: withhold_tax, credits: { qualifying_children: 9999999 } } }
+    places: [{ page: 1, label: 3(a) $, at: right }]
+  - set: { withholding: { value: withhold_tax, credits: { other_dependents: 9999999 } } }
+    places: [{ page: 1, label: 3(b) $, at: right }]
+  - set: { withholding: { value: withhold_tax, credits: { total: 9999999 } } }
+    places: [{ page: 1, label: pages 5 and 6, at: right }]
+  - set: { withholding: { value: withhold_tax, other_adjustments: { other_income: 9999999 } } }
+    places: [{ page: 1, label: 4(a) $, at: right }]
+  - set: { withholding: { value: withhold_tax, other_adjustments: { deductions: 9999999 } } }
+    places: [{ page: 1, label: 4(b) $, at: right }]
+  - set: { withholding: { value: withhold_tax, other_adjustments: { extra_withholding: 9999999 } } }
+    places: [{ page: 1, label: 4(c) $, at: right }]
+  - set: { withholding: { value: claim_exemption } }
+    places: [{ page: 1, label: Form W-4 for 2028, at: right }]
+
+  - set: { employer: { name_and_address: "Consolidated Upper Peninsula Bookbinders Cooperative Association\n12480 Martin Luther King Jr. Boulevard NW, Suite 2100, Escanaba, MI 49829-2110" } }
+    places: [{ page: 1, label: Employer’s name, at: below }]
+  - set: { employer: { first_date_of_employment: 2027-12-28 } }
+    places: [{ page: 1, label: employment, at: below }]
+  - set: { employer: { employer_identification_number: 00-1234567 } }
+    places: [{ page: 1, label: number (EIN), at: below }]

@@ -1,0 +1,345 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: i9
+  version: "0.1.0"
+  backend: acroform
+  description: The official USCIS Form I-9 (edition 01/20/25), Employment Eligibility Verification, filled from typed fields. Not affiliated with or endorsed by USCIS or DHS.
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Form I-9
+    description: >-
+      Records that an employer checked a new employee's identity and permission to work in the United States.
+      This is the government's own form, edition 01/20/25, expiring 05/31/2027; look for a newer one at www.uscis.gov/i-9 before you use it.
+      Two people fill it: the employee fills and signs Section 1 no later than the first day of work, and the employer fills and signs Section 2 within three business days after that day. Neither fills the other's part.
+      Print the form to sign and date it by hand. Leave blank whatever does not apply. The employer keeps it and does not send it to USCIS.
+      The finished file holds a birth date, a social security number and identity document numbers, so keep it private.
+      Not affiliated with or endorsed by USCIS or DHS.
+    fields:
+      section_1:
+        type: object
+        title: "Section 1: filled by the employee"
+        description: The employee's own information and statement of citizenship or immigration status. The employer may not ask for documents to verify it.
+        properties:
+          last_name:
+            type: text
+            title: Last name (family name)
+            example: Wierzbicki
+            description: Current legal last name, with any hyphens and punctuation. Someone with only one name enters it here. It also prints at the top of Supplements A and B.
+          first_name:
+            type: text
+            title: First name (given name)
+            example: Tomasz
+            description: Current legal first name. Someone with only one name enters Unknown here.
+          middle_initial:
+            type: text
+            max: 1
+            example: R
+            description: One letter. Leave blank for none.
+          other_last_names:
+            type: text
+            title: Other last names used
+            description: Last names used before, such as a maiden name, separated by commas. Leave blank for none.
+          street_address:
+            type: text
+            title: Address
+            example: 118 Wharf Street
+            description: Street number and name.
+          apartment:
+            type: text
+            title: Apartment number
+            example: 4B
+            description: Leave blank for none.
+          city:
+            type: text
+            title: City or town
+            example: Duluth
+            description: City or town of the address.
+          state:
+            type: enum
+            values: &states [AK, AL, AR, AS, AZ, CA, CO, CT, DC, DE, FL, GA, GU, HI, IA, ID, IL, IN, KS, KY, LA, MA, MD, ME, MI, MN, MO, MP, MS, MT, NC, ND, NE, NH, NJ, NM, NV, NY, OH, OK, OR, PA, PR, RI, SC, SD, TN, TX, UT, VA, VI, VT, WA, WI, WV, WY, CAN, MEX]
+            example: MN
+            description: Two-letter state or territory code, or CAN or MEX for an address in Canada or Mexico.
+          zip_code:
+            type: text
+            title: ZIP code
+            max: 6
+            example: "55802"
+            description: Five digits, or a Canadian postal code without its space.
+          date_of_birth:
+            type: text
+            max: 10
+            example: 04/17/1991
+            description: Two-digit month and day and four-digit year, as in 04/17/1991.
+          social_security_number:
+            type: text
+            title: U.S. social security number
+            max: 9
+            example: "000123456"
+            description: Nine digits with no hyphens. Voluntary, unless the employer uses E-Verify. Do not enter an Individual Taxpayer Identification Number (ITIN).
+          email:
+            type: text
+            title: Email address
+            example: t.wierzbicki@mail.example
+            description: The employee's email address. Leave blank for none.
+          phone:
+            type: text
+            title: Telephone number
+            example: 218-555-0143
+            description: The employee's telephone number, with its area code. Leave blank for none.
+          status:
+            type: enum
+            title: Citizenship or immigration status
+            values: [us_citizen, noncitizen_national, lawful_permanent_resident, authorized_to_work]
+            example: us_citizen
+            description: >-
+              The one box the employee attests to, under penalty of perjury.
+              A noncitizen national is a person born in American Samoa and certain others the instructions name. Conditional residents choose lawful permanent resident. Refugees and asylees choose authorized to work.
+            variants:
+              lawful_permanent_resident:
+                resident_a_number:
+                  type: text
+                  title: USCIS Number or A-Number
+                  max: 10
+                  description: "Item 3. Seven to nine digits, with or without the leading A."
+              authorized_to_work:
+                authorized_until:
+                  type: text
+                  max: 10
+                  description: Item 4. The day the work authorization expires, as in 04/17/2028, or N/A if it does not expire, as for refugees and asylees.
+                uscis_a_number:
+                  type: text
+                  title: USCIS A-Number
+                  max: 10
+                  description: Item 4 asks for only one of the next three numbers. This one has seven to nine digits, with or without the leading A.
+                i94_admission_number:
+                  type: text
+                  title: Form I-94 admission number
+                  max: 11
+                  description: Eleven characters. Leave blank if you gave a USCIS A-Number or a foreign passport.
+                foreign_passport:
+                  type: text
+                  title: Foreign passport number and country
+                  description: The passport's number and the country that issued it. Leave blank if you gave a USCIS A-Number or a Form I-94 number.
+
+      section_2:
+        type: object
+        title: "Section 2: filled by the employer"
+        description: What the employer or its authorized representative examined. The employee chooses which acceptable documents to present; the employer may not ask for particular ones.
+        properties:
+          documents:
+            type: enum
+            title: Documents examined
+            values: [list_a, list_b_and_c]
+            example: list_b_and_c
+            description: Either List A, which shows identity and work authorization together, or one document from List B (identity) and one from List C (work authorization). Page 2 of the form lists them. Never record both ways.
+            variants:
+              list_a:
+                document_1:
+                  type: object
+                  title: List A document
+                  description: The document presented.
+                  properties: &document
+                    title:
+                      type: text
+                      title: Document title
+                      description: The document's title, such as U.S. Passport. Common abbreviations are allowed.
+                    issuing_authority:
+                      type: text
+                      description: Who issued the document.
+                    number:
+                      type: text
+                      title: Document number
+                      description: The document's number. Leave blank for none.
+                    expires:
+                      type: text
+                      title: Expiration date
+                      max: 10
+                      description: Two-digit month and day and four-digit year, as in 04/17/2029. Leave blank for none.
+                document_2:
+                  type: object
+                  title: Second List A document
+                  description: Only where documents count together, such as a foreign passport with a Form I-94.
+                  properties: *document
+                document_3:
+                  type: object
+                  title: Third List A document
+                  description: Only where three documents count together.
+                  properties: *document
+              list_b_and_c:
+                list_b:
+                  type: object
+                  title: List B document
+                  description: The document that shows identity. An E-Verify employer accepts only one with a photograph.
+                  properties:
+                    title:
+                      type: text
+                      title: Document title
+                      example: Driver's license
+                      description: The document's title, such as Driver's license. Common abbreviations are allowed.
+                    issuing_authority:
+                      type: text
+                      example: State of Minnesota
+                      description: Who issued the document.
+                    number:
+                      type: text
+                      title: Document number
+                      example: X000000000000
+                      description: The document's number. Leave blank for none.
+                    expires:
+                      type: text
+                      title: Expiration date
+                      max: 10
+                      example: 04/17/2029
+                      description: Two-digit month and day and four-digit year, as in 04/17/2029. Leave blank for none.
+                list_c:
+                  type: object
+                  title: List C document
+                  description: The document that shows work authorization.
+                  properties:
+                    title:
+                      type: text
+                      title: Document title
+                      example: Social Security card
+                      description: The document's title, such as Social Security card. Common abbreviations are allowed.
+                    issuing_authority:
+                      type: text
+                      example: SSA
+                      description: Who issued the document.
+                    number:
+                      type: text
+                      title: Document number
+                      example: 000-12-3456
+                      description: The document's number. Leave blank for none.
+                    expires:
+                      type: text
+                      title: Expiration date
+                      max: 10
+                      description: Two-digit month and day and four-digit year, as in 04/17/2029. Leave blank for none.
+          additional_information:
+            type: text
+            shape: lines
+            description: Anything more the record needs, such as a receipt later replaced, an extension of work authorization or an E-Verify case number. Initial and date each later note by hand.
+          alternative_procedure:
+            type: boolean
+            title: Alternative procedure used
+            description: Check only if the documents were examined remotely by a procedure DHS authorizes, rather than in person.
+          first_day_of_employment:
+            type: text
+            max: 10
+            example: 01/04/2027
+            description: The first day of work for pay, two-digit month and day and four-digit year, as in 01/04/2027.
+          representative:
+            type: text
+            title: Employer or authorized representative
+            example: Marchetti, Odile, Operations Manager
+            description: Last name, first name and title of the person who examined the documents and will sign.
+          business_name:
+            type: text
+            title: Business or organization name
+            example: Fennimore Tool Library
+            description: The employer's business or organization name.
+          business_address:
+            type: text
+            title: Business or organization address
+            example: 640 Canal Park Drive, Duluth, MN 55802
+            description: Street, city or town, state and ZIP code, on one line.
+
+      supplement_a:
+        type: object
+        title: "Supplement A: filled by a preparer or translator"
+        description: Only for someone who helped the employee complete Section 1. Leave it empty if nobody did; the employer then need not keep page 3.
+        properties:
+          preparers:
+            type: array
+            title: Preparers and translators
+            max: 4
+            description: One entry for each person who helped, four at most. Each signs and dates their own part by hand.
+            items:
+              type: object
+              properties:
+                last_name:
+                  type: text
+                  title: Last name (family name)
+                  description: The preparer's or translator's last name.
+                first_name:
+                  type: text
+                  title: First name (given name)
+                  description: The preparer's or translator's first name.
+                middle_initial:
+                  type: text
+                  max: 1
+                  description: One letter. Leave blank for none.
+                street_address:
+                  type: text
+                  title: Address
+                  description: Street number and name.
+                city:
+                  type: text
+                  title: City or town
+                  description: City or town of the address.
+                state:
+                  type: enum
+                  values: *states
+                  description: Two-letter state or territory code, or CAN or MEX.
+                zip_code:
+                  type: text
+                  title: ZIP code
+                  max: 6
+                  description: Five digits, or a Canadian postal code without its space.
+
+      supplement_b:
+        type: object
+        title: "Supplement B: filled by the employer, later"
+        description: Leave it empty for a new hire. It is for an employee whose work authorization must be verified again, who is rehired within three years of the first Form I-9, or whose legal name changes.
+        properties:
+          reverifications:
+            type: array
+            title: Reverifications and rehires
+            max: 3
+            description: One entry for each occasion, oldest first, three at most. The employer signs and dates each by hand.
+            items:
+              type: object
+              properties:
+                rehired:
+                  type: text
+                  title: Date of rehire
+                  max: 10
+                  description: Two-digit month and day and four-digit year, as in 01/04/2027. Leave blank if the employee never left.
+                new_last_name:
+                  type: text
+                  description: The new last name, only after a legal name change.
+                new_first_name:
+                  type: text
+                  description: The new first name, only after a legal name change.
+                new_middle_initial:
+                  type: text
+                  max: 1
+                  description: One letter, only after a legal name change.
+                document_title:
+                  type: text
+                  description: The List A or List C document that shows the employee may still work. The employee chooses it. Leave blank if none was needed.
+                document_number:
+                  type: text
+                  description: The document's number. Leave blank for none.
+                document_expires:
+                  type: text
+                  title: Document expiration date
+                  max: 10
+                  description: Two-digit month and day and four-digit year, as in 04/17/2029. Leave blank for none.
+                representative:
+                  type: text
+                  title: Employer or authorized representative
+                  description: Name of the person who will sign this entry.
+                additional_information:
+                  type: text
+                  shape: lines
+                  description: Anything more the record needs. Initial and date each note by hand.
+                alternative_procedure:
+                  type: boolean
+                  title: Alternative procedure used
+                  description: Check only if the documents were examined remotely by a procedure DHS authorizes.
