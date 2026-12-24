@@ -8,7 +8,7 @@ source:
 licence:
   layout: Apache-2.0
   example: MIT-0
-changes: Same project and licence (Apache-2.0). The typefaces, accent, cream band and small-cap labels are kept; the schema, the layout grid, the computation and the example were written anew, and the design moved into the billing kit.
+changes: Same project and licence (Apache-2.0). The Figtree typeface and the evergreen accent are kept; the schema, the layout, the computation and the example were written anew, and the design lives in the billing kit.
 third_party_files: []
 fonts: []
 packages:

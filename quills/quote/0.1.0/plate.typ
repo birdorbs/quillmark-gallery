@@ -5,7 +5,6 @@
 
 #let tick = 9pt
 #let tick-column = 0.3in
-#let measure-width = 5.4in
 #let together = 6in
 
 #let currency = if d.currency != "" { d.currency } else { "USD" }
@@ -33,42 +32,36 @@
 )
 
 #let section(body) = {
-  show heading: set text(font: kit.font.serif, size: kit.size.lead, weight: "regular")
-  show heading: set block(above: 0pt, below: 1.5 * kit.unit)
+  show heading: set text(size: kit.size.lead)
+  show heading: set block(above: 0pt, below: 1.25 * kit.unit)
   heading(level: 2, body)
 }
 
-#kit.band({
-  kit.masthead(
-    "Quote",
-    number: qm.ink(d, "number"),
-    name: qm.ink(d, "from.name"),
-    initials: kit.initials(sender),
-    mark: qm.image.with(d.from, "logo", decorative: true),
-    details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
-  )
-  kit.facts(
-    columns: (if itemised { kit.tracks.party } else { kit.tracks.party-fixed }, kit.tracks.fact, kit.tracks.fact),
-    kit.fact[Prepared for][#kit.party(d.bill_to)],
-    kit.stacked(
-      kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)],
-      kit.fact[Reference][#qm.region("reference", qm.ink(d, "reference"))],
-    ),
-    kit.stacked(
-      kit.fact[Valid until][#qm.region("valid_for", if until != none { until.display(kit.dates.short) })],
-      kit.fact[Terms][#qm.region("terms", kit.terms-words(d.terms))],
-    ),
-    figure: if itemised {
-      kit.headline[Total · #qm.region("currency", currency)][#qm.region("items", money(sums.total))]
+#kit.masthead(
+  "Quote",
+  number: qm.ink(d, "number"),
+  name: qm.ink(d, "from.name"),
+  mark: qm.image.with(d.from, "logo", decorative: true),
+  details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
+)
+#kit.facts(
+  kit.fact[Prepared for][#kit.party(d.bill_to)],
+  kit.particulars(
+    kit.particular[Quote date][#qm.ink(d, "issued", kit.dates.short)],
+    kit.particular[Valid until][#qm.region("valid_for", if until != none { until.display(kit.dates.short) })],
+    kit.particular[Reference][#qm.region("reference", qm.ink(d, "reference"))],
+    kit.particular[Terms][#qm.region("terms", kit.terms-words(d.terms))],
+    if itemised {
+      kit.particular(figure: true)[Total (#qm.region("currency", currency))][#qm.region("items", money(sums.total))]
     },
-  )
-})
+  ),
+)
 
 #let offer = d.at("$body", default: "")
 #if d.project != "" or offer != "" {
   block(below: 3.5 * kit.unit, {
     if d.project != "" { section(qm.ink(d, "project")) }
-    if offer != "" { block(width: measure-width, offer) }
+    if offer != "" { offer }
   })
 }
 
@@ -88,7 +81,7 @@
     (
       kit.total-row[Deposit to start][#qm.region("deposit", money(deposit))],
       if itemised and deposit <= sums.total {
-        kit.total-row(kind: "due")[Balance after deposit][#qm.region("items", money(sums.total - deposit))]
+        kit.total-row(kind: "sum")[Balance after deposit][#qm.region("items", money(sums.total - deposit))]
       },
     )
   },
@@ -122,18 +115,17 @@
     kit.amount-column(amounts, money),
     closing: closing,
     foot: if not offered { foot },
-    airy: if offered { false } else { auto },
   )
 }
 
-#let part-gap = 3.5 * kit.unit
+#let part-gap = 3 * kit.unit
 #let extras-part(above: part-gap) = {
   block(above: above, below: 2.5 * kit.unit, sticky: true, grid(
     columns: (auto, 1fr),
     column-gutter: 2 * kit.unit,
     align: bottom,
     section(if itemised [Optional extras] else [Options]),
-    text(size: kit.size.small, fill: kit.palette.muted)[
+    kit.label[
       #if itemised [Not in the total.] else [Prices in #qm.region("currency", currency).]
       #if d.tax_rate > 0 [Before #qm.region("tax_rate", kit.percent(d.tax_rate)) tax.]
       #if itemised and d.discount_rate > 0 [The discount does not apply.]
@@ -153,7 +145,6 @@
     )),
     closing: if not itemised { closing },
     foot: foot,
-    airy: false,
   )
 }
 
@@ -164,9 +155,9 @@
   let tall(body, width: width) = measure(width: width, body).height
   let described = kit.description-column().cell
   let column = width - tick-column - kit.aside - 4 * kit.unit
-  let rows = d.options.enumerate().map(((i, row)) => tall(described(row, i), width: column) + 2.5 * kit.unit)
-  let heads = tall(section[Extras]) + tall(kit.caps[Add]) + 4 * kit.unit
-  heads + rows.sum() + 5.5 * kit.unit + calc.max(tall(questions, width: width - kit.aside), tall(acceptance, width: kit.aside))
+  let rows = d.options.enumerate().map(((i, row)) => tall(described(row, i), width: column) + 2.2 * kit.unit)
+  let heads = tall(section[Extras]) + tall(kit.label[Add]) + 4 * kit.unit
+  heads + rows.sum() + 4.5 * kit.unit + calc.max(tall(questions, width: width - kit.aside), tall(acceptance, width: kit.aside))
 }
 
 #if offered and itemised {

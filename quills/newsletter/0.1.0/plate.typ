@@ -5,7 +5,6 @@
 #let ink-color = rgb("#1E2329")
 #let slate = rgb("#2B4C6F")
 #let muted = rgb("#4F5964")
-#let wash = rgb("#E3E9EF")
 #let hairline-color = rgb("#AEB7C0")
 
 #let display = "DM Serif Display"
@@ -15,15 +14,14 @@
 #let serif-cap-ratio = 0.66
 #let serif-cap = serif-cap-ratio * 1em
 
-#let nameplate-largest = 46pt
-#let nameplate-smallest = 34pt
-#let lead-sizes = (30pt, 27pt, 24pt)
+#let nameplate-largest = 36pt
+#let nameplate-smallest = 28pt
+#let lead-sizes = (22pt, 20pt)
 #let lead-lines = 3
-#let headline-size = 17pt
-#let quote-size = 14pt
-#let day-size = 18pt
+#let headline-size = 15pt
+#let quote-size = 13pt
 #let body-size = 10.5pt
-#let small-size = 8.5pt
+#let small-size = 9pt
 #let body-cap = body-size * 0.668
 #let small-cap = small-size * 0.668
 
@@ -41,17 +39,15 @@
 #let measure-one = 4.75in
 #let logo-box = (width: 36mm, height: 24mm)
 #let logo-gap = 6mm
-#let tile-size = 12mm
-#let tile-split = 0.62
-#let tile-gap = 3.5mm
-#let row-height = 15mm
+#let day-width = 14mm
+#let day-gap = 2mm
 #let band-head = 9mm
 
 #let between-parts = 18pt
 #let within-part = 6pt
 #let half-line = body-pitch / 2
 #let rule-lift = 4pt
-#let label-gap = 5pt
+#let label-gap = 6pt
 #let folio-above = 14pt
 #let kicker-gap = 11pt
 #let entry-gap = 8pt
@@ -65,10 +61,9 @@
 #let band-below = 16pt
 #let label-columns = 12pt
 #let role-gap = 0.6em
-#let tracking = 0.08em
-#let heavy-rule = 3pt
+#let heavy-rule = 1.5pt
 #let rule = 1pt
-#let tile-rule = 0.75pt
+#let notice-rule = 0.75pt
 #let hairline = 0.5pt
 #let underline-drop = 2pt
 
@@ -82,14 +77,14 @@
 #let text-width = paper.width - 2 * margin
 #let column-width = if two-column { (text-width - gutter) / 2 } else { measure-one }
 #let one-column-inset = (text-width - measure-one) / 2
-#let calendar-text-width = column-width - tile-size - tile-gap
+#let calendar-text-width = column-width - day-width - day-gap
 #let photo-tallest = column-width
 #let photo-smallest = column-width / 2
 
 #let pitch(size, cap: sans-cap) = size - cap
 #let para-gap = pitch(1.5 * body-pitch, cap: body-cap)
-#let label(body, fill: slate) = text(size: small-size, weight: "bold", tracking: tracking, fill: fill, upper(body))
-#let label-text(body, fill: slate) = if body != none {
+#let label(body, fill: muted) = text(size: small-size, weight: "bold", fill: fill, body)
+#let label-text(body, fill: muted) = if body != none {
   set par(leading: pitch(small-pitch, cap: small-cap))
   label(body, fill: fill)
 }
@@ -177,7 +172,7 @@
 #show enum: set block(above: half-line + sans-cap, below: half-line + sans-cap)
 #set table(stroke: (_, y) => (bottom: if y == 0 { rule + slate } else { hairline + hairline-color }), inset: (left: 0pt, right: label-columns, y: rule-lift))
 #show table: set par(leading: pitch(event-pitch))
-#show table.cell.where(y: 0): set text(weight: "bold", fill: slate)
+#show table.cell.where(y: 0): set text(weight: "bold")
 #show quote.where(block: true): it => block(inset: (left: stack-gap), stroke: (left: rule + slate), outset: (y: rule-lift), it.body)
 #show footnote.entry: set text(size: small-size)
 #show footnote.entry: set par(leading: pitch(small-pitch, cap: small-cap))
@@ -210,15 +205,9 @@
   },
 )
 
-#let tile(day, region: none) = {
-  let face = grid(
-    columns: (tile-size,),
-    rows: (tile-size * tile-split, tile-size * (1 - tile-split)),
-    stroke: tile-rule + slate,
-    align: center + horizon,
-    text(font: serif, size: day-size, top-edge: "cap-height", bottom-edge: "baseline", day.display("[day padding:none]")),
-    grid.cell(fill: wash, text(size: small-size, weight: "bold", tracking: tracking, fill: slate, upper(day.display("[month repr:short]")))),
-  )
+/// A day as the calendar and a notice print it, such as `Feb 11`.
+#let short-day(day, region: none) = {
+  let face = strong(day.display(if paper.day-first { "[day padding:none] [month repr:short]" } else { "[month repr:short] [day padding:none]" }))
   if region == none { face } else { qm.region(region, face) }
 }
 
@@ -302,9 +291,9 @@
     [#qm.region(path + "date", weekday(first)) to #qm.region(path + "until")[#weekday(last)#if not paper.day-first [,] #end]]
   }
   block(breakable: false, grid(
-    columns: (tile-size, 1fr),
-    column-gutter: tile-gap,
-    block(height: row-height, if first != none { tile(first, region: path + "date") }),
+    columns: (day-width, 1fr),
+    column-gutter: day-gap,
+    if first != none { short-day(first, region: path + "date") },
     pad(bottom: stack-gap, {
       if present(row.event) {
         block(below: pitch(small-pitch, cap: small-cap), {
@@ -344,12 +333,12 @@
 }
 
 #let pull-quote(card) = block(above: quote-above, below: quote-below, breakable: false, width: 100%, {
-  line(length: 100%, stroke: rule + slate)
+  line(length: 100%, stroke: hairline + ink-color)
   block(above: rule-gap, below: rule-gap, {
     set par(leading: pitch(quote-pitch, cap: serif-cap))
-    balanced(text(font: serif, style: "italic", size: quote-size, fill: slate, qm.ink(card, "pull_quote")))
+    balanced(text(font: serif, style: "italic", size: quote-size, qm.ink(card, "pull_quote")))
   })
-  line(length: 100%, stroke: rule + slate)
+  line(length: 100%, stroke: hairline + ink-color)
 })
 
 #let plain(it) = {
@@ -564,25 +553,25 @@
   (notes: notes, orders: photo-places.map(photo-at => places.map(quote-at => order(photo-at, quote-at))).join())
 }
 
-// A notice with a reply-by date carries its tile beside the text. When a word of it (an address, say) is wider than the
-// text beside the tile, the tile moves under the text, beside its label, so the text takes the box's full width.
+// A notice with a reply-by date carries its date beside the heading, over text of the box's full width. Without a heading,
+// or with a word in it too wide to stand beside the date, the date moves under the text, beside its label.
 #let notice(card) = {
   let body = card.at("$body", default: "")
   if not (present(card.heading) or body != "" or present(card.action) or card.reply_by != none) { return }
   let path = card.at("$path")
   let dated = card.reply_by != none
+  let title = if present(card.heading) {
+    set par(leading: pitch(notice-head-pitch, cap: serif-cap))
+    heading(level: 2, text(font: serif, size: quote-size, qm.ink(card, "heading")))
+  }
   let words = {
     show: addresses-within.with(notice-inner)
-    set par(leading: pitch(notice-head-pitch, cap: serif-cap))
-    if present(card.heading) {
-      block(below: text-gap(quote-size), heading(level: 2, text(font: serif, size: quote-size, qm.ink(card, "heading"))))
-    }
     set par(leading: pitch(body-pitch))
     if body != "" { ranked(body).join() }
     if present(card.action) { block(above: half-line + sans-cap, balanced(text(weight: "bold", qm.ink(card, "action")))) }
   }
-  let reply = if dated { tile(card.reply_by, region: path + "reply_by") }
-  let edge = tile-rule + slate
+  let reply = if dated { short-day(card.reply_by, region: path + "reply_by") }
+  let edge = notice-rule + ink-color
   context {
     let split(value) = if value == none { () } else { value.split(regex("\\s+")).filter(word => word != "") }
     // Each word's width, and the width of its widest piece where it may break at a hyphen of its own.
@@ -597,23 +586,29 @@
         + widths("$body", plain(body), word => text(word))
         + widths("action", qm.str(card.action), word => text(weight: "bold", word))
     )
-    let widest = all.sorted(key: word => word.width).at(-1, default: (field: none, width: 0pt, piece: 0pt))
+    let widest = calc.max(0pt, ..all.filter(word => word.field == "heading").map(word => word.width))
     let overflow = all.filter(word => word.piece > notice-inner)
-    let side = if dated { calc.max(tile-size, measure(label-text[Reply by]).width) + stack-gap } else { 0pt }
+    let side = if dated { calc.max(day-width, measure(label-text[Reply by]).width) + stack-gap } else { 0pt }
     if overflow.len() > 0 {
       qm.warn(path + overflow.first().field, "A word in this notice, such as an email or web address, is wider than the box, so it runs past the border. Shorten it.")
     }
-    let beside = dated and widest.width <= notice-inner - side
+    let beside = dated and title != none and widest <= notice-inner - side
     block(above: between-parts, below: 0pt, breakable: false, width: 100%, if beside {
       grid(
         columns: (1fr, auto),
-        inset: (x, y) => (top: stack-gap, bottom: notice-foot, left: if x == 0 { stack-gap } else { 0pt }, right: stack-gap),
-        stroke: (x, y) => (top: edge, bottom: edge, left: if x == 0 { edge }, right: if x == 1 { edge }),
-        words,
+        inset: (x, y) => (
+          top: if y == 0 { stack-gap } else { text-gap(quote-size) },
+          bottom: if y == 1 { notice-foot } else { 0pt },
+          left: if x == 0 { stack-gap } else { 0pt },
+          right: stack-gap,
+        ),
+        stroke: (x, y) => (top: if y == 0 { edge }, bottom: if y == 1 { edge }, left: if x == 0 { edge }, right: if x == 1 or y == 1 { edge }),
+        title,
         {
           block(below: label-gap, label-text[Reply by])
           align(center, reply)
         },
+        grid.cell(colspan: 2, words),
       )
     } else {
       let rows = if dated { 2 } else { 1 }
@@ -621,9 +616,12 @@
         columns: (1fr,),
         inset: (x, y) => (top: if y == 0 { stack-gap } else { half-line }, bottom: if y == rows - 1 { notice-foot } else { 0pt }, x: stack-gap),
         stroke: (x, y) => (top: if y == 0 { edge }, bottom: if y == rows - 1 { edge }, left: edge, right: edge),
-        words,
+        {
+          if title != none { block(below: text-gap(quote-size), title) }
+          words
+        },
         ..if dated {
-          (grid(columns: (auto, 1fr), column-gutter: stack-gap, align: horizon, reply, label-text[Reply by]),)
+          ([#label[Reply by] #reply],)
         },
       )
     })

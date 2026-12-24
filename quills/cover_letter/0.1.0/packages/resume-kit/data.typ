@@ -119,7 +119,7 @@
   if parts.len() > 0 { parts.join(", ") }
 }
 
-#let contact(basics) = {
+#let contact(basics, profiles: true) = {
   let items = ()
   if basics.email != "" {
     items.push(link("mailto:" + typed(basics.email), qm.ink(basics, "email")))
@@ -131,7 +131,7 @@
   }
   items.push(place(basics.location))
   items.push(printed-url(basics))
-  for profile in basics.profiles {
+  for profile in if profiles { basics.profiles } else { () } {
     items.push(if profile.url != "" { printed-url(profile) } else if profile.username != "" {
       if profile.network != "" [#qm.ink(profile, "network"): ]
       qm.ink(profile, "username")

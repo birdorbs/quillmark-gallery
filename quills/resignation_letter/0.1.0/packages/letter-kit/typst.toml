@@ -1,7 +1,0 @@
-[package]
-name = "letter-kit"
-version = "0.1.0"
-entrypoint = "lib.typ"
-authors = ["Quillmark Gallery"]
-license = "Apache-2.0"
-description = "The shared design of the Quillmark Gallery's correspondence: page setup with window-envelope geometry, letterhead, address block, salutation and closing vocabulary, signature block and body typography."

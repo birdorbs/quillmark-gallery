@@ -13,7 +13,7 @@
 #let inset = (x: 50pt, top: 43pt, bottom: 36pt)
 // `offer` ends clear of the dates over the ring, which begin further left than the ring does.
 #let column = (business: 284pt, contact: 304pt, till: 184pt, title: 168pt, names: 382pt, gutter: 14pt, offer: 326pt)
-#let size = (title: 20pt, value: 62pt, service: 30pt, note: (14pt, 13pt, 12pt, 11pt, 10pt), message: (12.5pt, 12pt, 11.5pt, 11pt, 10.5pt, 10pt, 9.5pt, 9pt, 8.5pt), name: 14pt, terms: 8pt, code: 8.5pt, contact: 7.5pt)
+#let size = (title: 20pt, value: 62pt, service: 30pt, note: (14pt, 13pt, 12pt, 11pt, 10pt), message: (12.5pt, 12pt, 11.5pt, 11pt, 10.5pt, 10pt, 9.5pt, 9pt, 8.5pt), name: 14pt, terms: 8pt, code: 8.5pt, contact: 8pt)
 #let height-of = (note: 50pt)
 #let dates = kit.date-pattern(d.paper)
 #let empty = sym.space.nobreak

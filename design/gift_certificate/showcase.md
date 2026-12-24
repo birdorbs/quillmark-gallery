@@ -6,7 +6,7 @@ vouchers:
     value: 150
     code: BSR-7K4M-02
     giver: Aunt Meera
-    message: Happy birthday. Order the cake you keep *eyeing*.
+    message: Happy birthday. Order the cake you keep eyeing.
   - recipient: Łukasz Wiśniewski
     service: A five-course dinner for two
     code: BSR-9T2X-03

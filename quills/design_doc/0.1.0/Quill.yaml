@@ -125,7 +125,11 @@ schema:
         type: text
         max: 80
         example: Birdorbs Systems
-        description: The company or team that publishes the document, printed as a label above the title. Leave blank for none.
+        description: The company or team that publishes the document, printed at the head of the first page. Leave blank for none.
+
+      logo:
+        type: image
+        description: A logo, PNG or JPEG, at least 200 pixels tall. A square mark sits beside the organisation's name; a wide wordmark replaces the name at the head of the first page. Leave blank for none.
 
       status:
         type: enum
@@ -149,7 +153,7 @@ schema:
       superseded_by:
         type: text
         max: 120
-        description: The number and title of the document that replaced this one, such as "SYS-DD-2027-004, Network-Wide Holds". Printed in a notice under the title. Fill it only when the status is superseded.
+        description: The number and title of the document that replaced this one, such as "SYS-DD-2027-004, Network-Wide Holds". Printed at the head of the first page. Fill it only when the status is superseded.
 
       reviewers:
         type: array

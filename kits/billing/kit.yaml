@@ -43,17 +43,14 @@ cast:
   launch:
     name: The launch, ordered after the rebrand
     reference: PO BP-2304
-    holds: Launch support by the hour (TS-2026-07) and the printed goods (PS-2026-011)
-    invoiced: INV-2026-016 for the hours, INV-2026-019 for the goods
+    holds: Launch support by the hour (TS-2026-07)
+    invoiced: INV-2026-016
   numbers:
     quote: QUO-2026-009
     invoice: INV-2026-014
     receipt: RCT-2026-031
-    credit_note: CN-2026-002
-    statement: ST-2026-03
     purchase_order: PO BP-2291
     timesheet: TS-2026-07
-    packing_slip: PS-2026-011
   services:
     - { description: Brand identity system, detail: "Strategy, naming and visual language", quantity: 1, rate: 8400 }
     - { description: Logo suite, detail: "Primary and secondary marks, favicon set", quantity: 1, rate: 3200 }
@@ -72,9 +69,6 @@ members:
   - quote
   - receipt
   - purchase_order
-  - packing_slip
   - timesheet
-  - statement_of_account
-  - credit_note
   - eu_invoice
   - swiss_qr_invoice

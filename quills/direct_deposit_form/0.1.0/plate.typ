@@ -6,7 +6,7 @@
 #let ink = rgb("#1F3A5F")
 #let tint = ink.lighten(90%)
 #let face = "Atkinson Hyperlegible Next"
-#let size = (title: 24pt, head: 12.5pt, value: 12pt, body: 10pt, small: 9pt)
+#let size = (title: 18pt, head: 12.5pt, value: 12pt, body: 10pt, small: 9pt)
 #let weight = (name: 600, value: 600, strong: 700)
 
 #let frame = 184mm
@@ -241,7 +241,7 @@
   v(space-of("section"))
   line(length: frame, stroke: section-rule)
   v(space-of(if inline { "section" } else { "head" }))
-  let head = heading(level: 2)[#box(width: hang, text(fill: ink, str(number) + " "))#title]
+  let head = heading(level: 2)[#box(width: hang, str(number) + " ")#title]
   if answer == none { head } else {
     grid(columns: (hang + answer-at, 1fr), align: left + horizon, head, answer)
   }

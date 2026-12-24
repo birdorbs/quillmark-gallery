@@ -162,7 +162,11 @@ schema:
         type: text
         max: 80
         example: Birdorbs Systems
-        description: The company or team that publishes the postmortem, printed as a label above the title. Leave blank for none.
+        description: The company or team that publishes the postmortem, printed at the head of the first page. Leave blank for none.
+
+      logo:
+        type: image
+        description: A logo, PNG or JPEG, at least 200 pixels tall. A square mark sits beside the organisation's name; a wide wordmark replaces the name at the head of the first page. Leave blank for none.
 
       issued:
         type: date

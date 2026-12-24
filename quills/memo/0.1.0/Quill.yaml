@@ -125,18 +125,18 @@ schema:
         type: text
         title: Classification
         max: 60
-        description: Who may read the memo, in your organization's own words, such as Internal use only or Confidential. It prints in small capitals under the title and at the head of every later page. Leave blank for none.
+        description: Who may read the memo, in your organization's own words, such as Internal use only or Confidential. It prints in bold under the title and at the head of every later page. Leave blank for none.
         example: Internal use only
 
       organization:
         type: text
         max: 60
         example: Birdorbs Architects
-        description: The organization or department the memo belongs to, printed at the top right, about 20 characters to a line. Leave blank for none.
+        description: The organization or department the memo belongs to, printed at the top right. Leave blank for none.
 
       logo:
         type: image
-        description: A logo, PNG or JPEG, printed at the top right, up to 1 7/16 inches wide and 1/2 inch tall, with the organization's name in small type under it. Leave blank to print the name alone, larger.
+        description: A logo, PNG or JPEG, printed at the top right, up to 1 7/16 inches wide and 1/2 inch tall, with the organization's name in small type under it. Leave blank to print the name alone.
 
       paper:
         type: enum

@@ -3,11 +3,7 @@
 
 #let d = qm.data
 
-#let statuses = (
-  draft: (word: "Draft", tone: "warn"),
-  in_review: (word: "In review", tone: "accent"),
-  final: (word: "Final", tone: "good"),
-)
+#let statuses = (draft: "Draft", in_review: "In review", final: "Final")
 #let citation-styles = (numeric: "ieee", author_date: "chicago-author-date")
 
 #let appendices = d.at("$cards", default: ()).filter(card => card.at("$kind") == "appendix")
@@ -28,20 +24,19 @@
   detail: (qm.ink(author, "role"), qm.ink(author, "email")),
 ))
 
-#let filed = if d.number != "" { qm.ink(d, "number") }
-#let revised = if d.version != "" [Version #qm.ink(d, "version")]
-#let status = statuses.at(d.status, default: none)
 #let facts = kit.facts(
-  kit.fact[Issued][#qm.ink(d, "issued", kit.dates.long)],
+  kit.fact[Date][#qm.ink(d, "issued", kit.dates.long)],
   kit.fact[Prepared for][#qm.ink(d, "prepared_for")],
-  if filed != none { kit.fact[Report][#kit.lines(filed, revised)] } else { kit.fact[Version][#qm.ink(d, "version")] },
-  kit.fact[Status][#qm.region("status", if status != none { kit.pill(status.word, tone: status.tone) })],
+  kit.fact[Version][#qm.ink(d, "version")],
+  kit.fact[Status][#qm.region("status", statuses.at(d.status, default: none))],
 )
 
 #let opening = if d.cover_page { kit.cover } else { kit.title-block }
 #opening(
   if d.title != "" { qm.ink(d, "title") } else [Report],
-  kicker: qm.ink(d, "organization"),
+  organization: qm.ink(d, "organization"),
+  mark: qm.image.with(d, "logo"),
+  kind: qm.ink(d, "number"),
   subtitle: qm.ink(d, "subtitle"),
   byline: kit.byline(..people),
   facts: facts,
@@ -57,10 +52,13 @@
 #kit.sections(d)
 
 #if d.references != none {
-  context if query(cite).len() > 0 { kit.plain-heading[References] } else {
+  context if query(cite).len() == 0 {
     qm.warn("references", "Nothing cites these references, so none is printed. Cite one in the text as [@key], with the key of its entry.")
   }
-  qm.region("references", bibliography(d.references, style: citation-styles.at(d.citation_style, default: "ieee")))
+  kit.kept(above: 4 * kit.unit, {
+    context if query(cite).len() > 0 { kit.plain-heading[References] }
+    qm.region("references", bibliography(d.references, style: citation-styles.at(d.citation_style, default: "ieee")))
+  })
 }
 
 #let opens-with-heading(text) = {

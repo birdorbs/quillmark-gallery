@@ -9,7 +9,7 @@ source:
   copyright: Copyright (c) 2024 Nibs
 licence:
   code: Apache-2.0
-changes: Written afresh in the look of ttq-classic-resume; no file or line of the package is carried. Kept from it are EB Garamond, the name set large at the left over one contact line, section headings over a full-width rule, and entries of a bold title over an italic role with bold dates and an italic place flush right. New here are the JSON Resume data helpers, the small-cap headings and contact dots in a brick accent, successive roles under one employer, the page footer and the run-in term lists.
+changes: Written afresh in the look of ttq-classic-resume; no file or line of the package is carried. Kept from it are EB Garamond, section headings over a full-width rule, and entries of a bold title over an italic role with dates and an italic place flush right. New here are the JSON Resume data helpers, the centered header, the small-cap headings, successive roles under one employer, the page footer and the run-in term lists.
 third_party_files: []
 fonts:
   - family: EB Garamond

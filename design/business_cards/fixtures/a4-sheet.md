@@ -9,7 +9,6 @@ people:
     phone: +44 20 7946 0158
 size: europe
 back: logo
-accent: indigo
 print_on: a4_sheet
 organization:
   name: Lindenhof Conservation

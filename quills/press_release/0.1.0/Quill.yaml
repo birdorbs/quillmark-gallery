@@ -16,7 +16,7 @@ schema:
     body:
       description: The news, in 200 to 400 words, one paragraph to a line with a blank line between paragraphs. Put who, what, when and where in the first paragraph, which starts right after the dateline, so begin with a sentence and not a heading or a list. Give each quotation a paragraph of its own with the speaker's full name and title, as in "It held," said Thea Calder, principal of Birdorbs Architects. Leave out the dateline, the About paragraph, the contacts and ###, which the page prints.
       example: |
-        The Fenner Street Playhouse reopened Tuesday with all 12 of its original windows repaired and back in their frames. The 1880s glass in its east gallery never left the wall.
+        The Fenner Street Playhouse reopened Tuesday with all 12 of its original windows repaired and back in their frames. The 1880s glass in its east gallery stayed in place.
 
         Joseph Dunmore’s carpenters took down the sash four at a time over three months, cut out the wood that had failed and spliced in new. In the east gallery they boarded over the old glass and rebuilt the frames around it. No pane was broken.
 
@@ -26,7 +26,7 @@ schema:
 
         “My grandmother met my grandfather in that gallery,” said Ines Marchetti, the theatre’s executive director. “She would know the light.”
 
-        The playhouse, at 62 Fenner Street, will be open to the public on Saturday, June 27, from 10 a.m. to 3 p.m. Admission is free, and the carpenters will be there to show how the repairs were made.
+        The playhouse, at 62 Fenner Street, will be open to the public on Saturday, June 27, from 10 a.m. to 3 p.m. Admission is free, and the carpenters will be there to show how the repairs were made.
     fields:
       headline:
         type: text
@@ -46,7 +46,7 @@ schema:
         values: [immediate, embargoed]
         default: immediate
         example: immediate
-        description: When the news may be used. Choose embargoed to give it to reporters early on condition that they hold it until a set time; the page then prints the embargo in a solid band and at the head of every later page.
+        description: When the news may be used. Choose embargoed to give it to reporters early on condition that they hold it until a set time; the page then prints the embargo in bold dark red over the news and at the head of every later page.
         variants:
           embargoed:
             until:
@@ -85,7 +85,7 @@ schema:
         type: array
         title: Media contacts
         max: 3
-        description: Who answers a reporter's call, one person to a row, printed beside the first lines of the news. Give someone who will pick up on the day.
+        description: Who answers a reporter's call, one person to a row, printed over the headline. Give someone who will pick up on the day.
         ui:
           layout: table
         items:

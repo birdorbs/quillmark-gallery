@@ -27,13 +27,13 @@
   title: "Mutual Non-Disclosure Agreement",
   author: parties.map(((party, key)) => qm.str(party.at(key))),
   running-title: [Mutual Non-Disclosure Agreement],
-  running-note: names.filter(name => name != none).join[ · ],
+  running-note: names.filter(name => name != none).join[ and ],
 )
 
 #kit.title(parties: names)[Mutual Non-Disclosure Agreement]
 
 #kit.key-terms(
-  kit.term(text(size: kit.size.small, tracking: 0.04em)[USING THIS MUTUAL NON-DISCLOSURE AGREEMENT])[
+  kit.term(text(size: kit.size.small)[USING THIS MUTUAL NON-DISCLOSURE AGREEMENT])[
     This Mutual Non-Disclosure Agreement (the “MNDA”) consists of: (1) this Cover Page (“*Cover Page*”) and (2) the Common Paper Mutual NDA Standard Terms Version 1.0 (“*Standard Terms*”) identical to those posted at #link(terms-url)[commonpaper.com/standards/mutual-nda/1.0]. Any modifications of the Standard Terms should be made on the Cover Page, which will control over conflicts with the Standard Terms.
   ],
   kit.term(

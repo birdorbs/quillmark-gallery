@@ -95,7 +95,6 @@ people:
     phone: +1 (570) 555-0141 x3
 size: europe
 back: contact_qr
-accent: forest
 print_on: print_shop
 organization:
   name: Birdorbs Paper Company and Timber Framing Co

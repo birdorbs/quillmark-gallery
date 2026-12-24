@@ -101,6 +101,9 @@ note: 'A service charge of 20% is added to every bill and shared among the whole
 paper: us_letter
 venue:
   name: The Barn at Fernhill Farm, by the old mill pond on the county road
+  logo:
+    src: images/wordmark.png
+    alt: The Birdorbs Supper Room
   address: '41 Mill Pond Road, at the end of the gravel lane past the orchard
 
     Millbrook Falls, NY 12534

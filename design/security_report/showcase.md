@@ -4,6 +4,9 @@ $kind: main
 title: Hold Console Network
 subtitle: Penetration test before the extension to six transfer points
 organization: Birdorbs Systems
+logo:
+  src: images/logo.png
+  alt: Birdorbs Systems
 prepared_for: Birdorbs Transit
 authors:
   - { name: Wen Castellane, role: Security Engineer, email: wen@systems.birdorbs.example }

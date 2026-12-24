@@ -12,7 +12,6 @@ people:
     email: dwight@birdorbs.example
 size: north_america
 back: contact_qr
-accent: graphite
 print_on: print_shop
 organization:
   name: Birdorbs Paper Company

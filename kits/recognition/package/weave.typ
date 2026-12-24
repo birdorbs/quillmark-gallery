@@ -81,18 +81,6 @@
   )
 }
 
-// From the middle of the head of a rectangle with cut corners, clockwise, and back.
-#let _cut-corners(width, height, cut) = {
-  let radius = 0.75 * cut
-  let bend = (radius: radius, angle: _quarter / 2)
-  // The arc takes this much off each of the lines it joins.
-  let lost = radius * calc.tan(_quarter / 4)
-  let slant = (length: calc.sqrt(2) * cut - 2 * lost)
-  let half = (length: width / 2 - cut - lost)
-  let (across, down) = ((length: width - 2 * cut - 2 * lost), (length: height - 2 * cut - 2 * lost))
-  _walk(width / 2, 0, 0, half, bend, slant, bend, down, bend, slant, bend, across, bend, slant, bend, down, bend, slant, bend, half)
-}
-
 // SVG reads only the ASCII minus sign, and Typst writes the typographic one.
 #let _number(value) = str(calc.round(value, digits: 2)).replace("−", "-")
 

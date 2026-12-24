@@ -120,7 +120,7 @@ schema:
         title: Verification address
         max: 160
         example: school.birdorbs.example/verify/{number}
-        description: The web address where anyone can check a certificate, printed on the page and as a QR code in the seal. Write {number} where each certificate's own number belongs. Leave blank for none.
+        description: The web address where anyone can check a certificate, printed on the page and as a QR code. Write {number} where each certificate's own number belongs. Leave blank for none.
 
       title:
         type: text
@@ -132,7 +132,7 @@ schema:
         type: enum
         values: [indigo, forest, oxblood, bronze, graphite]
         default: indigo
-        description: The ink of the border, the seal and the title. Choose graphite for a black and white printer.
+        description: The ink of the border and the title. Choose graphite for a black and white printer.
         ui:
           compact: true
 

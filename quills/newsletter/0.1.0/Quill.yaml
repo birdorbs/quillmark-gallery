@@ -257,7 +257,7 @@ schema:
         title: Section label
         max: 32
         example: From the principal
-        description: A short label printed above the headline in capitals, such as From the principal or Around the school. Leave blank for none.
+        description: A short label printed above the headline, such as From the principal or Around the school. Leave blank for none.
       byline:
         type: text
         max: 64
@@ -306,4 +306,4 @@ schema:
         type: date
         title: Reply by
         example: 2027-02-08
-        description: The last day to respond, as YYYY-MM-DD, printed as a date beside the notice, or under it when the notice holds a long email or web address. Leave blank for none.
+        description: The last day to respond, as YYYY-MM-DD, printed beside the notice's heading, or under its text when it has no heading. Leave blank for none.

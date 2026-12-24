@@ -14,8 +14,8 @@ schema:
     title: Syllabus
     description: >-
       What a course is, what it asks of students and how they will be graded, handed out before
-      the first class. The page dates the schedule from the first day, numbers its weeks, totals
-      the grading weights and draws them as a bar. Add a policy card for each policy, such as
+      the first class. The page dates the schedule from the first day, numbers its weeks and
+      totals the grading weights. Add a policy card for each policy, such as
       attendance or late work, in the order students should read them. Latin, Greek and
       Cyrillic print in every field; other scripts show as empty boxes.
     body:
@@ -186,7 +186,7 @@ schema:
           - { component: Participation, weight: 10 }
         description: >-
           How the final grade is made up, one component a row, each with its weight as a percentage.
-          The page totals the weights, which should come to 100, and draws them as a bar. Leave
+          The page totals the weights, which should come to 100. Leave
           empty for a course with no grade.
 
       grade_scale:
@@ -384,7 +384,10 @@ schema:
             type: text
             max: 80
             example: University of Birdorbs
-            description: The school's name, printed above the title. Leave blank for none.
+            description: The school's name, printed under the title. Leave blank for none.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 300 pixels tall, printed small at the right of the title. A square mark reads best, since the name prints beside it. Leave blank to print the name alone.
           department:
             type: text
             max: 80

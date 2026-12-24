@@ -77,7 +77,7 @@ Shared fields keep the invoice's keys, order and descriptions. Those that differ
 | `payment` | object | The invoice's free `payment_details` cannot fill a code. |
 | `payment.account_holder` | text, max 70 | Only where the account is not in the seller's name. 70 is the code's limit, and `from.name` has it too. |
 
-There is no `paper`: the page's size is its format, A4 for a DIN envelope. There is no `status`: nothing owed prints no code and no account to pay into, a bill paid to the cent says "Paid in full", and the stamp's place belongs to the address window. The nineteen currencies are the kit's list, so CZK, HUF and RON can state the national VAT but not price the invoice.
+There is no `paper`: the page's size is its format, A4 for a DIN envelope. There is no `status`: nothing owed prints no code and no account to pay into, a bill paid to the cent says "Paid in full" under the invoice's number. The nineteen currencies are the kit's list, so CZK, HUF and RON can state the national VAT but not price the invoice.
 
 ### Languages
 
@@ -85,7 +85,7 @@ It is clean, so all three are offered. `words.typ` is one table with a column of
 
 ### Letters
 
-Figtree and Instrument Serif cover the Latin alphabet of every official language of the Union that uses it, and no other alphabet. A Bulgarian name prints as empty boxes. Greek prints in part, in the engine's fallback face, and as boxes elsewhere. The engine warns of every box, and `quill.description` and `main.description` say it beforehand.
+Figtree covers the Latin alphabet of every official language of the Union that uses it, and no other alphabet. A Bulgarian name prints as empty boxes. Greek prints in part, in the engine's fallback face, and as boxes elsewhere. The engine warns of every box, and `quill.description` and `main.description` say it beforehand.
 
 ## Computation and rounding
 
@@ -103,28 +103,27 @@ Proof, by two decoders (ZXing and OpenCV) over PNGs at 150 and 300 ppi, against 
 
 ## Design
 
-The billing kit's page, made to travel: the cream band ends exactly where the window begins, the address and the return line sit in the window, the amount due faces them, and the four facts follow on the line where a German letter carries its references. The table's last three columns are the totals' width, so the VAT table, the total and the amount due share one left edge.
+The billing kit's page, made to travel. The address and the return line sit in the window. Opposite stands the block of facts a German business letter carries there: the invoice's date, the date of supply, the customer's reference and VAT number, the terms, the due date, and last the amount due. The table's last three columns are the totals' width, so that block, the VAT table and the totals share one left edge. Text runs between two equal margins of 25 mm, the left one set by the window. The seller, the account and the code follow the totals.
 
-An untaxed item prints a dash and a raised number; the VAT table spells the case out beside that number, and the mention carries it again, so a page that mixes cases still says which item is which. The dark squares of the code, not its white border, line up with its label and with the right margin.
+An untaxed item prints a dash and a raised number; the VAT table spells the case out beside that number, and the mention carries it again, so a page that mixes cases still says which item is which. The dark squares of the code, not its white border, line up with its label and with the right margin, and the label is set to their width.
 
 Measured from the PDF: address from 25 mm across and 62 mm down, in a window that spans 20 to 105 mm and 45 to 90 mm; return line from 46.5 mm; folds at 105 and 210 mm, punch mark at 148.5. The kit's window is narrowed by 4 mm, so an address and the return line end 101 mm across, clear of the edge when the sheet slides.
 
-The four facts under the window keep to the page's grid: the third starts on the line of the amount due, whichever facts are filled. The VAT table lists its rates from the highest down, then the untaxed supplies.
+A period of supply within one year names the year once, "19 Jan – 13 Feb 2026". The VAT table lists its rates from the highest down, then the untaxed supplies.
 
 "Unit price excl. VAT" takes two lines at the head of its column. Point 8 asks for that price without VAT, so the heading says so.
 
-**Capacity.** With one rate and a short letterhead, twelve one-line items fit on one page; thirteen take two. The table, the kit's rule, keeps the last item with the totals and the foot. So the foot is kept low: the account holder prints only where it is not the seller, and a long letterhead hands its e-mail address and telephone number to the payment's column, under "Questions". Four two-line items with a seven-line letterhead, a discount and three rates then still fit; five do not.
+**Capacity.** With one rate and a short letterhead, twelve one-line items fit on one page; eight with a second line. The table, the kit's rule, keeps the last item with the totals and the foot. So the foot is kept low: the account holder prints only where it is not the seller, and a long letterhead hands its e-mail address and telephone number to the payment's column, under "Questions". Four two-line items with a seven-line letterhead, a discount and three rates fit with room to spare.
 
-A seller's name over 36 characters is set smaller at the head, and a long return address takes two lines. An address of more than about seven lines is scaled by the kit, which warns when even that is too little.
+A long seller's name takes two lines at the head, and a long return address takes two lines, or three where it would print under 6 pt. An address of more than about seven lines is scaled by the kit, which warns when even that is too little.
 
 The blank is a **document**: the word, the date and the fold marks, which belong to the sheet.
 
 ## What Word cannot hold
 
-- `docx::spacing_dropped`: the foot follows the totals instead of the page's bottom edge.
 - `docx::rasterized`: the code is a picture.
 - `docx::font_weight_flattened`: medium weight prints regular.
-- Through LibreOffice the band, the monogram, the return line and the address stand in their places (`placed-band`). Word itself has not been tried, so post the PDF.
+- Through LibreOffice the letterhead, the return line and the address stand in their places. Word itself has not been tried, so post the PDF.
 
 ## Fields no click reaches
 

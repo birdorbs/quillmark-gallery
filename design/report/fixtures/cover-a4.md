@@ -14,6 +14,9 @@ authors:
     role: Program Manager
     email: ingrid@systems.birdorbs.example
 organization: Birdorbs Systems
+logo:
+  src: images/wordmark.png
+  alt: Birdorbs Systems
 prepared_for: Birdorbs Transit
 issued: "2026-11-20"
 number: SYS-TR-2026-014

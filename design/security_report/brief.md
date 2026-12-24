@@ -6,17 +6,17 @@ The report of a penetration test or a security assessment has two readers who wa
 
 ## Convention
 
-No standard governs the paper. The parts are those that published testing guides agree on: who tested what, when and with what access; what was left out; the method; a summary for a reader who is not an engineer; the findings, each with a severity, a CVSS vector and score, a CWE number, the affected systems, a description, evidence, remediation and references. No firm's template was used.
+No standard governs the paper. The parts are those that published testing guides agree on: who tested what, when and with what access; what was left out; the method; a summary for a reader who is not an engineer; the findings, each with a severity, a CVSS vector and score, a CWE number, the affected systems, a description, evidence, remediation and references. The layout follows published reviews, chiefly one by Trail of Bits of December 2024: a page of counts in plain tables, a list of every finding with its number and severity, then each finding under a heading with a small table of facts, a description, and what to do about it in the short and the long term. Taken from it: the counts are a table, severity is a word in a column, and every finding has the same shape. No firm's wording or template was used.
 
 ## Findings are cards
 
-A finding is a part someone writes, with a body, a picture or a listing in it, and in a long report it runs over pages. AUTHORING.md names it as the case for a card. The example document holds one card of each kind, so the example is written as a test of one interface that found one thing, which is an honest report on two pages. `showcase.md` is the report a client would receive: six findings in every severity and three states, on five pages, with the counts, the summary and the whole list on the first. Its finding titles are short enough to take one line each in the list. `retest` and `maximal` show the order at work.
+A finding is a part someone writes, with a body, a picture or a listing in it, and in a long report it runs over pages. AUTHORING.md names it as the case for a card. The example document holds one card of each kind, so the example is written as a test of one interface that found one thing, which is an honest report on two pages. `showcase.md` is the report a client would receive: six findings in every severity and three states, on five pages, with the summary, the counts and the whole list on the first. Its finding titles are short enough to take one line each in the list. `retest` and `maximal` show the order at work.
 
 ## Fields
 
 | Field | Type | Why |
 | --- | --- | --- |
-| `title`, `subtitle`, `organization`, `prepared_for`, `issued`, `number`, `version`, `status`, `marking`, `cover_page`, `paper` | the kit's | |
+| `title`, `subtitle`, `organization`, `logo`, `prepared_for`, `issued`, `number`, `version`, `status`, `marking`, `cover_page`, `paper` | the kit's | |
 | `authors` | the kit's rows, titled Testers | The same key as in the other reports, under the word this one uses |
 | `period_start`, `period_end` | dates | The days of testing, on the status report's keys |
 | `approach` | enum `black_box`, `grey_box`, `white_box` | What the testers were given decides what silence means |
@@ -50,20 +50,16 @@ The form of every vector is checked: that it names version 3.0, 3.1 or 4.0, that
 
 ## Design
 
-Strong colour belongs to severity. Beside it only the pills for a fixed finding and for the report's own status carry a tint, and the rest of the page is ink and one graphite, so the first thing seen on any page is how bad it is. The recurring device is the row of four squares, filled to the severity: four for critical, none for information. It stands with its word in the counts, in the list and at the head of each finding, so a black and white print loses nothing.
+The kit's sans face throughout, since the page is addresses, scores, commands and tables more than prose. **Severity is a word.** Critical and High are a dark red, Medium a dark brown, and all three are bold; Low and Informational are in the ink. That is the only colour beside the links, and a black and white print loses nothing.
 
-- The first page holds five counts under five bars, the counts at 34 pt and the largest thing on it beside the title, then the summary, then the findings at a glance, whose numbers are links. A severity with nothing in it still shows its 0, since that is an answer, in a paler grey over four empty squares, so that only what was found carries weight.
-- Once a finding is no longer open, each count says how many stand in each state, in the words of the pills: "3 open, 1 partly fixed, 5 accepted". An accepted risk is never taken for a fixed one.
-- A report that says something and holds no finding prints the five zeros and "No findings", so a clean result is told from an unfinished report.
+- The first page holds the facts of the test, the summary, **Findings by severity** and the **List of findings**, whose numbers are links. The counts are a table with a column for each state some finding is in, "Open", "Partly fixed", "Fixed", "Accepted", and a total. The states appear once a finding is no longer open. An accepted risk is never taken for a fixed one. A severity with nothing in it still shows its 0, since that is an answer.
+- A report that says something and holds no finding prints "No findings", so a clean result is told from an unfinished report.
 - On paper a finding is found by the page number in the list, since they stand by severity and not by number. A page that a finding runs on to names it in the header, "F-07, continued".
-- More than three testers are named on a line under the title and listed with their roles and addresses at the end, so that the findings start on the first page. A cover has room for all of them. A tester with no name goes by the role, with a warning.
-- An affected address and a tested system keep their straight quotes, since a reader may paste them.
-- With several affected addresses, the rest of a long one is set in and the space between two is wider than within one.
-- A finding opens with a heavy rule in its severity's colour and a short table of facts with their labels on the left, so the same fact is in the same place on every finding.
-- The links to a weakness and to further reading are underlined, since the graphite of the accent is too near the ink to say link by itself.
-- The remediation is set apart by a rule, for the reader who comes only for that.
-- Up to ten affected addresses keep to one page with the head of the finding. A longer list breaks, so that it cannot push the finding off a page that has room.
-- A request and its answer keep to one page up to 28 lines. Longer listings break. Lines past 84 characters wrap under themselves with a warning, which is the kit's.
+- More than three testers are named on a line under the title and listed with their roles and addresses at the end, so that the findings start on the first page. A tester with no name goes by the role, with a warning.
+- A finding is its number and title, then a table of one fact to a row: severity, status, CVSS, weakness, affected. The same fact is in the same place on every finding. What is wrong follows, then Evidence, Remediation and References under small headings of their own, for the reader who comes only for the remediation.
+- An affected address and a tested system keep their straight quotes, since a reader may paste them. With several affected addresses, the rest of a long one is set in and the space between two is wider than within one.
+- Up to ten affected addresses stand in the table of facts, which keeps to one page with the head of the finding. A longer list stands under it and breaks, so that it cannot push the finding off a page that has room.
+- A request and its answer keep to one page up to 28 lines. Longer listings break. Lines past 93 characters wrap under themselves with a warning, which is the kit's.
 
 The blank is a **document**: the words "Security report" and today's date.
 
@@ -81,8 +77,8 @@ The blank is a **document**: the words "Security report" and today's date.
 
 Seen in the Word file of `retest`, opened in LibreOffice.
 
-- On a cover, the names and facts at the foot move up under the title, since Word has no flexible space (`docx::spacing_dropped`).
+- On a cover, the title follows the head of the page, since Word has no flexible space (`docx::spacing_dropped`).
 - The second line of a long finding title starts at the margin, not under the first word.
-- A long vector breaks between two characters and not between two metrics, and starts on the line below its score.
+- A long vector breaks between two characters and not between two metrics.
 - Each page that names a running finding in its header starts a section of its own in Word, on a new page, so text added before it does not flow on into it.
-- The tint behind a status has square corners and is a little wider, so the list of findings can stand a little past the right margin.
+- The tables of counts and findings run a point or two wider than the text.

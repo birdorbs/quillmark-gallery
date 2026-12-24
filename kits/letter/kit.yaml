@@ -9,7 +9,6 @@ cast:
 members:
   - letter
   - offer_letter
-  - resignation_letter
   - cover_letter
   - memo
   - press_release

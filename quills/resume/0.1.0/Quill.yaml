@@ -455,7 +455,7 @@ schema:
 
       section_order:
         type: array
-        description: The sections in the order you want them, each named by its field. On a page with two columns the order holds within each column, and a section does not change columns. Work prints as Experience, certificates as Certifications and volunteer as Volunteering. Sections you leave out follow in the standard order, which is work, education, skills, projects, certificates, awards, publications, volunteer, languages, interests, references. Leave empty for the standard order.
+        description: The sections in the order you want them, each named by its field. Work prints as Experience, certificates as Certifications and volunteer as Volunteering. Sections you leave out follow in the standard order, which is work, education, skills, projects, certificates, awards, publications, volunteer, languages, interests, references. Leave empty for the standard order.
         items:
           type: enum
           values: [work, education, skills, projects, certificates, awards, publications, volunteer, languages, interests, references]

@@ -74,7 +74,7 @@ SOW Term and Insurance Minimums carry the source's key-terms class, but the text
 - **A cap by multiple is of "the total Fees for the whole SOW Term, paid or unpaid".** One figure for all claims, whenever they arise, so a claim in the first weeks does not meet a cap near zero, as it would under the common "fees in the 12 months before". It holds for each SOW alone, as Section 1.1 makes each SOW an agreement of its own. Its weak spot is hourly work with no limit, where the figure is known only at the end; the help points to a fixed amount.
 - **An end date is always asked for**, retainers included, because Section 5.1 counts the agreement's length from it. A Change Order moves it.
 - **The first SOW is on the cover page.** Section 13.6 lets a Cover Page hold a SOW, Key Terms or both, and a first engagement needs both. A later SOW is a separate paper.
-- **Notes under each name** say what the term is for and where the standard terms use it. A reader who meets "Resubmission Period" can go to Section 1.4; from the PDF's terms, the blue words link back to the rows.
+- **Notes under each name** say what the term is for and where the standard terms use it. A reader who meets "Resubmission Period" can go to Section 1.4; from the PDF's terms, the linked words lead back to the rows.
 - **A choice not taken** prints muted and short, with nothing left to fill in.
 - **An hourly rate with no limit** prints none. On the blank form both blanks print.
 - **Contradictions warn at the field and still render**: an SOW that ends before it starts, or starts before the Effective Date; a Deliverable due outside the SOW Term; a Deliverable named None that has requirements or a date; acceptance required where Deliverables is None; a cap on Increased Claims that read "None"; an Increased Cap Amount no higher than the general one, a multiple being compared with an amount where the fee is fixed.
@@ -85,15 +85,15 @@ The blank is a **paper form**: three pages of rules and boxes, then the terms.
 
 ## Design
 
-- **The section follows its note on the same line**, so a one-line answer is not held open by a three-line label. Each reference keeps together at a line's end.
-- **The header names the part.** The source titles its terms "Professional Services Agreement", as the cover page is titled, and that title stays as published. From page 4 the header adds "Standard Terms", the name the cover page sends a reader to.
-- **The idea: an index to the contract.** Each row pairs a plain sentence with the section that calls on it, so the cover page reads as a map of the nine pages behind it.
-- Everything else is the kit's: the agreement in Literata, the parties in Schibsted Grotesk and a pen's dark blue, one grid from the first row to the last definition.
+**Looked at.** The same papers as `mutual_nda`: Common Paper's published cover-page form and Stanford's mutual NDA. Taken from them: a table of terms with a plain sentence under each name, and numbered terms at full measure.
+
+- **An index to the contract.** Each row pairs a plain sentence with the section that calls on it, so the cover page reads as a map of the nine pages behind it. The section follows its note on the same line, so a one-line answer is not held open by a three-line label. Each reference keeps together at a line's end.
+- **The header names the part.** The source titles its terms "Professional Services Agreement", as the cover page is titled, and that title stays as published. In the terms the header adds "Standard Terms", the name the cover page sends a reader to.
+- Everything else is the kit's: black Literata, an 18 pt title, what the parties filled in standing alone beside its name or underlined inside a sentence.
 - Two section titles, Statement of Work and Key Terms, split business from law, so a manager and a lawyer each find their half.
 
 ## What Word cannot hold
 
-- `docx::font_weight_flattened`: the medium weight of the parties' words becomes regular. The typeface and the blue remain.
 - Word joins the hairlines across the gutter, since a Word table has none.
 - A section of the standard terms is one table row, and a long one breaks earlier in LibreOffice's rendering than in the PDF, leaving white space at the foot of the page where the terms begin. No text is lost.
 - On the blank form's Word file, seen in LibreOffice, the first rule of a row sits close to the hairline above it, and the rules beside "Name:" run slightly past the margin. Print the blank from the PDF.
@@ -104,4 +104,4 @@ In the example, `paper`, which sets the page. `customer.signed` and `provider.si
 
 ## Scripts
 
-As for `mutual_nda`: Latin in full; Greek and Cyrillic values print in Literata; Chinese, Japanese and Korean draw a `typst::missing_glyph` warning.
+As for `mutual_nda`: Latin, Greek and Cyrillic print in full; Chinese, Japanese and Korean draw a `typst::missing_glyph` warning.

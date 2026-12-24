@@ -31,6 +31,9 @@ venue:
   address: 62 Fenner Street
 organizer:
   name: Birdorbs Theatre
+  logo:
+    src: images/logo.png
+    alt: Birdorbs Theatre
   website: theatre.birdorbs.example
   phone: (401) 555-0136
 ~~~

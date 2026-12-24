@@ -30,6 +30,9 @@ venue:
     Riverbend, WA
 organizer:
   name: "Riverbend Community Choral Society, Inc."
+  logo:
+    src: images/wordmark.png
+    alt: Birdorbs Theatre
   website: tickets.riverbendchoral.example
   phone: "+1 (360) 555-0187 x9"
 ~~~

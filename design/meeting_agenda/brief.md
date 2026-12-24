@@ -6,7 +6,7 @@ An agenda gets the right people into the room prepared, and gets them out on tim
 
 ## Convention
 
-No standard governs it. The quill keeps what committee practice agrees on: the body and the meeting's name, the day, the time and the place, who chairs and who takes notes, who is asked, what to prepare, then numbered items in order, each with a presenter, a length and what is asked of the room.
+No standard governs it. The quill keeps what committee practice agrees on: the body and the meeting's name, the day, the time and the place, who chairs and who takes notes, who is asked, what to prepare, then numbered items in order, each with a presenter, a length and what is asked of the room. Public boards' papers, such as those of Sound Transit and Mountain Line whose minutes were read for `meeting_minutes`, print it in one plain face with the item number, the name and "for information" or "for action" in words.
 
 ## Fields
 
@@ -22,7 +22,7 @@ No standard governs it. The quill keeps what committee practice agrees on: the b
 | `items` | rows of `title`, `presenter`, `duration_minutes`, `purpose`, `background` | See below. |
 | `attendees` | rows of `name`, `role`, `email` | The kit's shape. |
 | `preparation` | list of richtext | One line each. |
-| `organization`, `marking`, `paper` | the kit's | |
+| `organization`, `logo`, `marking`, `paper` | the kit's | |
 
 **Items are rows, not cards.** As a card its background would be a body. Three things decided for rows. The example document holds one card of each kind, so an agenda of cards would show a single item in the gallery, in the app and in the preview, and an agenda with one item shows neither the clock nor the page. In minutes an item needs both the note it went in with and what was said, which are two texts, and a card has one body. And collapsed rows labelled by their titles are the shortest way to see and reorder an agenda in the form.
 
@@ -39,19 +39,19 @@ The day of the week; each item's number and clock time; the end; the total; the 
 - Items print their times only where some item has a length, and none prints after the first that has none; the lengths alone stand from there on. The last line then gives the stated end, or is left out.
 - With no length on any item the column of times is left out and the page is as wide as the text.
 - A time that does not read, one from 1:00 to 6:59 with neither AM or PM nor a leading zero, and an end that is the same as the start print as typed. Nothing counts from them.
-- A time on a later day names the day beside it, in the strip of facts as well as down the margin: the weekday, or "next day" and "day 3" where the meeting has no date.
+- A time on a later day names the day beside it, in the table of facts as well as down the margin: the weekday, or "next day" and "day 3" where the meeting has no date.
 
-It warns at the field for each of these, and when the items run past the stated end or start and end are more than twelve hours apart. An overrun also prints in red words twice, under the time at the head and on the last line, so a draft passed round says so to whoever reads only the first page.
+It warns at the field for each of these, and when the items run past the stated end or start and end are more than twelve hours apart. An overrun also prints twice in words, in the kit's dark red, under the time at the head and on the last line, so a draft passed round says so to whoever reads only the first page.
 
 ## Design
 
-The clock runs down the margin, its times as large as the titles beside them, so that someone who looks up in the middle of the meeting finds the hour first: the block is the kit's 5.2 in text measure plus a 1.1 in column of times, and everything about an item hangs beside its time. The last line of the page is the time everyone can leave.
+One serif face, black on white, at the full 6.5 in measure. The clock is a 1.15 in column at the left edge of the text, its times semibold, so that someone who looks up in the middle of the meeting finds the hour first, and everything about an item hangs beside its time. The last line of the page is the time everyone can leave.
 
-- A hairline opens each item, and no boxes, no table. Titles stand at the kit's subsection size, since there are many on a page and none is a chapter.
-- `decide` is a solid pill in the accent and the other two purposes are pale and grey, because the decisions are what people must not miss. The word is always there.
+- A hairline opens each item. Names stand at the kit's 11.5 pt, since there are many on a page and none is a chapter.
+- What is asked of the room stands at the right edge in the words committees use, "For information", "For discussion", "For decision", the last in bold because the decisions are what people must not miss.
 - Attendees and preparation stand side by side, until there are more than ten people; then the people take the full width in two columns.
 - An item keeps to one page until it is a third of a page tall, and one that runs on says "6, continued" in the column of times. The last one keeps the closing line with it.
-- No hairline opens an item right under another line: at the top of a page, or under the strip of facts.
+- No hairline opens an item right under another line: at the top of a page, or under the table of facts.
 - With no start time, the lengths stand alone in the column and the page is still an agenda.
 
 The blank is a **document**: the word "Agenda" and nothing else, since no default determines anything.
@@ -60,21 +60,21 @@ The blank is a **document**: the word "Agenda" and nothing else, since no defaul
 
 `meeting_minutes` should be this document afterwards, so that someone opens the agenda, changes `$quill`, and writes. Every key above keeps its name, its type and its meaning.
 
-- **Keep unchanged:** `title`, `held_on`, `starts_at`, `ends_at`, `time_zone`, `location`, `link`, `organization`, `chair`, `note_taker`, `marking`, `paper`, and in `items`: `title`, `presenter`, `duration_minutes`, `purpose`, `background`. `starts_at` and `ends_at` become when it did start and end, and only their descriptions change.
-- **Add to `attendees`:** `attendance`, an enum of `present`, `remote`, `excused`, `absent`, with no default, so that nobody is recorded as present unchecked. Print `kit.labelled[Present][#kit.people(..)]` and one for those excused.
+- **Keep unchanged:** `title`, `held_on`, `starts_at`, `ends_at`, `time_zone`, `location`, `link`, `organization`, `logo`, `chair`, `note_taker`, `marking`, `paper`, and in `items`: `title`, `presenter`, `duration_minutes`, `purpose`, `background`. `starts_at` and `ends_at` become when it did start and end, and only their descriptions change.
+- **Add to `attendees`:** `attendance`, an enum of `present`, `remote`, `excused`, `absent`, with no default, so that nobody is recorded as present unchecked.
 - **Add to each item:** `discussion` (richtext blocks, what was said), `decision` (richtext, what was agreed) and `actions`, rows of `action`, `owner`, `due`. `background` stays what the item went in with, and should print small above the `discussion`. Tried in a throwaway schema with `actions` as `ui: { layout: table }`: an open item shows its eight fields and the table of actions inside it, clear and with room, so rows carry over and minutes need no cards.
 - **Add to the document:** `summary` (the outcome, for those who were not there), `next_meeting` (an object of `held_on`, `starts_at` and `location`), and an approval: `status` of `draft` and `approved`, with `approved_on`.
 - **Leave `objective` and `preparation` declared**, so that an agenda opened as minutes loses nothing. `preparation` need not print.
-- **Build each item with `kit.timed-section`**, with the discussion as its `source` and the decision (`kit.callout`) and the actions (`kit.data-table`) in `after`. The time column can hold the planned length, or be left empty; the measure stays the same, so the two papers match when laid side by side. Gather every item's actions in one table at the end, under `kit.labelled[Actions]`.
+- **Build each item with `kit.timed-section`** at a width of `0pt`, since minutes need no clock.
 - **Read times with `kit.read-span`** and print them with `kit.clock-span` and `kit.dates.weekday`.
-
-## Kit parts this quill added
-
-`read-time`, `read-span`, `clock`, `clock-span`, `people`, `timed-section`, `time-width`, `dates.weekday`. The minutes need all of them.
 
 ## The example
 
 The transfer-protection steering group of December 2, 2026, which decides the pilot's future and asks for the proposal that the kit's other papers follow from. It starts at eleven so that the clock crosses noon, and ends five minutes early.
+
+## The showcase
+
+`showcase.md` is the example with Birdorbs Transit's logo, which an example document cannot hold.
 
 ## Fixtures
 
@@ -82,7 +82,7 @@ The transfer-protection steering group of December 2, 2026, which decides the pi
 
 ## What Word cannot hold
 
-`check` prints no Word note. An item longer than a page loses its "6, continued", which `render` reports as one piece of text dropped. Seen through LibreOffice: items are rows of a table with their hairlines and numbers; the space between an item's title, presenter and notes is a little wider, so a page the PDF fills to the last line may run over; pills lose their rounded corners.
+`check` prints no Word note. An item longer than a page loses its "6, continued", which `render` reports as one piece of text dropped. Seen through LibreOffice: items are rows of a table with their hairlines and numbers; the space between an item's title, presenter and notes is a little wider, so a page the PDF fills to the last line may run over.
 
 ## Fields no click reaches
 

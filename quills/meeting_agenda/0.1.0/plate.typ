@@ -3,11 +3,7 @@
 
 #let d = qm.data
 
-#let purposes = (
-  inform: (word: "Inform", tone: "neutral"),
-  discuss: (word: "Discuss", tone: "neutral"),
-  decide: (word: "Decide", tone: "accent"),
-)
+#let purposes = (inform: [For information], discuss: [For discussion], decide: strong[For decision])
 #let day = 24 * 60
 
 #let filled(row) = row.pairs().any(((key, value)) => not key.starts-with("$") and value not in ("", none))
@@ -67,7 +63,7 @@
   let later = calc.quo(minutes, day)
   if d.held_on != none { (d.held_on + duration(days: later)).display("[weekday]") } else if later == 1 [next day] else [day #(later + 1)]
 }
-#let small(body) = text(size: kit.size.small, weight: "regular", fill: kit.muted, body)
+#let small(body) = text(size: kit.size.small, weight: "regular", body)
 #let time-cell(minutes, before: 0) = {
   clock(minutes)
   if calc.quo(minutes, day) > calc.quo(before, day) { linebreak() + small(day-of(minutes)) }
@@ -76,13 +72,11 @@
 
 // With no time and no length to show, the column of times is left out.
 #let time-width = if items.len() == 0 or start != none and total > 0 or lengths.any(length => length not in (none, 0)) { kit.time-width } else { 0pt }
-#let block-width = time-width + kit.text-width
-#let side-margin = (kit.papers.at(d.paper, default: kit.papers.us_letter).width - block-width) / 2
-
 #show: kit.sheet.with(
   paper: d.paper,
   title: (if d.title != "" { (qm.str(d.title),) } + ("Agenda",)).join(": "),
-  margin: (left: side-margin, right: side-margin, top: 0.8in, bottom: 0.85in),
+  face: "serif",
+  margin: (top: 0.85in, bottom: 0.85in),
   running-title: if d.title != "" { qm.ink(d, "title") } else [Agenda],
   running-note: qm.ink(d, "held_on", kit.dates.long),
   marking: qm.ink(d, "marking"),
@@ -110,9 +104,9 @@
 }
 
 #kit.title-block(
-  one-line: true,
   if d.title != "" { qm.ink(d, "title") } else [Agenda],
-  kicker: qm.ink(d, "organization"),
+  organization: qm.ink(d, "organization"),
+  mark: qm.image.with(d, "logo"),
   subtitle: (if d.title != "" [Agenda], qm.ink(d, "held_on", kit.dates.weekday)).filter(part => part != none).join[, ],
   facts: kit.facts(
     kit.fact[Time][#kit.lines(hours, qm.ink(d, "time_zone"), overrun)],
@@ -122,7 +116,7 @@
   ),
 )
 
-#if d.objective != "" { kit.labelled[Objective][#{ set par(justify: false); text(size: kit.size.lead, qm.ink(d, "objective")) }] }
+#if d.objective != "" { kit.labelled[Objective][#qm.ink(d, "objective")] }
 
 #let attending = d.attendees.filter(person => person.name != "")
 #let before = d.preparation.filter(line => line != "")
@@ -135,7 +129,7 @@
   )],
   if before.len() > 0 {
     kit.labelled[Before the meeting][#{
-      set text(font: kit.sans, size: kit.size.fact, number-type: "lining")
+      set text(size: kit.size.fact)
       set par(justify: false, leading: 0.5em)
       list(..qm.ink(d, "preparation").filter(line => line != none))
     }]
@@ -158,12 +152,11 @@
     time: if starts.at(i) != none { qm.region(path + "duration_minutes", time-cell(starts.at(i), before: if i > 0 { starts.at(i - 1) } else { 0 })) },
     note: if item.duration_minutes not in (none, 0) [#qm.ink(item, "duration_minutes") min],
     detail: qm.ink(item, "presenter"),
-    aside: if purpose != none { qm.region(path + "purpose", kit.pill(purpose.word, tone: purpose.tone, solid: item.purpose == "decide")) },
+    aside: if purpose != none { qm.region(path + "purpose", text(size: kit.size.small, purpose)) },
     numbered: not is-break(item),
     ruled: i > 0 or not follows-strip,
     sticky: i == items.len() - 1,
     width: time-width,
-    time-size: kit.size.subsection,
   )
 }
 
@@ -174,7 +167,6 @@
   } else if complete and spare not in (none, 0) [#length(spare) to spare before #clock(stated-end)]
   kit.timed-section(
     none, "",
-    time-size: kit.size.subsection,
     time: if closing != none { time-cell(closing, before: starts.filter(time => time != none).last()) },
     detail: ([End], if complete [#length(total) of items], if margin != none { qm.region("ends_at", margin) }).filter(part => part != none).join[ #sym.dot.c ],
   )

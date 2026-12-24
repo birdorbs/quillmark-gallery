@@ -3,9 +3,6 @@
 
 #let d = qm.data
 
-// Kept under the amount, so the stamp clears the table where the band is short.
-#let stamp-room = 6 * kit.unit
-
 #let currency = if d.currency != "" { d.currency } else { "USD" }
 #let money = kit.money.with(currency: currency)
 #let round = kit.round-money.with(currency: currency)
@@ -49,47 +46,34 @@
   running-title: if d.number != "" [Receipt #qm.ink(d, "number")] else [Receipt],
 )
 
-#kit.band({
-  kit.masthead(
-    "Receipt",
-    number: qm.ink(d, "number"),
-    name: qm.ink(d, "from.name"),
-    initials: kit.initials(sender),
-    mark: qm.image.with(d.from, "logo", decorative: true),
-    details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
-  )
-  kit.facts(
-    columns: (kit.tracks.party, kit.tracks.fact, kit.tracks.fact),
-    kit.fact[Received from][#kit.party(d.bill_to)],
-    kit.stacked(
-      kit.fact[Received on][#qm.ink(d, "received", kit.dates.short)],
-      kit.fact[For invoice][#qm.region("invoice_number", qm.ink(d, "invoice_number"))],
-    ),
-    kit.stacked(
-      kit.fact[Method][#qm.region("method", qm.ink(d, "method"))],
-      kit.fact[Payment ref.][#qm.region("payment_reference", qm.ink(d, "payment_reference"))],
-    ),
-    figure: if received != none {
-      kit.headline(
-        [Amount received · #qm.region("currency", currency)],
-        qm.region("amount_received", money(received)),
-        note: if itemised and balance != 0 {
-          qm.region("items")[#money(calc.abs(balance)) #if balance > 0 [left to pay] else [in credit]]
-        },
-      )
-      if settled { v(stamp-room) }
+#kit.masthead(
+  "Receipt",
+  number: qm.ink(d, "number"),
+  status: if settled { qm.region("amount_received", if balance == 0 [Paid in full] else [Paid]) },
+  name: qm.ink(d, "from.name"),
+  mark: qm.image.with(d.from, "logo", decorative: true),
+  details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
+)
+#kit.facts(
+  kit.fact[Received from][#kit.party(d.bill_to)],
+  kit.particulars(
+    kit.particular[Payment date][#qm.ink(d, "received", kit.dates.short)],
+    kit.particular[Method][#qm.region("method", qm.ink(d, "method"))],
+    kit.particular[Payment reference][#qm.region("payment_reference", qm.ink(d, "payment_reference"))],
+    kit.particular[For invoice][#qm.region("invoice_number", qm.ink(d, "invoice_number"))],
+    if received != none {
+      kit.particular(figure: true)[Amount received (#qm.region("currency", currency))][#qm.region("amount_received", money(received))]
     },
-    stamp: if settled { move(dy: -stamp-room, qm.region("amount_received", kit.stamp("Paid", detail: if balance == 0 { "In full" }))) },
-  )
-})
+  ),
+)
 
 #let totals = kit.totals(
   ..kit.sum-rows(sums, money, labels: (tax: if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" })),
   ..if itemised and (earlier > 0 or balance != 0) {
     (
-      if earlier > 0 { kit.total-row(kind: "credit")[Paid earlier][#qm.region("paid_earlier", money(-earlier))] },
-      kit.total-row(kind: "credit")[This payment][#qm.region("amount_received", money(-received))],
-      kit.total-row(kind: "due", if balance < 0 [Credit balance] else [Balance left], qm.region("items", money(calc.abs(balance)))),
+      if earlier > 0 { kit.total-row[Paid earlier][#qm.region("paid_earlier", money(-earlier))] },
+      kit.total-row[This payment][#qm.region("amount_received", money(-received))],
+      kit.total-row(kind: "sum", if balance < 0 [Credit balance] else [Balance left], qm.region("items", money(calc.abs(balance)))),
     )
   },
 )
