@@ -341,7 +341,7 @@ ${note ? `<p class="caveat">${prose(note)}</p>` : ''}
 <div class="editor" id="editor">
 <div class="editor-bar"></div>
 <div class="editor-panes paged">
-<div class="editor-way"><div class="editor-surface"><div class="editor-wait" role="status" aria-label="Loading the editor"><span></span></div></div></div>
+<div class="editor-way"><div class="editor-wait" role="status" aria-label="Loading the editor"><span></span></div></div>
 <div class="editor-page"><img src="${shown.src}" width="${shown.width}" height="${shown.height}" alt="${escape(shown.alt)}" fetchpriority="high"></div>
 </div>
 </div>

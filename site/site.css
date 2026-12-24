@@ -317,121 +317,96 @@ pre {
 	--qm-fg: var(--ink);
 	--qm-font: var(--sans);
 	--qm-tail: 1rem;
-	--track: color-mix(in oklab, var(--panel), var(--ink) 7%);
-	--thumb: light-dark(var(--panel), color-mix(in oklab, var(--panel), var(--ink) 20%));
-	--line: color-mix(in oklab, var(--ink) 22%, transparent);
+	--line: color-mix(in oklab, var(--panel), var(--ink) 17%);
+	--hover: color-mix(in oklab, var(--panel), var(--ink) 8%);
+	--float: 0 8px 24px color-mix(in oklab, var(--ink) 14%, transparent);
 	container-type: inline-size;
 	overflow: hidden;
 	border: 1px solid var(--rule);
 	border-radius: 12px;
 	background: var(--panel);
 	box-shadow: 0 30px 60px -40px rgb(0 0 0 / 0.35);
-	font: 400 0.875rem/1.25 var(--sans);
+	font: 400 0.8125rem/1.25 var(--sans);
 }
 .editor svg {
 	display: block;
+	width: 1rem;
+	height: 1rem;
 	fill: none;
 	stroke: currentColor;
-	stroke-width: 1.5;
+	stroke-width: 1.75;
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
 .editor-bar {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
+	gap: 0.5rem;
 	height: 3.5rem;
 	padding-inline: 1rem;
 	border-bottom: 1px solid var(--rule);
 }
 .editor-bar button {
 	margin: 0;
-	border: 0;
 	background: none;
 	color: var(--ink);
 	font: inherit;
-	font-weight: 500;
 	cursor: pointer;
 }
-.editor-track {
-	position: relative;
-	display: grid;
-	grid-template-columns: repeat(var(--options), minmax(max-content, 1fr));
-	padding: 2px;
-	border-radius: 8px;
-	background: var(--track);
-}
-.editor-thumb {
-	position: absolute;
-	inset-block: 2px;
-	inset-inline-start: 2px;
-	width: calc((100% - 4px) / var(--options));
-	border-radius: 6px;
-	background: var(--thumb);
-	box-shadow:
-		0 1px 2px color-mix(in oklab, var(--ink) 14%, transparent),
-		0 0 0 0.5px color-mix(in oklab, var(--ink) 8%, transparent);
-	transition: translate 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-.editor-bar .editor-track button {
-	position: relative;
-	min-height: 2rem;
-	padding-inline: 0.875rem;
-	border-radius: 6px;
+.editor-kept {
+	flex: 1;
+	min-width: 0;
 	color: var(--quiet);
 }
-.editor-bar .editor-track button:hover,
-.editor-bar .editor-track button[aria-selected='true'] {
-	color: var(--ink);
+.editor-kept button {
+	padding: 0;
+	border: 0;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
 }
-.editor-track svg {
-	margin-inline: auto;
-}
-.editor-bar .editor-track button.page {
-	color: var(--accent);
-}
-/* Sets the page apart from the ways to write it */
-.editor-track .page::before {
-	content: '';
-	position: absolute;
-	inset-block: 0.625rem;
-	inset-inline-start: -1px;
-	border-inline-start: 1px solid color-mix(in oklab, var(--ink) 25%, transparent);
-}
-.editor-track .page[aria-selected='true']::before {
-	opacity: 0;
-}
-.editor-downloads {
+.editor-download {
 	display: flex;
-	align-items: center;
-	gap: 0.625rem;
-	color: var(--quiet);
 }
-.editor-downloads.off {
-	opacity: 0.45;
-}
-.editor-formats {
-	display: flex;
-	overflow: hidden;
+.editor-download button {
+	min-height: 2.25rem;
+	padding-inline: 0.75rem;
 	border: 1px solid var(--line);
 	border-radius: 8px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+.editor-download button:hover:not(:disabled) {
+	background: var(--hover);
+}
+.editor-download button:disabled {
+	color: var(--quiet);
+	cursor: default;
+}
+.editor-download > button:has(+ .caret) {
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+}
+.editor-download > .caret {
+	padding-inline: 0.375rem;
+	border-inline-start: 0;
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+}
+.editor-formats {
+	position: absolute;
+	inset: auto;
+	margin: 0.25rem 0 0;
+	padding: 0.25rem;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--panel);
+	box-shadow: var(--float);
 }
 .editor-formats button {
-	min-height: 2.125rem;
-	padding-inline: 0.75rem;
+	border: 0;
 }
-.editor-formats button + button {
-	border-inline-start: 1px solid var(--line);
-}
-.editor-formats button:hover:not(:disabled) {
-	background: var(--track);
-}
-.editor-formats button:focus-visible {
-	outline-offset: -3px;
-}
-.editor-formats button:disabled {
-	cursor: default;
+.editor-flip {
+	display: none;
 }
 .editor-panes {
 	display: grid;
@@ -440,55 +415,17 @@ pre {
 	grid-template-rows: calc((50cqi - 4rem) * 11 / 8.5 + 2rem);
 }
 .editor-way {
-	display: flex;
-	flex-direction: column;
+	min-width: 0;
 	min-height: 0;
 	background: var(--paper);
 }
-.editor-surface {
-	position: relative;
-	flex: 1;
-	min-height: 0;
-}
-.editor-surface > * {
-	position: absolute;
-	inset: 0;
-	width: 100%;
+.editor-way > .qm-editor {
 	height: 100%;
-}
-.editor-surface > .qm-editor {
 	background: var(--paper);
-}
-.editor-surface > textarea {
-	resize: none;
-	border: 0;
-	border-radius: 0;
-	padding: 1rem;
-	background: transparent;
-	color: var(--ink);
-	font: 400 0.8125rem/1.6 var(--mono);
-	tab-size: 2;
-}
-.editor-surface > textarea:focus-visible {
-	outline: 1.5px solid var(--ink);
-	outline-offset: -2px;
-}
-.editor-said {
-	max-height: 8rem;
-	overflow: auto;
-	padding: 0.75rem 1rem;
-	border-top: 1px solid var(--rule);
-	line-height: 1.45;
-	white-space: pre-wrap;
-}
-.editor-said:empty {
-	padding: 0;
-	border: 0;
-}
-.editor-said.refused {
-	color: light-dark(#9e1518, #f9786c);
 }
 .editor-page {
+	display: flex;
+	flex-direction: column;
 	min-width: 0;
 	min-height: 0;
 	overflow: hidden;
@@ -496,11 +433,9 @@ pre {
 	background: var(--desk);
 }
 .editor-page > .qm-preview {
-	height: 100%;
+	flex: 1 1 0;
+	min-height: 0;
 	background: var(--desk);
-}
-.editor-page.stale > .qm-preview {
-	opacity: 0.45;
 }
 /* Over the inline background the preview gives its pages */
 .editor-page .qm-page-slot[data-page='0'] {
@@ -514,25 +449,40 @@ pre {
 .editor-page > img[hidden] {
 	display: none;
 }
-.editor-kept {
-	padding: 0.625rem 1rem;
-	border-top: 1px solid var(--rule);
-	color: var(--quiet);
+.editor-halt {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 0.75rem;
+	padding: 0.5rem 1rem;
+	border-bottom: 1px solid var(--rule);
+	background: var(--panel);
+	color: light-dark(#9e1518, #f9786c);
 }
-.editor-kept button {
+.editor-halt button {
 	margin: 0;
 	padding: 0;
 	border: 0;
 	background: none;
-	color: var(--ink);
+	color: inherit;
 	font: inherit;
-	text-decoration: underline;
-	text-underline-offset: 0.2em;
 	cursor: pointer;
+}
+.editor-halt button:hover {
+	text-decoration: underline;
+}
+.editor-halt .what {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--quiet);
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 .editor-wait {
 	display: grid;
 	place-items: center;
+	height: 100%;
 }
 .editor-wait span {
 	width: 1.75rem;
@@ -547,35 +497,56 @@ pre {
 		rotate: 1turn;
 	}
 }
-@media (prefers-reduced-motion: reduce) {
-	.editor-wait span {
-		animation-duration: 4s;
-	}
-	.editor-thumb {
-		transition: none;
-	}
-}
 @media (max-width: 50rem) {
 	.editor-bar {
-		gap: 0.5rem;
-		padding-inline: 0.5rem;
-		font-size: 0.8125rem;
+		padding-inline: 0.75rem;
 	}
-	.editor-track {
-		grid-template-columns: repeat(var(--options), minmax(0, 1fr));
-		flex: 0 1 20rem;
+	.editor-kept span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
 	}
-	.editor-bar .editor-track button {
-		min-height: 2.25rem;
-		padding-inline: 0;
-		font-size: 0.75rem;
+	.editor-flip {
+		position: relative;
+		display: grid;
+		grid-template-columns: 2rem 2rem;
+		place-items: center;
+		height: 2.25rem;
+		padding: 2px;
+		border: 0;
+		border-radius: 8px;
 	}
-	.editor-downloads {
-		gap: 0.375rem;
+	.editor-bar .editor-flip {
+		background: color-mix(in oklab, var(--panel), var(--ink) 7%);
+		color: var(--quiet);
 	}
-	.editor-formats button {
-		min-height: 2.375rem;
-		padding-inline: 0.625rem;
+	.editor-flip::after {
+		content: '';
+		position: absolute;
+		inset: -0.25rem 0;
+	}
+	.editor-flip .thumb {
+		position: absolute;
+		inset: 2px auto 2px 2px;
+		width: 2rem;
+		border-radius: 6px;
+		background: light-dark(var(--panel), color-mix(in oklab, var(--panel), var(--ink) 20%));
+		box-shadow:
+			0 1px 2px color-mix(in oklab, var(--ink) 14%, transparent),
+			0 0 0 0.5px color-mix(in oklab, var(--ink) 8%, transparent);
+		transition: translate 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+	}
+	.editor-flip[aria-checked='true'] .thumb {
+		translate: 100% 0;
+	}
+	.editor-flip svg {
+		position: relative;
+	}
+	.editor-flip[aria-checked='true'] svg:last-child,
+	.editor-flip[aria-checked='false'] .thumb + svg {
+		color: var(--ink);
 	}
 	.editor-panes {
 		grid-template-columns: minmax(0, 1fr);
@@ -592,12 +563,13 @@ pre {
 	.editor-panes:not(.paged) > .editor-page {
 		visibility: hidden;
 	}
-	/* What is wrong with the text shows over the page too */
-	.editor-said {
-		position: relative;
-		z-index: 1;
-		background: var(--panel);
-		visibility: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+	.editor-wait span {
+		animation-duration: 4s;
+	}
+	.editor-flip .thumb {
+		transition: none;
 	}
 }
 @media (max-width: 40rem) {
@@ -869,7 +841,6 @@ dd {
 	.head nav,
 	.editor-bar,
 	.editor-way,
-	.editor-kept,
 	.copy button {
 		display: none;
 	}
