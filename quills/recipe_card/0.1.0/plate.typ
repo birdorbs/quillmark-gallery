@@ -17,7 +17,6 @@
 // and every smaller title is SmText.
 
 #let font = (display: "Source Serif 4 Subhead", text: "Source Serif 4 SmText", sans: "Source Sans 3")
-#let title-font = if d.format == "page" { font.display } else { font.text }
 
 // Formats and their type scales. A card is landscape with quarter-inch margins; a page is
 // portrait on the chosen paper.
@@ -41,6 +40,7 @@
 #let is-page = d.format == "page"
 #let format = formats.at(d.format, default: formats.card_4x6)
 #let s = if is-page { scales.page } else { format.scale }
+#let title-font = if is-page { font.display } else { font.text }
 
 // Measures
 
@@ -70,9 +70,11 @@
 #let corner-gap = 1em // the title and its category
 #let rule-gap = 0.5em // a blank's label and its rule
 #let kitchen-rule = if is-page { 2.6in } else { 1.8in } // From the kitchen of ___
-// Room a page's first page leaves unfilled, so Word, whose lines break a little earlier, still
-// ends it where the PDF does.
+// Room the front leaves unfilled, so Word, whose lines break a little earlier, still ends it
+// where the PDF does: two body lines on a page's first page, and one on a card's front when the
+// card continues. A card that fits whole has nothing after it to push.
 #let word-slack = if is-page { 2 * s.body } else { 0pt }
+#let continued-slack = if is-page { 0pt } else { s.body }
 // What it costs the back's balance to split a group between its columns.
 #let mid-group-penalty = 3 * s.body
 
@@ -181,10 +183,11 @@
   _oven-table.sorted(key: row => (calc.abs(row.at(own) - value), calc.abs(row.at(1 - own) - exact))).first()
 }
 
-#let _gas-marks = ((225, "¼"), (250, "½"), (275, "1"), (300, "2"), (325, "3"), (350, "4"), (375, "5"), (400, "6"), (425, "7"), (450, "8"), (475, "9"))
+// The gas marks by Fahrenheit, from the same table.
+#let _gas-marks = _oven-table.map(row => (row.at(1), row.at(2))).dedup()
 
 #let gas-mark(fahrenheit) = {
-  if fahrenheit < 225 - 12 or fahrenheit > 475 + 12 { return none }
+  if fahrenheit < _gas-marks.first().first() - 12 or fahrenheit > _gas-marks.last().first() + 12 { return none }
   let nearest = _gas-marks.sorted(key: mark => calc.abs(mark.first() - fahrenheit)).first()
   "Gas" + nbsp + nearest.last()
 }
@@ -341,9 +344,11 @@
   found
 }
 
+// An amount of 0 is never meant, and prints as a blank does.
 #let amounts = d.ingredients.map(row => {
   let path = row.at("$path")
-  range-of(row.quantity, row.quantity_to, row.unit, path + "quantity", path + "quantity_to")
+  let typed(x) = if x != none and x > 0 { x }
+  range-of(typed(row.quantity), typed(row.quantity_to), row.unit, path + "quantity", path + "quantity_to")
 })
 
 // The amount column is as wide as the widest amount, so every column of the recipe aligns alike.
@@ -476,7 +481,7 @@
   let labelled = is-page or row-count == 0 or step-count == 0
   let titled(name, body) = if labelled { label(name); v(label-gap); body } else { body }
   let space = room - word-slack - if labelled { measure(label[Ingredients]).height + label-gap } else { 0pt }
-  let short = space - foot
+  let short = space - foot - continued-slack
 
   // Ingredients: a group heading never stays with fewer than two of its rows, and a part never
   // leaves a single row to start the continuation alone.
@@ -585,8 +590,14 @@
     )
     if right-rest { hairline-gap }
   }
-  // The method and note keep a measure of about 70 characters, so a cook finds their step.
-  block(width: calc.min(full.width, 34 * s.body), { method(steps, step-count); rest-of-note })
+  // The method and note keep a measure of about 70 characters, so a cook finds their step. The
+  // hairlines between the back's parts all run the card's full width.
+  let back-measure = calc.min(full.width, 34 * s.body)
+  block(width: back-measure, method(steps, step-count))
+  if note != none and not noted {
+    if steps < step-count { hairline-gap }
+    block(width: back-measure, note)
+  }
 }
 
 #recipe

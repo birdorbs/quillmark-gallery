@@ -54,7 +54,7 @@ schema:
         title: Yield unit
         max: 24
         default: servings
-        description: What the number counts. Servings, people, persons or portions print as Serves 10; anything else, such as muffins or loaves, prints as Makes 12 muffins.
+        description: What the number counts. Servings, people, persons or portions print as Serves 10; anything else, such as muffins or loaves, prints as Makes 12 muffins. Leave blank to print Makes and the number alone.
         ui:
           compact: true
 
@@ -136,7 +136,7 @@ schema:
               type: number?
               min: 0
               max: 100000
-              description: How much, as a number. Type fractions as decimals, 0.125, 0.25, 0.33, 0.5, 0.67 or 0.75, and 1.5 for one and a half. Leave blank for an ingredient with no amount, such as salt to taste.
+              description: How much, as a number. Type fractions as decimals, 0.125, 0.25, 0.33, 0.5, 0.67 or 0.75, and 1.5 for one and a half. Leave blank, or 0, for an ingredient with no amount, such as salt to taste.
               example: 1.67
             quantity_to:
               type: number?
@@ -195,7 +195,7 @@ schema:
         type: enum
         values: [card_3x5, card_4x6, card_a6, card_5x7, page]
         default: card_4x6
-        description: "The size to print. A card is landscape and continues on its back: print it two-sided on card stock and flip on the short edge, so the back reads upright when the card turns top over bottom. A front holds about 12 ingredients and 3 steps on 3 x 5, 15 and 4 on 4 x 6, 16 and 5 on A6, and 20 and 6 on 5 x 7. The 3 x 5 card is small, for the box more than the counter. A page is portrait, on the paper size below, and holds the longest recipe on two pages."
+        description: "The size to print. A card is landscape and continues on its back: print it two-sided on card stock and flip on the short edge, so the back reads upright when the card turns top over bottom. A front holds about 11 ingredients and 3 steps on 3 x 5, 15 and 4 on 4 x 6, 16 and 5 on A6, and 20 and 6 on 5 x 7. The 3 x 5 card is small, for the box more than the counter. A page is portrait, on the paper size below, and holds the longest recipe on two pages."
 
       paper:
         type: enum
