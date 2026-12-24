@@ -32,22 +32,37 @@
     details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
   )
   kit.facts(
-    columns: (kit.tracks.party, kit.tracks.fact, kit.tracks.fact),
+    columns: (kit.tracks.party, 2 * kit.tracks.fact + 2 * kit.unit),
     kit.fact[Supplier][#kit.party(d.to)],
-    kit.stacked(
-      kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)],
-      kit.fact[Your quote][#qm.ink(d, "quote_number")],
-    ),
-    kit.stacked(
-      kit.fact[Deliver by][#qm.ink(d, "deliver_by", kit.dates.short)],
-      kit.fact[Terms][#qm.region("terms", kit.terms-words(d.terms))],
-    ),
+    kit.fact[Deliver to][#kit.party(d.ship_to)],
     figure: if itemised {
       kit.headline[Order total · #qm.region("currency", currency)][#qm.region("items", money(sums.total))]
     },
   )
-  kit.facts(kit.fact[Deliver to][#kit.party(d.ship_to)])
+  kit.facts(
+    columns: (kit.tracks.party, kit.tracks.fact, kit.tracks.fact, kit.tracks.figure),
+    kit.fact[Your quote][#qm.region("quote_number", qm.ink(d, "quote_number"))],
+    kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)],
+    kit.fact[Deliver by][#qm.ink(d, "deliver_by", kit.dates.short)],
+    kit.fact[Terms][#qm.region("terms", kit.terms-words(d.terms))],
+  )
 })
+
+#if d.issued != none and d.deliver_by != none and d.deliver_by < d.issued {
+  qm.warn("deliver_by", "This day is before the order is issued.")
+}
+#for row in d.items.filter(row => row.rate == 0) {
+  qm.warn(row.at("$path") + "rate", "This line is ordered at no price. Type the agreed price of one unit.")
+}
+
+#let contact = kit.lines(qm.ink(d, "from.email"), qm.ink(d, "from.phone"))
+#let approval = kit.signature(
+  "Authorized by",
+  name: qm.ink(d, "approval.name"),
+  title: qm.ink(d, "approval.title"),
+  open: itemised,
+  labels: (name: "Name and signature"),
+)
 
 #kit.items-table(
   d.items,
@@ -67,9 +82,7 @@
     },
   ),
   foot: kit.foot(
-    kit.fact[Invoices and questions][#kit.lines(qm.ink(d, "from.email"), qm.ink(d, "from.phone"))],
-    if itemised {
-      block(width: kit.aside, kit.signature("Authorized by", name: qm.ink(d, "approval.name"), title: qm.ink(d, "approval.title"), open: true))
-    },
+    kit.fact[Invoices and questions][#contact],
+    if contact != none { approval } else if approval != none { align(right, block(width: kit.aside, align(left, approval))) },
   ),
 )

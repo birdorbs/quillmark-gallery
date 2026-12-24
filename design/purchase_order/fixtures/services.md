@@ -1,8 +1,8 @@
 ~~~
 $quill: purchase_order@0.1
 $kind: main
-number: PO HL-2304
-issued: 2026-02-02
+number: PO HL-2310
+issued: 2026-04-02
 items:
   - description: Launch support
     detail: Up to forty hours a week, per hour

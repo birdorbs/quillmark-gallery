@@ -2,7 +2,7 @@
 $quill: purchase_order@0.1
 $kind: main
 number: PO HL-2291-AMENDMENT-02
-issued: 2026-01-26
+issued: 2026-02-09
 deliver_by: 2026-04-30
 quote_number: QUO-2026-009-REVISED-B
 items:
@@ -22,7 +22,7 @@ items:
     detail: "Primary and secondary marks, favicon set"
     quantity: 1
     rate: 3200
-  - description: "Colour and type specification"
+  - description: "Color and type specification"
     detail: "Print and screen values, licensed font recommendations"
     quantity: 1
     rate: 900
@@ -55,7 +55,7 @@ items:
     quantity: 1
     rate: 675
   - description: "Shipping carton artwork"
-    detail: "One-colour flexo, three carton sizes"
+    detail: "One-color flexo, three carton sizes"
     quantity: 3
     rate: 220
   - description: "Label system for cold brew"
@@ -70,7 +70,7 @@ items:
     detail: "Two photography days, per hour"
     quantity: 14.5
     rate: 160
-  - description: "Photography licence"
+  - description: "Photography license"
     detail: "Twelve images, two years, all media"
     quantity: 12
     rate: 95
@@ -91,11 +91,11 @@ items:
     quantity: 1
     rate: 410
   - description: "Apron and cap embroidery files"
-    detail: "Digitised artwork, per item"
+    detail: "Digitized artwork, per item"
     quantity: 2
     rate: 125
   - description: "Window vinyl"
-    detail: "Lanternhouse Row and harbourside cafés"
+    detail: "Lanternhouse Row and harborside cafés"
     quantity: 2
     rate: 390
   - description: "Wayfinding icons"
@@ -122,7 +122,7 @@ items:
     detail: "Printed card and email version"
     quantity: 1
     rate: 540
-  - description: "Wholesale catalogue"
+  - description: "Wholesale catalog"
     detail: "16 pages, design and artwork"
     quantity: 16
     rate: 165
@@ -134,7 +134,7 @@ items:
     detail: "Weekly calls and reporting, per week"
     quantity: 14
     rate: 210
-  - description: "Stock illustration licences"
+  - description: "Stock illustration licenses"
     detail: "Passed on at cost"
     quantity: 1
     rate: 286.4
@@ -143,7 +143,7 @@ items:
     quantity: 1
     rate: 173.18
   - description: "Returning client credit"
-    detail: "Agreed on 9 January"
+    detail: "Agreed on January 9"
     quantity: 1
     rate: -500
 currency: USD
@@ -184,6 +184,6 @@ Please print the order number on your invoice, on every parcel and on every file
 
 - Send artwork as files, and the *printed proofs* to the roastery, where someone is in from 7 to 3.
 - Label each carton with the line number and the roast.
-- **Do not start line 13** until we confirm the winter blend's name.
+- **Do not start line 12** until we confirm the winter blend's name.
 
 This order replaces PO HL-2291 of January 26.

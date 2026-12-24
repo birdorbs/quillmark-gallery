@@ -21,15 +21,15 @@ Shared with the invoice, key for key: `number`, `issued`, `items`, `currency`, `
 | `approval` | object: `name`, `title` | Who signs. The same key and shape as on the timesheet. |
 | body | richtext | Instructions to the supplier, under that label. |
 
-Left out on purpose: line numbers to type (computed from the order of the rows); a shipping amount (a line item, as on the invoice); Incoterms and general terms of purchase (the instructions, or a contract); a budget code (the buyer's own business, not the supplier's).
+Left out on purpose: line numbers to type (computed from the order of the rows); a shipping amount (a line item, as on the invoice); Incoterms and general terms of purchase (the instructions, or a contract); a budget code (the buyer's own business, not the supplier's); a deposit (the example says it in the instructions, and the invoice takes it off).
 
 ## What the plate computes
 
-The line numbers, each amount, the discount, the tax and the order total.
+The line numbers, each amount, the discount, the tax and the order total. A line with no price warns, since a signed order for $0.00 is a commitment nobody meant, and so does a delivery date before the issue date.
 
 ## Design
 
-The kit's page with the two things an order adds: **numbered lines** in a narrow first column, and a second row in the band for where it goes. Issued and quote, deadline and terms stand in the two fact columns, so the supplier finds the date without reading the lines. The foot pairs where the invoice goes with the authorized signature on the totals' line.
+The kit's page with the two things an order adds: **numbered lines** in a narrow first column, and two addresses side by side in the band, the supplier and the door the goods go to. One row under them holds the facts a supplier works from: their quote, the issue date, the deadline and the terms. The foot pairs where the invoice goes with the authorized signature on the totals' line.
 
 The blank is a **document**: the word, today's date and the default terms. The signature prints once there is something to sign.
 
@@ -42,6 +42,7 @@ The kit's Figtree and Instrument Serif cover the Latin of western, central and n
 - `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its short accent rule sits close under the line above.
 - `docx::font_weight_flattened`: medium weight becomes regular.
 - The two rules of a signature meet in one line.
+- Rows. The PDF never splits a row; through LibreOffice a long document can split one between its first line and its detail.
 
 Everything else, the band, the table with its repeating header, the totals and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
 

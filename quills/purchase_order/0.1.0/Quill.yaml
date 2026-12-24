@@ -3,7 +3,7 @@ quill:
   name: purchase_order
   version: "0.1.0"
   backend: typst
-  description: A purchase order with numbered lines, a delivery address and date, and an authorised signature
+  description: A purchase order with numbered lines, a delivery address and date, and an authorized signature
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
@@ -16,7 +16,7 @@ schema:
     body:
       description: Instructions to the supplier, printed beside the totals, such as how to deliver or label the goods. Keep them short, or leave them blank.
       example: |
-        Please print the order number on your invoice and on every parcel. Send artwork as files, and the *printed proofs* to the roastery, where someone is in from 7 to 3.
+        Our $5,000.00 deposit goes out today; please take it off your invoice and print the order number on it. Send artwork as files, and the *printed proofs* to the roastery, where someone is in from 7 to 3.
     fields:
       number:
         type: text
@@ -264,4 +264,4 @@ schema:
             title: Tax ID
             max: 40
             example: EIN 02-5550118
-            description: Your tax registration with its own label, such as EIN 01-5550142 or VAT GB 123 4567 89. Leave blank if you have none.
+            description: Your tax registration with its own label, such as EIN 02-5550118 or VAT GB 123 4567 89. Leave blank if you have none.
