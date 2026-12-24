@@ -1,0 +1,15 @@
+# The published texts the kit is checked against, fetched by verify.mjs and never kept here.
+services_agreement:
+  name: Common Paper Professional Services Agreement, standard terms
+  url: https://raw.githubusercontent.com/CommonPaper/PSA/3fb650a72d229f6d6e6d64abebae5e83c6699535/psa.md
+  sha256: cc11a7dd556e0c1512aed33516dd9d283e5db276e55123a142706ef3ec7f0f1e
+  retrieved: 2026-12-24
+  licence: CC-BY-4.0, stated in the repository's README.md; the file itself holds no licence line
+  changes: none; the kit reads the file as published
+contributor_agreement:
+  name: Apache Software Foundation Individual Contributor License Agreement, V2.2
+  url: https://raw.githubusercontent.com/apache/www-site/cd666053897765bd3fd27f440618f54d2309fac0/content/licenses/icla.pdf
+  sha256: 1cf26a8de386d4051db481d394e1543118c6bf03c543af529ab58781052bebc4
+  retrieved: 2026-12-24
+  licence: not stated in the form; the contributor_agreement quill settles it before it carries the text
+  changes: The words are read out of the PDF with pdftotext. verify.mjs marks the three clause names as bold and indents the definitions under their clause; no word changes.

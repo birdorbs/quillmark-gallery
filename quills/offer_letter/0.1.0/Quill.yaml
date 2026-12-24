@@ -1,0 +1,294 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: offer_letter
+  version: "0.1.0"
+  backend: typst
+  description: A job offer as a letter, with the terms in one table and a block for the candidate to sign. A layout, not legal advice
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Offer letter
+    description: One offer of a job to one person. Fill in the terms and add a few words of your own; the page words the offer, sets the terms in a table, works out what each payday comes to, and ends with a block for the candidate to sign. This is a layout and not legal advice. What an offer must and must not say depends on where the job is, so have yours checked there.
+    body:
+      description: Your own words to the candidate, a short paragraph or two, printed between the opening line and the terms. Say why you chose them and what the job will be. Leave out the greeting, the terms, the deadline and the sign-off, which the page prints from their own fields.
+      example: |
+        Jonah and I both came away from our conversations wishing we had met you a year ago. Your work on the Bristol customs house is the kind of patient, well-drawn repair this practice exists to do, and we would like you to lead the next one with us, starting this spring at the Fenner Street meeting house.
+    fields:
+      position:
+        type: text
+        max: 80
+        example: Project Architect
+        description: The job title. The opening line, the terms and the acceptance all print it, and the letter's fixed wording appears once it is filled.
+
+      start_date:
+        type: date
+        example: 2026-04-20
+        description: The first day of work, as YYYY-MM-DD. The page adds the day of the week. Leave blank if it is still to be agreed.
+        ui:
+          compact: true
+
+      end_date:
+        type: date
+        description: The last day of a fixed-term or temporary job, as YYYY-MM-DD. Leave blank for a job with no set end.
+        ui:
+          compact: true
+
+      employment_type:
+        type: enum
+        values: [full_time, part_time, temporary, seasonal, internship]
+        example: full_time
+        description: What kind of employment it is. For a full-time or part-time job with a set end, choose that and fill in the end date.
+        ui:
+          compact: true
+
+      hours_per_week:
+        type: number
+        min: 0
+        max: 100
+        example: 37.5
+        description: The usual hours in a week, such as 40 or 37.5. Printed beside the employment type, and what an hourly rate is multiplied by to show a year's pay. Leave blank to print none.
+        ui:
+          compact: true
+
+      reports_to:
+        type: text
+        max: 90
+        example: Thea Calder, Principal
+        description: Who the job reports to, by name and title. Leave blank to print none.
+
+      location:
+        type: text
+        max: 120
+        example: 118 Tannery Row, Providence, Rhode Island
+        description: Where the job is based. For a remote job, say where the person may work from, such as Anywhere in the United States, or leave blank.
+
+      work_arrangement:
+        type: enum
+        values: [on_site, hybrid, remote]
+        example: hybrid
+        description: Whether the work is done at that place, partly from home or wholly from elsewhere. Printed beside the location. Leave blank to say nothing.
+        ui:
+          compact: false
+
+      pay:
+        type: number?
+        min: 0
+        example: 78000
+        description: Gross pay before tax for one pay period below, as a plain number, such as 78000 for a year or 31.50 for an hour. For a part-time job give what will really be paid, not the full-time figure. 0 prints Unpaid; blank prints no pay.
+        ui:
+          compact: true
+
+      pay_period:
+        type: enum
+        values: [year, month, week, hour]
+        default: year
+        description: What the pay figure is for. A monthly, weekly or hourly figure is also shown over twelve months or 52 weeks, unless the job is shorter than a year.
+        ui:
+          compact: true
+
+      currency:
+        type: enum
+        values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+        default: USD
+        description: The ISO 4217 code of the currency the pay is in. The page prints its symbol, and its code beside the word Pay.
+        ui:
+          compact: true
+
+      pay_schedule:
+        type: enum
+        values: [weekly, every_two_weeks, twice_a_month, monthly]
+        example: every_two_weeks
+        description: How often wages are paid. The page works out what each payday comes to before tax, counting 52, 26, 24 or 12 in a year. Leave blank to say nothing.
+        ui:
+          compact: true
+
+      bonus:
+        type: richtext
+        shape: lines
+        max: 300
+        example: Up to 8% of salary each December, at the partners' discretion
+        description: Any bonus or commission, with its amount and what it depends on, such as a signing bonus and when it is paid. Leave blank for none.
+
+      equity:
+        type: richtext
+        shape: lines
+        max: 300
+        description: Any shares or options, with their number, how they vest and the plan or approval they are subject to. Leave blank for none.
+
+      benefits:
+        type: array
+        max: 12
+        description: What comes with the job besides pay, one to a row, such as vacation, health insurance and retirement contributions.
+        items:
+          type: text
+          max: 140
+        example:
+          - 20 days of paid vacation a year, and public holidays
+          - Health and dental insurance from your first day
+          - 401(k) with a 4% match after six months
+          - Licensing fees and one conference a year
+
+      contingencies:
+        type: array
+        max: 8
+        description: What the offer depends on, one condition to a row, worded to follow "This offer depends on", such as proof of your right to work in the United States. Leave empty for an unconditional offer.
+        items:
+          type: text
+          max: 200
+        example:
+          - proof of your right to work in the United States
+          - two satisfactory professional references
+
+      termination:
+        type: enum
+        values: [at_will, notice]
+        example: at_will
+        variants:
+          notice:
+            notice_period:
+              type: text
+              max: 140
+              description: How much notice, and from whom, such as One month from either side.
+        title: Ending the job
+        ui:
+          blank_title: Say nothing
+        description: How the job can be ended. Choose at_will only for a job in the United States, and only if you mean it; it prints a sentence saying either side may end the job at any time, which has no force in most other countries and is limited in some states. Choose notice to print a notice period among the terms. Blank prints nothing, and the page never adds the at-will sentence unasked.
+
+      respond_by:
+        type: date
+        example: 2026-03-27
+        description: The last day to accept, as YYYY-MM-DD. The letter says the offer lapses after it. Leave blank for no deadline.
+        ui:
+          compact: true
+
+      date:
+        type: date
+        default: today
+        example: 2026-03-16
+        description: The day the letter is written, as YYYY-MM-DD, or today. US Letter prints it as March 16, 2026 and A4 as 16 March 2026.
+        ui:
+          compact: true
+
+      closing:
+        type: enum
+        values: [sincerely, yours_sincerely, yours_faithfully, yours_truly, respectfully, kind_regards, best_regards, with_thanks]
+        default: sincerely
+        description: The words above the signature.
+        ui:
+          compact: true
+
+      enclosures:
+        type: array
+        max: 8
+        description: What travels with the letter, one document to a row, such as a job description or a benefits summary. The page prints the list at the end and counts it. Leave empty for none.
+        items:
+          type: text
+          max: 90
+        example:
+          - Benefits summary, 2026
+
+      notation:
+        type: text
+        max: 40
+        example: Private and confidential
+        description: A delivery or privacy line printed in small capitals above the address, where it shows in the envelope's window. Leave blank for none.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size. Each places the address for its own window envelope and sets how dates are written.
+
+      to:
+        type: object
+        title: To
+        description: The candidate, as the address should read through the envelope's window. Five lines fit on US Letter and six on A4; a taller address draws a warning.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Ms. Elena Duarte
+            description: The candidate's full name, with a courtesy title if you use one. It also prints under the line they sign on and at the head of the second page.
+          greeted_as:
+            type: text
+            max: 60
+            example: Ms. Duarte
+            description: The name after "Dear" in the greeting, such as Ms. Duarte or Elena, without the comma or colon. Leave blank to greet them by the full name above.
+          address:
+            type: text
+            shape: lines
+            max: 160
+            description: The postal address, one line each. Leave blank for a letter sent by email.
+            example: |
+              27 Bridge Street, Apt. 3
+              Bristol, RI 02809
+
+      signature:
+        type: object
+        title: Signature
+        description: Who signs the letter for the employer.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Thea Calder, AIA
+            description: The signer's name as it prints under the signature. Leave blank to sign in the employer's name.
+          title:
+            type: text
+            max: 60
+            example: Principal
+            description: The signer's job title, printed under the name. Leave blank for none.
+          image:
+            type: image
+            description: A scan of the signature, PNG or JPEG, on a white or transparent ground, printed above the name. Leave blank to leave room to sign by hand.
+
+      from:
+        type: object
+        title: From
+        description: The employer, as the letterhead should show it on every letter.
+        properties:
+          name:
+            type: text
+            max: 48
+            example: Calder & Wynn
+            description: The employer's name. It is the letterhead's wordmark, and the letter's wording names it as the employer.
+          tagline:
+            type: text
+            max: 60
+            example: Architecture and Preservation
+            description: A few words under the name saying what you do. Leave blank for none.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, printed in place of the wordmark, up to 2 1/2 inches wide and 5/8 inch tall; the name and tagline then head the contact details, so keep those short. Leave blank to keep the wordmark.
+          address:
+            type: text
+            shape: lines
+            max: 160
+            description: The employer's postal address, one line each. Four lines or fewer sit well beside the name.
+            example: |
+              118 Tannery Row, Suite 2
+              Providence, RI 02903
+          phone:
+            type: text
+            max: 32
+            example: (401) 555-0148
+            description: A telephone number. Leave blank for none.
+          email:
+            type: text
+            max: 60
+            example: studio@calderwynn.example
+            description: An email address for replies. Leave blank for none.
+          website:
+            type: text
+            max: 60
+            example: calderwynn.example
+            description: The website, without https://. Leave blank for none.
+          registration:
+            type: text
+            max: 200
+            example: Calder & Wynn Architects LLC · Rhode Island architecture firm registration 0142
+            description: The legal line some letters must carry, such as the employer's registered name, number and office, printed small at the foot of the first page. Leave blank for none.

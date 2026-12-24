@@ -1,0 +1,29 @@
+origin: ported-wording
+kits: [agreements, money]
+blank: paper-form
+source:
+  name: Common Paper Professional Services Agreement, Version 1.1 (standard terms)
+  url: https://github.com/CommonPaper/PSA
+  version: "1.1"
+  retrieved: 2026-12-24
+  files:
+    - path: psa.md
+      carried_as: assets/standard-terms.md
+      url: https://raw.githubusercontent.com/CommonPaper/PSA/3fb650a72d229f6d6e6d64abebae5e83c6699535/psa.md
+      sha256: cc11a7dd556e0c1512aed33516dd9d283e5db276e55123a142706ef3ec7f0f1e
+  note: The version is the repository's tag, 1.1; the file names none, and has not changed since the tag. The licence is stated in the repository's README.md. The repository publishes no cover page.
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+  wording: CC-BY-4.0
+attribution: Common Paper Professional Services Agreement (Version 1.1), used under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), wording unchanged. Not affiliated with or endorsed by Common Paper.
+changes: The standard terms are set in Typst with their wording unchanged. The cover page, with its labels, notes and choices, is not Common Paper's; it was written for this gallery to supply the terms the standard terms refer to.
+third_party_files:
+  - path: assets/standard-terms.md
+    source: https://raw.githubusercontent.com/CommonPaper/PSA/3fb650a72d229f6d6e6d64abebae5e83c6699535/psa.md
+    licence: CC-BY-4.0
+fonts: []
+packages:
+  - { name: agreements-kit, version: 0.1.0, licence: Apache-2.0, source: kits/agreements/package }
+  - { name: money-kit, version: 0.1.0, licence: Apache-2.0, source: kits/money/package }
+recheck: quarterly

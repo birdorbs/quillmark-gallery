@@ -1,0 +1,74 @@
+# Design document
+
+## The document's job
+
+A design document asks a few busy engineers for a decision before the code exists. Its writer is the engineer who will build the thing, or an AI agent that has read the code and been asked to propose a change. Its reader has ten minutes and three questions: what am I being asked to accept, what else was considered, and what is not settled yet. After the decision the document has a second reader, someone who meets the system two years later and wants to know why it is the way it is. For them the status, the alternatives and a pointer to whatever replaced it matter most.
+
+## Convention
+
+No standard governs it. The parts follow what engineering teams' public RFC and design-document processes have in common: a header with authors, status, dates and reviewers; summary; context; goals and non-goals; the design; alternatives considered; risks; rollout; open questions. No organisation's template was used.
+
+The order on the page is fixed by the plate, and the plate writes and numbers the section headings. So every document from one team has its alternatives in the same place, a model cannot forget what a section is called, and a reviewer can cite "section 3.2".
+
+## What is typed and what is prose
+
+The rule: a part is typed where the page does something with the structure, and Markdown where it would only sit in a box.
+
+| Part | Form | Why |
+| --- | --- | --- |
+| Reviewers | rows of `name`, `role`, `state`, `reviewed` | The plate counts the approvals, and the state is an enum, so a script can fill it from a pull request. |
+| Status | enum, with `review_by` and `superseded_by` beside it | The page changes with it: a deadline while in review, a notice when superseded. |
+| Summary, context | `richtext` of blocks | Prose, but each has a fixed place before the goals, so it cannot be part of the body. |
+| Goals, non-goals | arrays of `richtext` | Numbered G1 and N1 by the plate, so that the rest of the text can say "this fails G2". That is the one thing structure adds here. |
+| The design | the body | Every design has its own shape. Nothing about it is typed. |
+| Alternatives | cards of `title`, `why_not` and a body | Each has a title and prose, which makes it a card. The reason it lost is a field of its own, because that is what is missing from most design documents and what readers look for later. |
+| Risks | rows of `risk`, `severity`, `mitigation` | A table, sorted by the plate. |
+| Rollout | rows of `stage`, `starts`, `done_when`; `rollback` beside them | Stages have an order, a date and a gate. Rollback is a field so that a writer is asked for it. |
+| Open questions | rows of `question`, `owner`, `due` | A question without an owner and a date stays open. |
+| Security, privacy, observability, cost | headings in the body | Relevant to some designs only. A field for each would be blank in most documents. |
+
+## Other decisions
+
+- **`status` is a plain enum, not one with variants.** Variants would tie `review_by` and `superseded_by` to their choice, at the cost of a nested `status.value` and a `oneOf` in the JSON Schema. The kit's other quills hold `status` as a string, and a script that accepts a document should write one word. The plate prints each companion field only where it applies and warns where they disagree.
+- **`review_by`, not `due`.** `due` in this kit is an action's date.
+- **`issued` is titled Created.** It is the kit's key for a document's own date. A design document is revised for weeks, so `updated` stands beside it.
+- **No `email` for a reviewer.** Reviewers need no contact line, and the table has no room for one. The other two keys agree with the kit.
+- **`severity` for a risk is one judgement**, high, medium or low, not a likelihood and an impact. Two scales invite false precision, and the table has room for one.
+- **No `numbered_sections` or `cover_page`.** Reviewers cite sections by number, and a cover on a document written to be decided puts the decision on page 2.
+- **No `references`.** Design documents link. Footnotes and links in the body do the work.
+- **No decision field.** Whoever accepts or rejects a document says why in the summary, where the next reader looks first.
+
+## What the plate computes
+
+The approval count; section, table, listing, figure and equation numbers; the G and N numbers; the risks in order of severity; the stage numbers. A table column that no row fills in is left out.
+
+It warns when a document is accepted while a reviewer has not approved, when a superseded one names no replacement, when a replacement is named for one that is not superseded, and when the body repeats the heading "Design".
+
+## Design
+
+The decision stands at the head and the argument under it. The first page answers the reviewer's questions in reading order: status, how many have approved and by when to answer; who said what; the summary. The recurring device is the numbered mark in the margin, G1 to G4 and N1, N2, in the accent. The reason against each alternative stands beside a rule in the same colour, so a reader who skims finds the reasons without reading the cases. The accent is a deep teal, which keeps clear of the four status colours. Everything else is the report kit's.
+
+Every state is a word in its pill, so the page reads the same in black and white.
+
+The blank is a **document**: the words "Design document" and today's date.
+
+## The example
+
+A design for the project the kit's cast is working on: ten transfer points make chains of holds possible, which the pilot could not show, and a budget limits them. It is in review with one reviewer asking for changes, since that is the state in which most people read a design document. It holds an equation, a table, a listing and the references to them. An example holds one card of each kind, so it shows one alternative; `maximal` shows five.
+
+## Fixtures
+
+| Fixture | Shows |
+| --- | --- |
+| `minimal` | A title, one author, one goal and two paragraphs |
+| `maximal` | Every field near its bound: eight authors, twelve reviewers, twelve goals, five alternatives, contents, code, a six-column table, a quotation, a footnote, four heading levels |
+| `a4` | The example on A4 |
+| `superseded` | The notice, non-goals without goals, a risk with no severity, a rollback without stages, alternatives missing a part, no document number |
+
+## What Word cannot hold
+
+Checked through LibreOffice. The page breaks agree with the PDF on the example, the lists keep their G and N numbers, and the tables are Word tables. Semibold becomes bold. A pill's tint is drawn a little wider than its word. Equations are in the file as Word's own; LibreOffice without its Math component leaves them out.
+
+## Fields no click reaches
+
+`table_of_contents` and `paper` switch the layout and print nothing. This is the only note `npm run check -- design_doc` prints.

@@ -1,0 +1,324 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: status_report
+  version: "0.1.0"
+  backend: typst
+  description: A one-page status report for a project or a team, with its health, workstreams, risks, measures and the decisions it needs
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Status report
+    description: What a sponsor needs to know about one project or team for one period. Pick the overall health and say why in a sentence or two, then fill in the parts you have. A part left empty does not print.
+    body:
+      description: Anything the parts above have no place for, as Markdown, printed after them at the foot of the report. Most reports leave this blank.
+    fields:
+      title:
+        type: richtext
+        title: Project or team
+        max: 160
+        example: Transfer Protection
+        description: What this report is about, printed large as the page's heading. The page adds the words "Status report" under it.
+
+      health:
+        type: enum
+        title: Overall health
+        values: [on_track, at_risk, off_track, done]
+        example: at_risk
+        description: The state of the whole, in your judgement. At risk means it will miss its goal unless something changes; off track means it already has or will. Leave blank to print none.
+        ui:
+          compact: true
+          blank_title: "(not stated)"
+
+      previous_health:
+        type: enum
+        title: Health last time
+        values: [on_track, at_risk, off_track, done]
+        example: on_track
+        description: The overall health your last report gave, printed small beside the new one as "Was on track" or "Unchanged". Leave blank in a first report.
+        ui:
+          compact: true
+          blank_title: "(no earlier report)"
+
+      summary:
+        type: richtext
+        shape: blocks
+        title: In a sentence or two
+        max: 600
+        example: We make the March 14 service change only if the 42 hold consoles are ordered by December 18. The supplier now needs eight weeks.
+        description: Why the health is what it is and what it means for the goal, for a reader who stops here. Two sentences read best.
+
+      period_start:
+        type: date
+        title: Period starts
+        example: 2026-12-07
+        description: The first day this report covers, as YYYY-MM-DD.
+        ui:
+          compact: true
+
+      period_end:
+        type: date
+        title: Period ends
+        example: 2026-12-11
+        description: The last day this report covers, as YYYY-MM-DD. For a report on a single day, leave the start blank.
+        ui:
+          compact: true
+
+      issued:
+        type: date
+        default: today
+        example: 2026-12-11
+        description: The day the report is issued, as YYYY-MM-DD, or today.
+        ui:
+          compact: true
+
+      decisions:
+        type: array
+        title: Decisions needed
+        max: 12
+        description: What you need someone to decide, one row each, the most urgent first. Leave empty for none.
+        items:
+          type: object
+          properties:
+            decision:
+              type: richtext
+              max: 300
+              description: The decision, as something to say yes to or a choice to make, with its cost where it has one.
+            owner:
+              type: text
+              title: Who decides
+              max: 80
+              description: The person or group who has to decide.
+            due:
+              type: date
+              title: Needed by
+              description: The last day the answer is still useful, as YYYY-MM-DD.
+        example:
+          - decision: Order the 42 hold consoles before the extension is signed, at a cost of $26,880
+            owner: Lorna Beckett
+            due: 2026-12-18
+          - decision: Choose which two of the six transfer points open first
+            owner: Devon Pryce
+            due: 2027-01-08
+
+      workstreams:
+        type: array
+        max: 20
+        description: The parts of the work, one row each, in an order that stays the same from report to report. Leave empty where the project has no parts. The page counts them by health beside the overall one.
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              title: Workstream
+              max: 80
+              description: The part of the work, in a few words.
+            health:
+              type: enum
+              values: [on_track, at_risk, off_track, done]
+              description: The state of this part alone, on the same scale as the overall health.
+            note:
+              type: richtext
+              title: Where it stands
+              max: 300
+              description: The one thing to know about it this period. For one that is not on track, say why.
+            owner:
+              type: text
+              max: 80
+              description: Who answers for it.
+            due:
+              type: date
+              description: When it is due, or was finished, as YYYY-MM-DD.
+        example:
+          - name: Pilot routes
+            health: done
+            note: The hold rule is permanent on Routes 4, 11 and 27
+            owner: Priya Raman
+            due: 2026-12-02
+          - name: Prediction service
+            health: on_track
+            note: Timetables loaded for four of the six new points
+            owner: Tomás Okafor
+            due: 2027-01-29
+          - name: Location feed
+            health: off_track
+            note: Route 27 positions arrive 20 seconds late
+            owner: Wen Castellane
+            due: 2026-12-11
+          - name: Hold consoles
+            health: at_risk
+            note: Eight weeks to deliver 42 units, then four to fit them
+            owner: Ingrid Halvorsen
+            due: 2027-03-12
+          - name: Operator training
+            health: on_track
+            note: All eight sessions booked, the first on February 1
+            owner: Amara Nwosu
+            due: 2027-03-05
+
+      highlights:
+        type: array
+        max: 12
+        items:
+          type: richtext
+          max: 300
+        description: What was finished or changed this period, one line each, the most important first. Results rather than activity. Leave empty for none.
+        example:
+          - Sent the authority the $115,880 extension proposal
+          - Loaded timetables for four of the six new points
+          - Traced the late positions to the December 9 modems
+
+      next_steps:
+        type: array
+        title: What is next
+        max: 12
+        items:
+          type: richtext
+          max: 300
+        description: What will be finished in the next period, one line each. Printed beside the highlights. Leave empty for none.
+        example:
+          - Return Route 27 to the old modems by December 16
+          - Order the consoles, once approved, by December 18
+          - Load the last two timetables by December 23
+
+      risks:
+        type: array
+        max: 20
+        description: What could still go wrong, one row each, the most serious first. What has already gone wrong belongs in a workstream. Leave empty for none.
+        items:
+          type: object
+          properties:
+            risk:
+              type: richtext
+              max: 300
+              description: What could happen, and what it would do to the goal.
+            mitigation:
+              type: richtext
+              max: 300
+              description: What is being done to prevent it, or will be done if it happens.
+            owner:
+              type: text
+              max: 80
+              description: Who watches it.
+        example:
+          - risk: Consoles arrive too late to fit before March 14
+            mitigation: Order early, and fit the busiest points first
+            owner: Ingrid Halvorsen
+          - risk: Winter running times upset the predictions
+            mitigation: Check against real arrivals every week
+            owner: Tomás Okafor
+
+      metrics:
+        type: array
+        title: Measures
+        max: 20
+        description: The numbers this work is judged by, one row each, with what they were last time. The page works out the change. Leave empty for none.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              title: Measure
+              max: 80
+              description: What is measured.
+            previous:
+              type: number?
+              min: -1000000000000
+              max: 1000000000000
+              title: Last time
+              description: The value in the last report. Leave blank for a new measure, which then prints no change.
+            current:
+              type: number?
+              min: -1000000000000
+              max: 1000000000000
+              title: Now
+              description: The value this period.
+            unit:
+              type: text
+              max: 16
+              default: ""
+              description: "The unit, such as % or s or riders. A currency sign prints before the number, anything else after it. Leave blank for a plain count."
+            better:
+              type: enum
+              title: Better when
+              values: [higher, lower]
+              description: Which way is an improvement. The change is then marked better or worse. Leave blank to print the change without a verdict.
+        example:
+          - { name: Missed connections, previous: 6.4, current: 5.8, unit: "%", better: lower }
+          - { name: On-time departures, previous: 90.9, current: 90.4, unit: "%", better: higher }
+          - { name: Mean hold, previous: 38, current: 37, unit: s }
+          - { name: Route 27 feed delay, previous: 6, current: 20, unit: s, better: lower }
+
+      authors:
+        type: array
+        title: Reported by
+        max: 8
+        description: Who wrote the report and answers questions about it, one row each. Leave empty for none.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 60
+              example: Ingrid Halvorsen
+              description: The author's full name.
+            role:
+              type: text
+              max: 80
+              default: ""
+              example: Program Manager
+              description: Their role, team or organisation, printed under the name. Leave blank for none.
+            email:
+              type: text
+              max: 80
+              default: ""
+              example: ingrid.halvorsen@brightwater.example
+              description: An address readers can write to. Leave blank for none.
+        example:
+          - name: Ingrid Halvorsen
+            role: Program Manager
+            email: ingrid.halvorsen@brightwater.example
+
+      organization:
+        type: text
+        max: 80
+        example: Brightwater Systems
+        description: The organisation or department that publishes the report, printed as a label above the title. Leave blank for none.
+
+      prepared_for:
+        type: text
+        max: 80
+        example: Lakeshore Transit Authority
+        description: The client, sponsor or board the report is written for. Leave blank for none.
+
+      number:
+        type: text
+        title: Report number
+        max: 32
+        example: BW-SR-2026-31
+        description: The report's own number in your series, such as BW-SR-2026-31. Leave blank for none.
+        ui:
+          compact: true
+
+      marking:
+        type: text
+        max: 60
+        example: Client confidential
+        description: A confidentiality or distribution marking in your organisation's own words, such as Confidential or Internal use only. Printed at the foot of every page. Leave blank for none.
+        ui:
+          compact: true
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the report is printed on.
+        ui:
+          compact: true
