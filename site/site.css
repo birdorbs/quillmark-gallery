@@ -173,10 +173,13 @@ pre {
 }
 .lede {
 	margin-top: 1rem;
-	max-width: 40rem;
+	max-width: 48rem;
 	font-size: clamp(1.0625rem, 2.2vw, 1.25rem);
 	line-height: 1.5;
 	color: var(--quiet);
+}
+.lede a {
+	white-space: nowrap;
 }
 .crumb {
 	margin-bottom: 1rem;
@@ -573,7 +576,6 @@ pre {
 	}
 }
 @media (max-width: 40rem) {
-	.steps .copy pre,
 	.body > .copy pre {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
@@ -623,18 +625,6 @@ pre {
 }
 
 /* Commands and other text to copy */
-.steps {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 1.1rem;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-.steps p {
-	margin-bottom: 0.4rem;
-	font-size: 0.9375rem;
-}
 .copy {
 	position: relative;
 }

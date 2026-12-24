@@ -157,19 +157,8 @@ export function catalogue(all = quills()) {
 		.filter((category) => category.quills.length > 0);
 }
 
-/**
- * The commands that take a reader from a quill's page to a document of their own, each run
- * against a packed quill before it was written here.
- */
-export function useCommands({ name, version }, site = SITE) {
-	const file = `${name}-${version}.quill`;
-	return [
-		{ does: 'Download the quill', lines: [`curl -LO ${site}quills/${file}`] },
-		{ does: 'Fill it in on your machine, in the live editor', lines: [`npx quillmark@latest serve --open ${file}`] },
-		{ does: 'Render its example to a PDF', lines: [`npx quillmark@latest render ${file} -o ${name}.pdf`] },
-		{
-			does: 'Unpack it to make it your own, with the page redrawn on every save',
-			lines: [`unzip ${file} -d ${name}`, `npx quillmark@latest serve --watch --open ${name}`]
-		}
-	];
+/** The commands that make a quill the reader's own: a copy under a new name, open beside its page. */
+export function ownCommands({ name }) {
+	const mine = `my-${name.replaceAll('_', '-')}`;
+	return [`npx quillmark@latest init ${mine} --from ${name}`, `npx quillmark@latest serve ${mine} --watch --open`];
 }

@@ -18,7 +18,7 @@ import { build } from 'vite';
 import { stringify } from 'yaml';
 import { openForm, paintPage } from './acroform.mjs';
 import { exampleMarkdown, picturesOf } from './example.mjs';
-import { BIN, REPO, ROOT, SITE, TODAY, catalogue, featured, leads, notes, quillmark, quills, readYaml, showcase, titleOf, useCommands, version } from './lib.mjs';
+import { BIN, REPO, ROOT, SITE, TODAY, catalogue, featured, leads, notes, ownCommands, quillmark, quills, readYaml, showcase, titleOf, version } from './lib.mjs';
 import { readPng, shrink, smallPng } from './picture.mjs';
 
 const strict = process.argv.includes('--strict');
@@ -279,6 +279,7 @@ function provenanceList(quill) {
 	if (meta.author && !['Unknown', 'Quillmark Gallery'].includes(meta.author)) rows.push(['Author', escape(meta.author)]);
 	rows.push(['Version', `${escape(quill.version)}${meta.requires ? `, on Quillmark ${escape(meta.requires)}` : ''}`]);
 	const source = `${REPO}/tree/HEAD/quills/${quill.name}/${quill.version}`;
+	rows.push(['Template file', link(`../quills/${quill.name}-${quill.version}.quill`, `${quill.name}-${quill.version}.quill`)]);
 	rows.push(['Source files', link(source, `quills/${quill.name}/${quill.version}`)]);
 	return `<dl>\n${rows.map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join('\n')}\n</dl>`;
 }
@@ -286,7 +287,7 @@ function provenanceList(quill) {
 function quillPage(entry, editor) {
 	const { quill, title, description, first, markdown, category, carried } = entry;
 	const shown = { src: first.file, width: first.width, height: first.height, alt: `The first page of the example ${title}: ${sentence(description)}` };
-	const opening = {
+	const editing = {
 		quill: `../quills/${quill.name}-${quill.version}.quill`,
 		markdown,
 		name: quill.name,
@@ -294,7 +295,6 @@ function quillPage(entry, editor) {
 		page: shown
 	};
 	const kinds = Object.entries(quill.schema).filter(([kind]) => kind !== 'main');
-	const [download, serve, ...others] = useCommands(quill, SITE);
 	const lead = sentence(leads()[quill.name] ?? opening(description));
 	const note = notes()[quill.name];
 	const count = fieldRows(quill.schema.main?.fields).filter((row) => row.prefix === '').length;
@@ -334,7 +334,7 @@ ${fieldTable(card, `The fields of a ${kind} card`)}`
 	const main = `<div class="wrap intro">
 <p class="crumb"><a href="../">Gallery</a>${category ? ` / <a href="../#${category.id}">${escape(category.title)}</a>` : ''}</p>
 <h1>${escape(title)}</h1>
-<p class="lede">${prose(lead)}</p>
+<p class="lede">${prose(lead)} <a href="#make-it-your-own">Make it your own</a></p>
 ${note ? `<p class="caveat">${prose(note)}</p>` : ''}
 </div>
 <div class="wrap">
@@ -346,17 +346,18 @@ ${note ? `<p class="caveat">${prose(note)}</p>` : ''}
 </div>
 </div>
 </div>
-<script type="application/json" id="opening">${JSON.stringify(opening).replaceAll('<', '\\u003c')}</script>
+<script type="application/json" id="opening">${JSON.stringify(editing).replaceAll('<', '\\u003c')}</script>
 <div class="wrap parts">
-<section class="part" aria-labelledby="use">
-<h2 id="use">Run it yourself</h2>
+<section class="part" aria-labelledby="make-it-your-own">
+<h2 id="make-it-your-own">Make it your own</h2>
 <div class="body">
-<p>With Node.js 22 or later:</p>
-${copyBlock([...download.lines, ...serve.lines].join('\n'))}
+<p>Copy this template to your computer, with Node.js 22 or later:</p>
+${copyBlock(ownCommands(quill)[0])}
+<p>Run the command it prints to open your copy in the browser. Edit the files, or ask your coding agent to, and the page redraws on every save.</p>
+<p>Then <a href="${QUILLMARK}integration/">use it in your app</a>.</p>
 </div>
 </section>
 <div class="folds">
-${fold('more', 'Render it or make it your own', `<ol class="steps">\n${others.map((step) => `<li><p>${escape(step.does)}</p>${copyBlock(step.lines.join('\n'))}</li>`).join('\n')}\n</ol>`)}
 ${example}
 ${fields}
 ${fold('about', 'Licence and source', provenanceList(quill))}
@@ -431,8 +432,13 @@ function llmsTxt(categories) {
 		'',
 		'## Use a quill',
 		'',
-		...useCommands(sample, SITE).flatMap((step) => [`${step.does}:`, '', '```sh', ...step.lines, '```', '']),
-		`Render a document of your own: \`npx quillmark@latest render ${sample.name}-${sample.version}.quill document.md -o document.pdf\`.`,
+		'Start a quill of your own from a copy of one here:',
+		'',
+		'```sh',
+		...ownCommands(sample),
+		'```',
+		'',
+		`Render a document with a quill as it is, from its \`.quill\` file: \`curl -LO ${SITE}quills/${sample.name}-${sample.version}.quill\`, then \`npx quillmark@latest render ${sample.name}-${sample.version}.quill document.md -o document.pdf\`.`,
 		'',
 		`Load every quill in a browser app: \`Quiver.fromBuiltUrl('${SITE}app/quiver/')\` from \`@quillmark/quiver\`.`,
 		'',
