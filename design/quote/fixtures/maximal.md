@@ -184,7 +184,7 @@ options:
     detail: Design, artwork and one round of changes, delivered with the main job
     quantity: 1
     rate: 540
-  - description: "Optional extra 10: wholesale catalogue pages"
+  - description: "Optional extra 10: wholesale catalog pages"
     detail: Design, artwork and one round of changes, delivered with the main job
     quantity: 16
     rate: 165
@@ -205,7 +205,7 @@ terms: net_45
 conditions: |
   Our price rests on these points:
 
-  - Printing, photography, font licences and travel beyond New England are not included, and are passed on at cost.
+  - Printing, photography, font licenses and travel beyond New England are not included, and are passed on at cost.
   - Each stage includes two rounds of changes. Extra rounds are $160 an hour.
   - Dates assume your comments reach us within five working days of each draft.
   - Every fee is before tax, and tax is charged at the rate in force on the day we invoice.

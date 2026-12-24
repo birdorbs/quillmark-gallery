@@ -17,7 +17,7 @@ Shared with the invoice, key for key: `number`, `issued`, `reference`, `items`, 
 | `valid_for` | integer days, 0 to 365, default 30 | The page computes the last day, as the invoice computes its due date from its terms, so the date cannot disagree with the issue date. 0 prints none, the kit's habit for "leave at 0 for no line". |
 | `project` | text | What the job is called. A quote sells one thing, and its name is the heading over the offer. |
 | body | richtext | The offer in prose, above the prices, where a reader wants it. |
-| `options` | rows, the shape of `items`, at most 12 | Extras the client may add. They are priced and never counted, so the total stays the price of the job as offered. Rates and quantities start at 0: an extra that lowers the price is a discount, which is a line item. A blank rate prints "On request", so an unpriced extra never reads as free. No discount applies to an extra, and the line over the table says so when there is one. |
+| `options` | rows, the shape of `items`, at most 12 | Extras the client may add. They are priced and never counted, so the total stays the price of the job as offered. Rates and quantities start at 0: an extra that lowers the price is a discount, which is a line item. A blank rate prints "On request", so an unpriced extra never reads as free. No discount applies to an extra, and the line over the table says so when there is one. With no line items for it to apply to, a discount warns at its field. |
 | `deposit` | number, an amount | What is due on accepting. An amount and not a percentage, since it becomes the invoice's `amount_paid` unchanged. |
 | `terms` | enum, default `net_30` | How long the client has to pay the invoices that follow. No due date prints, since nothing is due yet. |
 | `conditions` | richtext, blocks | What the price rests on: exclusions and what changes it. Beside the total, because it qualifies the total. |
@@ -30,19 +30,21 @@ Each amount, the subtotal, discount, tax and total through the kit; each extra's
 
 ## Design
 
-The kit's band, table and foot, with one device of its own: **the page is made to be answered**. The offer sits under the project's name in the serif. The extras follow the total in a second table whose first column is a box to tick, with a line that says they are not in the total, whether tax is still to come and whether a discount applies. The line to sign says what is being signed, "Accepted at $17,534.10 plus extras ticked", so it stands on a second page as well as on the first, and the contact beside it is for "Questions and signed copies". It starts on the totals' line, unless an extra's amount is wider than any in the total.
+The kit's band, table and foot, with one device of its own: **the page is made to be answered**. The offer sits under the project's name in the serif. The extras follow the total in a second table whose first column is a box to tick, with a line that says they are not in the total, what tax is still to come and whether a discount applies. The line to sign says what is being signed, "Accepted at $17,534.10 plus extras ticked", so it stands on a second page as well as on the first, and the contact beside it is for "Questions and signed copies". It starts on the totals' line, unless an extra's amount is wider than any in the total.
 
 - The offer is held to 5.4 in, about 85 characters, so it reads as prose above a full-width table.
 - With no `options` the first table carries the foot; with them the second does, so the signature is always last.
-- A quote may be options alone: the second table is headed "Options", there is no total, and the line to sign reads "Accepted by".
+- A quote may be options alone: the second table is headed "Options", there is no total, the deposit and the conditions follow the options, and the line to sign reads "Accepted by".
+- An extra "On request" has no price to sign for. The offer says how it will be settled, as `options_only` does; the page promises nothing the writer did not.
 - Alone in the foot, the signature keeps its place and width at the right.
-- Capacity: the example fills its US Letter page. One more row, in either table, moves the last extra and the signature to a second page.
+- Capacity: the example fills its US Letter page. One more row, in either table, moves the extras and the signature to a second page together: while they need less than 6 in they are never parted, so the boxes ticked are on the sheet that is signed. Longer lists break between rows.
+- A project name of 80 capital Ws with no space, or a run of 150 characters in the offer, prints past the margin.
 
 The blank is a **document**: the word, today's date, the last day of thirty and the default terms.
 
 ## Fonts and scripts
 
-The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints, but in the Noto Sans Math the engine falls back to, so it looks foreign beside Figtree and takes no semibold. Cyrillic and Japanese draw empty boxes, and the render warns with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
+The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and Japanese draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
 
 ## What Word cannot hold
 

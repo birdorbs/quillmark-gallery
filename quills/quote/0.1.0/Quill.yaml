@@ -62,7 +62,7 @@ schema:
       items:
         type: array
         title: Line items
-        description: What the price covers, one row each. A row's amount is its quantity times its rate, so type neither amounts nor totals. A fixed discount is a row with a negative rate.
+        description: What the price covers, one row each. A row's amount is its quantity times its rate, so type neither amounts nor totals. A fixed discount is a row with a negative rate. Leave empty for a quote of options alone.
         max: 40
         ui:
           layout: table
