@@ -3,7 +3,7 @@ quill:
   name: resume
   version: "0.1.0"
   backend: typst
-  description: A classic one-column resume on JSON Resume's fields, typeset to read well on paper and in an applicant tracking system
+  description: A classic one-column resume on JSON Resume's fields, set as plain text under the section names applicant tracking systems look for
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
@@ -17,7 +17,7 @@ schema:
       work:
         type: array
         title: Experience
-        description: The jobs you have held, newest first. Successive roles at one employer are separate rows with the same name and location, and print under one employer line.
+        description: The jobs you have held, newest first. Successive roles at one employer are separate rows with the same name, and print under one employer line. A different location starts a new one.
         items:
           type: object
           properties:
@@ -47,7 +47,7 @@ schema:
               type: text
               title: Ended
               example: 2024-11
-              description: The month you left, as YYYY-MM. Leave blank for a job you still hold, which prints Present.
+              description: The month you left, as YYYY-MM. Leave blank for a job you still hold, which prints Present. For a job not begun, type when it ends or a word such as summer.
               ui: { compact: true }
             highlights:
               type: array
@@ -63,12 +63,12 @@ schema:
               type: text
               title: About the employer
               example: freight logistics software
-              description: A few words on what the employer does, printed after its name. Leave blank for an employer readers know.
+              description: A few words on what the employer does, printed after its name. For several roles at one employer, type it on one of them. Leave blank for an employer readers know.
             url:
               type: text
               title: Website
               example: https://lakeheadfreight.example
-              description: The employer's website. It links the employer's name and is not printed. Leave blank for no link.
+              description: The employer's website. It links the employer's name and is not printed. For several roles at one employer, type it on one of them. Leave blank for no link.
         example:
           - name: Lakehead Freight Systems
             position: Staff Software Engineer
@@ -76,7 +76,7 @@ schema:
             start_date: 2022-03
             highlights:
               - Lead the six-engineer routing platform team, whose dispatch service plans 41,000 truckloads a day for 230 carriers and has held 99.98% availability for eleven straight quarters.
-              - Rewrote the load-matching solver from a nightly batch into an incremental Rust service, cutting median match time from 14 minutes to 9 seconds and empty miles by 6.3%.
+              - Rewrote the load-matching solver as an incremental Rust service; median match time fell from 14 minutes to 9 seconds.
               - Set the company’s service-level objectives and on-call practice; paged incidents fell from 31 a quarter to 8 within a year.
               - Mentored four engineers to senior, two of whom now lead teams of their own.
           - name: Lakehead Freight Systems
@@ -85,7 +85,7 @@ schema:
             start_date: 2019-06
             end_date: 2022-03
             highlights:
-              - Designed the Kafka and Flink event pipeline that replaced hourly polling of carrier EDI feeds, bringing shipment-status latency from 55 minutes to under 20 seconds.
+              - Designed the event pipeline that replaced hourly polling of carrier feeds; status latency fell from 55 minutes to 20 seconds.
               - Split the rating engine out of the billing monolith; tariff changes now ship weekly, not quarterly.
               - Cut PostgreSQL spend by 38% by partitioning 4 TB of shipment history and archiving cold years.
           - name: Tamarack Health Analytics
@@ -95,9 +95,8 @@ schema:
             start_date: 2016-08
             end_date: 2019-05
             highlights:
-              - Built the claims-ingestion service that normalizes 1.2 million records a night from 14 payer formats, with schema checks that stop 97% of malformed files before load.
+              - Built the claims-ingestion service that normalizes 1.2 million records a night from 14 payer formats.
               - Sped up the risk-adjustment report from 6 hours to 22 minutes by replacing row-by-row scoring with set-based SQL.
-              - Brought code review and continuous integration to a team of nine; failed releases fell from one in five to one in forty.
           - name: Prairie Mutual Insurance
             position: Data Analyst
             location: Des Moines, IA
@@ -139,13 +138,13 @@ schema:
               type: text
               title: Finished
               example: "2019"
-              description: When you finished, as YYYY or YYYY-MM. With a start and no finish, the page prints Present.
+              description: When you finished, as YYYY or YYYY-MM. For a degree in progress, type the date you expect, such as expected May 2028, which prints as typed. With a start and no finish, the page prints Present.
               ui: { compact: true }
             score:
               type: text
               title: Grade
               example: GPA 3.9/4.0
-              description: Your grade or honors as they should print, with the label, such as GPA 3.9/4.0 or First-class honours. Leave blank to print none.
+              description: Your grade or honors as they should print, such as GPA 3.9/4.0 or First-class honours. A number alone, such as 3.9, prints with GPA before it. Leave blank to print none.
             courses:
               type: array
               description: Notable courses, printed on one line after "Coursework:". Leave empty to print none.
@@ -456,7 +455,7 @@ schema:
 
       section_order:
         type: array
-        description: The sections in the order they print, each named by its field. Sections you leave out follow in the standard order, which is work, education, skills, projects, certificates, awards, publications, volunteer, languages, interests, references. Leave empty for the standard order.
+        description: The sections in the order they print, each named by its field. Work prints as Experience, certificates as Certifications and volunteer as Volunteering. Sections you leave out follow in the standard order, which is work, education, skills, projects, certificates, awards, publications, volunteer, languages, interests, references. Leave empty for the standard order.
         items:
           type: enum
           values: [work, education, skills, projects, certificates, awards, publications, volunteer, languages, interests, references]
@@ -490,7 +489,7 @@ schema:
           phone:
             type: text
             example: (612) 555-0147
-            description: Your telephone number, in any format.
+            description: Your telephone number, in any format. An extension prints, and a tap dials the number without it.
             ui: { compact: true }
           url:
             type: text
@@ -518,13 +517,13 @@ schema:
               postal_code:
                 type: text
                 example: "55401"
-                description: Your postal code. A resume does not print it; a letter built on the same fields does.
+                description: Your postal code. It is kept for data that holds it, and is not printed.
                 ui: { compact: true }
               address:
                 type: text
                 shape: lines
                 example: 418 North 3rd Street, Apt 5
-                description: Your street address, one line each. A resume does not print it; a letter built on the same fields does.
+                description: Your street address, one line each. It is kept for data that holds it, and is not printed.
           profiles:
             type: array
             description: Your profiles elsewhere, such as LinkedIn or GitHub. Each prints its address in the contact line.

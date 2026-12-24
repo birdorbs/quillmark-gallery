@@ -1,5 +1,6 @@
 // What a job-search quill reads from JSON Resume data, whatever it looks like: dates, links,
 // the contact items, the order of the sections and what each row says. Nothing here sets type.
+// The engine trims text, so a value with nothing in it prints as none through qm.ink.
 
 #import "@local/quillmark-helper:0.2.0" as qm
 
@@ -22,7 +23,9 @@
     references: "References",
   ),
   degree: (kind, area) => [#kind in #area],
+  grade: score => [GPA #score],
   coursework: "Coursework",
+  continued: title => [#title (continued)],
   resume: "Resume",
   page: "Page",
   page-count: "1 of 1",
@@ -31,22 +34,45 @@
 #let section-ids = words.titles.keys()
 #let term-sections = ("skills", "languages", "interests")
 
-#let sections(d) = {
-  let chosen = d.section_order.filter(id => id in section-ids).dedup()
-  (chosen + section-ids.filter(id => id not in chosen)).filter(id => d.at(id).len() > 0)
-}
+#let papers = (us_letter: "us-letter", a4: "a4")
 
 #let typed(value) = if value == none { "" } else { qm.str(value).trim() }
 
+#let document-title(basics, kind: words.resume) = (typed(basics.name), kind).filter(part => part != "").join(", ")
+
+#let year-month(value) = {
+  let parts = typed(value).match(regex("^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$"))
+  if parts != none {
+    let (year, month, _) = parts.captures
+    (year: int(year), month: if month != none { int(month) })
+  }
+}
+
+#let impossible(read) = read != none and read.month != none and (read.month < 1 or read.month > 12)
+
 #let date(value, words: words) = {
-  let typed = typed(value)
-  if typed == "" { return none }
-  let parts = typed.match(regex("^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$"))
-  if parts == none { return typed }
-  let (year, month, _) = parts.captures
-  if month == none { return year }
-  if int(month) < 1 or int(month) > 12 { return typed }
-  words.months.at(int(month) - 1) + nbsp + year
+  let read = year-month(value)
+  if typed(value) == "" { none } else if read == none or impossible(read) { typed(value) } else if read.month == none {
+    str(read.year)
+  } else {
+    words.months.at(read.month - 1) + nbsp + str(read.year)
+  }
+}
+
+#let date-warnings(row, start, end) = {
+  let path = row.at("$path")
+  let (from, to) = (start, end).map(key => year-month(row.at(key)))
+  for (key, read) in ((start, from), (end, to)).dedup() {
+    if impossible(read) {
+      qm.warn(path + key, typed(row.at(key)) + " names no month, so it prints as typed. Write a month as YYYY-MM, such as 2023-06.")
+    }
+  }
+  if from != none and to != none and not impossible(from) and not impossible(to) {
+    let backwards = to.year < from.year or (
+      to.year == from.year and to.month != none and from.month != none and to.month < from.month
+    )
+    if backwards { qm.warn(path + end, "This ends before it starts. Check both dates.") }
+  }
 }
 
 #let date-range(row, start: "start_date", end: "end_date", words: words) = {
@@ -54,23 +80,35 @@
   let to = date(row.at(end), words: words)
   let path = row.at("$path")
   if from == none and to == none { return none }
-  if from == none or from == to { return qm.region(path + end, to) }
-  qm.region(path + start, from)
-  [#nbsp–#nbsp]
-  qm.region(path + end, if to == none { words.present } else { to })
+  if from == none or from == to {
+    qm.region(path + end, to)
+  } else {
+    qm.region(path + start, from)
+    [#nbsp–#nbsp]
+    qm.region(path + end, if to == none { words.present } else { to })
+  }
+  date-warnings(row, start, end)
 }
 
-#let href(value) = {
-  let typed = typed(value)
-  if typed.contains(regex("^[A-Za-z][A-Za-z0-9+.-]*:")) { typed } else { "https://" + typed }
-}
+#let scheme = regex("^([A-Za-z][A-Za-z0-9+.-]*://|mailto:|tel:)")
 
-#let display-url(value) = typed(value).replace(regex("^([A-Za-z][A-Za-z0-9+.-]*://(www\.)?|mailto:|tel:)"), "").trim("/", at: end)
+#let href(value) = if typed(value).contains(scheme) { typed(value) } else { "https://" + typed(value) }
+
+#let display-url(value) = typed(value).replace(scheme, "").trim("www.", at: start, repeat: false).trim("/", at: end)
 
 #let linked(body, url) = if typed(url) == "" or body == none { body } else { link(href(url), body) }
 
 #let printed-url(owner, key: "url") = if typed(owner.at(key)) != "" {
   link(href(owner.at(key)), qm.region(owner.at("$path") + key, display-url(owner.at(key))))
+}
+
+// The first number in a phone field, without the extension or the note after it, or none where it
+// has too few or too many digits to be one number.
+#let dialled(phone) = {
+  let number = typed(phone).trim(regex("[^0-9+(]+"), at: start).split(regex("[\p{L},;#]| / ")).first()
+  let abroad = number.contains(regex("^\(?(\+|00)"))
+  let digits = (if abroad { number.replace("(0)", "") } else { number }).replace(regex("[^0-9]"), "")
+  if digits.len() >= 7 and digits.len() <= 15 { if number.contains("+") { "+" } + digits }
 }
 
 #let place(location) = {
@@ -87,8 +125,9 @@
     items.push(link("mailto:" + typed(basics.email), qm.ink(basics, "email")))
   }
   if basics.phone != "" {
-    let digits = typed(basics.phone).replace(regex("[^0-9+]"), "")
-    items.push(if digits.len() >= 7 { link("tel:" + digits, qm.ink(basics, "phone")) } else { qm.ink(basics, "phone") })
+    let number = dialled(basics.phone)
+    let printed = qm.ink(basics, "phone")
+    items.push(if number != none { link("tel:" + number, printed) } else { printed })
   }
   items.push(place(basics.location))
   items.push(printed-url(basics))
@@ -101,18 +140,28 @@
   items.filter(item => item != none)
 }
 
-#let joined(parts, separator: ", ") = if parts.len() > 0 { parts.join(separator) }
+#let joined(parts) = {
+  let parts = parts.filter(part => part != none)
+  if parts.len() > 0 { parts.join(", ") }
+}
 
-#let degree(row, words) = if row.study_type != "" and row.area != "" {
-  (words.degree)(qm.ink(row, "study_type"), qm.ink(row, "area"))
-} else {
-  qm.ink(row, "study_type")
-  qm.ink(row, "area")
+#let degree(row, words) = {
+  let (kind, area) = (qm.ink(row, "study_type"), qm.ink(row, "area"))
+  if kind == none or area == none {
+    kind
+    area
+  } else if lower(typed(row.area)).starts-with("in ") [#kind #area] else { (words.degree)(kind, area) }
+}
+
+#let grade(row, words) = {
+  let score = qm.ink(row, "score")
+  let bare = typed(row.score).match(regex("^(\d{1,2})([.,]\d+)?(\s*/\s*\d+([.,]\d+)?)?$"))
+  if bare != none and int(bare.captures.first()) <= 10 { (words.grade)(score) } else { score }
 }
 
 #let readers = (
   work: (row, words) => (
-    title: linked(qm.ink(row, "name"), row.url),
+    title: qm.ink(row, "name"),
     note: qm.ink(row, "description"),
     place: qm.ink(row, "location"),
     role: qm.ink(row, "position"),
@@ -121,23 +170,26 @@
     points: qm.ink(row, "highlights"),
   ),
   volunteer: (row, words) => (
-    title: linked(qm.ink(row, "organization"), row.url),
+    title: qm.ink(row, "organization"),
     role: qm.ink(row, "position"),
     dates: date-range(row, words: words),
     summary: qm.ink(row, "summary"),
     points: qm.ink(row, "highlights"),
   ),
   education: (row, words) => (
-    title: linked(qm.ink(row, "institution"), row.url),
+    title: qm.ink(row, "institution"),
     role: degree(row, words),
-    detail: qm.ink(row, "score"),
+    detail: grade(row, words),
     dates: date-range(row, words: words),
-    tail: if row.courses.len() > 0 [#words.coursework: #joined(qm.ink(row, "courses"))],
+    tail: {
+      let courses = joined(qm.ink(row, "courses"))
+      if courses != none [#words.coursework: #courses]
+    },
   ),
   projects: (row, words) => (
-    title: linked(qm.ink(row, "name"), row.url),
+    title: qm.ink(row, "name"),
     note: qm.ink(row, "entity"),
-    place: printed-url(row),
+    site: printed-url(row),
     role: joined(qm.ink(row, "roles")),
     dates: date-range(row, words: words),
     summary: qm.ink(row, "description"),
@@ -145,7 +197,7 @@
     tail: joined(qm.ink(row, "keywords")),
   ),
   certificates: (row, words) => (
-    title: linked(qm.ink(row, "name"), row.url),
+    title: qm.ink(row, "name"),
     note: qm.ink(row, "issuer"),
     dates: date-range(row, start: "date", end: "date", words: words),
   ),
@@ -156,8 +208,8 @@
     summary: qm.ink(row, "summary"),
   ),
   publications: (row, words) => (
-    title: linked(qm.ink(row, "name"), row.url),
-    note: emph(qm.ink(row, "publisher")),
+    title: qm.ink(row, "name"),
+    note: qm.ink(row, "publisher"),
     dates: date-range(row, start: "release_date", end: "release_date", words: words),
     summary: qm.ink(row, "summary"),
   ),
@@ -167,41 +219,97 @@
   ),
 )
 
-#let blank-entry = (
+#let blank-parts = (
   title: none,
   note: none,
   place: none,
+  site: none,
   role: none,
   detail: none,
   dates: none,
   summary: none,
   points: (),
   tail: none,
-  continues: false,
-  grouped: false,
 )
 
-#let organisation(id, row) = if id == "work" {
-  (typed(row.name), typed(row.location))
-} else if id == "volunteer" {
-  (typed(row.organization),)
+#let employer-key = (work: "name", volunteer: "organization")
+
+// The rows as arrays of successive ones at one organization. Two places part a run and a blank one
+// does not. A row with no role starts its own, having nothing to print under the organization.
+#let runs(id, rows) = {
+  let runs = ()
+  let (name, place) = ("", "")
+  for item in rows {
+    let named = lower(typed(item.row.at(employer-key.at(id, default: ""), default: "")))
+    let placed = lower(typed(item.row.at("location", default: "")))
+    if named != "" and named == name and (placed == place or placed == "" or place == "") and item.parts.role != none {
+      runs.last().push(item)
+      if place == "" { place = placed }
+    } else {
+      runs.push((item,))
+      (name, place) = (named, placed)
+    }
+  }
+  runs
 }
+
+#let shared-once = (
+  description: "This organization prints once over its successive roles, with the first description given. Yours here is not printed.",
+  url: "This organization prints once over its successive roles, linked to the first website given. Yours here is not used.",
+)
 
 #let entries(id, rows, words: words) = {
   let read = readers.at(id)
-  let names = rows.map(row => organisation(id, row))
-  let same(i, j) = j >= 0 and j < rows.len() and names.at(i) != none and names.at(i).first() != "" and names.at(i) == names.at(j)
-  for (i, row) in rows.enumerate() {
-    ((blank-entry + read(row, words) + (continues: same(i, i - 1), grouped: same(i, i - 1) or same(i, i + 1))),)
+  let printed = rows
+    .map(row => {
+      let parts = blank-parts + read(row, words)
+      (row: row, parts: parts + (points: parts.points.filter(point => point != none)))
+    })
+    .filter(item => item.parts.values().any(part => part not in (none, ())))
+
+  ()
+  for run in runs(id, printed) {
+    let first(key) = run.map(item => item.row.at(key, default: "")).find(value => typed(value) != "")
+    let part(key) = run.map(item => item.parts.at(key)).find(value => value != none)
+    for (i, item) in run.enumerate() {
+      let unused = for (key, message) in shared-once {
+        let value = typed(item.row.at(key, default: ""))
+        if i > 0 and value != "" and value != typed(first(key)) { qm.warn(item.row.at("$path") + key, message) }
+      }
+      ((
+        ..item.parts,
+        title: linked(item.parts.title, first("url")),
+        note: part("note"),
+        place: part("place"),
+        role: if unused == none { item.parts.role } else { item.parts.role + unused },
+        section: id,
+        continues: i > 0,
+      ),)
+    }
   }
 }
 
-#let terms(id, rows) = rows.map(row => if id == "languages" {
-  (label: qm.ink(row, "language"), qualifier: qm.ink(row, "fluency"), detail: none)
-} else {
-  (
-    label: qm.ink(row, "name"),
-    qualifier: if id == "skills" { qm.ink(row, "level") },
-    detail: joined(qm.ink(row, "keywords")),
-  )
-})
+#let terms(id, rows) = {
+  let read(row) = if id == "languages" {
+    (label: qm.ink(row, "language"), qualifier: qm.ink(row, "fluency"), detail: none)
+  } else {
+    (
+      label: qm.ink(row, "name"),
+      qualifier: if id == "skills" { qm.ink(row, "level") },
+      detail: joined(qm.ink(row, "keywords")),
+    )
+  }
+  rows.map(read).filter(term => term.values().any(part => part != none))
+}
+
+#let sections(d) = {
+  let chosen = d.section_order.filter(id => id in section-ids).dedup()
+  (chosen + section-ids.filter(id => id not in chosen)).filter(id => {
+    (if id in term-sections { terms(id, d.at(id)) } else { entries(id, d.at(id)) }).len() > 0
+  })
+}
+
+#let section-title(d, id, words: words) = {
+  let chosen = d.section_order.position(choice => choice == id)
+  qm.region(if chosen == none { id } else { "section_order." + str(chosen) }, words.titles.at(id))
+}

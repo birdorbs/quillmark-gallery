@@ -4,7 +4,63 @@ description: Reports and the papers around them, over one design for long readin
 package: report-kit
 version: 0.1.0
 cast:
-  from: Brightwater Systems, a transit software consultancy
-  for: Lakeshore Transit Authority, its client
+  from:
+    name: Brightwater Systems
+    about: A transit software consultancy
+    address: |
+      410 Tidemark Street, Floor 6
+      Port Calloway, WA 98013
+    email: hello@brightwater.example
+    phone: (360) 555-0164
+    website: brightwater.example
+    people:
+      - { name: Priya Raman, role: Director of Engineering, email: priya.raman@brightwater.example }
+      - { name: Tomás Okafor, role: Staff Engineer, email: tomas.okafor@brightwater.example }
+      - { name: Ingrid Halvorsen, role: Program Manager, email: ingrid.halvorsen@brightwater.example }
+      - { name: Wen Castellane, role: Security Engineer, email: wen.castellane@brightwater.example }
+  for:
+    name: Lakeshore Transit Authority
+    about: The bus authority of Port Calloway, Brightwater's client
+    address: |
+      1 Union Depot Plaza
+      Port Calloway, WA 98011
+    website: lakeshoretransit.example
+    people:
+      - { name: Lorna Beckett, role: Chief Operating Officer, email: lorna.beckett@lakeshoretransit.example }
+      - { name: Devon Pryce, role: Director of Service Planning, email: devon.pryce@lakeshoretransit.example }
+      - { name: Amara Nwosu, role: Bus Operations Superintendent, email: amara.nwosu@lakeshoretransit.example }
+  project:
+    name: Transfer protection
+    about: A hold light on the operator's console asks a bus to wait up to 90 seconds for a connecting bus that is running late
+    parts: Prediction service, hold console, vehicle location feed
+    routes: Routes 4, 11 and 27
+    transfer_points: Harbor Street, Union Depot, Mill Road, College Hill
+    next_points: Ferry Terminal, Eastgate Mall, St. Brendan's Hospital, Canal Street, Technical College, Northfield Park and Ride
+    result: Missed connections fell from 14.3% to 6.0% of 61,699 attempted transfers, with a mean hold of 37 seconds; on-time departures went from 91.4% to 90.6%
+  dates:
+    pilot_starts: 2026-09-08
+    pilot_ends: 2026-10-31
+    operator_debrief: 2026-11-04
+    report_issued: 2026-11-20
+    steering_group: 2026-12-02
+    proposal: 2026-12-11
+    work_starts: 2027-01-11
+    spring_service_change: 2027-03-14
+  numbers:
+    report: BW-TR-2026-014
+    technical_note: BW-TN-2026-006
+    status_report: BW-SR-2026-31
+    proposal: BW-PR-2026-022
+    statement_of_work: BW-SOW-2027-001
+    security_report: BW-SEC-2026-007
+    incident_postmortem: BW-IR-2026-003
+    design_doc: BW-DD-2026-011
+  extension:
+    about: Taking the hold rule to the six next points, for $115,880; the authority pays no sales tax
+    items:
+      - { description: Transfer points configured and tested, quantity: 6, rate: 8500 }
+      - { description: Hold console units, installed, quantity: 42, rate: 640 }
+      - { description: Operator training sessions, quantity: 8, rate: 1150 }
+      - { description: Project management, detail: Per week, quantity: 12, rate: 2400 }
 members:
   - report

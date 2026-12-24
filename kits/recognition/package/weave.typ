@@ -57,7 +57,9 @@
 #let _number(value) = str(calc.round(value, digits: 2)).replace("−", "-")
 
 // One thread: a smooth curve through `steps` even steps of the route, `offset` off it.
-#let _thread(route, steps, offset) = {
+// `span` is the first and last step drawn, the whole route by default.
+#let _thread(route, steps, offset, span: auto) = {
+  let (first, last) = if span == auto { (0, steps) } else { span }
   let point(i) = {
     let share = i / steps
     let (x, y, across, down) = (route.at)(share * route.length)
@@ -65,7 +67,7 @@
     (x + across * away, y + down * away)
   }
   // A step's cubic leaves and arrives along the curve's own direction, a third of a step out.
-  let knots = range(steps + 1).map(i => {
+  let knots = range(first, last + 1).map(i => {
     let ((x, y), (left, above), (right, below)) = (point(i), point(i - 0.01), point(i + 0.01))
     let (dx, dy) = ((right - left) / 0.06, (below - above) / 0.06)
     ((x - dx, y - dy), (x, y), (x + dx, y + dy))
@@ -76,12 +78,18 @@
 }
 
 // `threads` sine waves of one amplitude along a route, each a step out of phase with the last.
-#let _weave(route, waves, threads, amplitude, stroke, color, detail: 4) = range(threads).map(k => {
+#let _weave(route, waves, threads, amplitude, stroke, color, detail: 4, span: auto) = range(threads).map(k => {
   let path = _thread(route, int(waves * detail), share => (
     amplitude * calc.sin(_turn * (waves * share + k / threads))
-  ))
+  ), span: span)
   "<path stroke='" + color.to-hex() + "' stroke-width='" + _number(stroke) + "' d='" + path + "'/>"
 }).join()
+
+// A band of the paper's white along a stretch of the route, to part what lies over it from
+// what lies under.
+#let _clearing(route, steps, width, span) = (
+  "<path stroke='#ffffff' stroke-width='" + _number(width) + "' d='" + _thread(route, steps, _ => 0, span: span) + "'/>"
+)
 
 #let _picture(width, height, bleed, drawing) = pdf.artifact(image(
   bytes(

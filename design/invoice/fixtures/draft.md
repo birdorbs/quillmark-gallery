@@ -5,7 +5,7 @@ number: INV-2026-021
 issued: 2026-06-01
 terms: due_on_receipt
 items:
-  - description: Tokyo pop-up identity
+  - description: Pop-up shop identity
     detail: Logotype adaptation and bilingual lockups
     quantity: 1
     rate: 680000
@@ -26,8 +26,8 @@ payment_details: To be confirmed before sending.
 bill_to:
   name: Harbor Light Coffee Japan K.K.
   address: |
-    2-14-5 Jingumae, Shibuya-ku
-    Tokyo 150-0001
+    4-0-12 Tomoshibi-cho
+    Akarihama 000-0042
 from:
   name: Lumen & Pine Studio
   address: |

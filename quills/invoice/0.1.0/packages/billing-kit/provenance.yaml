@@ -22,4 +22,5 @@ fonts:
     reserved_name: none
     modified: false
 packages:
+  - { name: money-kit, version: 0.1.0, licence: Apache-2.0, source: kits/money/package }
   - { name: quillmark-helper, version: 0.2.0, licence: Apache-2.0, source: supplied by the Quillmark engine }

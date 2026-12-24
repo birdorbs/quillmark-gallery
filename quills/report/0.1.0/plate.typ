@@ -3,7 +3,6 @@
 
 #let d = qm.data
 
-#let long-date = "[month repr:long] [day padding:none], [year]"
 #let statuses = (
   draft: (word: "Draft", tone: "warn"),
   in_review: (word: "In review", tone: "accent"),
@@ -11,7 +10,6 @@
 )
 #let citation-styles = (numeric: "ieee", author_date: "chicago-author-date")
 
-#let body = d.at("$body", default: "")
 #let appendices = d.at("$cards", default: ()).filter(card => card.at("$kind") == "appendix")
 
 #show: kit.sheet.with(
@@ -27,16 +25,16 @@
 
 #let people = d.authors.filter(author => author.name != "").map(author => (
   name: qm.ink(author, "name"),
-  detail: (qm.ink(author, "affiliation"), qm.ink(author, "email")).filter(part => part != none).join[ #sym.dot.c ],
+  detail: (qm.ink(author, "role"), qm.ink(author, "email")),
 ))
 
 #let filed = if d.number != "" { qm.ink(d, "number") }
 #let revised = if d.version != "" [Version #qm.ink(d, "version")]
 #let status = statuses.at(d.status, default: none)
 #let facts = kit.facts(
-  kit.fact[Issued][#qm.ink(d, "issued", long-date)],
+  kit.fact[Issued][#qm.ink(d, "issued", kit.dates.long)],
   kit.fact[Prepared for][#qm.ink(d, "prepared_for")],
-  kit.fact[Report][#kit.lines(filed, revised)],
+  if filed != none { kit.fact[Report][#kit.lines(filed, revised)] } else { kit.fact[Version][#qm.ink(d, "version")] },
   kit.fact[Status][#qm.region("status", if status != none { kit.pill(status.word, tone: status.tone) })],
 )
 
@@ -56,10 +54,12 @@
   if d.cover_page { pagebreak(weak: true) }
 }
 
-#kit.sections(body)
+#kit.sections(d)
 
 #if d.references != none {
-  kit.plain-heading[References]
+  context if query(cite).len() > 0 { kit.plain-heading[References] } else {
+    qm.warn("references", "Nothing cites these references, so none is printed. Cite one in the text as [@key], with the key of its entry.")
+  }
   qm.region("references", bibliography(d.references, style: citation-styles.at(d.citation_style, default: "ieee")))
 }
 
@@ -76,6 +76,6 @@
       qm.warn(appendix.at("$path") + "$body", "Start the appendix with its title as a heading, such as \"# Data\". Without one it gets no letter and runs on from the part before it.")
     }
     if d.cover_page { pagebreak(weak: true) }
-    kit.sections(text)
+    kit.sections(appendix)
   }
 })

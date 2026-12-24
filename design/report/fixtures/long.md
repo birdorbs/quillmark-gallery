@@ -5,10 +5,10 @@ title: Transfer Protection, Route by Route
 subtitle: Profiles of the eighteen routes proposed for the network-wide rule
 authors:
   - name: Tomás Okafor
-    affiliation: Staff Engineer
+    role: Staff Engineer
     email: tomas.okafor@brightwater.example
   - name: Ingrid Halvorsen
-    affiliation: Program Manager
+    role: Program Manager
 organization: Brightwater Systems
 prepared_for: Lakeshore Transit Authority
 issued: 2027-02-12

@@ -50,7 +50,7 @@ from:
   phone: (401) 555-0148
   email: preservation.studio@calderwynn.example
   website: calderwynn.example
-  registration: Calder & Wynn Architects LLC · Rhode Island architecture firm registration 0142 · Registered office 118 Tannery Row, Suite 2, Providence, RI 02903 · Principals Thea Calder AIA and Jonah Wynn AIA
+  registration: Calder & Wynn Architects LLC · Rhode Island architecture firm registration 0142 · Registered office 118 Tannery Row, Suite 2, Providence, RI 02903 · Principals Thea Calder AIA and Jonah Wynn AIA
 ~~~
 
 I am glad to report that the repair of the meeting house windows is complete. Dunmore's crew struck the scaffold on September 11, a week inside the amended schedule, and I inspected the work with Mr. Dunmore and the Commission's reviewer, Ms. Raman, on September 18. We found it sound in every particular, and I have signed the certificate of substantial completion that is enclosed.
@@ -62,7 +62,7 @@ All twelve original sash were repaired rather than replaced, as your grant requi
 - The sash were taken out, numbered and carried to Dunmore's shop in Bristol, where the paint was removed by steam and the joints opened, cleaned and re-pegged.
 - Decayed wood was cut back to sound material and made good with matching old-growth white pine. In all, about one-tenth of the original material was renewed; the meeting rails of the four west windows account for most of it.
 - The 1880s cylinder glass in the east gallery stayed *in place* throughout, as the Commission asked. Fourteen panes elsewhere, all later replacements in plate glass, were reglazed in hand-blown crown glass from Tyne Crown Glassworks, matched to the green cast of the old.
-- Every sash was reglazed in linseed-oil putty, primed and painted in the "stone" colour the paint analysis found beneath five later coats.
+- Every sash was reglazed in linseed-oil putty, primed and painted in the "stone" color the paint analysis found beneath five later coats.
 - New storm panels sit inside the frames on bronze turn-buttons, where they cannot be seen from the street.
 
 # The final account
@@ -70,7 +70,7 @@ All twelve original sash were repaired rather than replaced, as your grant requi
 The contract sum was $186,400. Two changes, both approved by the committee in March, added $4,200 for the Commission's conditions and $1,150 for the bronze weatherstrip at the west door. Against that, the allowance for replacement glass was underspent by $2,310. The final account therefore stands at **$189,440**, which is $3,040 (1.6 percent) over the contract sum and inside the contingency the board set aside.
 
 | Item | Amount |
-|---|---|
+|---|---:|
 | Contract sum | $186,400 |
 | Commission's conditions | $4,200 |
 | Weatherstrip, west door | $1,150 |

@@ -2,7 +2,7 @@
 $quill: letter@0.1
 $kind: main
 date: 2026-04-20
-subject: Scaffold licence
+subject: Scaffold permit
 closing: kind_regards
 our_reference: 2417/TC
 to:
@@ -32,6 +32,6 @@ from:
   website: calderwynn.example
 ~~~
 
-The town clerk issued the sidewalk licence this morning, so Dunmore can stand the scaffold on Monday as planned. It runs to July 3, which leaves us a fortnight in hand.
+The town clerk issued the sidewalk permit this morning, so Dunmore can stand the scaffold on Monday as planned. It runs to July 3, which leaves us two weeks in hand.
 
-I have put the original in the post to you today and kept a copy on the project file.
+I have mailed you the original today and kept a copy on the project file.

@@ -1,6 +1,7 @@
 // The classic one-column look: EB Garamond, a brick accent, small-cap headings over a hairline.
 
-#import "data.typ": contact, words as english
+#import "@local/quillmark-helper:0.2.0" as qm
+#import "data.typ": contact, joined, papers, words as english
 
 #let ink = rgb("#161616")
 #let accent = rgb("#7a2e22")
@@ -11,9 +12,8 @@
 #let size = (small: 9.5pt, body: 11pt, heading: 12pt, label: 12.5pt, name: 26pt)
 
 #let leading = 0.5em
-#let gap = (section: 13pt, heading: 7pt, entry: 10pt, role: 8pt, part: 5.5pt, item: 0.58em)
+#let gap = (section: 17pt, heading: 9pt, entry: 13pt, role: 10pt, part: 6pt, item: 6.5pt)
 #let rule = 0.5pt + hairline
-#let papers = (us_letter: "us-letter", a4: "a4")
 #let margins = (x: 0.65in, top: 0.6in, bottom: 0.65in)
 
 #let sheet(paper: "us_letter", title: none, author: none, name: none, lang: "en", words: english, body) = {
@@ -40,11 +40,15 @@
   body
 }
 
-#let diamond = text(fill: accent, size: 0.6em, "◆")
+#let dot = text(fill: accent, size: 0.8em, "•")
 
-#let header(basics, separator: diamond) = {
-  import "@local/quillmark-helper:0.2.0" as qm
-  let items = contact(basics).map(box)
+// An address has no space to break at. It takes one after its punctuation, or in a long run of letters.
+#let breaking(body) = {
+  show regex("[/._@?&=-]|[[:alnum:]]{32}"): it => it + sym.zws
+  body
+}
+
+#let header(basics, separator: dot) = {
   let named = basics.name != "" or basics.label != ""
   if named {
     show heading: set text(size: size.name, weight: "regular", top-edge: "cap-height", bottom-edge: "baseline")
@@ -59,15 +63,16 @@
       )
     } else {
       name
-      if basics.label != "" { block(above: 8pt, below: 0pt, label) }
+      if basics.label != "" { block(above: 12pt, below: 0pt, label) }
     })
   }
+  let items = contact(basics)
   if items.len() > 0 {
     set text(size: size.small)
     let between = [#h(0.6em)#separator#h(0.6em)]
     block(above: if named { 10pt } else { 0pt }, below: 0pt, layout(area => {
       let lines = ((),)
-      for item in items {
+      for item in items.map(item => if measure(item).width > area.width { breaking(item) } else { box(item) }) {
         let longer = lines.last() + (item,)
         if lines.last().len() > 0 and measure(longer.join(between)).width > area.width {
           lines.push((item,))
@@ -95,47 +100,66 @@
   heading(level: 2, title)
 }
 
-#let entry(entry) = {
-  let e = entry
-  let title = if e.title != none { strong(e.title) }
-  let role = if e.role != none { emph(e.role) }
-  let first = if e.continues { () } else {
-    (title, e.note, if e.role == none { e.place }).filter(part => part != none)
-  }
-  let second = (role, e.detail).filter(part => part != none)
-  let beside-role = second.len() > 0 and (e.grouped or e.place != none or first.len() == 0)
-  let lines = ()
-  if first.len() > 0 {
-    lines.push((first.join(", "), if second.len() > 0 and e.place != none { e.place } else if not beside-role { e.dates }))
-  } else if second.len() == 0 and e.dates != none {
-    lines.push((none, e.dates))
-  }
-  if second.len() > 0 {
-    lines.push((second.join(", "), if beside-role { e.dates }))
-  }
-  let body = (
+// One line of an entry's head: what it says at the left, when or where at the right. The right
+// takes the width it needs up to half the line, and wraps there.
+#let head-line(left, right) = if right == none { block(left) } else {
+  layout(area => {
+    let (whole, half) = (measure(right).width, area.width / 2)
+    grid(
+      columns: (1fr, if whole > half { half } else { auto }),
+      column-gutter: 1.5em,
+      align: (std.left + top, std.right + top),
+      left, if whole > half { breaking(right) } else { right },
+    )
+  })
+}
+
+#let head(e) = {
+  let role = joined((if e.role != none { emph(e.role) }, e.detail))
+  let dates = if e.dates != none { strong(e.dates) }
+  if e.continues { return head-line(role, dates) }
+  let note = if e.section == "publications" and e.note != none { emph(e.note) } else { e.note }
+  let where = if e.place != none { e.place } else { e.site }
+  let where = if where != none { text(style: "italic", where) }
+  let (first, ..rest) = (joined((if e.title != none { strong(e.title) }, note)), role).filter(line => line != none) + (none,)
+  let second = rest.first(default: none)
+  head-line(first, dates)
+  if second != none { head-line(second, where) } else if where != none { block(where) }
+}
+
+#let entry-list(entries, words: english) = {
+  let body(e) = (
     e.summary,
     if e.points.len() > 0 { list(marker: [•], indent: 0pt, body-indent: 0.6em, spacing: gap.item, ..e.points) },
     if e.tail != none { text(style: "italic", fill: muted, e.tail) },
   ).filter(part => part != none)
+  let one-line(e) = (e.role, e.detail, e.place, e.site).all(part => part == none) and body(e).len() == 0
+  let between = if entries.all(one-line) { gap.item } else { gap.entry }
 
-  if lines.len() > 0 {
-    block(
-      above: if e.continues { gap.role } else { gap.entry },
+  for (i, e) in entries.enumerate() {
+    let above = if i == 0 { gap.heading } else if e.continues { gap.role } else { between }
+    let headed = (e.title, e.note, e.place, e.site, e.role, e.detail, e.dates).any(part => part != none)
+    if headed { block(
+      above: above,
       below: gap.part,
+      width: 100%,
       breakable: false,
-      sticky: body.len() > 0,
-      grid(
-        columns: (1fr, auto),
-        column-gutter: 1.5em,
-        row-gutter: leading,
-        align: (left + top, right + top),
-        ..lines.map(((left, right)) => if right == none { (grid.cell(colspan: 2, left),) } else { (left, right) }).flatten(),
-      ),
-    )
-  }
-  for part in body {
-    block(above: gap.part, below: gap.part, part)
+      sticky: body(e).len() > 0,
+      {
+        set block(above: leading, below: leading)
+        context {
+          let before = query(selector(<resume-kit-head>).before(here()))
+          if e.continues and before.len() > 0 and before.last().location().page() < here().page() {
+            block((words.continued)(strong(e.title)))
+          }
+        }
+        [#metadata(none)<resume-kit-head>]
+        head(e)
+      },
+    ) }
+    for (j, part) in body(e).enumerate() {
+      block(above: if j == 0 and not headed { above } else { gap.part }, below: gap.part, part)
+    }
   }
 }
 
@@ -144,7 +168,6 @@
     term.label
     if term.label != none and term.qualifier != none [ (#term.qualifier)] else { term.qualifier }
   }
-  let terms = terms.filter(term => term.label != none or term.qualifier != none or term.detail != none)
   if terms.len() == 0 { return }
   set block(above: gap.item, below: gap.item)
   block(above: gap.heading, below: gap.part, if terms.all(term => term.detail == none) {

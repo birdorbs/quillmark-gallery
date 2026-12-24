@@ -3,6 +3,7 @@ title: Billing
 description: One business's paperwork from quote to receipt, over one design and one set of line-item fields.
 package: billing-kit
 version: 0.1.0
+uses: [money]
 cast:
   from:
     name: Lumen & Pine Studio

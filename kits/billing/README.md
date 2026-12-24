@@ -2,14 +2,14 @@
 
 One design for a business's paperwork, from quote to receipt: Instrument Serif with Figtree, an evergreen accent on a cream band, tracked small-cap labels and hairlines. The quills in `kit.yaml` share it, so their pages read as one business's documents.
 
-The kit is a Typst package, `billing-kit`, under `package/`. `npm run kits` copies it into each member quill at `packages/billing-kit/`; a quill joins by writing `kit: billing` in its `provenance.yaml`. Edit the kit here, never the copy. The fonts travel inside the package (`package/fonts/`), so a member quill carries no `assets/fonts/` of its own.
+The kit is a Typst package, `billing-kit`, under `package/`. `npm run kits` copies it into each member quill at `packages/billing-kit/`; a quill joins by writing `kit: billing` in its `provenance.yaml`. Edit the kit here, never the copy. The fonts travel inside the package (`package/fonts/`), so a member quill carries no `assets/fonts/` of its own. It uses the [money kit](../money/README.md) for every number and hands on that kit's four functions, so a plate imports this kit alone; `npm run kits` brings both.
 
 ```typst
 #import "@local/quillmark-helper:0.2.0" as qm
 #import "@local/billing-kit:0.1.0" as kit
 ```
 
-Import it under a name, never with `*`. A name that opens with an underscore is the kit's own; everything else is listed on this page.
+Import it under a name, never with `*`. A name that opens with an underscore is the kit's own; everything else is listed on this page and will not change its name or its arguments.
 
 ## Starting a sibling
 
@@ -41,18 +41,14 @@ The streets, the bank and the people are invented. Addresses in other countries 
 | Name | Holds |
 | --- | --- |
 | `palette` | `text`, `accent`, `cream`, `muted`, `hairline` |
-| `serif`, `sans` | The two families |
+| `font` | The two families, `font.serif` and `font.sans` |
 | `size` | The type scale, seven sizes: `label` 7 pt, `small` 8.5, `body` 9.5, `lead` 15, `name` 21, `figure` 26, `word` 34 |
-| `unit`, `gutter` | 6 pt, of which every vertical space is a multiple; 12 pt between columns |
-| `rule` | `strong`, `light` and `accent`, the three strokes |
-| `margins`, `papers` | The page margins, and the `paper` enum's ids mapped to Typst's names |
+| `unit` | 6 pt, of which every vertical space is a multiple; two of them stand between columns |
+| `rule` | `strong`, `light`, `accent` and `signature`, the four strokes |
 | `widths` | Where a column starts: `date` 0.9 in, `quantity` 0.7 in, `rate` 1.1 in, `amount` 1.3 in, `fact` 1.2 in |
 | `aside` | 3.1 in, the three number columns together. The totals, the foot's second cell and the band's facts start on its left edge, so the page has one line down its right half |
 | `tracks` | The band's columns on that grid: `party` (the space left), `fact`, `figure` |
 | `dates` | Date patterns, below |
-| `terms` | The `terms` enum's ids mapped to days |
-| `currencies`, `styles` | Each ISO 4217 code's `symbol` and `decimals`; the number styles |
-| `din-window` | The address window of DIN 5008 form B |
 
 Use a size, a colour or a measure by name. A plate that writes `9pt` or `rgb(..)` has left the design.
 
@@ -75,7 +71,7 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
 
 ## Page
 
-**`sheet(paper: "us_letter", title: none, author: none, lang: "en", sender: none, running-title: none, page-label: (n, total) => [Page #n of #total], footer: true, margin: (:), body)`** sets the page, the text and the PDF's title. Use it as `#show: kit.sheet.with(..)`. `sender` and `running-title` print in every page's footer and, from the second page, in a header; each is held to one line and scaled down when long. The page count prints only when there is a second page, worded by `page-label`. `footer: false` prints no footer. `margin` overrides any side of `kit.margins`. A heading in a `richtext` body prints as a semibold line of body text; only `masthead` draws the title.
+**`sheet(paper: "us_letter", title: none, author: none, lang: "en", sender: none, running-title: none, page-label: (n, total) => [Page #n of #total], footer: true, margin: (:), body)`** sets the page, the text and the PDF's title. Use it as `#show: kit.sheet.with(..)`. `sender` and `running-title` print in every page's footer and, from the second page, in a header; each is held to one line and scaled down when long. The page count prints only when there is a second page, worded by `page-label`. `footer: false` prints no footer. The margins are 0.8 in at the sides, 0.7 in at the top and 0.65 in at the bottom, and `margin` overrides any of them. Keep `top` at 0.7 in or more, since it holds the running head clear of the edge an office printer leaves blank. A heading in a `richtext` body prints as a semibold line of body text; only `masthead` draws the title.
 
 ```typst
 #show: kit.sheet.with(paper: "a4", margin: (left: 25mm, right: 20mm), lang: "de",
@@ -95,12 +91,12 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
 
 **`initials(name)`** gives the first letters of a name's first two words, from a `str`. Particles count as words: van der Berg gives `VD`.
 
-**`window-head(head, address, return-line: none, beside: none, window: (:))`** is the head of a page that travels in a window envelope, in place of `band`. The band is cut off level with the window and holds `head`, a `masthead`; the address sits where the window shows it under `return-line`; `beside` is a `facts` or a `stacked` on the `aside` line. `window` overrides any measure of `din-window` (`top` 45 mm, `left` 20 mm, `width` 85 mm, `height` 45 mm, `inset` 5 mm, `lead` 17.7 mm), each taken from the paper's edges. Keep the masthead to the name and at most one line of `details`, and print the sender's address in the `foot`, since the band above a DIN window is 45 mm deep.
+**`window-head(head, address, return-line: none, beside: none, window: (:), field: "bill_to.address")`** is the head of a page that travels in a window envelope, in place of `band`. The band is cut off level with the window and holds `head`, a `masthead`; the address sits where the window shows it under `return-line`; `beside` is a `facts` or a `stacked`, set from the `aside` line to the right margin and never nearer the window than a column's gap. `window` overrides any measure of the window of DIN 5008 form B (`top` 45 mm, `left` 20 mm, `width` 85 mm, `height` 45 mm, `inset` 5 mm, `lead` 17.7 mm), each taken from the paper's edges. An address too tall for the window is set smaller, down to seven tenths of its size; one that is still too tall prints whole, pushes the page down and warns at `field`. Keep the masthead to the name and at most one line of `details`, and print the sender's address in the `foot`, since the band above a DIN window is 45 mm deep.
 
 ```typst
 #kit.window-head(
   kit.masthead("Rechnung", number: qm.ink(d, "number"), name: qm.ink(d, "from.name")),
-  kit.party(d.bill_to),
+  kit.party(d.bill_to, tone: kit.palette.text),
   return-line: [Lumen & Pine GmbH · Hafenweg 3 · 20457 Hamburg],
   beside: kit.facts(
     kit.stacked(kit.fact[Datum][#qm.ink(d, "issued", kit.dates.numeric)], kit.fact[Fällig][#due.display(kit.dates.numeric)]),
@@ -119,7 +115,7 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
 
 **`caps(body)`** is the tracked small-cap label.
 
-**`fact(name, body)`** is a label over its value. It is `none` when the value is blank.
+**`fact(name, body)`** is a label over its value. It is `none` when the value is blank. A run of characters too long for its cell, such as an order number with no space in it, breaks across lines, here and in `description-column`.
 
 **`stacked(..cells)`** sets facts one under another in a single cell.
 
@@ -136,43 +132,47 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
 )
 ```
 
-**`party(record, keys: ("attention", "address", "tax_id"))`** prints a `bill_to`, `ship_to` or `from` record: the name in semibold, then each of `keys` the record has and that is filled, the address in the muted tone. `none` when all are blank.
+**`party(record, keys: ("attention", "address", "tax_id"), tone: palette.muted)`** prints a `bill_to`, `ship_to` or `from` record: the name in semibold, then each of `keys` the record has and that is filled, the address in `tone`. In a window, pass `tone: kit.palette.text`, so a sorting machine reads it in full black. `none` when all are blank.
 
 **`headline(name, body, note: none)`** is the page's one large figure: a label over an amount in the serif, scaled down where its cell is narrower, with a line of small type beneath. **`amount-due(balance, format, currency: none, settled: false, labels: (:), claims: (:))`** is the headline for what is owed: a balance below zero prints as "Credit balance" without its sign, and `settled: true` adds "Paid in full" under a balance of exactly zero. `labels` replaces `due`, `credit` or `settled`. `claims` names the fields a click opens, `amount` (default `"items"`) and `currency` (default `"currency"`); pass `none` for one your schema lacks.
 
 **`stamp(word, detail: none, tone: palette.accent)`** is a tilted rubber stamp: `kit.stamp("Paid", detail: "Mar 2, 2026")`, `kit.stamp("Draft", tone: kit.palette.muted)`. Give it to `facts` as `stamp`, so it stays out of the flow.
 
-**`lines(..parts)`** joins the parts that exist with line breaks and drops the break a `lines` field ends in. **`fit(body)`** scales a line down when it is wider than its cell.
+**`lines(..parts)`** joins the parts that exist with line breaks and drops the break a `lines` field ends in.
 
 ## Money and quantities
 
-**`money(x, currency: "USD", style: "en", exact: false, symbol: true)`** returns a string.
+**`money`**, **`quantity`**, **`percent`** and **`round-money`** are the money kit's, handed on under the same names: `kit.money(1234.5)` is `$1,234.50`, `kit.quantity(14.5)` is `14.5`, `kit.percent(5.5)` is `5.5%`, each a string, and `kit.round-money(2.675)` is the number `2.68`. The nineteen currencies, the number styles (`en`, `continental`, `swiss`, `plain` or a dictionary) and the arguments are in [its README](../money/README.md). Each returns `none` for a blank `number?`.
 
-| Call | Prints |
-| --- | --- |
-| `money(1234.5)` | `$1,234.50` |
-| `money(1234.5, currency: "EUR", style: "continental")` | `1.234,50 €` |
-| `money(1234.5, currency: "CHF", style: "swiss")` | `CHF 1’234.50` |
-| `money(1234.5, currency: "CHF", style: "plain", symbol: false)` | `1 234.50`, the amount of a Swiss payment part |
-| `money(1234.5, currency: "JPY")` | `¥1,235` |
-| `money(1234.5, currency: "SEK")` | `SEK 1,234.50`; `1.234,50 kr` in the continental style |
-| `money(-80)` | `−$80.00` |
-| `money(0.00125, exact: true)` | `$0.00125`: a unit rate keeps up to six decimal places |
-| `money(1234.5, style: (group: " ", decimal: ","))` | `$1 234,50`: a style of the plate's own |
+Bind the document's currency and style once: `#let money = kit.money.with(currency: d.currency, style: "continental")`. A symbol several currencies share (`$`, `¥`) prints bare, so name the code once beside the headline, as `amount-due` does. Bound `rate` and `quantity` in the schema as the invoice does.
 
-Bind the document's currency and style once: `#let money = kit.money.with(currency: d.currency, style: "continental")`.
+**A number outside a table** is a string the plate made, so claim it for its field with `qm.region`. `qm.ink(d, "rate")` prints the bare number, `160`.
 
-A style is a name in `kit.styles` (`en`, `continental`, `swiss`, `plain`) or a dictionary of `group`, `decimal` and `trailing`. A symbol several currencies share (`$`, `¥`, `kr`) prints bare, so name the code once beside the headline, as `amount-due` does. INR prints its code, since Instrument Serif has no `₹`, and is grouped in thousands. A number too large for a float to hold exactly, about 9 × 10¹⁵ minor units, prints grouped with zeros for the places it has lost rather than stopping the render; bound `rate` and `quantity` in the schema as the invoice does.
+```typst
+#qm.region("rate", money(d.rate))
+#kit.fact[Hourly rate][#qm.region("rate", money(d.rate))]
+#kit.total-row([#qm.region("items", kit.quantity(hours)) hours at #qm.region("rate", money(d.rate))], money(sums.total))
+```
 
-**`quantity(x, style: "en")`** prints a whole number whole and a fraction to at most six places: `14.5`, or `14,5`. **`percent(x, style: "en")`** prints `8.875%`, or `19 %` in a trailing style.
-
-**`round-money(x, currency: "USD")`** rounds to the currency's minor unit, half away from zero. **`line-amounts(rows, currency: "USD", quantity: "quantity", rate: "rate")`** gives each row's product, rounded; a timesheet passes `quantity: "hours"`.
+**`line-amounts(rows, currency: "USD", quantity: "quantity", rate: "rate")`** gives each row's product, rounded, and `none` where either number is blank; a timesheet passes `quantity: "hours"`.
 
 **`sums(amounts, currency: "USD", discount-rate: 0, tax-rate: 0, paid: 0, settled: false)`** computes what a document comes to and returns a dictionary: `subtotal`, `discount-rate`, `discount`, `tax-rate`, `tax`, `total`, `paid`, `settlement`, `balance`. The discount is taken off the subtotal, the tax is on what remains, and each figure is rounded as it prints, so the block adds up. `settled: true` says the rest was paid: `settlement` is that final payment and `balance` is zero. `balance` is below zero where more was paid than charged.
 
+### Signs
+
+The writer types what the document is about as positive figures, and the document's word says which way the money goes. A credit note for two of six bags is two bags at $450.00, a credit of $900.00: positive rows, a positive total and a positive headline, with the wording carried by labels. A minus sign means "less" within one document, on every member alike: a discount, a payment already made, a row that takes something back.
+
+```typst
+// credit_note
+figure: kit.amount-due(sums.balance, money, currency: currency, labels: (due: "Credit")),
+kit.totals(..kit.sum-rows(sums, money, labels: (total: "Total credit", paid: "Refunded", balance: "Credit remaining")))
+```
+
+Say so in the field's description ("The price credited for one unit, as a positive number"), and give the credit note's `rate` a `min: 0`. A statement of account subtracts a credit note's total; it never expects the note to hold a negative one. On an invoice a balance below zero prints unsigned as "Credit balance".
+
 ## Terms and the due date
 
-**`terms-days(term)`**, **`terms-words(term, receipt: "Due on receipt", net: days => "Net " + str(days))`** and **`due-date(issued, term)`** read the shared `terms` field. A term is an id of `kit.terms` (`due_on_receipt`, `net_7`, `net_10`, `net_14`, `net_15`, `net_30`, `net_45`, `net_60`, `net_90`), a count of days, or the field's own value where its `other` variant carries `days`. Each is `none` while the answer is blank. Never store a due date beside the terms.
+**`terms-words(term, receipt: "Due on receipt", net: days => "Net " + str(days))`** and **`due-date(issued, term)`** read the shared `terms` field. A term is an id (`due_on_receipt`, `net_7`, `net_10`, `net_14`, `net_15`, `net_30`, `net_45`, `net_60`, `net_90`), a count of days, or the field's own value where its `other` variant carries `days`. Each is `none` while the answer is blank. Never store a due date beside the terms.
 
 ```typst
 #let due = kit.due-date(d.issued, d.terms)
@@ -189,15 +189,15 @@ A style is a name in `kit.styles` (`en`, `continental`, `swiss`, `plain`) or a d
   summary: (none, [Total], kit.quantity(d.days.map(day => day.hours).sum(default: 0))))
 ```
 
-A column is **`column(heading, cell, width: auto, align: left)`**, where `cell` is a function of `(row, index)`. A `width` in `fr` is a share of the space left; a length is where the column starts, and it grows when a cell is wider. Five are ready-made:
+A column is **`column(heading, cell, width: auto, align: left)`**, where `cell` is a function of `(row, index)`. `heading` is a string or content. A cell function may return `none` for an empty cell. A `width` in `fr` is a share of the space left, for text; a length is where the column starts, and it grows when a cell or a word of the heading is wider; `auto` grows from nothing. Five are ready-made:
 
 | Column | Prints |
 | --- | --- |
 | `description-column(heading: "Description", key: "description", detail: "detail", width: 1fr)` | The text at `key`, with the text at `detail` beneath |
 | `date-column(heading: "Date", key: "date", format: dates.ledger, width: widths.date)` | The day at `key` |
-| `quantity-column(heading: "Qty", key: "quantity", style: "en", width: widths.quantity)` | The number at `key` |
+| `quantity-column(heading: "Qty", key: "quantity", style: "en", width: widths.quantity)` | The number at `key`; a blank `number?`, such as a quantity back-ordered, prints nothing |
 | `money-column(heading, key, format, exact: false, width: widths.rate)` | The amount at `key` through `format`; `exact: true` for a unit rate |
-| `amount-column(amounts, format, heading: "Amount", claim: "rate", width: widths.amount)` | `amounts.at(index)`, computed by the plate |
+| `amount-column(amounts, format, heading: "Amount", opens: "rate", width: widths.amount)` | `amounts.at(index)`, computed by the plate; a click opens the row's `opens` |
 
 A column of your own prints a field with `qm.ink(row, "key")`. Where it prints something computed, wrap it in **`claim(row, key, body)`**, which is `qm.region(row.at("$path") + key, body)`: every row carries its own address under `$path`, and the claim is what makes a click on the cell open the row's field.
 
@@ -208,7 +208,7 @@ kit.column("Charge", align: right, width: kit.widths.rate,
 
 ## Totals and the closing
 
-**`totals(..rows, width: auto)`** stacks **`total-row(name, value, kind: "plain")`** rows. `kind` is `plain`, `credit` (in the accent, for a discount or a payment), `total` (the sum, in the serif under a strong rule) or `due` (what is owed, under a hairline). A `none` row is left out. The block is `aside` wide, and follows the table's number columns when they grow.
+**`totals(..rows, width: auto)`** stacks **`total-row(name, value, kind: "plain")`** rows. `kind` is `plain`, `credit` (in the accent, for a discount or a payment), `total` (the sum, in the serif under a strong rule) or `due` (what is owed, under a hairline). A `none` row is left out. The block is `aside` wide, and follows the table's number columns when they grow. Under a table that ends in more than three number columns, such as a timesheet's days, it counts the last three, so the totals and the foot keep to the right half of the page; `width` sets it by hand.
 
 **`sum-rows(sums, format, style: "en", labels: (:), claims: (:))`** returns the rows for what `sums` returned, and prints only those that say something: a subtotal where a discount or a tax follows, a balance where something was paid, "Credit balance" where the balance is below zero. `labels` replaces any of `subtotal`, `discount`, `tax`, `total`, `paid`, `settled`, `balance`, `credit`. `claims` names the field a click on each row opens: `amounts` (default `"items"`), `discount` (`"discount_rate"`), `tax` (`"tax_rate"`), `paid` (`"amount_paid"`), `settled` (`"status"`); pass `none` for one your schema lacks.
 
@@ -221,15 +221,26 @@ kit.column("Charge", align: right, width: kit.widths.rate,
 )
 ```
 
-**`closing(note: none, totals: none, note-title: "Notes")`** is what follows the last row: a note on the left under its label, the totals on the right. Pass it to `items-table` as `closing`. A blank note prints no label.
+**`closing(note: none, totals: none, note-title: "Notes", room: none)`** is what follows the last row: a note on the left under its label, the totals on the right. Pass it to `items-table` as `closing`. A blank note prints no label. `room` is a second `totals`, never printed, whose height the block keeps free: pass the tallest the totals could become, as the invoice passes its paid totals, and a change of status moves no page break.
 
-**`foot(..cells, columns: auto)`** is the row of facts under a short accent rule that closes the last page. Blank cells are left out, and with no cell there is no foot. Two cells sit on the grid, the second on the `aside` line.
+**`foot(..cells, columns: auto)`** is the row of facts under a short accent rule that closes the last page. Blank cells are left out, each with its column, and with no cell there is no foot. Two cells sit on the grid, the second on the `aside` line. Three share the width; where the third is a QR code, pass `columns: (1fr, 1fr, auto)` to set it on the right margin.
+
+**`signature(label, name: none, title: none, date: none, open: false, labels: (:))`** is a line to sign on under a label: a rule for the signature beside a rule for the day, with the signer's `name` and `title` beneath. It fills its cell; give it to `foot`, or set two side by side in a `foot` of two cells. A `date` prints on its rule; without one the rule is left to be written on. `labels` replaces the two captions, `name` and `date`.
+
+```typst
+#kit.foot(
+  kit.fact[Questions][#qm.ink(d, "from.email")],
+  kit.signature("Approved by", name: qm.ink(d, "approver"), open: d.items.len() > 0),
+)
+```
+
+A signature line prints only where there is a signer or something to sign. With `name` and `title` both blank it is `none`, so the blank form prints no line. Where the writer cannot know who will sign, pass `open:` as whether the document has anything to sign, usually `d.items.len() > 0`; the line then prints over the captions "Name" and "Date". Never pass a bare `open: true` on a document whose blank prints nothing.
 
 ## Blank forms
 
 Every member's blank is a **document** blank unless its brief says otherwise: with nothing typed, the page prints nothing the writer did not type, so no label stands over an empty space. The kit carries the rule, provided the plate keeps to three habits.
 
-1. Print every labelled value through `fact`, `party`, `headline` or `amount-due`. Each is `none` when its value is blank, and `facts`, `stacked`, `foot` and `closing` close up around a `none`. `kit.fact[Reference][#qm.ink(d, "reference")]` needs no `if`.
+1. Print every labelled value through `fact`, `party`, `headline` or `amount-due`. Each is `none` when its value is blank, and `facts`, `stacked`, `foot` and `closing` close up around a `none`. `kit.fact[Reference][#qm.ink(d, "reference")]` needs no `if`, and neither does a `qm.region` round a `none`. A drawn line counts as a value, so a line to sign on is `signature`, never a `line` inside a `fact`.
 2. Guard what is computed. A sum over no rows is a real `0.00`, so print a figure only when there are rows: `figure: if d.items.len() > 0 { .. }`. `due-date` and `terms-words` are already `none` while their field is blank.
 3. Read a variant's fields only inside the branch that selects it: `qm.ink(d, "status.paid_on", ..)` stops the render unless `status` is `paid`.
 
@@ -433,13 +444,14 @@ licence:
 third_party_files: []
 fonts: []
 packages:
+  - { name: money-kit, version: 0.1.0, licence: Apache-2.0, source: kits/money/package }
   - { name: billing-kit, version: 0.1.0, licence: Apache-2.0, source: kits/billing/package }
 recheck: none
 ```
 
 ## Word
 
-Word keeps the band, the table with its repeating header, the totals and the page count. It moves the `foot` up under the closing, since nothing in Word pins a block to the bottom of a page, carries a `stamp` as a picture, and shows medium weight as regular. A `slip` and a `window-head` are placed by measure and belong to the PDF.
+Word keeps the band, the table with its repeating header, the totals and the page count. It moves the `foot` up under the closing, since nothing in Word pins a block to the bottom of a page, carries a `stamp` as a picture, and shows medium weight as regular. The two rules of a `signature` meet in one line. A `slip` and a `window-head` are placed by measure and belong to the PDF.
 
 ## Fonts
 

@@ -1,9 +1,7 @@
 origin: original
 licence:
   code: Apache-2.0
-third_party_files:
-  - { path: qrypst/qrypst.typ, source: "https://packages.typst.org/preview/qrypst-0.1.1.tar.gz", licence: Unlicense }
-  - { path: qrypst/qrypst.wasm, source: "https://packages.typst.org/preview/qrypst-0.1.1.tar.gz", licence: Unlicense AND MIT }
+third_party_files: []
 fonts:
   - family: Fraunces 144pt
     files: [fonts/Fraunces144pt-Light.ttf]
@@ -34,4 +32,4 @@ fonts:
     modified: false
 packages:
   - { name: quillmark-helper, version: 0.2.0, licence: Apache-2.0, source: supplied by the Quillmark engine }
-  - { name: qrypst, version: 0.1.1, licence: Unlicense AND MIT, licence_files: [qrypst/LICENSE, qrypst/LICENSE-qrcodegen], source: "https://typst.app/universe/package/qrypst", modified: false }
+  - { name: cards-kit, version: 0.1.0, licence: Apache-2.0, source: kits/cards/package }

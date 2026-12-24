@@ -6,9 +6,10 @@
 #import "kit.typ": (
   ink, accent, muted, hairline, wash, tones,
   serif, sans, mono, size,
-  unit, text-width, rule, papers, margins,
+  unit, text-width, rule, papers, margins, dates,
   sheet, title-block, cover, byline,
   label, fact, facts, lines, pill,
-  sections, summary, contents, plain-heading, appendices, callout,
+  sections, section, summary, contents, plain-heading, appendices, callout,
   column, field-column, data-table,
+  signatures,
 )

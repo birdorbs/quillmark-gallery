@@ -11,61 +11,171 @@ The kit is a Typst package, `report-kit`, under `package/`. `npm run kits` copie
 
 `lib.typ` lists the kit's public names, which are the ones on this page. `kit.typ` holds them and the helpers they use; a helper not listed in `lib.typ` cannot be imported and may change. The fonts travel inside the package (`package/fonts/`), so a member quill carries no `assets/fonts/` of its own unless it sets math (see `math-font`).
 
-The cast for every example is Brightwater Systems, a transit software consultancy, and its client the Lakeshore Transit Authority.
+## Starting a sibling
+
+1. Read `quills/report/0.1.0/` and `design/report/brief.md`. The report is the kit's reference member.
+2. Copy from the report's `Quill.yaml`, key for key and type for type, every field your document shares with it (below). Data moves between the kit's quills only while these agree. Rename a title where the document calls the thing something else ("Incident number"); never the key.
+3. Fill every example from the cast below.
+4. Write the plate from [the worked example](#a-page-top-to-bottom), replacing parts, and keep to [Four habits](#four-habits).
+5. `npm run kits`, then `npm run check -- <name>`. Look at the example, the blank form and the Word file.
+
+What the kit does not supply, and a sibling writes itself: its schema, its computed figures (a severity count, an elapsed time, a total), its status words and the tones they take, and any wording in a language other than English.
+
+### Shared keys
+
+| Key | Shape | Holds |
+| --- | --- | --- |
+| `title`, `subtitle` | `richtext` | The document's name, and what it covers |
+| `organization` | `text` | Who publishes it, the label over the title |
+| `prepared_for` | `text` | The client or body it was written for |
+| `authors`, `attendees`, `reviewers` | rows of `name`, `role`, `email` | People. `role` is a role, a team or an organisation |
+| `issued` | `date`, `default: today` | The document's own date. A meeting has `held_on` |
+| `number`, `version` | `text` | Its number in your series, and its revision |
+| `status` | `enum`, no default | Where it stands, printed as a pill. A blank prints none |
+| `marking` | `text` | A confidentiality marking, printed at the foot of every page |
+| `summary` | `richtext`, `shape: blocks` | What a busy reader stops after |
+| `table_of_contents`, `cover_page`, `numbered_sections` | `boolean` | The layout switches, where the document is long enough to need them |
+| `paper` | `enum` of `us_letter`, `a4` | Last |
+
+A repeated part with a title and prose, such as an agenda item or a finding, is a card with a body: its title is a field, its facts are fields, and its Markdown is `$body`. A repeated record, such as an action, is a row: `action`, `owner`, `due`.
+
+### The cast
+
+Every example is the paperwork of one project, held in full in `kit.yaml` under `cast`. Use its values as they are.
+
+| Part | Value |
+| --- | --- |
+| Author, `organization` | Brightwater Systems, a transit software consultancy, 410 Tidemark Street, Floor 6, Port Calloway, WA 98013. `hello@brightwater.example`, (360) 555-0164 |
+| Its people | Priya Raman, Director of Engineering; Tomás Okafor, Staff Engineer; Ingrid Halvorsen, Program Manager; Wen Castellane, Security Engineer. `first.last@brightwater.example` |
+| Client, `prepared_for` | Lakeshore Transit Authority, 1 Union Depot Plaza, Port Calloway, WA 98011 |
+| Its people | Lorna Beckett, Chief Operating Officer; Devon Pryce, Director of Service Planning; Amara Nwosu, Bus Operations Superintendent |
+| The project | Transfer protection: a light on the operator's console asks a bus to wait up to 90 seconds for a late connection. Its parts are the prediction service, the hold console and the vehicle location feed |
+| The pilot | Routes 4, 11 and 27, September 8 to October 31, 2026. Missed connections fell from 14.3% to 6.0% of 61,699 transfers; the mean hold was 37 seconds |
+| Dates | Debrief November 4, report November 20, steering group December 2, proposal December 11, 2026; work starts January 11, spring service change March 14, 2027 |
+| Numbers | `BW-TR-2026-014` a report, `BW-SR-` a status report, `BW-PR-` a proposal, `BW-SOW-` a statement of work, `BW-SEC-` a security report, `BW-IR-` an incident, `BW-DD-` a design document |
+| The extension | Six more transfer points for $115,880; its four lines are in `kit.yaml` |
+
+Dates in prose and in tables take the American form, "November 20, 2026", since the paper is US Letter.
 
 ## A page, top to bottom
 
-A whole plate for a weekly status report, with fields `project`, `owner`, `issued`, `status`, `workstreams` (rows of `name`, `status`, `due`), `decision`, `paper` and a Markdown body. It passes `quillmark check --strict` as written.
+A whole quill: a review with cards. It passes `quillmark check --strict` as written.
+
+```yaml
+quill:
+  name: findings
+  version: "0.1.0"
+  backend: typst
+  description: A review as a list of findings, each with its rating and its write-up
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Review
+    description: What was reviewed and what was found. Each finding is a card.
+    body:
+      description: What was looked at and how, as Markdown. Leave blank to open with the findings.
+      example: We read the configuration of the prediction service and tested it from the depot network.
+    fields:
+      title: { type: richtext, example: Prediction Service, description: What was reviewed. }
+      organization: { type: text, example: Brightwater Systems, description: Who did the review. Leave blank for none. }
+      issued: { type: date, default: today, example: 2026-12-04, description: "The day the review is issued, as YYYY-MM-DD, or today." }
+      actions:
+        type: array
+        description: What was agreed, one row each. Leave empty for none.
+        items:
+          type: object
+          properties:
+            action: { type: text, description: What will be done. }
+            owner: { type: text, description: Who does it. }
+            due: { type: date, description: When it is due. }
+        example:
+          - { action: Rotate the feed's key, owner: Wen Castellane, due: 2026-12-11 }
+          - { action: Limit the console to the depot network, owner: Tomás Okafor, due: 2027-01-08 }
+      paper: { type: enum, values: [us_letter, a4], default: us_letter, description: The paper size the review is printed on. }
+  finding:
+    title: Finding
+    description: One thing that was found.
+    body:
+      description: What is wrong, how it was found and what to do, as Markdown. Use "# Heading" for a part of it.
+      example: |
+        The key that signs the location feed has not changed since the pilot began.
+
+        # What to do
+
+        Rotate it now, and every quarter.
+    fields:
+      title: { type: text, example: The feed's signing key is never rotated, description: "What is wrong, in a few words." }
+      severity: { type: enum, values: [high, medium, low], example: medium, description: How much harm it could do. }
+      component: { type: text, example: Vehicle location feed, description: Where it was found. Leave blank for none. }
+```
 
 ```typst
 #import "@local/quillmark-helper:0.2.0" as qm
 #import "@local/report-kit:0.1.0" as kit
 
 #let d = qm.data
-#let states = (
-  on_track: (word: "On track", tone: "good"),
-  at_risk: (word: "At risk", tone: "warn"),
-  off_track: (word: "Off track", tone: "bad"),
-)
-#let state(id) = if id in states { kit.pill(states.at(id).word, tone: states.at(id).tone) }
+#let findings = d.at("$cards", default: ()).filter(card => card.at("$kind") == "finding" and card.title != "")
+#let severities = (high: (word: "High", tone: "bad"), medium: (word: "Medium", tone: "warn"), low: (word: "Low", tone: "neutral"))
+#let severity(finding) = if finding.severity in severities {
+  let (word, tone) = severities.at(finding.severity)
+  qm.region(finding.at("$path") + "severity", kit.pill(word, tone: tone))
+}
 
 #show: kit.sheet.with(
   paper: d.paper,
-  title: if d.project != "" { qm.str(d.project) } else { "Status report" },
+  title: if d.title != "" { qm.str(d.title) } else { "Review" },
   accent: rgb("#0b6e69"),
-  numbered: false,
-  running-title: qm.ink(d, "project"),
-  running-note: [Status report],
+  running-title: qm.ink(d, "title"),
+  running-note: [Review],
 )
 
 #kit.title-block(
-  if d.project != "" { qm.ink(d, "project") } else [Status report],
-  kicker: [Status report],
+  if d.title != "" { qm.ink(d, "title") } else [Review],
+  kicker: qm.ink(d, "organization"),
   facts: kit.facts(
-    kit.fact[Week ending][#qm.ink(d, "issued", "[day padding:none] [month repr:long] [year]")],
-    kit.fact[Owner][#qm.ink(d, "owner")],
-    kit.fact[Status][#qm.region("status", state(d.status))],
+    kit.fact[Issued][#qm.ink(d, "issued", kit.dates.long)],
+    if findings.len() > 0 { kit.fact[Findings][#findings.len()] },
   ),
 )
 
-#kit.sections(d.at("$body", default: ""))
+#kit.sections(d)
 
-#if d.workstreams.len() > 0 { kit.plain-heading[Workstreams] }
 #kit.data-table(
-  d.workstreams,
-  kit.field-column([Workstream], "name", width: 1fr),
-  kit.column([Status], (row, i) => qm.region(row.at("$path") + "status", state(row.status))),
-  kit.field-column([Next date], "due", format: "[day padding:none] [month repr:short]", align: right),
+  findings,
+  kit.column([No.], (finding, i) => [#(i + 1)]),
+  kit.field-column([Finding], "title", width: 1fr),
+  kit.column([Severity], (finding, i) => severity(finding)),
 )
 
-#kit.callout(title: [Needs a decision], tone: "warn", qm.ink(d, "decision"))
+#for finding in findings {
+  kit.section(
+    qm.ink(finding, "title"),
+    finding,
+    facts: kit.facts(ruled: false, columns: (auto, auto), kit.fact[Severity][#severity(finding)], kit.fact[Component][#qm.ink(finding, "component")]),
+  )
+}
+
+#if d.actions.len() > 0 { kit.plain-heading[Actions] }
+#kit.data-table(
+  d.actions,
+  kit.field-column([Action], "action", width: 1fr),
+  kit.field-column([Owner], "owner"),
+  kit.field-column([Due], "due", format: kit.dates.row, align: right),
+)
 ```
 
-Three habits keep a plate on the kit sound:
+### Four habits
 
-- **Pass values straight in.** Every part is blank-safe: `fact`, `pill`, `callout`, `summary` and `appendices` print nothing for a blank value, `facts` and `byline` close up around what is missing, and `data-table` draws nothing with no rows. A blank is `none`, `""`, empty content, or a `qm.region` around any of those. Only a heading the plate writes itself, such as Workstreams above, needs its own guard.
+- **Pass values straight in.** Every part but `signatures` is blank-safe: `fact`, `pill`, `callout`, `summary`, `section` and `appendices` print nothing for a blank value, `facts` and `byline` close up around what is missing, and `data-table` draws nothing with no rows. A blank is `none`, `""`, empty content, or a `qm.region` around any of those.
+- **Guard a number and a heading.** A blank `number` is `0` and prints as one, so declare it `number?` or test it. A heading the plate writes itself, such as Actions above, needs its own test.
+- **Leave out the empty card.** The blank form carries one card of each kind with nothing typed in it. Filter on the field that names the card, as `findings` does, or a computed table prints a row for it.
 - **Give the title a fallback.** The title is the document's level-1 heading, which a PDF needs; the blank form has no title, so the plate supplies the document's word.
-- **Words are the plate's.** The kit prints no English of its own except four defaults, each a parameter: `folio` on `sheet`, `title` on `summary` and `contents`, and `word` on `appendices`. The words Figure, Table, Listing, Section and Equation come from Typst and follow `lang`.
+
+The kit prints no English of its own except in parameters: `folio` on `sheet`, `title` on `summary` and `contents`, `word` on `appendices` and `words` on `signatures`. Figure, Table, Listing, Section and Equation come from Typst and follow `lang`; month names are English in any language, so a page in another one passes its own date pattern.
 
 ## Constants
 
@@ -75,48 +185,63 @@ Three habits keep a plate on the kit sound:
 | `tones` | The status colours `neutral`, `good`, `warn`, `bad` |
 | `serif`, `sans`, `mono` | The families. `sans` and `mono` fall back to the serif for a script they lack, such as Greek |
 | `size` | The type scale: `label` 7 pt, `running` 7.5, `small` and `table` 8.5, `fact` 9, `body` 11, `subsection` 12.5, `section` 16, `title` 26, `covers` 34, 28 or 23 |
-| `unit` | 6 pt; every vertical space is a multiple of it |
+| `unit` | 6 pt; vertical space is a multiple of it |
 | `text-width` | 5.2 in, the width of the text block |
 | `rule` | `strong`, `medium` and `light`, the three strokes |
-| `margins`, `papers` | The top and bottom margins, and the `paper` enum's ids mapped to Typst's names and widths |
+| `margins`, `papers` | The top and bottom margins, and the `paper` enum's ids mapped to Typst's names and sizes |
+| `dates` | Date patterns, below |
+
+Print every date through `kit.dates`, for `qm.ink` or `datetime.display`:
+
+| Pattern | Prints | Use |
+| --- | --- | --- |
+| `dates.long` | November 20, 2026 | A fact, a sentence |
+| `dates.short` | Nov 20, 2026 | A crowded strip of facts, a table that spans years |
+| `dates.row` | Nov 20 | A table column |
+| `dates.iso` | 2026-11-20 | A log, a timeline |
 
 ## Page and body
 
 **`sheet(paper: "us_letter", title: none, author: (), lang: "en", accent: accent, numbered: true, running-title: none, running-note: none, marking: none, folio: (page, total) => [Page #page of #total], math-font: none, margin: (:), body)`** sets the page, the PDF's title and author, and the typography of everything after it. Use it once, as `#show: kit.sheet.with(..)`.
 
-- `paper` is `us_letter` or `a4`. The side margins centre the text block; `margin` overrides any side.
+- `paper` is `us_letter` or `a4`. The side margins centre the text block; `margin` overrides any of `left`, `right`, `top` and `bottom`.
+- `title` and `author`, an array of names, are plain text for the PDF's properties, so take them through `qm.str`: `author: d.authors.map(person => qm.str(person.name)).filter(name => name != "")`.
 - `accent` is the quill's colour: section numbers, links, references, the kicker, and the `accent` tone.
 - `numbered` numbers sections 1, 1.1, 1.1.1. Deeper headings carry no number.
-- `running-title` and `running-note` print left and right in the header from the second page on, over a hairline. `marking` prints in every footer, across from the page number. Each stays on one line while both fit, and the longer wraps when they do not.
+- `running-title` and `running-note` print left and right in the header from the second page on, over a hairline. `marking` prints in the footer of every page, a cover's included, across from the page number. Each stays on one line while both fit, and the longer wraps when they do not.
 - `folio` words the page number and is called only when there is more than one page: `folio: (page, total) => [Seite #page von #total]`. `none` prints no number. In Word the two numbers are page fields.
 - `math-font` names a math face the quill carries under `assets/fonts/`; without it equations draw in the engine's Noto Sans Math.
 
-Styling the body is `sheet`'s documented job, so its rules reach all content after it, the quill's own included: justified paragraphs with old-style figures; headings at levels 2 to 4 (level 1 is the title); lists, quotes, links, footnotes and thematic breaks; inline and block code in the kit's quiet syntax theme; tables with hairlines, a zero left inset so text aligns with the margin, and tabular figures in right-aligned columns; figures set left with captions above a table or listing and below an image; numbered equations; the bibliography; the outline. No other part of the kit sets a rule that outlives its own content.
+Styling the body is `sheet`'s documented job, so its rules reach all content after it, the quill's own included: justified paragraphs with old-style figures; headings at levels 2 to 5 (level 1 is the title); lists, links, footnotes and thematic breaks; a quotation, whose last paragraph names the speaker where it opens with an em dash; inline and block code in the kit's quiet syntax theme; tables and figures; numbered equations; the bibliography; the outline. No other part of the kit sets a rule that outlives its own content.
+
+**Tables**, a writer's and `data-table`'s alike, take a strong rule above, a medium one under the headings and hairlines between rows, and their first and last columns meet the ends of the rules. A caption stands above a table or a listing and below an image. A captioned table keeps to one page until it is half a page tall; past that it breaks between rows and repeats its headings.
+
+**What does not fit shrinks, then warns.** A table whose words need more than the text block is set down to 7 pt, then runs on into the right margin, and only then goes smaller, with a `qm.warn` that names it. A display equation too wide for its line shrinks, and warns below three quarters of its size. The warning shows at the field `sections` or `data-table` was printing. A table with its own `stroke` keeps its own design and is left alone.
 
 ## Openings
 
 **`title-block(title, kicker: none, subtitle: none, byline: none, facts: none)`** heads a first page: `kicker` as a label in the accent (the organisation, or the kind of document), the title as the level-1 heading, a subtitle in italic, then a `byline` and a strip of `facts`.
 
-**`cover(title, kicker: none, subtitle: none, byline: none, facts: none)`** sets the same parts on a page of their own, the title large under a short accent rule and the byline and facts at the foot. A long title is set smaller: at the largest of `size.covers` that keeps it to about three lines, else the smallest. The cover carries no header or footer and ends its page.
+**`cover(title, kicker: none, subtitle: none, byline: none, facts: none)`** sets the same parts on a page of their own, the title large under a short accent rule and the byline and facts at the foot. A long title is set smaller: at the largest of `size.covers` that keeps it to about three lines, else the smallest. The cover carries the marking and no running header or page number, and ends its page.
 
 ```typst
 #let opening = if d.cover_page { kit.cover } else { kit.title-block }
 #opening(qm.ink(d, "title"), kicker: qm.ink(d, "organization"), byline: kit.byline(..people), facts: facts)
 ```
 
-**`byline(..people)`** lists the people behind a document, one to a line. Each is `(name: .., detail: ..)`; the detail, a role or an address, sits beside the name in small type. A person with a blank name is left out.
+**`byline(..people)`** lists people, one to a line: authors, reviewers, those present. Each is `(name: .., detail: ..)`; the detail sits beside the name in small type. An array of details runs on one line between dots, or stands one to a line where it does not fit. A person with a blank name is left out.
 
 ```typst
-#kit.byline(..d.reviewers.map(person => (name: qm.ink(person, "name"), detail: qm.ink(person, "role"))))
+#kit.byline(..d.reviewers.map(person => (name: qm.ink(person, "name"), detail: (qm.ink(person, "role"), qm.ink(person, "email")))))
 ```
 
 ## Labels, facts and pills
 
 **`label(body, fill: muted)`** is the tracked small-cap label, the kit's recurring device.
 
-**`fact(name, body)`** is a label over its value, and `none` when the value is blank.
+**`fact(name, body)`** is a label over its value, and `none` when the value is blank. It stands on its own in the text or as a cell of `facts`.
 
-**`facts(..cells, columns: auto, ruled: true)`** is a strip of facts between two hairlines. Without `columns`, the cells that exist stand in one row from edge to edge, each as wide as it needs, and wrap onto further rows when they do not fit. With `columns`, they fill that grid and a `none` cell leaves its place empty, which keeps the others in place. `ruled: false` drops the lines. With no cell it prints nothing.
+**`facts(..cells, columns: auto, ruled: true)`** is a strip of facts between two hairlines. Without `columns`, the cells that exist stand in one row from edge to edge, each as wide as it needs, and wrap onto further rows when they do not fit. With `columns`, they fill that grid and a `none` cell leaves its place empty, which keeps the others in place. `ruled: false` drops the lines, which suits a card's facts. With no cell it prints nothing.
 
 ```typst
 #kit.facts(columns: (1fr, 1fr, 1fr), kit.fact[Held][#qm.ink(d, "held_on")], kit.fact[Chair][#qm.ink(d, "chair")], kit.fact[Room][#qm.ink(d, "location")])
@@ -128,48 +253,83 @@ Styling the body is `sheet`'s documented job, so its rules reach all content aft
 
 ```typst
 #let severities = (critical: rgb("#7a1f5c"), high: "bad", medium: "warn", low: "neutral")
-#kit.pill(upper(finding.severity), tone: severities.at(finding.severity))
+#kit.pill(finding.severity, tone: severities.at(finding.severity, default: "neutral"))
 ```
 
 A pill prints its word, never the colour alone, so it reads in black and white.
 
 ## Parts of a document
 
-**`sections(body)`** prints a Markdown body so that its highest heading, `#` or `##` as the writer chose, is a section one level under the title. Print every `$body` through it.
+**`sections(source, under: 1, field: none)`** prints a Markdown body as sections. `source` is a record, `d` or a card, whose `$body` prints; print every body through it. The highest heading in the body, `#` or `##` as the writer chose, stands one level beneath `under`: beneath 1, the title, it is a section; beneath 2, a card's own heading, a subsection. A short paragraph that ends in a colon stays with the list, table or equation it introduces.
+
+`source` may also be content, such as a `richtext` field with `shape: blocks`. Name the field then, so that a warning shows at it: `kit.sections(qm.ink(d, "impact"), field: "impact")`. A paragraph or two that holds no heading or table needs only `qm.ink`.
+
+**`section(title, source, facts: none, under: 1, numbered: true, field: none)`** is a titled part from fields, such as an agenda item or a finding: a heading in the numbering of the page, a strip of `facts` kept with it, and its body, whose headings stand beneath the title. `source` and `field` are what `sections` takes. `under: 2` makes the part itself a subsection; `numbered: false` takes the numbers off it and its headings. A blank title prints no heading. What belongs to the card and follows its body, such as a decision or a table of actions, comes after the call:
+
+```typst
+#for item in items {
+  kit.section(qm.ink(item, "topic"), item, facts: kit.facts(ruled: false, kit.fact[Presenter][#qm.ink(item, "presenter")]))
+  kit.callout(title: [Decision], tone: "good", qm.ink(item, "decision"))
+}
+```
+
+**`plain-heading(title)`** is an unnumbered section heading that still appears in the contents, such as References.
 
 **`summary(body, title: [Summary])`** is the summary that opens a report, under its own label and closed by a hairline.
 
 **`contents(title: [Contents], depth: 2)`** is the table of contents: the sections after it, to `depth` levels.
 
-**`plain-heading(title)`** is an unnumbered section heading that still appears in the contents, such as References.
-
 **`appendices(body, numbered: true, word: [Appendix])`** makes everything in `body` appendix matter: its sections are lettered A, B, C under `word`, the headings beneath them are numbered A.1 where `numbered`, and a reference to one reads "Appendix A".
 
 ```typst
-#kit.appendices(for card in cards { kit.sections(card.at("$body", default: "")) })
+#kit.appendices(for card in cards { kit.sections(card) })
 ```
 
 **`callout(body, title: none, tone: "accent")`** sets a passage apart with a rule in its tone down the left and an optional label: a note, a decision, a risk. `tone` takes what `pill` takes.
 
 ## Tables from fields
 
-**`data-table(rows, ..columns, foot: none)`** draws rows from a field in the style of the body's tables. It repeats its headings on every page and never splits a row. `foot` is a closing row of cells, one per column, set bold between rules: a total. A `none` column is left out, and with no rows nothing is drawn.
+**`data-table(rows, ..columns, foot: none)`** draws rows from a field in the style of the body's tables. It repeats its headings on every page and keeps a row on one. `foot` closes it under a rule: one row of cells, or an array of rows, the last of them bold. Give a cell for every column passed; a `none` column is left out and takes its foot cells with it. With no rows nothing is drawn.
 
-A column is **`column(heading, cell, width: auto, align: left)`**, where `cell` is a function of `(row, index)`; a computed table passes rows the plate built itself. **`field-column(heading, key, width: auto, align: left, format: none)`** prints the field at `key` with `qm.ink`, and `format` is the pattern a date takes.
+A column is **`column(heading, cell, width: auto, align: left)`**, where `cell` is a function of `(row, index)`; a computed table passes rows the plate built itself. **`field-column(heading, key, width: auto, align: left, format: none)`** prints the field at `key` with `qm.ink`, and `format` is the pattern a date takes. One column of `width: 1fr` makes the table as wide as the text.
+
+A timeline is a `data-table` with a column for the time. A count by severity is one over rows the plate computes:
 
 ```typst
 #kit.data-table(
-  d.actions,
-  kit.field-column([Action], "action", width: 1fr),
-  kit.field-column([Owner], "owner"),
-  kit.field-column([Due], "due", format: "[day padding:none] [month repr:short]", align: right),
+  severities.keys().map(id => (id: id, count: findings.filter(finding => finding.severity == id).len())).filter(row => row.count > 0),
+  kit.column([Severity], (row, i) => kit.pill(row.id, tone: severities.at(row.id))),
+  kit.column([Findings], (row, i) => [#row.count], align: right),
+  foot: ([Total], [#findings.len()]),
 )
+```
+
+**Money** is not this kit's. Add `money` to the quill's kits (`kits: [report, money]` in `provenance.yaml`), import `money-kit` beside this one and format through it; its README has the rounding and the currencies.
+
+```typst
+#import "@local/money-kit:0.1.0" as money-kit
+#let money = money-kit.money.with(currency: d.currency)
+#let subtotal = d.items.map(item => money-kit.round-money(item.quantity * item.rate, currency: d.currency)).sum(default: 0)
 
 #kit.data-table(
   d.items,
   kit.field-column([Item], "description", width: 1fr),
-  kit.column([Amount], (row, i) => qm.region(row.at("$path") + "rate", money(row.quantity * row.rate)), align: right),
-  foot: ([Total], money(total)),
+  kit.column([Amount], (item, i) => qm.region(item.at("$path") + "rate", money(item.quantity * item.rate)), align: right),
+  foot: (([Subtotal], money(subtotal)), ([Tax], money(tax)), ([Total], money(subtotal + tax))),
+)
+```
+
+## Signatures
+
+**`signatures(..parties, lead: none, words: (:))`** is where two parties sign, side by side. Each is `(organization: .., name: .., title: ..)`: the organisation as a label, then a rule each for the signature, the name, the title and the date. `lead` is the sentence they sign under; it and the rules keep to one page, so the block never stands alone. One party takes the left half; a third starts a second row.
+
+This is the kit's one exception to blank safety. A blank name or title keeps its rule to write on by hand, so the block prints whenever a party is passed; where a document may go unsigned, test for it in the plate. `words` replaces any of `signature`, `name`, `title` and `date`.
+
+```typst
+#kit.signatures(
+  lead: [Signed for the two parties, who agree to the work and the terms above.],
+  (organization: qm.ink(d, "from.name"), name: qm.ink(d, "from.signer"), title: qm.ink(d, "from.signer_title")),
+  (organization: qm.ink(d, "to.name"), name: qm.ink(d, "to.signer"), title: qm.ink(d, "to.signer_title")),
 )
 ```
 
@@ -179,7 +339,7 @@ A column is **`column(heading, cell, width: auto, align: left)`**, where `cell` 
 
 ## Word
 
-A plate on the kit exports to Word with its structure whole: the title and sections are Word's headings, the contents a table of links, lists, tables with repeating headers, footnotes, captions and equations Word's own, and the running header, marking and page numbers a real header and footer. The cover's vertical spacing is lost, so its byline follows the title, and semibold prints as bold.
+A plate on the kit exports to Word with its structure whole: the title and sections are Word's headings, the contents a table of links, lists, tables with repeating headers, footnotes, captions and equations Word's own, and the running header, marking and page numbers a real header and footer. The space that pushes a cover's byline to the foot of the page is lost, so it follows the title, and semibold prints as bold.
 
 ## Fonts
 

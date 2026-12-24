@@ -2,6 +2,8 @@
 #import "@local/recognition-kit:0.1.0" as kit
 
 #let d = qm.data
+#let (margin, gutter) = (108pt, 20pt)
+#let axis = margin + gutter
 #let name-of(field) = if field != "" { qm.str(field) }
 
 #show: kit.sheet.with(
@@ -34,6 +36,7 @@
   },
 )
 
+// The phrases that lead the name and the course stand in the margin column, level with them.
 #let award(row) = {
   let result = kit.cell(row, "result")
   let facts = (
@@ -41,22 +44,28 @@
     qm.ink(d, "credit"),
   ).filter(fact => fact != none)
   set par(linebreaks: "optimized")
-  let apart(above, body) = if body != none { block(above: above, below: 0pt, body) }
-  kit.title(qm.ink(d, "title"), accent: d.accent)
-  apart(34pt, qm.ink(d, "wording.before_name"))
-  apart(0pt, kit.write-on(
-    kit.fit(kit.cell(row, "name"), field: kit.cell-path(row, "name")),
-    height: 80pt,
+  // The space over a line is inside its row, so a phrase of several lines rises into it.
+  let led(above, phrase, body, drop: 0pt) = block(above: 0pt, below: 0pt, grid(
+    columns: (margin, 1fr),
+    column-gutter: gutter,
+    align: left + bottom,
+    pad(bottom: drop, phrase),
+    pad(top: above, body),
+  ))
+  let hung(above, body) = if body != none { block(above: above, below: 0pt, inset: (left: axis), body) }
+  hung(0pt, kit.title(qm.ink(d, "title"), accent: d.accent))
+  led(20pt, qm.ink(d, "wording.before_name"), drop: 19pt, kit.write-on(
+    kit.fit(kit.cell(row, "name"), least: 15pt, field: kit.cell-path(row, "name")),
+    height: 84pt,
     drop: 19pt,
   ))
-  apart(18pt, qm.ink(d, "wording.after_name"))
-  apart(14pt, if d.course != "" {
+  led(30pt, qm.ink(d, "wording.after_name"), if d.course != "" {
     kit.fit(qm.ink(d, "course"), size: kit.size.lead, least: 14pt, field: "course")
   } else {
     kit.write-on(none, height: 24pt)
   })
-  apart(14pt, if d.citation != "" { block(width: 440pt, text(costs: (runt: 800%), qm.ink(d, "citation"))) })
-  if facts.len() > 0 { apart(16pt, kit.small(facts.join[#h(0.7em)·#h(0.7em)])) }
+  hung(16pt, if d.citation != "" { block(width: 480pt, text(costs: (runt: 800%), qm.ink(d, "citation"))) })
+  if facts.len() > 0 { hung(16pt, kit.small(facts.join[#h(0.7em)·#h(0.7em)])) }
 }
 
 #let foot(row) = {
@@ -65,7 +74,8 @@
   let signers = if d.signatories.len() == 0 { (none,) } else { d.signatories }
   let line = if signers.len() == 1 { 210pt } else { 1fr }
   block(width: 100% - 100pt, kit.sign-row(
-    columns: (108pt,) + (line,) * signers.len(),
+    columns: (margin,) + (line,) * signers.len(),
+    gutter: gutter,
     (value: date, caption: [Date], ..if date != none { (name: place) } else { (note: place) }),
     ..signers.map(signer => kit.signature(
       name: kit.cell(signer, "name"),
@@ -80,7 +90,7 @@
   if row != none and d.verify_at != "" and check == none {
     qm.warn(kit.cell-path(row, "number"), "The verification address needs this certificate's number. Without it the page prints no address and no QR code.")
   }
-  kit.parts(head: head(row, check), foot: foot(row), field: "citation", award(row))
+  kit.parts(gap: 42pt, head: head(row, check), foot: foot(row), field: "citation", award(row))
   kit.in-seal(room => if check != none {
     qm.region("verify_at", kit.qr(check.link, side: 1.36 * room, alt: "QR code for " + check.words, field: "verify_at"))
   } else {

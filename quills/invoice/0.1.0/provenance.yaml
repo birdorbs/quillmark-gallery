@@ -12,5 +12,6 @@ changes: Same project and licence (Apache-2.0). The typefaces, accent, cream ban
 third_party_files: []
 fonts: []
 packages:
+  - { name: money-kit, version: 0.1.0, licence: Apache-2.0, source: kits/money/package }
   - { name: billing-kit, version: 0.1.0, licence: Apache-2.0, source: kits/billing/package }
 recheck: none

@@ -9,7 +9,7 @@ You are working in `/home/user/quillmark-gallery`, a new repository of Quillmark
 - Gate: from the repo root, `npm run check -- <name>` (lint + `check --strict` + fixtures + Word + regions). `npm run kits` syncs kit packages into member quills.
 - Render to look at: `quillmark render quills/<name>/0.1.0 -o /home/user/scratch/<name>/example.png --ppi 110 --today 2026-12-23` (one PNG per page; add `--blank` for the blank form, or a fixture path for a document). Then LOOK at each PNG with the Read tool. Use `--ppi 200` and look again when checking fine detail. Keep renders in `/home/user/scratch/<name>/`, never inside the quill directory.
 - Word: `quillmark render quills/<name>/0.1.0 -o /home/user/scratch/<name>/example.docx`, then `soffice --headless --convert-to pdf --outdir /home/user/scratch/<name>/docx /home/user/scratch/<name>/example.docx` and `pdftoppm -r 60 -png <pdf> <stem>` to look at it. LibreOffice's rendering is a rough stand-in for Word.
-- The form in the app: `node /home/user/tools/form-shot.mjs /home/user/quillmark-gallery <name> /home/user/scratch/<name>/form.png` writes a screenshot of the editor form beside the page (`form-full.png` holds the whole form when it scrolls).
+- The form in the app: `node /home/user/tools/form-shot.mjs /home/user/quillmark-gallery/quills/<name>/0.1.0 <name> /home/user/scratch/<name>/form.png` writes a screenshot of the editor form beside the page (`form-full.png` holds the whole form when it scrolls).
 - Reference comparison for a port with a PDF source: `node /home/user/quillmark-gallery/node_modules/quillmark/skill/scripts/compare.mjs <source.pdf> <render.pdf> --tolerance 1`; `intake.mjs` in the same directory measures a source PDF.
 - Existing quills worth reading as examples of the engine's idioms: `/home/user/quillmark-js/playground/quills/` and `/home/user/quillmark/crates/fixtures/resources/quills/`.
 - Fonts: fetch OFL fonts as static TTF/OTF files from `https://raw.githubusercontent.com/google/fonts/main/ofl/<family>/` (use the `static/` instances where the family is variable; if the google/fonts directory holds only a variable font, fetch static instances from the family's own GitHub release instead) together with its `OFL.txt`. Variable fonts do not work. Keep the files whole and unmodified. Check `OFL.txt` for a Reserved Font Name and record it in `provenance.yaml`.
@@ -41,3 +41,11 @@ Be concrete and honest; five precise entries beat twenty vague ones. Do not inve
 ## The exemplar
 
 `quills/invoice/0.1.0/`, `kits/billing/` and `design/invoice/` are the first finished quill and kit. Read them before you start, as the worked example of the standard: how the brief is written, how fixtures are laid out, how a kit package and its README are organised, how `provenance.yaml` is filled. Match their level of care, not their look.
+
+## Kits that use kits
+
+`kits/money/` (currencies and number formatting) and `kits/cards/` (sheets of cards, one page per row, QR codes) are utility kits with no typeface or design of their own. A kit lists the kits it imports as `uses: [money]` in its `kit.yaml`; a quill that needs more than one kit names them as `kits: [..]` in `provenance.yaml`. `npm run kits` then vendors all of them. If one of the two is not there yet, another agent is building it right now.
+
+## Speed
+
+Four cores are shared by several agents. Keep each script you write to about a minute, run independent renders side by side but at most 2 or 3 at once, and gate only your own quills (`npm run check -- <name>`).

@@ -36,7 +36,7 @@ Left out on purpose: a stored due date, subtotal or total (computed); per-line t
 
 Each line's amount (quantity × rate, rounded to the currency's minor unit), the subtotal, the discount, the tax on the discounted subtotal, the total, the balance, and the due date from `issued` and `terms`. All of it is the kit's (`line-amounts`, `sums`, `due-date`), so every billing quill computes alike. Rounding is half away from zero at each step, so the column adds up as printed. The totals block prints only the rows that say something: a subtotal only when a discount or a tax follows it, a balance only when something has been paid.
 
-A rate and a quantity print to as many decimal places as they have, up to six, so the factors a reader multiplies are the factors the page multiplied. A balance below zero, from credits or an overpayment, is labelled "Credit balance" and printed without its sign, in the band and in the totals. "Paid in full" prints only under a balance of exactly zero.
+A rate and a quantity print to as many decimal places as they have, up to six, so the factors a reader multiplies are the factors the page multiplied. A balance below zero, from credits or an overpayment, is labelled "Credit balance" and printed without its sign, in the band and in the totals. "Paid in full" prints only under a balance of exactly zero. A paid invoice whose deposit exceeds its total prints the PAID stamp beside the credit balance: the stamp is the writer's own answer to `status`, and hiding it would lose that answer.
 
 ## Design
 
@@ -48,16 +48,17 @@ The grid. The page has one left edge, the margin: the monogram, the sender's add
 - The word "Invoice" is 34 pt, so the amount due (26 pt) and the sender (21 pt) are not shouted down by the least informative word on the page.
 - Seven type sizes, each named in the kit: 7 (labels, footer), 8.5 (detail lines), 9.5 (text), 15 (the total, the monogram, the stamp, the running head), 21 (the sender), 26 (the amount due), 34 (the word).
 - Vertical space is a multiple of 6 pt. Rows are inset 7.5 pt, and a row with a detail line is about 0.45 in.
-- Capacity: with the example's furniture (address, tax ID, attention line, reference, note, tax, deposit, three payment lines) one US Letter page holds ten rows with detail lines; `fixtures/full-page.md` is that page.
-- The stamp hangs under the amount due, out of the flow, over the band's lower edge. Status is next to the figure it qualifies, and marking an invoice paid or draft never moves a row or adds a page. A paid invoice gains only its "Paid" row in the totals.
+- Capacity: with the example's furniture (address, tax ID, attention line, reference, note, tax, deposit, three payment lines) one US Letter page holds ten rows with detail lines; `fixtures/full-page.md` is that page. Measured over 1 to 40 rows: one page to ten rows, two to 30, three to 40.
+- The stamp hangs under the amount due, out of the flow, over the band's lower edge. Status is next to the figure it qualifies, and marking an invoice paid or draft never adds a page. A paid invoice gains a "Paid" row in the totals, and the closing keeps room for it at every status (`closing(room: ..)`), so the page breaks are the same for `draft`, `sent` and `paid`.
 - A logo is held inside 30 pt by 120 pt. A wordmark (wider than two and a half times its height) already says the name, so the name is not printed beside it; it still prints in the footer, the running head and the PDF's title.
 - A heading typed in the note prints as a semibold line of text. Only the word "Invoice" is drawn as a title.
 - Figures are tabular in the table and the totals and proportional in running text.
-- A long invoice gets a header from page two (the sender in the serif, the invoice number, a hairline), the table repeats its headings, no row splits, and the footer counts pages only when there is more than one. The sender and the running title in the header and footer are held to one line and scaled down when long.
+- A long invoice gets a header from page two (the sender in the serif, the invoice number, a hairline), the table repeats its headings, no row splits, and the footer counts pages only when there is more than one. The sender and the running title in the header and footer are held to one line and scaled down when long. The top margin is 0.7 in on every page, so the running head keeps 0.3 in of clear paper above it, more than an office laser leaves unprinted.
+- A reference, an item or a link with no space in it, longer than its column, breaks across lines. The break adds no character, so a number copied from the PDF is the number typed.
 - The last row, the totals, the note and the foot always share a page, so no page holds a total or a foot alone.
 - Number columns grow when a cell is wider than the column, the totals and the foot follow them, the amount due shrinks to its cell, and a long sender name wraps without touching the address.
 
-The blank is a **document**: with nothing typed, the page prints the word "Invoice" and the facts its defaults determine (issued, due and terms) at the left margin, and no table, total or foot. The kit's `fact` prints no label over a blank value, so the rule holds without a guard in the plate.
+The blank is a **document**: with nothing typed, the page prints the word "Invoice" and the facts its defaults determine (issued, due and terms) at the left margin, and no table, total or foot. The kit's `fact` prints no label over a blank value, a claimed one included, so "Due" and "Terms" go while `terms` is `other` with no `days`, and the rule holds without a guard in the plate.
 
 Print. The band is a pale tint and prints as a faint grey or as white on an office laser printer; nothing depends on it, since the labels and the muted address are dark enough (4.5:1 or better on the cream) to read on white. The example was checked converted to grey; it has not been run through a real printer.
 
@@ -80,7 +81,7 @@ In the example, `discount_rate` (0 prints no discount line), `status` (`sent` pr
 
 ## Fixtures
 
-`minimal`, `maximal` (35 rows over three pages, paid), `paid`, `draft` (JPY, a discount), `a4` (GBP), `logo` (a square mark), `wordmark` (a wide logo, `terms: other`, a heading in the note), `credit` (a net credit in SEK), `full-page` (ten detailed rows on one Letter page).
+`minimal`, `maximal` (35 rows over three pages, paid), `paid`, `draft` (JPY, a discount), `a4` (GBP), `logo` (a square mark), `wordmark` (a wide logo, `terms: other`, a heading in the note), `credit` (a net credit in SEK), `full-page` (ten detailed rows on one Letter page), `unbroken` (long tokens in the reference and the items, and `terms: other` with no days yet).
 
 ## Check notes
 

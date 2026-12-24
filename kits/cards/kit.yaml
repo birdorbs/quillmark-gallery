@@ -1,0 +1,5 @@
+name: cards
+title: Cards
+description: A utility for documents made from a list, one page or one card to a row. It lays out sheets that cut exactly, backs that register and QR codes that scan, and has no typeface, no palette and no design.
+package: cards-kit
+version: 0.1.0

@@ -5,13 +5,13 @@ title: Holding the Connection
 subtitle: Results of the transfer-protection pilot on Routes 4, 11 and 27
 authors:
   - name: Priya Raman
-    affiliation: Director of Engineering
+    role: Director of Engineering
     email: priya.raman@brightwater.example
   - name: Tomás Okafor
-    affiliation: Staff Engineer
+    role: Staff Engineer
     email: tomas.okafor@brightwater.example
   - name: Ingrid Halvorsen
-    affiliation: Program Manager
+    role: Program Manager
     email: ingrid.halvorsen@brightwater.example
 organization: Brightwater Systems
 prepared_for: Lakeshore Transit Authority
@@ -57,9 +57,9 @@ table_of_contents: true
 
 Lakeshore's bus network is built on timed transfers. Outside the peak, most routes run every 20 to 30 minutes and meet at a handful of transfer points, so a rider who misses a connection by a few seconds waits a full headway for the next one. In the authority's 2025 rider survey, missed connections were the most common complaint, ahead of crowding and fares [@lta2025survey, p. 12].
 
-*Transfer protection* is the practice of holding a departing vehicle for a short time when a connecting one is running late. It is long established on railways, and @{hadley2019holding} review two decades of evidence that it works for buses when the hold is short and the decision is automatic. Lakeshore's service standards already permit a hold of up to two minutes,[^1] but an operator has no way of knowing whether a late bus is thirty seconds away or five minutes away, and in practice fewer than one late connection in twenty was held.
+*Transfer protection* is the practice of holding a departing vehicle for a short time when a connecting one is running late. It is long established on railways, and Hadley and Osei [@hadley2019holding] review two decades of evidence that it works for buses when the hold is short and the decision is automatic. Lakeshore's service standards already permit a hold of up to two minutes,[^1] but an operator has no way of knowing whether a late bus is thirty seconds away or five minutes away, and in practice fewer than one late connection in twenty was held.
 
-From 8 September to 31 October 2026, Brightwater and the authority ran a pilot on Routes 4, 11 and 27 in which the bus itself made the decision. This report sets out the rule we tested in @sec:method, what happened in @sec:results, and what we recommend in @sec:recommendations.
+From September 8 to October 31, 2026, Brightwater and the authority ran a pilot on Routes 4, 11 and 27 in which the bus itself made the decision. This report sets out the rule we tested in @sec:method, what happened in @sec:results, and what we recommend in @sec:recommendations.
 
 # Method {#sec:method}
 
@@ -71,7 +71,8 @@ Each pilot bus compares its own scheduled departure with the predicted arrival o
 def should_hold(inbound, outbound, limit=90):
     """Hold while the inbound bus can still make its connection."""
     late = inbound.predicted_arrival - outbound.scheduled_departure
-    return 0 < late.seconds <= limit and outbound.delay.seconds < 180
+    on_time = outbound.delay.total_seconds() < 180
+    return on_time and 0 < late.total_seconds() <= limit
 ```
 
 : The hold rule, from the on-board software. Times are in seconds. {#lst:rule}
@@ -98,7 +99,7 @@ Missed connections fell at every transfer point, and by more than half across th
 | College Hill | 7,304 | 14.0% | 6.6% | 38 s |
 | **All four** | **61,699** | **14.3%** | **6.0%** | **37 s** |
 
-: Attempted transfers and the share missed, by transfer point, 8 September to 31 October. {#tbl:results}
+: Attempted transfers and the share missed, September 8 to October 31. {#tbl:results}
 
 Over the pilot a hold saved the connection 61% of the time. With the observed means of 3.1 transferring riders, 14.6 riders on board and a 24-minute headway, @eq:benefit gives a net saving of about 36 rider-minutes for each hold. The cost shows up where it should: on-time departures on the three routes slipped from 91.4% to 90.6%, and no trip lost more than two minutes to holds over its whole run.
 
@@ -108,7 +109,7 @@ The rule did what the standard always intended, and did it without adding to any
 
 > The hold light takes the argument out of it. I'm not deciding whether to wait for someone I can see running. The bus has already decided.
 >
-> — Operator, Route 11, at the debrief of 4 November
+> — Operator, Route 11, at the debrief of November 4
 
 Three limits on these results should be kept in view:
 

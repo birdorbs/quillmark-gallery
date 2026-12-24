@@ -45,36 +45,48 @@ work:
     location: Minneapolis–Saint Paul, MN (hybrid)
     start_date: "2018-03"
     end_date: "2021-01"
-    url: https://employer1.example
     highlights:
-      - "Led the design of the instant-payments switch that settles **$2.3 billion a day** across 340 institutions, with a 99.995% availability target met in every quarter since launch and a median end-to-end latency of 410 milliseconds."
-      - "Replaced the overnight reconciliation batch with continuous double-entry verification; the nightly close shrank from 5 hours 40 minutes to 12 minutes, and unreconciled items at open fell from about 1,900 to fewer than 20."
-      - "Wrote the incident-command handbook adopted by all nine engineering teams, then ran 14 game days against it; mean time to recovery fell from 96 minutes to 21."
-      - "Negotiated the message-format migration from the legacy fixed-width files to ISO 20022 with *every* member bank’s vendor, and shipped a translation layer so that none had to change on a fixed date."
-      - "Hired and coached eleven engineers, five of whom were promoted to senior or staff within three years."
+      - "Merged two settlement ledgers of 61 million accounts into one over a single holiday weekend, with a rehearsed rollback that was never needed."
+      - "Moved the member-bank interface from nightly file drops to a versioned API; 212 of 340 banks switched in the first year and support calls about missing files stopped."
+      - "Introduced property-based tests for every posting rule, which found eleven rounding faults in code that had run since 1998."
+      - "Chaired the architecture review for three years and cut the wait for a decision from a month to four working days."
   - name: Meridian Interbank Clearing and Settlement Corporation of the Upper Midwest
     description: a member-owned clearing house for 340 community banks and credit unions
     position: "Senior Engineer"
     location: Minneapolis–Saint Paul, MN (hybrid)
-    start_date: "2015-06"
+    start_date: "2016-10"
     end_date: "2018-03"
-    url: https://employer2.example
     highlights:
-      - "Led the design of the instant-payments switch that settles **$2.3 billion a day** across 340 institutions, with a 99.995% availability target met in every quarter since launch and a median end-to-end latency of 410 milliseconds."
-      - "Replaced the overnight reconciliation batch with continuous double-entry verification; the nightly close shrank from 5 hours 40 minutes to 12 minutes, and unreconciled items at open fell from about 1,900 to fewer than 20."
-      - "Wrote the incident-command handbook adopted by all nine engineering teams, then ran 14 game days against it; mean time to recovery fell from 96 minutes to 21."
-      - "Negotiated the message-format migration from the legacy fixed-width files to ISO 20022 with *every* member bank’s vendor, and shipped a translation layer so that none had to change on a fixed date."
+      - "Built the liquidity dashboard the treasury desk opens each morning, replacing a spreadsheet that took two analysts an hour to refresh."
+      - "Tuned the clearing database’s partitioning and vacuum schedule; the largest query fell from 48 seconds to 1.6 and the planned $900,000 hardware purchase was cancelled."
+      - "Carried the pager for the settlement window every third week, and wrote the runbooks the current rotation still uses."
+  - name: Meridian Interbank Clearing and Settlement Corporation of the Upper Midwest
+    position: Engineer
+    start_date: "2015-09"
+    end_date: "2016-10"
+    highlights:
+      - "Joined as the ninth engineer and took over the cheque-image archive, 400 million items that every member bank must be able to retrieve for seven years."
+      - "Replaced its tape rotation with replicated object storage; a retrieval that took a courier and two days now takes under a second."
+      - "Answered the examiners’ data requests for two consecutive audits, neither of which returned a finding."
+      - "Rebuilt the holiday calendar that decides which day a payment settles, after finding that two states’ bank holidays had been entered by hand since 2003."
+      - "Kept the archive’s index consistent through a data-centre move, verifying every one of its 400 million entries against the stored image before the old site closed."
+  - name: Meridian Interbank Clearing and Settlement Corporation of the Upper Midwest
+    position: Associate Engineer
+    start_date: "2015-06"
+    end_date: "2015-09"
+    highlights:
+      - "Completed the ten-week rotation through operations, treasury and compliance, and wrote the guide the next intake was given."
   - name: Halden & Voss Actuarial Consultants
     position: "Software Engineer"
     location: Chicago, IL
     start_date: "2012-08"
     end_date: "2015-05"
     url: https://employer3.example
-    summary: Technical lead for a group of four teams and thirty-one engineers, reporting to the chief technology officer, with a seat on the member banks’ operations council.
+    summary: One of three programmers among forty actuaries.
     highlights:
-      - "Led the design of the instant-payments switch that settles **$2.3 billion a day** across 340 institutions, with a 99.995% availability target met in every quarter since launch and a median end-to-end latency of 410 milliseconds."
-      - "Replaced the overnight reconciliation batch with continuous double-entry verification; the nightly close shrank from 5 hours 40 minutes to 12 minutes, and unreconciled items at open fell from about 1,900 to fewer than 20."
-      - "Wrote the incident-command handbook adopted by all nine engineering teams, then ran 14 game days against it; mean time to recovery fell from 96 minutes to 21."
+      - "Wrote the mortality-projection engine that prices 70% of the firm’s pension work, checked line by line against the partners’ published tables."
+      - "Replaced a tangle of 230 macros with one tested Python package; a valuation that took a week of evenings now runs over lunch."
+      - "Presented results to six client boards alongside the lead actuary."
   - name: Red Cedar Agricultural Cooperative
     description: grain marketing for 4,100 member farms
     position: "Systems Analyst"
@@ -83,10 +95,9 @@ work:
     end_date: "2012"
     url: https://employer4.example
     highlights:
-      - "Led the design of the instant-payments switch that settles **$2.3 billion a day** across 340 institutions, with a 99.995% availability target met in every quarter since launch and a median end-to-end latency of 410 milliseconds."
-      - "Replaced the overnight reconciliation batch with continuous double-entry verification; the nightly close shrank from 5 hours 40 minutes to 12 minutes, and unreconciled items at open fell from about 1,900 to fewer than 20."
-      - "Wrote the incident-command handbook adopted by all nine engineering teams, then ran 14 game days against it; mean time to recovery fell from 96 minutes to 21."
-      - "Negotiated the message-format migration from the legacy fixed-width files to ISO 20022 with *every* member bank’s vendor, and shipped a translation layer so that none had to change on a fixed date."
+      - "Put weighbridge tickets, moisture tests and payments into one database, so that a farmer’s cheque went out the day after delivery and not the week after."
+      - "Trained staff at nine elevators, two of them reachable only by gravel road in spring, and answered the help line through two harvests."
+      - "Found and corrected $310,000 in duplicated storage charges going back four seasons."
   - name: Self-employed
     position: "Contract Developer"
     location: Remote
@@ -94,9 +105,8 @@ work:
     end_date: "2010-01"
     url: https://employer5.example
     highlights:
-      - "Led the design of the instant-payments switch that settles **$2.3 billion a day** across 340 institutions, with a 99.995% availability target met in every quarter since launch and a median end-to-end latency of 410 milliseconds."
-      - "Replaced the overnight reconciliation batch with continuous double-entry verification; the nightly close shrank from 5 hours 40 minutes to 12 minutes, and unreconciled items at open fell from about 1,900 to fewer than 20."
-      - "Wrote the incident-command handbook adopted by all nine engineering teams, then ran 14 game days against it; mean time to recovery fell from 96 minutes to 21."
+      - "Delivered inventory and invoicing tools for seven small manufacturers, each to a fixed price."
+      - "Maintained a county library’s catalogue through its move to a shared regional system."
 projects:
   - name: Ledgerline
     url: https://ledgerline.example/docs/getting-started
@@ -112,22 +122,21 @@ projects:
     url: https://tallybook.example/docs/getting-started
     roles: [Creator, Lead maintainer, Release manager]
     start_date: 2016-03
-    description: An open-source double-entry ledger library with property-tested invariants, used by eleven clearing houses and payment processors to check that every debit has its credit before a batch may close.
+    description: A command-line bookkeeping tool that reads and writes plain text, for clubs and small charities that want their accounts to outlive any program.
     highlights:
-      - "Maintained through 47 releases with no breaking change to stored data."
-      - "Adopted as the reference implementation by the Midwest Payments Forum’s working group on reconciliation."
-    keywords: [Rust, PostgreSQL, property-based testing, ISO 20022, double-entry accounting]
+      - "Ships in the package repositories of four Linux distributions."
+      - "Translated into nine languages by its users."
+    keywords: [Rust, plain-text accounting, localization]
   - name: Grainpost
     url: https://grainpost.example/docs/getting-started
     roles: [Creator, Lead maintainer, Release manager]
     start_date: 2018-04
     entity: Red Cedar Agricultural Cooperative
     end_date: 2019-11-30
-    description: An open-source double-entry ledger library with property-tested invariants, used by eleven clearing houses and payment processors to check that every debit has its credit before a batch may close.
+    description: A message queue small enough to run on the elevator office’s one computer, which kept tickets safe through rural power cuts and sent them on when the line came back.
     highlights:
-      - "Maintained through 47 releases with no breaking change to stored data."
-      - "Adopted as the reference implementation by the Midwest Payments Forum’s working group on reconciliation."
-    keywords: [Rust, PostgreSQL, property-based testing, ISO 20022, double-entry accounting]
+      - "Ran at all nine elevators until the cooperative merged in 2019."
+    keywords: [C, SQLite, embedded Linux]
 skills:
   - name: Languages
     level: expert

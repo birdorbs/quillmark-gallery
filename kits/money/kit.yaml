@@ -1,0 +1,5 @@
+name: money
+title: Money
+description: A utility that prints amounts, quantities and percentages, for nineteen currencies in four number styles. It has no typeface and no colour.
+package: money-kit
+version: 0.1.0

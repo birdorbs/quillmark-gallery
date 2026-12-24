@@ -5,25 +5,25 @@ title: Moving the Order Ledger from a Nightly Batch to a Continuous Stream, and 
 subtitle: Findings and recommendations of the ledger working group after two quarters of parallel running in the Rotterdam, Gdańsk and Thessaloniki depots, with costs
 authors:
   - name: Maximilian-Alexander von Hohenberg-Lindqvist
-    affiliation: Principal Engineer, Ledger and Settlement Platform, Tallis & Wren Logistics
+    role: Principal Engineer, Ledger and Settlement Platform, Tallis & Wren Logistics
     email: maximilian.von.hohenberg-lindqvist@tallis-wren.example
   - name: Nguyễn Thị Minh Khai
-    affiliation: Staff Engineer, Data Infrastructure
+    role: Staff Engineer, Data Infrastructure
     email: minh.khai@tallis-wren.example
   - name: Søren Ødegård
-    affiliation: Engineering Manager, Depot Systems
+    role: Engineering Manager, Depot Systems
     email: soren.odegard@tallis-wren.example
   - name: Zofia Wiśniewska
-    affiliation: Site Reliability Engineer
+    role: Site Reliability Engineer
     email: zofia.wisniewska@tallis-wren.example
   - name: Dimitra Papadopoulou
-    affiliation: Depot Operations Lead, Thessaloniki
+    role: Depot Operations Lead, Thessaloniki
     email: dimitra.papadopoulou@tallis-wren.example
   - name: Íñigo Etxeberria
-    affiliation: Finance Systems Analyst
+    role: Finance Systems Analyst
     email: inigo.etxeberria@tallis-wren.example
   - name: Aoife Ní Bhraonáin
-    affiliation: Internal Audit
+    role: Internal Audit
   - name: Bo Li
     email: bo.li@tallis-wren.example
 organization: Tallis & Wren Logistics, Platform Engineering Division, Ledger Working Group
@@ -203,9 +203,9 @@ $$\text{outcome}(e) = \begin{cases} \text{applied} & \text{if } t_e \ge W \\ \te
 
 Nothing changes in the settlement reports; that was a condition of the pilot. What changes is when they can be run. @fig:freshness shows the share of order lines visible in the ledger by time since the event.
 
-![Bar chart of missed connections at four transfer points, before and during the pilot](images/missed-connections.png)
+![Bar chart of the share of order lines visible within one minute, 1, 6, 12, 19 and 30 hours of the event, for the batch and the stream](images/freshness.png)
 
-: Share of order lines by depot, batch against stream. The grey bars are the batch and the blue the stream. {#fig:freshness}
+: Share of order lines visible in the ledger, by time since the event. The grey bars are the batch and the blue the stream. {#fig:freshness}
 
 Period close moves from "the morning after" to "45 minutes after midnight, local", as @{etxeberria2025close} proposed, and the month-end close loses the day it used to spend waiting for the last batch.
 
@@ -222,7 +222,26 @@ For 26 weeks both ledgers ran side by side in three depots. Each morning a recon
 | Thessaloniki | 8,130,771 | 142 | 99.9983% | 5.0 s | 6 min 50 s |
 | **All three** | **41,602,014** | **541** | **99.9987%** | **4.0 s** | **1 min 37 s** |
 
-: Reconciliation of the streaming ledger against the batch, 1 April to 30 September 2026. {#tbl:agreement}
+: Reconciliation of the streaming ledger against the batch, April 1 to September 30, 2026. {#tbl:agreement}
+
+The three depots differ most in what arrives late. @tbl:lateness breaks their lateness down by month and by the kind of event.
+
+| Depot | Month | Shipped | Received | Returned | Adjusted | Reopened | Rejected | Median lateness |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rotterdam | July | 3,204,118 | 498,210 | 41,007 | 2,218 | 31 | 0 | 2.9 s |
+| Rotterdam | August | 2,981,440 | 471,902 | 39,655 | 2,094 | 27 | 1 | 3.0 s |
+| Gdańsk | July | 1,588,031 | 240,116 | 18,440 | 1,307 | 44 | 0 | 4.2 s |
+| Gdańsk | August | 1,502,776 | 233,981 | 17,902 | 1,288 | 39 | 0 | 4.6 s |
+| Thessaloniki | July | 1,160,502 | 171,300 | 12,918 | 1,016 | 58 | 2 | 4.9 s |
+| Thessaloniki | August | 1,098,447 | 165,227 | 12,300 | 987 | 61 | 0 | 5.3 s |
+
+: Events by depot, month and kind, with those that reopened a period or were rejected. {#tbl:lateness}
+
+Over the three depots the share of events that reopen a period is
+
+$$r = \frac{n_{\text{reopened, Rotterdam}} + n_{\text{reopened, Gdańsk}} + n_{\text{reopened, Thessaloniki}}}{n_{\text{shipped}} + n_{\text{received}} + n_{\text{returned}} + n_{\text{adjusted}}} \approx 1.9 \times 10^{-5}$$ {#eq:reopened}
+
+for the two months together.
 
 All 541 disagreements were investigated by hand. They fall into three groups, and in each the stream was right:
 
@@ -324,10 +343,10 @@ Water of crystallisation does not come into it, but the notation is available: H
 
 # Recommendations {#sec:recommendations}
 
-1. Cut Rotterdam, Gdańsk and Thessaloniki over to the streaming ledger on 12 January 2027.
-2. Keep the batch running nightly as an independent check until 30 April 2027, and retire it depot by depot in the waves of @tbl:depots.
+1. Cut Rotterdam, Gdańsk and Thessaloniki over to the streaming ledger on January 12, 2027.
+2. Keep the batch running nightly as an independent check until April 30, 2027, and retire it depot by depot in the waves of @tbl:depots.
 3. Approve the costs in @tbl:costs.
-4. Withdraw the day-file format [@dayfile-spec] on 31 December 2027, and tell integrators now.
+4. Withdraw the day-file format [@dayfile-spec] on December 31, 2027, and tell integrators now.
 5. Ask Internal Audit to review the reconciliation evidence in @sec:evidence before the January cutover [@audit2026q2; @twl2023ledger, sec. 6].
 
 ~~~

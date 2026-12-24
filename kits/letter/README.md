@@ -24,12 +24,15 @@ A complete plate, for a quill with `date`, `closing`, `paper`, `to.name`, `to.ad
 #let d = qm.data
 #let date = qm.ink(d, "date", kit.date-pattern(d.paper))
 
-#show: kit.sheet.with(paper: d.paper, title: "Thank-you note", running: [#qm.ink(d, "to.name") · #date])
+#show: kit.sheet.with(
+  paper: d.paper,
+  title: "Thank-you note",
+  running: (qm.ink(d, "to.name"), date).filter(part => part != none).join[ · ],
+)
 
 #kit.opening(
-  paper: d.paper,
   letterhead: kit.letterhead(name: qm.ink(d, "from.name")),
-  address: kit.address(paper: d.paper, field: "to.address", qm.ink(d, "to.name"), qm.ink(d, "to.address")),
+  address: kit.address(field: "to.address", qm.ink(d, "to.name"), qm.ink(d, "to.address")),
   aside: kit.aside(date),
 )
 
@@ -41,18 +44,70 @@ A complete plate, for a quill with `date`, `closing`, `paper`, `to.name`, `to.ad
 )
 ```
 
-Every component is blank-safe: a value that is `none`, `""` or empty prints nothing, its label goes with it, and the layout closes up. Pass `qm.ink(..)` straight in and leave the guarding to the kit.
+The paper is given once, to `sheet`; every component inside it reads it from there.
 
-A quill that composes its paragraphs from fields (an offer, a resignation) passes them to `body` as content with a blank line between paragraphs. A quill with its own header (a cover letter) passes that header to `opening` as `letterhead`, and its faces to `sheet`. A quill with no envelope (a memo, a press release) takes `sheet`, `letterhead`, `label` and the text styles, and leaves `opening` out.
+Every component is blank-safe: a value that is `none`, `""` or holds nothing but space prints nothing, its label goes with it, and the layout closes up. Pass `qm.ink(..)` straight in and leave the guarding to the kit. `body` leaves the sign-off out until there is text, so the blank form of the plate above prints the date and nothing else.
+
+### Paragraphs made from fields
+
+An offer or a resignation words its own paragraphs. Pass them to `body` as an array, each guarded by the field it speaks of; a blank member leaves no gap. Guard the fixed sentences too, or they print on the blank form. The salutation prints only with a name.
+
+```typst
+#import "@local/money-kit:0.1.0" as money-kit
+
+#let salary = qm.region("salary", money-kit.money(d.salary, currency: d.currency, whole: true))
+
+#kit.body(
+  (
+    if d.position != "" [We are pleased to offer you the position of #qm.ink(d, "position") at #qm.ink(d, "from.name").],
+    if d.salary > 0 [Your salary will be #salary a year.],
+    if d.contingencies.len() > 0 [This offer depends on the following:],
+    if d.contingencies.len() > 0 { list(..qm.ink(d, "contingencies")) },
+    qm.ink(d, "note"),
+  ),
+  qm.region("closing", kit.sign-off(closing: d.closing, name: qm.ink(d, "from.name"))),
+  if d.position != "" { kit.acceptance(name: qm.ink(d, "to.name"))[I accept this offer on the terms set out above.] },
+)
+```
+
+The kit formats no numbers. A plate that prints amounts takes the money kit too: `kits: [letter, money]` in `provenance.yaml`.
+
+### A header of your own
+
+A cover letter passes its own header to `opening` as `letterhead`, and its faces to `sheet` as `text-font` and `label-font`.
+
+### No envelope
+
+A memo or a press release gives `opening` a letterhead alone, and the text starts under it. `across` sets what needs the whole width; `label` is inline, so it sits in a grid beside its value.
+
+```typst
+#show: kit.sheet.with(paper: d.paper, title: "Memo", running: qm.ink(d, "subject"))
+
+#kit.opening(letterhead: kit.letterhead(name: qm.ink(d, "from.name"), details: qm.ink(d, "from.address")))
+
+#kit.across(grid(
+  columns: (54pt, 1fr),
+  row-gutter: 9pt,
+  ..(
+    ([To], qm.ink(d, "to")),
+    ([Date], qm.ink(d, "date", kit.date-pattern(d.paper))),
+  ).filter(((_, value)) => value != none).map(((name, value)) => (pad(top: 2.7pt, kit.label(name)), value)).flatten(),
+))
+
+#kit.subject(qm.ink(d, "subject"))
+
+#d.at("$body", default: "")
+```
 
 ## Constants
 
 | Name | Holds |
 | --- | --- |
-| `ink`, `accent`, `muted`, `hairline` | The palette |
+| `ink`, `accent`, `muted`, `hairline`, `rule` | The palette, and the hairline as a stroke |
 | `serif`, `display`, `sans` | The text face, its display cut for the wordmark, and the label face |
 | `size` | The type scale: `label` 6.6 pt, `small` 7.8, `note` 10, `body` 11, `name` 22 |
-| `pitch` | The distance between baselines: `small` 10.8 pt, `note` 12.5, `body` 15.4 |
+| `pitch` | The distance between baselines: `small` 10.8 pt, `note` 12.5, `body` 14.6 |
+| `leading`, `gap` | Each pitch as a Typst `leading`, and the extra space between two paragraphs |
 | `papers` | Each `paper` id's measures: the sheet, the columns, the envelope window, the folds |
 | `salutations`, `closings` | What each salutation and closing id prints |
 
@@ -60,7 +115,7 @@ Names that begin with an underscore, and the measures not listed here, are the k
 
 ## Paper and the envelope
 
-**`geometry(paper)`** returns the measures of `us_letter` or `a4`, every length from the sheet's top-left corner: `width`, `height`, `left` (the left margin), `measure` (the text column, 333 pt), `gutter`, `aside` (the narrow column), `head` (the top of the letterhead), `window` (`left`, `top`, `width`, `height` of the address, with `lead`, the band above it for a notation, and `sender`, the part of that band for a return address), `body` (where the text starts), `folds`, `punch` and `date`.
+**`geometry(paper)`** returns the measures of `us_letter` or `a4`, every length from the sheet's top-left corner: `width`, `height`, `left` (the left margin), `measure` (the text column, 354 pt, about 76 characters), `gutter`, `aside` (the narrow column), `top` and `bottom` (the margins), `head` (the top of the letterhead), `window` (`left`, `top`, `width`, `height` of the address, with `lead`, the band above it for a notation, and `sender`, the part of that band for a return address), `body` (where the text starts), `folds`, `punch`, `date` and `mark` (what ends a salutation).
 
 | | US Letter | A4 |
 | --- | --- | --- |
@@ -71,9 +126,10 @@ Names that begin with an underscore, and the measures not listed here, are the k
 | Notation | The line above the address | In the 12.7 mm above the address |
 | Return address | None; the window has no room | One small line at 45 mm, the window's top edge |
 | Folds | 3 2/3 in and 7 1/3 in | 105 mm and 210 mm, with a punch mark at 148.5 mm |
-| Text starts | 3 3/4 in, below the first fold | 107.5 mm, below the first fold |
+| Text starts | 3 3/8 in, clear of the window; the first fold falls under the salutation | 98.5 mm, 8.5 mm below the address field |
+| Salutation ends in | A colon | A comma |
 
-The A4 column is DIN 5008 form B. The US Letter column is worked out from the envelope: a sheet folded in thirds has 1 in of play sideways and 11/24 in up and down, so the address stays 1/8 in clear of the window's sides wherever the sheet sits, and clear of its top and bottom where the sheet rests on its fold at the bottom of the envelope, which is how mail travels.
+Fold the sheet with the address facing out. The A4 column is the address field, margins and marks of DIN 5008 form B. The two window rows are the usual sizes of the trade, from general knowledge; `design/letter/brief.md` says which figures have a source. On US Letter the address stays 1/8 in clear of the window's sides wherever the sheet sits, and shows whole where the sheet rests on its fold at the bottom of the envelope.
 
 **`date-pattern(paper)`** is the pattern a date prints in: `March 12, 2026` on US Letter, `12 March 2026` on A4.
 
@@ -81,17 +137,19 @@ The A4 column is DIN 5008 form B. The US Letter column is worked out from the en
 
 **`sheet(paper: "us_letter", title: none, author: none, lang: "en", running: none, page-label: (page, pages) => [Page #page of #pages], footer: none, fold-marks: false, text-font: serif, label-font: sans, body)`** sets the page, the text and the PDF's title. From the second page on, a header prints `running` (the recipient and the date) with the page number over a hairline. `footer` prints at the foot of the first page, and the page number joins it when the letter runs to more than one page. `fold-marks` draws the paper's fold and punch marks at the left edge of the first page.
 
-`sheet` styles the text it wraps, and only that: paragraphs set apart by space with no indent, ragged right and unhyphenated; headings in the text's size, semibold; lists under an en dash; block quotes in italic; tables ruled under each row.
+`sheet` styles the text it wraps, and only that: paragraphs set apart by space with no indent, ragged right and unhyphenated; headings in the text's size, semibold; lists under an en dash; block quotes in italic; tables ruled under each row, their header row semibold.
 
 ```typst
 #show: kit.sheet.with(paper: "a4", lang: "de", page-label: (page, pages) => [Seite #page von #pages])
 ```
 
+**`across(body)`** sets `body` over the text column and the narrow column together.
+
 ## The first page
 
-**`opening(paper: "us_letter", letterhead: none, address: none, aside: none)`** places the three parts of the head: the letterhead at the top, the address in the envelope window, and the aside level with the address in the narrow column. The text after it starts below the first fold. A letterhead too tall for its place moves the address down, and an address too tall for the window moves the text down, so nothing overlaps.
+**`opening(letterhead: none, address: none, aside: none, field: none, warning: "…")`** places the three parts of the head: the letterhead at the top, the address in the envelope window, and the aside level with the address in the narrow column. The text after it starts at the paper's `body`, whichever part of the letter comes first. Nothing overlaps: tall details move the aside down by whole lines and leave the address in the window; an address or an aside that runs long moves the text down. Where a letterhead is so tall on the left that the address leaves the window, the kit warns at the schema field `field`. With neither an address nor an aside, the text starts under the letterhead.
 
-**`letterhead(name: none, tagline: none, mark: none, details: ())`** prints `name` as a wordmark, any `&` in it in the accent italic, over `tagline` in small capitals. `details` is an array of groups (the address, then the contact lines) set in the narrow column. `mark` is a logo, given as a function of size arguments so the kit can hold it inside 180 × 44 pt; it replaces the wordmark, and the name then opens the details.
+**`letterhead(name: none, tagline: none, mark: none, details: ())`** prints `name` as a wordmark, any `&` in it in the accent italic, over `tagline` in small capitals. `details` is one group or an array of groups (the address, then the contact lines) set in the narrow column. `mark` is a logo, given as a function of size arguments so the kit can hold it inside 180 × 44 pt; it replaces the wordmark, and the name then opens the details. It takes its own width, so it also works outside `opening`.
 
 ```typst
 kit.letterhead(
@@ -102,9 +160,9 @@ kit.letterhead(
 )
 ```
 
-**`address(..parts, paper: "us_letter", notation: none, return-address: none, field: none, warning: fit => "…")`** sets the parts one to a line in the window. `notation` prints above them in small capitals. `return-address` prints on A4 only, its lines run together. When the address is taller than the window, the kit warns at the schema field `field` with `warning(fit)`, where `fit` is the number of lines the window holds.
+**`address(..parts, notation: none, return-address: none, field: none, warning: fit => "…")`** sets the parts one to a line in the window. `notation` prints above them in small capitals. `return-address` prints on A4 only, its lines run together and shrunk a little to fit one line. When the address is taller than the window, the kit warns at the schema field `field` with `warning(fit)`, where `fit` is the number of lines the window holds.
 
-**`aside(..parts)`** stacks the date and any **`reference(name, body)`**, a label over its value. A blank reference prints no label, and one too wide for the column prints smaller.
+**`aside(..parts)`** stacks the date and any **`reference(name, body)`**, a label over its value, on the lines of the address beside it. A blank reference prints no label, and one too wide for the column prints smaller.
 
 ```typst
 kit.aside(date, kit.reference[Your ref][#qm.ink(d, "your_reference")])
@@ -112,17 +170,13 @@ kit.aside(date, kit.reference[Your ref][#qm.ink(d, "your_reference")])
 
 ## The letter
 
-**`salutation(id, name: none, words: salutations, mark: ",")`** prints `Dear Ms. Marchetti,`. `id` is a key of `words`: `dear`, `dear_sir_or_madam` or `to_whom_it_may_concern`. `dear` takes `name` and prints nothing without one.
+**`salutation(id, name: none, words: salutations, mark: auto)`** prints `Dear Ms. Marchetti:`. `id` is a key of `words`: `dear`, `dear_sir_or_madam` or `to_whom_it_may_concern`. `dear` takes `name` and prints nothing without one. The paper picks the `mark` as it picks the date's form: a colon on US Letter, a comma on A4. A quill for friendlier letters passes `mark: ","`.
 
 **`subject(body)`** is the subject line, a level-1 heading.
 
-**`sign-off(closing: "sincerely", name: none, title: none, signature: none, words: closings, mark: ",")`** prints the closing, three lines of room to sign, the name and the title, kept on one page. `closing` is a key of `words`: `sincerely`, `yours_sincerely`, `yours_faithfully`, `yours_truly`, `respectfully`, `kind_regards`, `best_regards` or `with_thanks`. `signature` is a picture of the signature, a function of size arguments as `mark` is, printed in the signing room.
+**`body(text, ..ending)`** prints the text and then the ending parts: `sign-off` first, then any of `acceptance`, `notes` and `postscript`. `text` is content or an array of paragraphs. Without text the first ending part is left out, and the others print if they hold anything.
 
-**`notes(..rows)`** prints the lines under the signature from **`note(name, items)`** rows, each a label beside an array of items. A row with no items is left out.
-
-**`postscript(body, mark: "P.S.")`** prints a postscript.
-
-**`body(text, ..ending)`** prints the text and then the ending parts. The first ending part never opens a page: where it would, the text's last paragraph moves to the next page with it. The parts after it move with it too while they are short, so no page holds a lone "Enclosure" line.
+The sign-off never opens a page alone. A last paragraph of up to three lines moves over with it whole, and a single line brings the end of the paragraph before; a longer one breaks so that its last two or three lines go. A heading goes with its paragraph, and a short closing list or table with the line that leads into it. The parts after the sign-off stay with it while they are short, and flow on where they are not. Call `body` at the top level of the plate, not inside a `block` or a `grid`: it steers the page's own breaks.
 
 ```typst
 #kit.body(
@@ -133,15 +187,23 @@ kit.aside(date, kit.reference[Your ref][#qm.ink(d, "your_reference")])
 )
 ```
 
-Another language supplies its own words: `kit.salutation(d.salutation, name: .., words: (dear: "Sehr geehrte"))`, `kit.sign-off(closing: "regards", words: (regards: "Mit freundlichen Grüßen"), mark: "")`, `kit.postscript(.., mark: "PS")`. The kit prints no other fixed word: the note labels, the reference labels and the page label are all passed in.
+**`sign-off(closing: "sincerely", name: none, title: none, signature: none, words: closings, mark: ",")`** prints the closing, three lines of room to sign, the name and the title, kept on one page. `closing` is a key of `words`: `sincerely`, `yours_sincerely`, `yours_faithfully`, `yours_truly`, `respectfully`, `kind_regards`, `best_regards` or `with_thanks`; `none` or `""` prints no closing. `signature` is a picture of the signature, a function of size arguments as `mark` is, printed in the signing room.
+
+**`acceptance(statement, name: none, title: [Acceptance], date: [Date])`** is a block for the reader to sign and return: the label `title`, the `statement`, a rule to sign on over `name`, and a rule for the day over `date`. It prints nothing without a name.
+
+**`notes(..rows)`** prints the lines under the signature from **`note(name, items)`** rows, each a label beside an array of items. Blank items are left out, and a row with none left is too. `name` may be a function of the number of items: `count => if count == 1 [Enclosure] else [Enclosures (#count)]`.
+
+**`postscript(body, mark: "P.S.")`** prints a postscript.
+
+Another language supplies its own words: `kit.salutation(d.salutation, name: .., words: (dear: "Sehr geehrte"))`, `kit.sign-off(closing: "regards", words: (regards: "Mit freundlichen Grüßen"), mark: "")`, `kit.postscript(.., mark: "PS")`, `kit.acceptance(.., title: [Einverstanden], date: [Datum])`. The kit prints no other fixed word: the note labels, the reference labels and the page label are all passed in.
 
 ## Small parts
 
-**`label(body, fill: muted)`** is the tracked small-cap label. **`small(body, fill: muted)`** is small type in the label face. **`lines(..parts)`** joins the parts that exist with line breaks and drops the break a `lines` field ends in. **`inline(body, separator: [ · ])`** runs a `lines` value together on one line. **`bounded(draw, width: 180pt, height: 44pt)`** draws a picture inside a box, calling `draw(height: ..)` or, where that would be too wide, `draw(width: ..)`.
+**`label(body, fill: muted)`** is the tracked small-cap label, inline. **`small(body, fill: muted)`** is small type in the label face. **`lines(..parts)`** joins the parts that exist with line breaks and drops the break a `lines` field ends in. **`inline(body, separator: [ · ])`** runs a `lines` value together on one line. **`bounded(draw, width: 180pt, height: 44pt)`** draws a picture inside a box, calling `draw(height: ..)` or, where that would be too wide, `draw(width: ..)`.
 
 ## Clicks
 
-The kit prints what it is given, so content passed through `qm.ink` keeps its field. The words the kit supplies itself (the salutation, the closing) belong to no field until the plate claims them: `qm.region("closing", kit.sign-off(..))`.
+The kit prints what it is given, so content passed through `qm.ink` keeps its field. The words the kit supplies itself (the salutation, the closing) belong to no field until the plate claims them: `qm.region("closing", kit.sign-off(..))`. A region of nothing counts as blank to the kit, but still takes a paragraph where it stands alone in the plate, so claim a salutation only where there is one.
 
 ## Fonts
 

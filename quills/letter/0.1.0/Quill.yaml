@@ -34,7 +34,7 @@ schema:
         type: enum
         values: [dear, dear_sir_or_madam, to_whom_it_may_concern]
         default: dear
-        description: How the letter greets its reader. Choose dear to greet the recipient by name, as Dear Ms. Marchetti; the other two are for a reader you cannot name.
+        description: How the letter greets its reader. Choose dear to greet the recipient by name, as Dear Ms. Marchetti; the other two are for a reader you cannot name. The page adds a colon on US Letter and a comma on A4.
         ui:
           compact: true
 
@@ -107,7 +107,7 @@ schema:
       fold_marks:
         type: boolean
         default: false
-        description: Print small marks at the left edge of the first page showing where to fold the sheet so the address meets the envelope's window. A4 adds the mark for a two-hole punch.
+        description: Print small marks at the left edge of the first page showing where to fold the sheet so the address meets the envelope's window. Fold it with the address facing out. A4 adds the mark for a two-hole punch.
 
       paper:
         type: enum
@@ -129,7 +129,7 @@ schema:
             type: text
             max: 60
             example: Ms. Marchetti
-            description: The name after "Dear" in the greeting, such as Ms. Marchetti or Ines, without the comma. Leave blank to greet the recipient by the full name above.
+            description: The name after "Dear" in the greeting, such as Ms. Marchetti or Ines, without the comma or colon. Leave blank to greet the recipient by the full name above.
           title:
             type: text
             max: 60
@@ -185,12 +185,12 @@ schema:
             description: A few words under the name saying what you do, such as Architecture and Preservation or Solicitors. Leave blank for none.
           logo:
             type: image
-            description: A logo, PNG or JPEG, printed in place of the wordmark; the name then heads the contact details. Leave blank to keep the wordmark.
+            description: A logo, PNG or JPEG, printed in place of the wordmark, up to 2 1/2 inches wide and 5/8 inch tall; the name and tagline then head the contact details, so keep those short. Leave blank to keep the wordmark.
           address:
             type: text
             shape: lines
             max: 160
-            description: Your postal address, one line each.
+            description: Your postal address, one line each. Four lines or fewer sit well beside the name; a longer one moves the date down.
             example: |
               118 Tannery Row, Suite 2
               Providence, RI 02903

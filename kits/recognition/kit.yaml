@@ -3,6 +3,7 @@ title: Recognition
 description: Documents made one per name on a list, a page or a card each, over one woven border, one display face and one signature block.
 package: recognition-kit
 version: 0.1.0
+uses: [cards]
 cast:
   from:
     name: Alder Quay School of Craft

@@ -25,7 +25,7 @@
 )
 
 #kit.opening(
-  paper: d.paper,
+  field: "from.name",
   letterhead: kit.letterhead(
     name: qm.ink(d, "from.name"),
     tagline: qm.ink(d, "from.tagline"),
@@ -36,7 +36,6 @@
     ),
   ),
   address: kit.address(
-    paper: d.paper,
     field: "to.address",
     notation: qm.ink(d, "notation"),
     return-address: kit.lines(qm.ink(d, "from.name"), qm.ink(d, "from.address")),
@@ -52,26 +51,25 @@
   ),
 )
 
-#qm.region("salutation", kit.salutation(d.salutation, name: greeted))
+#let greeting = kit.salutation(d.salutation, name: greeted)
+#if greeting != none { qm.region("salutation", greeting) }
 
 #kit.subject(qm.ink(d, "subject"))
 
-#let message = d.at("$body", default: "")
-
 #kit.body(
-  message,
-  if message != "" { qm.region("closing", kit.sign-off(
+  d.at("$body", default: ""),
+  qm.region("closing", kit.sign-off(
     closing: d.closing,
     name: signer,
     title: qm.ink(d, "signature.title"),
     signature: (..size) => qm.image(d.signature, "image", alt: "Signature", ..size),
-  )) },
+  )),
   kit.notes(
     kit.note(
-      qm.region("enclosures", if d.enclosures.len() == 1 [Enclosure] else [Enclosures (#d.enclosures.len())]),
+      count => qm.region("enclosures", if count == 1 [Enclosure] else [Enclosures (#count)]),
       qm.ink(d, "enclosures"),
     ),
-    kit.note(qm.region("cc", if d.cc.len() == 1 [Copy to] else [Copies to]), qm.ink(d, "cc")),
+    kit.note(count => qm.region("cc", if count == 1 [Copy to] else [Copies to]), qm.ink(d, "cc")),
   ),
   kit.postscript(qm.ink(d, "postscript")),
 )

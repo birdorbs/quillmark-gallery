@@ -2,7 +2,7 @@
 
 One design for documents made one per name on a list: Fraunces in its light display cut for names and titles, Archivo Expanded for the small type, and a border of woven hairlines that runs round the page and closes on itself as a seal. The quills in `kit.yaml` share it.
 
-The kit is a Typst package, `recognition-kit`, under `package/`. `npm run kits` copies it into each member quill at `packages/recognition-kit/`; a quill joins by writing `kit: recognition` in its `provenance.yaml`. Edit the kit here, never the copy. The fonts and the QR encoder travel inside the package, so a member quill carries neither.
+The kit is a Typst package, `recognition-kit`, under `package/`. `npm run kits` copies it into each member quill at `packages/recognition-kit/`; a quill joins by writing `kit: recognition` in its `provenance.yaml`. Edit the kit here, never the copy. The fonts travel inside the package. The sheets of cards and the QR codes come from the [cards kit](../cards/README.md), which `npm run kits` copies in beside this one; a plate imports only this kit.
 
 ```typst
 #import "@local/quillmark-helper:0.2.0" as qm
@@ -42,19 +42,20 @@ Gift vouchers, three to a sheet, for a quill with `vouchers` (rows of `name`, `v
   if check != none { place(right + horizon, kit.qr(check.link, alt: "QR code for " + check.words)) }
 }
 
-#kit.card-sheet(d.vouchers, voucher, width: width, height: height, paper: d.paper)
+#kit.each-card(d.vouchers, voucher, width: width, height: height, paper: d.paper)
 ```
 
 ## Rows
 
-A document in this kit is a list of rows and a function that draws one. An empty list draws the blank, by calling the function with `none`, so a plate reads a row through `cell` and never by `row.name`.
+A document in this kit is a list of rows and a function that draws one. An empty list draws the blank, by calling the function with `none`, so a plate reads a row through `cell` and never by `row.name`. Six functions are the cards kit's, under the same names, and its README says all they do:
 
 | Name | Does |
 | --- | --- |
 | `each-page(rows, draw)` | One page for each row. `draw(row)` fills the page inside its margins. |
-| `card-sheet(rows, draw, width: 85mm, height: 55mm, paper: "us_letter", landscape: false, gutter: 0pt, marks: true)` | Cards of an exact size, as many to a sheet as the paper holds, centred, in order across and down. Cut marks stand 3 mm long outside the cards, or at the paper's edge on the cut itself where there is no room outside. The blank is one full sheet. Each sheet is a page without margins, whatever `sheet` set; give both the same `paper`. |
-| `cell(row, key, ..pattern)` | What the row prints under `key`, tied to its field, with a date's pattern where it takes one. `none` where it is blank. |
-| `cell-path(row, key)` | The field's address, for `qm.region`, `qm.warn` and a component's `field`. `none` on the blank. |
+| `each-card(rows, draw, back: none, width: 3.5in, height: 2in, paper: "us_letter", ..)` | One card for each row, of an exact size, edge to edge on the paper with ticks to cut by, or a page each. Each sheet is a page without margins, whatever `sheet` set; give both the same `paper`. |
+| `card-grid(width, height, paper: "us_letter", landscape: false)` | How the cards lie: columns, lines, margins. |
+| `cell(row, key, ..pattern)`, `cell-path(row, key)` | What a row prints under `key`, tied to its field, and the field's address. |
+| `qr(payload, side: 72pt, alt: "QR code", least: 0.4mm, field: none, warning: ..)`, `qr-modules(payload)` | A QR code in black, and how many modules wide it is. |
 
 ## Page
 
@@ -73,7 +74,7 @@ Each takes `qm.ink(..)` or `cell(..)` straight in. A blank value prints nothing,
 | Name | Does |
 | --- | --- |
 | `issuer(name: none, mark: none, caption: [Issued by], width: 300pt, height: 40pt)` | The organisation: a logo, the name, or both where the logo is not a wordmark. With neither, a rule over `caption`. |
-| `title(body, accent: "indigo")` | The document's title, its one level-1 heading. |
+| `title(body, accent: "indigo")` | The document's title, its one level-1 heading, on one line. |
 | `fit(body, size: 60pt, width: 100%, least: 18pt, field: none, warning: ..)` | One line of display type, made smaller where it is too long. Under `least` it warns `field`, and still fits. |
 | `write-on(value, caption: none, width: 100%, height: 40pt, drop: 5pt)` | A value over a rule, or the rule alone. |
 | `sign-row(..entries, columns: auto, gutter: 20pt, under: 31pt)` | Rules side by side. An entry is a `signature`, or a dictionary of `value` (over the rule), `name` or else `caption`, and `note` (under it). |
@@ -90,16 +91,13 @@ Each takes `qm.ink(..)` or `cell(..)` straight in. A blank value prints nothing,
 | `border(width, height, accent: "indigo", seal: none, band: 8pt, corner: 30pt, wave: 25)` | The woven border, measured to the middle of its band, for a card or a panel. `seal` is the radius of the ring, or `none`. |
 | `rosette(diameter, accent: "indigo")` | A round ornament of the same threads. |
 
-Both are computed from sine waves in `weave.typ` and drawn as one vector picture, which a screen reader passes over. The ring is ornament. Never set words in it that claim an authority the issuer has not got: no state arms, no "official seal", no accreditation.
+Both are computed from sine waves in `weave.typ` and drawn as one vector picture, which a screen reader passes over. Where the line runs into the ring it passes over itself, over a band of white, so the border is for white paper. The ring is ornament. Never set words in it that claim an authority the issuer has not got: no state arms, no "official seal", no accreditation.
 
 ## Verification
 
 | Name | Does |
 | --- | --- |
 | `verification(address, number: none)` | `(words, link)` for one row: what to print and what to encode, with `{number}` in the address replaced and `https://` added where no scheme is given. `none` without an address, or where the row lacks the number it asks for. |
-| `qr(payload, side: 72pt, alt: "QR code", field: none, warning: ..)` | A QR code in black, its quiet zone inside `side`. Modules under 0.4 mm warn `field`. |
-
-The encoder is [qrypst](https://typst.app/universe/package/qrypst) 0.1.1, carried whole in `package/qrypst/`: 42 KB of WebAssembly under the Unlicense, with qrcodegen under MIT inside it. The others looked at were tiaoma (840 KB, every barcode there is), cades (needs a JavaScript interpreter package) and zebra (113 KB, QR and Data Matrix). A sibling that needs a one-dimensional barcode should look at tiaoma again.
 
 ## Constants
 

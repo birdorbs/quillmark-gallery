@@ -8,14 +8,15 @@
 #let paid = d.status.value == "paid"
 
 #let amounts = kit.line-amounts(d.items, currency: currency)
-#let sums = kit.sums(
+#let sums(settled) = kit.sums(
   amounts,
   currency: currency,
   discount-rate: d.discount_rate,
   tax-rate: d.tax_rate,
   paid: d.amount_paid,
-  settled: paid,
+  settled: settled,
 )
+#let owed = sums(paid)
 #let due = kit.due-date(d.issued, d.terms)
 
 #let sender = qm.str(d.from.name)
@@ -56,11 +57,16 @@
       kit.fact[Terms][#qm.region("terms", kit.terms-words(d.terms))],
     ),
     figure: if itemised {
-      kit.amount-due(sums.balance, money, currency: currency, settled: sums.paid != 0 and mark == none)
+      kit.amount-due(owed.balance, money, currency: currency, settled: owed.paid != 0 and mark == none)
     },
     stamp: if mark != none { qm.region("status", mark) },
   )
 })
+
+#let totals(sums) = kit.totals(..kit.sum-rows(sums, money, labels: (
+  tax: if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" },
+  settled: if paid [Paid #qm.ink(d, "status.paid_on", kit.dates.short)] else [Paid],
+)))
 
 #let contact = kit.lines(qm.ink(d, "from.email"), qm.ink(d, "from.phone"), qm.ink(d, "from.website"))
 
@@ -72,12 +78,8 @@
   kit.amount-column(amounts, money),
   closing: kit.closing(
     note: d.at("$body", default: ""),
-    totals: if itemised {
-      kit.totals(..kit.sum-rows(sums, money, labels: (
-        tax: if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" },
-        settled: if paid [Paid #qm.ink(d, "status.paid_on", kit.dates.short)] else [Paid],
-      )))
-    },
+    totals: if itemised { totals(owed) },
+    room: if itemised { totals(sums(true)) },
   ),
   foot: kit.foot(
     kit.fact[Payment details][#qm.ink(d, "payment_details")],
