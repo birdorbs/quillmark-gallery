@@ -349,7 +349,6 @@ function quillPage(entry) {
 	const kinds = Object.entries(quill.schema).filter(([kind]) => kind !== 'main');
 	const [download, serve, ...others] = useCommands(quill, SITE);
 	const editor = carried.length > 0 ? 'open/' : link;
-	const file = `../quills/${quill.name}-${quill.version}.quill`;
 	const { first, rest } = parted(description);
 	const caveat = [rest && sentence(rest), quill.meta.backend === 'acroform' && 'Downloads as PDF.'].filter(Boolean).join(' ');
 	const count = fieldRows(quill.schema.main?.fields).filter((row) => row.prefix === '').length;
@@ -392,7 +391,6 @@ ${fieldTable(card, `The fields of a ${kind} card`)}`
 <p class="lede">${prose(sentence(leads()[quill.name] ?? first))}</p>
 <p class="actions">
 <a class="button primary" href="${editor}">Open in the live editor</a>
-<a href="${file}" download>Download the template</a>
 </p>${caveat ? `\n<p class="caveat">${prose(caveat)}</p>` : ''}
 </div>
 <div class="desk">
