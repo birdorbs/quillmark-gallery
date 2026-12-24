@@ -38,7 +38,7 @@ schema:
 
       class:
         type: text
-        max: 24
+        max: 30
         example: Wizard
         description: The class, such as Wizard. For more than one, name each with its levels, such as Fighter 3, Rogue 2.
         ui:

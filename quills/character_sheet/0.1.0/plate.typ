@@ -258,9 +258,9 @@
   )
 }
 
-// Past the schema's maximum the validator already warns, so the plate warns only for a paper
-// that holds fewer rows than the schema allows.
-#let over(field, rows, noun, order: "") = if rows.len() > rows-cap.at(field) and rows.len() <= rows-max.at(field) {
+// The validator warns past the schema's maximum, but counts the rows A4 holds; so a paper that
+// holds fewer rows than that warns from the plate too, however long the list, saying how many print.
+#let over(field, rows, noun, order: "") = if rows.len() > rows-cap.at(field) and rows-cap.at(field) < rows-max.at(field) {
   let cap = str(rows-cap.at(field))
   qm.warn(field, "Letter paper has " + cap + " lines for " + noun + ", so only the first " + cap + order + " print. Shorten the list, or print on A4, which has " + str(rows-max.at(field)) + ".")
 }
@@ -416,8 +416,8 @@
 #let hit-points = grid(
   columns: (stat.width, stat.width),
   column-gutter: side - 2 * stat.width,
-  stat-box([Current hit points], none, height: 18mm),
-  stat-box([Temporary hit points], none, height: 18mm),
+  stat-box([Current hit~points], none, height: 18mm),
+  stat-box([Temporary hit~points], none, height: 18mm),
 )
 
 #let hit-dice = {
@@ -529,9 +529,9 @@
     grid(
       columns: (44fr, 12mm, 34fr, 32mm, 32mm, 26mm),
       column-gutter: 2mm,
-      entry([Class], "class", 42mm),
+      layout(cell => entry([Class], "class", cell.width)),
       qm.region("level", entry([Level], "level", 10mm)),
-      entry([Subclass], "subclass", 32mm),
+      layout(cell => entry([Subclass], "subclass", cell.width)),
       entry([Species], "species", 30mm),
       entry([Background], "background", 30mm),
       entry([Alignment], "alignment", 24mm),
@@ -699,8 +699,55 @@
 // Notes split where page 2 ends, between paragraphs or, failing that, between words, so each
 // page sets its own columns: beside the portrait on page 2, the full width after it. The same
 // split makes the two columns, so the height of each column is known.
-#let notes-style(body) = {
+// The pieces of a word between the line breaks it allows: after a hyphen, dash or slash that a
+// letter follows, as in "fenmouth-canal" or "catalogue/Odile".
+#let unbroken(word) = {
+  let parts = word.clusters()
+  let pieces = ("",)
+  for (i, c) in parts.enumerate() {
+    pieces.last() += c
+    if c in ("-", "/", "–", "—") and i + 1 < parts.len() and parts.at(i + 1).match(regex("^\p{L}")) != none { pieces.push("") }
+  }
+  pieces
+}
+// A word or address with a piece wider than the line it sits on prints as large as lets that
+// piece fit, every character kept and no break added, and the notes warn. Words shorter than 14
+// characters fit any column at full size.
+#let fit-word(width) = it => context {
+  let width = width.to-absolute()
+  let pieces = unbroken(it.text)
+  let widest(s) = calc.max(..pieces.map(p => measure(text(size: s, p)).width))
+  let natural = widest(text.size)
+  if natural <= width { return it }
+  let word = it.text.trim(regex("[.,;:!?)”’]+"), at: end)
+  qm.warn("$body", "“" + word + "” is wider than a column of the notes, so it prints smaller to fit. Shorten it, or put a space in it where it may break.")
+  let s = text.size * (width / natural)
+  while widest(s) > width and s > 1pt { s -= 0.25pt }
+  text(size: s, it)
+}
+#let long-word = regex("\S{14,}")
+// A list's or a quote's lines are narrower than the column by their indent. A list's words are
+// fitted to a list nested one deep, since a rule cannot know how deep it is.
+#let marker-width(marker) = {
+  let marks = if type(marker) == array { marker } else if type(marker) == function { (marker(1), marker(2)) } else { (marker,) }
+  calc.max(..marks.map(m => measure(m).width))
+}
+#let notes-style(body, width) = {
   set par(justify: false, spacing: pitch - 1em + 4pt)
+  show long-word: fit-word(width)
+  show list: it => context {
+    show long-word: fit-word(width - 2 * (list.indent + list.body-indent + marker-width(list.marker)))
+    it
+  }
+  show enum: it => context {
+    let number = if type(enum.numbering) == str { numbering(enum.numbering, it.children.len() + 9) } else { "00." }
+    show long-word: fit-word(width - 2 * (enum.indent + enum.body-indent + measure(number).width))
+    it
+  }
+  show quote.where(block: true): it => {
+    show long-word: fit-word(width - 2em)
+    it
+  }
   body
 }
 #let paragraphs(body) = {
@@ -717,7 +764,7 @@
     .flatten()
 )
 #let joined(paras) = paras.map(p => p.join()).join(parbreak())
-#let tall-of(body, width) = if body == none { 0pt } else { measure(block(width: width, notes-style(body))).height }
+#let tall-of(body, width) = if body == none { 0pt } else { measure(block(width: width, notes-style(body, width))).height }
 #let split-notes(body, width, room) = {
   let fits(part) = tall-of(part, width) <= room
   let paras = paragraphs(body)
@@ -755,7 +802,7 @@
   let (first, second) = split-notes(body, column, high)
   let height = calc.max(tall-of(first, column), tall-of(second, column))
   (
-    grid(columns: (column, column), column-gutter: gutter, notes-style(first), if second != none { notes-style(second) }),
+    grid(columns: (column, column), column-gutter: gutter, notes-style(first, column), if second != none { notes-style(second, column) }),
     height,
   )
 }
@@ -791,10 +838,9 @@
     }
     let (_, _, rest) = fill-two(notes-body, room)
     let (first, second, rest) = if rest == none { (none, none, none) } else { fill-two(notes-body, room - continued-h) }
-    let here-part = notes-body
     overflow.update(rest)
     if rest == none {
-      let (typed, tall) = balanced(here-part, width, notes-gutter)
+      let (typed, tall) = balanced(notes-body, width, notes-gutter)
       block(width: width, height: region, above: 0pt, below: 0pt, {
         qm.region("$body", typed)
         write-lines(width, region - tall - if portrait != none { 0pt } else { 1mm }, bottom: portrait != none)
@@ -804,8 +850,8 @@
         qm.region("$body", grid(
           columns: (column, column),
           column-gutter: notes-gutter,
-          if first != none { notes-style(first) },
-          if second != none { notes-style(second) },
+          if first != none { notes-style(first, column) },
+          if second != none { notes-style(second, column) },
         ))
         place(bottom + right, text(style: "italic", [Continued on page 3]))
       })
@@ -828,7 +874,7 @@
     let full = page.width - 2 * margin
     let column = (full - notes-gutter) / 2
     let room = page.height - 2 * margin - foot - 6mm
-    qm.region("$body", if tall-of(rest, column) <= 2 * room - 3 * pitch { balanced(rest, full, notes-gutter).first() } else { columns(2, gutter: notes-gutter, notes-style(rest)) })
+    qm.region("$body", if tall-of(rest, column) <= 2 * room - 3 * pitch { balanced(rest, full, notes-gutter).first() } else { columns(2, gutter: notes-gutter, notes-style(rest, column)) })
     v(6mm)
   }
   if cards.len() > 0 {
