@@ -7,14 +7,15 @@
 #let muted = rgb("#4F5964")
 #let hairline-color = rgb("#AEB7C0")
 
-#let serif = "DM Serif Display"
+#let display = "DM Serif Display"
+#let serif = "DM Serif Text"
 #let sans = "Atkinson Hyperlegible"
 #let sans-cap = 0.668em
 #let serif-cap-ratio = 0.66
 #let serif-cap = serif-cap-ratio * 1em
 
 #let nameplate-largest = 46pt
-#let nameplate-smallest = 25pt
+#let nameplate-smallest = 34pt
 #let lead-size = 24pt
 #let headline-size = 17pt
 #let quote-size = 14pt
@@ -77,6 +78,7 @@
 #let one-column-inset = (text-width - measure-one) / 2
 #let calendar-text-width = column-width - tile-size - tile-gap
 #let photo-tallest = column-width
+#let photo-smallest = column-width / 2
 
 #let pitch(size, cap: sans-cap) = size - cap
 #let para-gap = pitch(1.5 * body-pitch, cap: body-cap)
@@ -133,7 +135,7 @@
   let found = query(label(name))
   if found.len() == 0 { return none }
   let at = found.first().location().position()
-  (room: column-bottom(at) - at.y, left: two-column and at.x < page.width / 2)
+  (room: column-bottom(at) - at.y, full: page.height - margin - at.y, page: at.page, left: two-column and at.x < page.width / 2)
 }
 
 #let name = if present(d.title) { qm.str(d.title) } else { "Newsletter" }
@@ -152,6 +154,17 @@
   ))
 }
 #show link: underline.with(stroke: hairline + slate, offset: underline-drop)
+// An email or web address typed in a body or an action is kept whole, so it never breaks at a hyphen or a slash. One
+// too wide for a notice's text in bold (an action) prints in regular weight; one too wide even so may break at a
+// hyphen of its own. No character is ever added.
+#let address-pattern = regex("\\S+@\\S+|\\S*://\\S+|[\\w-]+(\\.[\\w-]+)+/\\S*")
+#let notice-inner = column-width - 2 * stack-gap
+#let address-fit(word) = {
+  if measure(word).width <= notice-inner { box(word) }
+  else if measure(text(weight: "regular", word)).width <= notice-inner { box(text(weight: "regular", word)) }
+  else { word }
+}
+#show address-pattern: it => context address-fit(it)
 #show list: set block(above: half-line + sans-cap, below: half-line + sans-cap)
 #show enum: set block(above: half-line + sans-cap, below: half-line + sans-cap)
 
@@ -203,24 +216,31 @@
       if measure(tall).width > logo-box.width { qm.image(d.from, "logo", decorative: true, width: logo-box.width) } else { tall }
     }
     let room = text-width - if mark != none { measure(mark).width + logo-gap } else { 0pt }
+    let set-name(size) = text(font: display, size: size, qm.ink(d, "title"))
     let size = nameplate-largest
+    let wrap = false
     if has-title {
-      let natural = measure(text(font: serif, size: nameplate-largest, qm.ink(d, "title"))).width
+      let natural = measure(set-name(nameplate-largest)).width
       if natural > room {
-        let fitted = nameplate-largest * (room / natural) * fit-slack
-        size = calc.max(nameplate-smallest, fitted)
-        if fitted < nameplate-smallest {
-          qm.warn("title", "This name is too long to print on one line at the head of the page, so it wraps. Shorten it, or use a smaller logo.")
+        size = calc.max(nameplate-smallest, nameplate-largest * (room / natural) * fit-slack)
+        if natural / nameplate-largest * size > room {
+          wrap = true
+          let two-lines = measure(set-name(size)).height + size * nameplate-pitch
+          if measure(block(width: room, { set par(leading: pitch(size * nameplate-pitch, cap: serif-cap)); set-name(size) })).height > two-lines + 1pt {
+            qm.warn("title", "This name is too long to print in two lines at the head of the page, so it takes three. Shorten it, or use a smaller logo.")
+          }
         }
       }
     }
     let words = {
       if has-title {
         set par(leading: pitch(size * nameplate-pitch, cap: serif-cap))
-        heading(level: 1, text(font: serif, size: size, qm.ink(d, "title")))
+        let name-heading = heading(level: 1, set-name(size))
+        if wrap { balanced(name-heading) } else { name-heading }
       }
       if tagline != none {
-        block(above: entry-gap, text(size: body-size, fill: muted, tagline))
+        // Under the name's descenders, which in DM Serif Display reach about 0.3 em below the baseline.
+        block(above: if has-title { 0.3 * size + label-gap } else { 0pt }, text(size: body-size, fill: muted, tagline))
       }
     }
     if mark != none or has-title or tagline != none {
@@ -324,11 +344,21 @@
 }
 #let words-of(it) = lower(plain(it)).replace(regex("[^\p{L}\p{N}]+"), " ").trim()
 
-// The subheads typed in a body, as levels 3 and down in the order of their depths, so no level is skipped.
+// The subheads typed in a body, as levels 3 and down in the order of their depths, none more than a level below the
+// heading before it, so no level is skipped.
 #let ranked(body) = {
   let children = if body.has("children") { body.children } else { (body,) }
   let depths = children.filter(child => child.func() == heading).map(child => child.depth).dedup().sorted()
-  children.map(child => if child.func() == heading { heading(level: 3 + depths.position(depth => depth == child.depth), child.body) } else { child })
+  let previous = 2
+  let out = ()
+  for child in children {
+    if child.func() == heading {
+      let level = calc.min(3 + depths.position(depth => depth == child.depth), previous + 1)
+      previous = level
+      out.push(heading(level: level, child.body))
+    } else { out.push(child) }
+  }
+  out
 }
 
 #let paragraphs(body) = {
@@ -422,13 +452,10 @@
     let photo-need = 0pt
     let top-need = 0pt
     if picture != none {
+      let path = card.at("$path") + "photo"
       let natural = measure(block(width: column-width, picture)).height
-      if natural > photo-tallest {
-        qm.warn(card.at("$path") + "photo", "This photo is taller than the column is wide, so it prints smaller and narrower than the column. Crop it wider to fill the column.")
-        picture = block(width: column-width * (photo-tallest / natural), picture)
-      }
-      photo = block(above: after-head, below: 0pt, breakable: false, sticky: true, {
-        picture
+      let photo-of(height) = block(above: after-head, below: 0pt, breakable: false, sticky: true, {
+        if height < natural { block(width: column-width * (height / natural), picture) } else { picture }
         if present(card.caption) {
           block(above: label-gap, {
             set par(leading: pitch(small-pitch, cap: small-cap))
@@ -436,10 +463,23 @@
           })
         }
       })
-      let photo-height = measure(block(width: column-width, photo)).height
-      photo-need = para-gap + photo-height
+      let shown = calc.min(natural, photo-tallest)
+      let caption-height = measure(block(width: column-width, photo-of(shown))).height - shown
       let first-cap = if has-kicker or not has-head { small-cap } else { size * serif-cap-ratio }
-      top-need = measure(block(width: column-width, head)).height - first-cap + after-head + photo-height + para-gap + 2 * body-pitch
+      let around = measure(block(width: column-width, head)).height - first-cap + after-head + caption-height + para-gap + 2 * body-pitch
+      // On the first page the columns stand under the dates, so a photo that would push its headline off the page
+      // prints smaller under the headline instead, down to half the column's width.
+      let top = room-at(key + "-top")
+      let squeezed = top != none and top.page == 1 and top.full < around + shown and top.full >= around + photo-smallest
+      if squeezed {
+        shown = top.full - around - 1pt
+        qm.warn(path, "This photo prints smaller than the column so that its article can start on the first page, under the dates. Crop it wider, or list fewer dates, to print it across the column.")
+      } else if natural > photo-tallest {
+        qm.warn(path, "This photo is taller than the column is wide, so it prints smaller and narrower than the column. Crop it wider to fill the column.")
+      }
+      photo = photo-of(shown)
+      photo-need = para-gap + shown + caption-height
+      top-need = around + shown
     }
     let slots = if last or prose.len() < 2 { prose } else { prose.slice(0, -1) }
     let photo-at = if photo == none { none } else { photo-place(key, slots, top-need, photo-need) }
@@ -457,36 +497,72 @@
   }
 }
 
+// A notice with a reply-by date carries its tile beside the text. When a word of it (an address, say) is wider than the
+// text beside the tile, the tile moves under the text, beside its label, so the text takes the box's full width.
 #let notice(card) = {
-  if not (present(card.heading) or card.at("$body", default: "") != "" or present(card.action) or card.reply_by != none) { return }
+  let body = card.at("$body", default: "")
+  if not (present(card.heading) or body != "" or present(card.action) or card.reply_by != none) { return }
+  let path = card.at("$path")
   let dated = card.reply_by != none
-  block(above: between-parts, below: 0pt, breakable: false, width: 100%, grid(
-    columns: if dated { (1fr, auto) } else { (1fr,) },
-    inset: (x, y) => (top: stack-gap, bottom: notice-foot, left: if x == 0 { stack-gap } else { 0pt }, right: stack-gap),
-    stroke: (x, y) => (
-      top: tile-rule + slate,
-      bottom: tile-rule + slate,
-      left: if x == 0 { tile-rule + slate },
-      right: if x == 1 or not dated { tile-rule + slate },
-    ),
-    {
-      if present(card.heading) {
-        set par(leading: pitch(notice-head-pitch, cap: serif-cap))
-        block(below: entry-gap, heading(level: 2, text(font: serif, size: quote-size, qm.ink(card, "heading"))))
+  let words = {
+    set par(leading: pitch(notice-head-pitch, cap: serif-cap))
+    if present(card.heading) {
+      block(below: entry-gap, heading(level: 2, text(font: serif, size: quote-size, qm.ink(card, "heading"))))
+    }
+    set par(leading: pitch(body-pitch))
+    if body != "" { ranked(body).join() }
+    if present(card.action) { block(above: half-line, balanced(text(weight: "bold", qm.ink(card, "action")))) }
+  }
+  let reply = if dated { tile(card.reply_by, region: path + "reply_by") }
+  let edge = tile-rule + slate
+  context {
+    let split(value) = if value == none { () } else { value.split(regex("\\s+")).filter(word => word != "") }
+    // Each word's width, and the width of its widest piece where it may break at a hyphen of its own.
+    let widths(field, value, style) = split(value).map(word => {
+      let width = measure(style(word)).width
+      if width > notice-inner and word.match(address-pattern) != none { width = measure(text(word)).width }
+      let pieces = word.split("-")
+      let piece = if width <= notice-inner { width } else {
+        calc.max(..pieces.enumerate().map(((i, part)) => measure(text(if i < pieces.len() - 1 { part + "-" } else { part })).width))
       }
-      let body = card.at("$body", default: "")
-      if body != "" { ranked(body).join() }
-      if present(card.action) { block(above: half-line, balanced(strong(qm.ink(card, "action")))) }
-    },
-    ..if dated {
-      (
+      (field: field, width: width, piece: piece)
+    })
+    let all = (
+      widths("heading", qm.str(card.heading), word => text(font: serif, size: quote-size, word))
+        + widths("$body", plain(body), word => text(word))
+        + widths("action", qm.str(card.action), word => text(weight: "bold", word))
+    )
+    let widest = all.sorted(key: word => word.width).at(-1, default: (field: none, width: 0pt, piece: 0pt))
+    let overflow = all.filter(word => word.piece > notice-inner)
+    let side = if dated { calc.max(tile-size, measure(label-text[Reply by]).width) + stack-gap } else { 0pt }
+    if overflow.len() > 0 {
+      qm.warn(path + overflow.first().field, "A word in this notice, such as an email or web address, is wider than the box, so it runs past the border. Shorten it.")
+    }
+    let beside = dated and widest.width <= notice-inner - side
+    block(above: between-parts, below: 0pt, breakable: false, width: 100%, if beside {
+      grid(
+        columns: (1fr, auto),
+        inset: (x, y) => (top: stack-gap, bottom: notice-foot, left: if x == 0 { stack-gap } else { 0pt }, right: stack-gap),
+        stroke: (x, y) => (top: edge, bottom: edge, left: if x == 0 { edge }, right: if x == 1 { edge }),
+        words,
         {
           block(below: label-gap, label-text[Reply by])
-          align(center, tile(card.reply_by, region: card.at("$path") + "reply_by"))
+          align(center, reply)
         },
       )
-    },
-  ))
+    } else {
+      let rows = if dated { 2 } else { 1 }
+      grid(
+        columns: (1fr,),
+        inset: (x, y) => (top: if y == 0 { stack-gap } else { half-line }, bottom: if y == rows - 1 { notice-foot } else { 0pt }, x: stack-gap),
+        stroke: (x, y) => (top: if y == 0 { edge }, bottom: if y == rows - 1 { edge }, left: edge, right: edge),
+        words,
+        ..if dated {
+          (grid(columns: (auto, 1fr), column-gutter: stack-gap, align: horizon, reply, label-text[Reply by]),)
+        },
+      )
+    })
+  }
 }
 
 // The contact box stays whole where it fits, and where breaking it would carry its last entries over a page. It
@@ -532,6 +608,9 @@
     let fits = between-parts + height <= column-bottom(at) - at.y
     let even = left and at.page > 1 and at.y - margin >= height / 2
     if even { colbreak() }
+    if not (fits or left) {
+      qm.warn(if people.len() > 0 { "contacts" } else { "from" }, "The contact box does not fit under the issue's last article or notice, so it prints alone on a page of its own. Shorten an article or a notice, or list fewer contacts, to bring it onto the page before.")
+    }
     contents(fits or even or not left)
   }
 }

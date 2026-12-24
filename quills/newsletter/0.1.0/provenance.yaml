@@ -23,5 +23,14 @@ fonts:
     version: "5.200"
     reserved_name: Source
     modified: false
+  - family: DM Serif Text
+    files: [assets/fonts/DMSerifText-Regular.ttf, assets/fonts/DMSerifText-Italic.ttf]
+    licence: OFL-1.1
+    licence_file: assets/fonts/OFL-DMSerifText.txt
+    copyright: Copyright 2014-2018 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. Copyright 2019 Google LLC.
+    source: https://github.com/google/fonts/tree/main/ofl/dmseriftext
+    version: "5.200"
+    reserved_name: Source
+    modified: false
 packages: []
 recheck: none

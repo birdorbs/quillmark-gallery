@@ -265,7 +265,7 @@ schema:
         description: Who wrote it, such as Dr. Imani Castellanos, Principal. Printed under the headline. Letters outside Western European Latin, such as Vietnamese ơ and ư, may print as empty boxes. Leave blank for none.
       photo:
         type: image
-        description: A photograph for the article, printed across the column under the byline, or after a paragraph when the column has no room for it there. A photo taller than it is wide prints smaller, at most as tall as the column is wide, so crop to landscape where you can. Describe it in the alt text for readers who cannot see it. Use a JPEG under about 2 MB so the PDF stays small enough to email. Leave blank for none.
+        description: A photograph for the article, printed across the column under the byline, or after a paragraph when the column has no room for it there. A photo taller than it is wide prints smaller, at most as tall as the column is wide, and on the first page under a long list of dates a square one may print smaller too, so crop to landscape where you can. Describe it in the alt text for readers who cannot see it. Use a JPEG under about 2 MB so the PDF stays small enough to email. Leave blank for none.
       caption:
         type: text
         max: 160
@@ -306,4 +306,4 @@ schema:
         type: date
         title: Reply by
         example: 2027-02-08
-        description: The last day to respond, as YYYY-MM-DD, printed as a date beside the notice. Leave blank for none.
+        description: The last day to respond, as YYYY-MM-DD, printed as a date beside the notice, or under it when the notice holds a long email or web address. Leave blank for none.
