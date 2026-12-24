@@ -1,5 +1,5 @@
 name: Quillmark Gallery
-description: Fill in any quill of the gallery and download the page. Nothing leaves your browser.
+description: Fill in a form and download the page. Nothing leaves your browser.
 quills: .
 web:
   links:

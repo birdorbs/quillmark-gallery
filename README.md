@@ -66,7 +66,7 @@ A resume in two looks and the letter that goes with it, on JSON Resume's field n
 | Preview | Quill | What it is |
 | --- | --- | --- |
 | <img src="previews/resume.png" width="140" alt="The first page of the example Resume"> | [Resume](https://quillmark.dev/gallery/resume/)<br>[`resume`](quills/resume/0.1.0) | A classic one-column resume on JSON Resume's fields, set as plain text under the section names applicant tracking systems look for |
-| <img src="previews/resume_two_column.png" width="140" alt="The first page of the example Resume"> | [Resume](https://quillmark.dev/gallery/resume_two_column/)<br>[`resume_two_column`](quills/resume_two_column/0.1.0) | A two-column resume on the same fields as resume, with your work in the wide column and your skills and education beside it. A long history with few skills or credentials looks better in resume |
+| <img src="previews/resume_two_column.png" width="140" alt="The first page of the example Two-column resume"> | [Two-column resume](https://quillmark.dev/gallery/resume_two_column/)<br>[`resume_two_column`](quills/resume_two_column/0.1.0) | A two-column resume on the same fields as resume, with your work in the wide column and your skills and education beside it. A long history with few skills or credentials looks better in resume |
 | <img src="previews/cover_letter.png" width="140" alt="The first page of the example Cover letter"> | [Cover letter](https://quillmark.dev/gallery/cover_letter/)<br>[`cover_letter`](quills/cover_letter/0.1.0) | The one-page letter that goes with a resume, under the same header as either resume in the gallery, with the reader's address placed for a window envelope |
 
 ### Meetings and reports

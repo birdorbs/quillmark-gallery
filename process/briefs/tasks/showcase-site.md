@@ -1,0 +1,13 @@
+You are a careful engineer on the gallery's scripts. Read /home/user/briefs/SETUP.md, /home/user/quillmark-gallery/AUTHORING.md and scripts/*.mjs. Do not commit. Twelve reviewers are reading quills/, kits/ and design/ now, so change nothing in them.
+
+**Why.** The engine's example document holds at most one card of each kind. For quills built of cards (zine, lesson_plan, report, resume...) the page a visitor sees first is therefore sparse. The gallery must lead with a full document.
+
+**Build an optional showcase.** `design/<name>/showcase.md` is an ordinary document of the quill, with images beside it in `design/<name>/images/` or as fixtures already do it. When it exists:
+- `previews/<name>.png`, the README thumbnail and the site's pictures, thumbnail and "Example document" text come from it; otherwise from the example as now. Say on the quill's page, only if it is useful to a reader, that the blank example is shorter.
+- the site's "Open in the editor" opens the showcase in the app. The app opens a document from `#doc=…&id=…`; `linkFragment` in quillmark-js `packages/cli/src/serve/operations.ts` shows the format, and the installed `quillmark` package may let you import it or offers a supported command for it: use the supported way if there is one, and keep the version of the format from drifting silently (a check that opens one link headlessly is fine if it is fast). Verify in headless Chromium that a showcase with an image opens whole.
+- `npm run check` holds it to the fixture's gate, but stricter: no warning at all. `npm run references` renders it as a reference.
+- AUTHORING.md says in a few lines when to write one and what makes a good one.
+Prove it with a temporary showcase for `zine` (from its fullest picture fixture) and remove the temporary file afterwards. If a different, simpler design meets the goal better, take it and say why.
+
+**Then finish the site.** `scripts/site.mjs` draws acroform pages with pdftoppm, which draws ticks badly: use the painter in scripts/acroform.mjs as references.mjs does. Build the site, open every kind of page in headless Chromium at desktop and phone widths, and LOOK: index, a one-page quill, a many-page quill, an official form, the app. Fix what is not beautiful or not clear; it is the front door of the project and should be calm, fast and sharp, with the documents as the heroes. All links must resolve, also when served under a path prefix. Consider keyboard focus, alt text, dark mode only if it is already there, and total weight of the index.
+Report: what changed, the size and build time of dist/, screenshots' paths (put them in /home/user/scratch/site/), and anything unresolved.

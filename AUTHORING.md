@@ -10,8 +10,9 @@ The standard every quill in this gallery meets. A quill here is an exemplar: som
 | `kits/<kit>/` | A kit: `kit.yaml` and the Typst package its quills share |
 | `design/<name>/brief.md` | What the document is, who fills it, and the design decisions taken |
 | `design/<name>/fixtures/` | Stress documents: `minimal.md`, `maximal.md`, and one for each layout a choice switches |
+| `design/<name>/showcase.md` | The full document the gallery shows, where the example is sparse ([Showcase](#showcase)) |
 | `references/<name>/` | The reference renders every engine release is compared against |
-| `previews/<name>.png` | The first page of the example, for the README and the gallery page |
+| `previews/<name>.png` | The first page of the showcase, or else of the example, for the README |
 
 Everything in a quill's directory ships in its `.quill` file, so briefs, fixtures and renders live outside it.
 
@@ -51,6 +52,17 @@ Job-search quills take their keys from [JSON Resume](https://jsonresume.org/sche
 - People and organisations are invented and plausible. Email addresses and websites end in `.example`, and telephone numbers use the 555-01xx range.
 - A kit shares one cast, so its documents read as one business's paperwork.
 - The example is the page most people judge the quill by. It is full enough to show every part, and short enough to sit well on its page.
+
+## Showcase
+
+An example document holds at most one card of each kind and no picture, so a quill built of cards or made for pictures looks sparse in it. `design/<name>/showcase.md` is an ordinary document of the quill that leads in the example's place: the gallery's pictures, thumbnail and "Example document" come from it, and "Open in the editor" opens it.
+
+- **Write one only where the example undersells the quill.** A letter or a form whose example is already a finished page has none.
+- **Make it the document a real writer would be proud of**, not a stress test: one believable subject, every part the quill is known for, its pages full and its last page not a stub. The first page is the thumbnail, so it carries the design.
+- **It holds to the rules above for example content**, and to no warning at all: `npm run check` fails on any.
+- **A picture is a PNG or JPEG under `design/<name>/`**, in `images/` or shared with the fixtures as `fixtures/images/…`, with alt text. Keep it under about 200 KB, since a visitor downloads it to open the editor.
+
+After writing or changing one, run `npm run references -- --update <name>`, then `npm run readme`.
 
 ## Plate
 
@@ -118,7 +130,7 @@ A kit is a family of quills over one design and one vocabulary. A kit may also b
 A quill is done when all of these hold. `npm run check` runs the mechanical ones.
 
 1. `quillmark check --strict` passes: the empty document, the blank form and the example render with no warning.
-2. Every fixture renders with no error, and every page of every render has been looked at: the example, the blank form, `minimal`, `maximal`, and each layout a choice switches, on each paper size.
+2. Every fixture renders with no error, and every page of every render has been looked at: the showcase, the example, the blank form, `minimal`, `maximal`, and each layout a choice switches, on each paper size.
 3. `quillmark check --regions` reaches every filled field of the example.
 4. The Word file opens and reads as the same document.
 5. The form reads well in the app: `quillmark serve --watch <name>` shows the fields in a sensible order, with labels and help a stranger understands.

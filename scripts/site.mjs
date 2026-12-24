@@ -2,17 +2,23 @@
 // pages as pictures, its fields and its commands, each quill's .quill file and JSON Schema,
 // Quillmark App over every quill at app/, and llms.txt, sitemap.xml and robots.txt.
 //
+// A quill with a showcase (AUTHORING.md) is pictured by it, and its editor link opens it.
+//
 // Usage: node scripts/site.mjs [--strict]
 // SITE names where dist/ is published, for canonical links, the sitemap and llms.txt; every
 // other link is relative, so dist/ serves from any path. A quill that fails to render, pack or
 // print its schema is left out and named at the end; --strict then exits 1.
 
-import { spawnSync } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
+import { dirname, join } from 'node:path';
 import { stringify } from 'yaml';
-import { exampleMarkdown } from './example.mjs';
-import { BIN, REPO, ROOT, SITE, TODAY, catalogue, node, quillmark, quills, readYaml, titleOf, useCommands, version } from './lib.mjs';
+import { openForm, paintPage } from './acroform.mjs';
+import { exampleMarkdown, picturesOf } from './example.mjs';
+import { BIN, REPO, ROOT, SITE, TODAY, catalogue, quillmark, quills, readYaml, showcase, titleOf, useCommands, version } from './lib.mjs';
+import { readPng, shrink, smallPng } from './picture.mjs';
 
 const strict = process.argv.includes('--strict');
 const DIST = join(ROOT, 'dist');
@@ -20,10 +26,14 @@ const WORK = join(ROOT, '.cache', 'site');
 const QUILLMARK = 'https://quillmark.dev/';
 const QUILLMARK_REPO = 'https://github.com/birdorbs/quillmark';
 const PAGE_PPI = 144;
-const THUMB_PPI = 72;
+/** The index draws a page about 200 CSS pixels wide, so a third of a page's picture is sharp at twice that. */
+const THUMB_SHRINK = 3;
 /** CSS pixels per point of paper: a US Letter page is 34rem wide alone, 26rem among others. */
 const ALONE = 544 / 612;
 const AMONG = 416 / 612;
+/** Where Quillmark App keeps a picture: `client/images.ts` of quillmark-js. `npm run site:check` opens one. */
+const IMAGE_DATABASE = 'quillmark-images:';
+const IMAGE_STORE = 'images';
 const RESERVED = ['app', 'quills'];
 const ORIGIN = {
 	original: 'Original to this gallery',
@@ -38,38 +48,59 @@ const escape = (value) =>
 /** Escaped text, with `backticked` words as code. */
 const prose = (value) => escape(value).replace(/`([^`]+)`/g, '<code>$1</code>');
 const sentence = (text) => (/[.!?]$/.test(text) ? text : `${text}.`);
+/** What a card says: the first sentence, since the rest is on the quill's page. */
+const firstSentence = (text) => {
+	const open = (part) => part.split('(').length > part.split(')').length;
+	const parts = text.split(/(?<=[a-z\d)][.!?])\s+(?=[A-Z\d])/);
+	let said = parts.shift();
+	while (open(said) && parts.length > 0) said += ` ${parts.shift()}`;
+	return said;
+};
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-function pngSize(file) {
-	const header = readFileSync(file).subarray(16, 24);
-	return { width: header.readUInt32BE(0), height: header.readUInt32BE(4) };
+/** Runs quillmark without holding up the other quills, and answers what it wrote to stdout. */
+function run(args) {
+	return new Promise((resolve, reject) => {
+		const child = spawn(process.execPath, [BIN, ...args], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+		const [out, err] = [[], []];
+		child.stdout.on('data', (data) => out.push(data));
+		child.stderr.on('data', (data) => err.push(data));
+		child.on('error', reject);
+		child.on('close', (code) => {
+			const text = Buffer.concat(out).toString();
+			if (code === 0) resolve(text);
+			else reject(new Error(`quillmark ${args[0]}: ${(Buffer.concat(err).toString() || text).trim()}`));
+		});
+	});
 }
 
 /**
- * Renders the quill's example as PNGs named `<stem>-<n>.png` in `dir`, and returns them in page
- * order. The acroform backend writes PDF alone, so its pages are pictured by pdftoppm.
+ * Pictures the document that leads the quill, as `page-<n>.png` in `dir`, with its first page
+ * small as `thumb.png`. The acroform backend writes PDF alone, so the engine paints its pages.
  */
-function renderPages(quill, dir, stem, ppi) {
-	const scratch = join(WORK, 'render', quill.name, stem);
-	rmSync(scratch, { recursive: true, force: true });
-	mkdirSync(scratch, { recursive: true });
-	const acroform = quill.meta.backend === 'acroform';
-	const target = join(scratch, acroform ? 'p.pdf' : 'p.png');
-	const report = quillmark(['render', quill.dir, '-o', target, ...(acroform ? [] : ['--ppi', String(ppi)]), '--today', TODAY]);
-	if (!report.ok) throw new Error((report.diagnostics ?? []).map((d) => d.message).join('; ') || 'render failed');
-	if (acroform) {
-		const raster = spawnSync('pdftoppm', ['-png', '-r', String(ppi), target, join(scratch, 'p')], { encoding: 'utf8' });
-		if (raster.error) throw new Error('an acroform quill renders only to PDF, and pdftoppm (poppler-utils) is not here to picture it');
-		if (raster.status !== 0) throw new Error(`pdftoppm: ${raster.stderr.trim()}`);
+async function pictures(quill, dir, shown) {
+	let rasters;
+	if (quill.meta.backend === 'acroform') {
+		const { session } = await openForm(quill.dir, shown && readFileSync(shown, 'utf8'));
+		rasters = Array.from({ length: session.pageCount }, (_, i) => paintPage(session, i, PAGE_PPI));
+	} else {
+		const scratch = join(WORK, 'render', quill.name);
+		rmSync(scratch, { recursive: true, force: true });
+		mkdirSync(scratch, { recursive: true });
+		await run(['render', quill.dir, ...(shown ? [shown] : []), '-o', join(scratch, 'p.png'), '--ppi', String(PAGE_PPI), '--today', TODAY]);
+		const pageOf = (file) => Number(file.match(/-(\d+)\.png$/)?.[1] ?? 1);
+		const files = readdirSync(scratch).sort((a, b) => pageOf(a) - pageOf(b));
+		rasters = files.map((file) => readPng(readFileSync(join(scratch, file))));
 	}
-	const pageOf = (file) => Number(file.match(/-(\d+)\.png$/)?.[1] ?? 1);
-	const files = readdirSync(scratch).filter((file) => file.endsWith('.png')).sort((a, b) => pageOf(a) - pageOf(b));
-	if (files.length === 0) throw new Error('render wrote no page');
-	return files.map((file, i) => {
-		const name = `${stem}-${i + 1}.png`;
-		renameSync(join(scratch, file), join(dir, name));
-		return { file: name, ...pngSize(join(dir, name)) };
-	});
+	if (rasters.length === 0) throw new Error('render wrote no page');
+	const keep = (file, image) => {
+		writeFileSync(join(dir, file), smallPng(image));
+		return { file, width: image.width, height: image.height };
+	};
+	return {
+		pages: rasters.map((image, i) => keep(`page-${i + 1}.png`, image)),
+		thumb: keep('thumb.png', shrink(rasters[0], THUMB_SHRINK))
+	};
 }
 
 const SHAPES = { lines: 'lines', blocks: 'blocks' };
@@ -170,6 +201,52 @@ for (const block of document.querySelectorAll('.copy')) {
 }
 </script>`;
 
+/**
+ * The page that opens a showcase in the app with its pictures. A link carries a document's words
+ * and not its pictures, which the app reads from this browser's storage alone, so the page keeps
+ * them there first. Where the browser will not, the app opens the document without them.
+ */
+function openingPage({ quill, title, link, carried }) {
+	const pictures = Object.fromEntries(carried.map(({ path, key }) => [key, `../example/${path}`]));
+	return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Opening ${escape(title)}</title>
+<link rel="icon" href="../../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../site.css">
+</head>
+<body>
+<main class="wrap intro">
+<p class="lede">Opening the example ${escape(title)} in <a href="../${escape(link)}">the editor</a>.</p>
+</main>
+<script type="module">
+const pictures = ${JSON.stringify(pictures)};
+const app = new URL('../${link}', location.href);
+const keep = async () => {
+	const files = await Promise.all(Object.entries(pictures).map(async ([key, path]) => [key, new Uint8Array(await (await fetch(path)).arrayBuffer())]));
+	await new Promise((resolve, reject) => {
+		const opening = indexedDB.open('${IMAGE_DATABASE}' + app.pathname, 1);
+		opening.onupgradeneeded = () => opening.result.createObjectStore('${IMAGE_STORE}');
+		opening.onblocked = opening.onerror = reject;
+		opening.onsuccess = () => {
+			const writing = opening.result.transaction('${IMAGE_STORE}', 'readwrite');
+			for (const [key, bytes] of files) writing.objectStore('${IMAGE_STORE}').put(bytes, key);
+			writing.oncomplete = resolve;
+			writing.onerror = writing.onabort = reject;
+		};
+	});
+};
+await Promise.race([keep().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 5000))]);
+location.replace(app);
+</script>
+</body>
+</html>
+`;
+}
+
 /** One page of the site. `up` is the way from the page to dist/: '' or '../'. */
 function page({ up, path, title, description, image, main }) {
 	const canonical = `${SITE}${path}`;
@@ -260,7 +337,7 @@ function provenanceList(quill) {
 }
 
 function quillPage(entry) {
-	const { quill, title, description, pages, markdown, category } = entry;
+	const { quill, title, description, pages, markdown, category, shown, carried, link } = entry;
 	const scale = pages.length === 1 ? ALONE : AMONG;
 	const sheets = pages
 		.map((image, i) => {
@@ -273,7 +350,7 @@ function quillPage(entry) {
 	const steps = useCommands(quill, SITE)
 		.map((step) => `<li><p>${escape(step.does)}</p>${copyBlock(step.lines.join('\n'))}</li>`)
 		.join('\n');
-	const editor = `../app/?quill=${quill.name}`;
+	const editor = carried.length > 0 ? 'open/' : link;
 	const file = `../quills/${quill.name}-${quill.version}.quill`;
 
 	const main = `<div class="wrap intro">
@@ -287,7 +364,7 @@ function quillPage(entry) {
 <p class="facts">Version ${escape(quill.version)} · ${plural(pages.length, 'page')} · ${plural(fieldRows(quill.schema.main?.fields).filter((row) => row.prefix === '').length, 'field')}${kinds.length > 0 ? ` · ${plural(kinds.length, 'kind')} of card` : ''}</p>
 </div>
 <div class="desk">
-<ul class="wrap sheets" aria-label="The example document, page by page">
+<ul class="wrap sheets${pages.length > 4 ? ' many' : ''}" aria-label="The example document, page by page">
 ${sheets}
 </ul>
 </div>
@@ -295,12 +372,30 @@ ${sheets}
 <section class="part" aria-labelledby="use">
 <h2 id="use">Use it</h2>
 <div class="body">
-<p><a href="${editor}">The editor</a> fills this quill in the browser and downloads the page as PDF or Word. From a terminal, with Node.js 22 or later:</p>
+<p><a href="${editor}">The editor</a> fills this quill in the browser and downloads the page as PDF${quill.meta.backend === 'acroform' ? '' : ' or Word'}. From a terminal, with Node.js 22 or later:</p>
 <ol class="steps">
 ${steps}
 </ol>
 </div>
-</section>
+</section>${
+		markdown
+			? `
+<section class="part" aria-labelledby="example">
+<h2 id="example">Example document</h2>
+<div class="body">
+<p>The document the pictures above show, as the Markdown file a writer or a program hands to Quillmark.${
+					carried.length > 0
+						? ` It reads its pictures from the folder it is in: ${carried.map(({ path }) => `<a href="example/${escape(path)}" download><code>${escape(path)}</code></a>`).join(', ')}.`
+						: ''
+				}${shown ? ` The example inside the <code>.quill</code> file, which the commands above render, is a shorter one.` : ''}</p>
+<details>
+<summary>${escape(quill.name)}.md</summary>
+${copyBlock(markdown)}
+</details>
+</div>
+</section>`
+			: ''
+	}
 <section class="part" aria-labelledby="fields">
 <h2 id="fields">Fields</h2>
 <div class="body">
@@ -314,21 +409,7 @@ ${fieldTable(card, `The fields of a ${kind} card`)}`
 	)
 	.join('\n')}
 </div>
-</section>${
-		markdown
-			? `
-<section class="part" aria-labelledby="example">
-<h2 id="example">Example document</h2>
-<div class="body">
-<p>The document the pictures above show, as the Markdown file a writer or a program hands to Quillmark.</p>
-<details>
-<summary>${escape(quill.name)}.md</summary>
-${copyBlock(markdown)}
-</details>
-</div>
-</section>`
-			: ''
-	}
+</section>
 <section class="part" aria-labelledby="about">
 <h2 id="about">Licence and source</h2>
 <div class="body">
@@ -360,7 +441,7 @@ ${category.entries
 	.map(
 		({ quill, title, description, thumb }) => `<li class="card">
 <h3><a href="${quill.name}/">${escape(title)}</a></h3>
-<p>${prose(sentence(description))}</p>
+<p>${prose(sentence(firstSentence(description)))}</p>
 <div class="well"><img src="${quill.name}/${thumb.file}" width="${thumb.width}" height="${thumb.height}" alt="The first page of the example ${escape(title)}." loading="lazy"></div>
 </li>`
 	)
@@ -448,24 +529,33 @@ ${urls.map((url) => `<url><loc>${escape(url)}</loc></url>`).join('\n')}
 `;
 }
 
+/** Copies a showcase's pictures beside it, and names each as the app names one a reader adds. */
+function carry(paths, from, to) {
+	return paths.map((path) => {
+		const bytes = readFileSync(join(from, path));
+		mkdirSync(dirname(join(to, path)), { recursive: true });
+		writeFileSync(join(to, path), bytes);
+		const name = createHash('sha256').update(bytes).digest('hex').slice(0, 32);
+		return { path, key: `images/${name}.${bytes[0] === 0x89 ? 'png' : 'jpg'}` };
+	});
+}
+
 /** Everything one quill puts in dist/, or a throw naming what failed. */
 async function lay(quill) {
 	if (RESERVED.includes(quill.name)) throw new Error(`the site keeps ${quill.name}/ for itself`);
 	const out = join(DIST, quill.name);
 	mkdirSync(out, { recursive: true });
 
-	const pages = renderPages(quill, out, 'page', PAGE_PPI);
-	const [thumb, ...rest] = renderPages(quill, out, 'thumb', THUMB_PPI);
-	for (const extra of rest) rmSync(join(out, extra.file));
-
-	const bundle = join(DIST, 'quills', `${quill.name}-${quill.version}.quill`);
-	const pack = quillmark(['pack', quill.dir, '-o', bundle]);
-	if (!pack.ok) throw new Error(`pack: ${(pack.diagnostics ?? []).map((d) => d.message).join('; ')}`);
-
-	const schema = node(BIN, ['schema', quill.dir]);
-	if (schema.status !== 0) throw new Error(`schema: ${schema.stderr.trim()}`);
-	JSON.parse(schema.stdout);
-	writeFileSync(join(out, 'schema.json'), schema.stdout);
+	const shown = showcase(quill.name);
+	const work = await Promise.allSettled([
+		pictures(quill, out, shown),
+		run(['schema', quill.dir]),
+		run(['pack', quill.dir, '-o', join(DIST, 'quills', `${quill.name}-${quill.version}.quill`)])
+	]);
+	for (const { reason } of work) if (reason) throw reason;
+	const [{ pages, thumb }, schema] = work.map(({ value }) => value);
+	JSON.parse(schema);
+	writeFileSync(join(out, 'schema.json'), schema);
 
 	const stage = join(WORK, 'stage', quill.name);
 	rmSync(stage, { recursive: true, force: true });
@@ -473,9 +563,10 @@ async function lay(quill) {
 		const from = join(ROOT, 'quills', quill.name, each);
 		if (existsSync(join(from, 'Quill.yaml'))) cpSync(from, join(stage, 'quills', quill.name, each), { recursive: true });
 	}
-	const markdown = await exampleMarkdown(quill.name, stage);
+	const markdown = shown ? readFileSync(shown, 'utf8') : await exampleMarkdown(quill.name, stage);
+	const carried = shown ? carry(await picturesOf(quill.name, markdown, stage), dirname(shown), join(out, 'example')) : [];
 
-	return { quill, title: titleOf(quill), description: quill.meta.description ?? titleOf(quill), pages, thumb, markdown };
+	return { quill, shown, carried, link: `../app/?quill=${quill.name}`, title: titleOf(quill), description: quill.meta.description ?? titleOf(quill), pages, thumb, markdown };
 }
 
 /**
@@ -500,23 +591,66 @@ function buildApp(entries) {
 	}
 }
 
+/**
+ * The link that opens each showcase in the app, written by the app's own API (`POST /api/link`),
+ * so its format is always the one the app built beside it reads.
+ */
+async function linkShowcases(entries) {
+	const shown = entries.filter((entry) => entry.shown);
+	if (shown.length === 0) return;
+	const server = spawn(process.execPath, [BIN, 'serve', join(DIST, 'app', 'quiver'), '--port', '0'], { cwd: WORK, stdio: ['ignore', 'pipe', 'pipe'] });
+	try {
+		const base = await new Promise((resolve, reject) => {
+			let said = '';
+			const hear = (data) => {
+				said += data;
+				const at = said.match(/http:\/\/\S+/);
+				if (at) resolve(at[0]);
+			};
+			server.stdout.on('data', hear);
+			server.stderr.on('data', hear);
+			server.on('error', reject);
+			server.on('close', () => reject(new Error(`quillmark serve: ${said.trim()}`)));
+		});
+		for (const entry of shown) {
+			let document = entry.markdown;
+			for (const { path, key } of entry.carried) document = document.replaceAll(path, key);
+			const response = await fetch(new URL('api/link', base), {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ document, name: 'Example' })
+			});
+			const answer = await response.json();
+			if (!answer.ok) throw new Error(`the link to the showcase of ${entry.quill.name}: ${answer.error.message}`);
+			entry.link = `../app/${new URL(answer.url).hash}`;
+		}
+	} finally {
+		server.kill();
+	}
+}
+
 console.log(`${version()}\n${SITE}\n`);
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(join(DIST, 'quills'), { recursive: true });
 
 const laid = new Map();
 const failed = [];
-for (const quill of quills()) {
-	try {
-		laid.set(quill.name, await lay(quill));
-		console.log(`laid  ${quill.name}@${quill.version}`);
-	} catch (error) {
-		failed.push(quill.name);
-		rmSync(join(DIST, quill.name), { recursive: true, force: true });
-		rmSync(join(DIST, 'quills', `${quill.name}-${quill.version}.quill`), { force: true });
-		console.warn(`warn  ${quill.name}@${quill.version} is left out: ${error.message}`);
-	}
-}
+const waiting = quills();
+await Promise.all(
+	Array.from({ length: Math.min(4, availableParallelism()) }, async () => {
+		for (let quill = waiting.shift(); quill; quill = waiting.shift()) {
+			try {
+				laid.set(quill.name, await lay(quill));
+				console.log(`laid  ${quill.name}@${quill.version}`);
+			} catch (error) {
+				failed.push(quill.name);
+				rmSync(join(DIST, quill.name), { recursive: true, force: true });
+				rmSync(join(DIST, 'quills', `${quill.name}-${quill.version}.quill`), { force: true });
+				console.warn(`warn  ${quill.name}@${quill.version} is left out: ${error.message}`);
+			}
+		}
+	})
+);
 
 const categories = catalogue([...laid.values()].map((entry) => entry.quill)).map((category) => ({
 	...category,
@@ -525,7 +659,14 @@ const categories = catalogue([...laid.values()].map((entry) => entry.quill)).map
 const entries = categories.flatMap((category) => category.entries);
 
 buildApp(entries);
-for (const entry of entries) writeFileSync(join(DIST, entry.quill.name, 'index.html'), quillPage(entry));
+await linkShowcases(entries);
+for (const entry of entries) {
+	const dir = join(DIST, entry.quill.name);
+	writeFileSync(join(dir, 'index.html'), quillPage(entry));
+	if (entry.carried.length === 0) continue;
+	mkdirSync(join(dir, 'open'));
+	writeFileSync(join(dir, 'open', 'index.html'), openingPage(entry));
+}
 writeFileSync(join(DIST, 'index.html'), indexPage(categories, entries.length));
 writeFileSync(join(DIST, 'llms.txt'), llmsTxt(categories));
 writeFileSync(join(DIST, 'sitemap.xml'), sitemap(entries));

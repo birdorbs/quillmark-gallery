@@ -4,13 +4,15 @@
 // Usage: node scripts/references.mjs [--update] [<name> ...]
 // Without --update it renders afresh and compares, exiting 1 where a line moved more than 1 pt,
 // a line appeared or vanished, or the page count changed. --update rewrites references/<name>/
-// and previews/<name>.png. compare.mjs reads a page's own text and not what its form boxes hold,
+// and previews/<name>.png, the first page of the showcase where there is one and else of the
+// example. compare.mjs reads a page's own text and not what its form boxes hold,
 // so the boxes of an acroform quill are compared besides.
 
-import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { boxesOf, openForm, paintPage, png } from './acroform.mjs';
-import { ROOT, SKILL_SCRIPTS, TODAY, fixtures, node, quillmark, quills, rel } from './lib.mjs';
+import { boxesOf, openForm, paintPage } from './acroform.mjs';
+import { ROOT, SKILL_SCRIPTS, TODAY, fixtures, node, quillmark, quills, rel, showcase } from './lib.mjs';
+import { png } from './picture.mjs';
 
 const args = process.argv.slice(2);
 const update = args.includes('--update');
@@ -21,12 +23,13 @@ const PREVIEW_PPI = 110;
 let failed = 0;
 
 function renders(quill) {
-	const list = [
+	const shown = showcase(quill.name);
+	return [
+		...(shown ? [{ id: 'showcase', args: [shown] }] : []),
 		{ id: 'example', args: [] },
 		{ id: 'blank', args: ['--blank'] },
 		...fixtures(quill.name).map((fixture) => ({ id: fixture.id, args: [fixture.file] }))
 	];
-	return list;
 }
 
 for (const quill of quills(only)) {
@@ -73,15 +76,16 @@ for (const quill of quills(only)) {
 		}
 	}
 
+	const shown = showcase(quill.name);
 	if (update && quill.meta.backend === 'acroform') {
 		mkdirSync(join(ROOT, 'previews'), { recursive: true });
-		const { session } = await openForm(quill.dir);
+		const { session } = await openForm(quill.dir, shown && readFileSync(shown, 'utf8'));
 		writeFileSync(join(ROOT, 'previews', `${quill.name}.png`), png(paintPage(session, 0, PREVIEW_PPI)));
 		console.log(`kept  ${rel(kept)}`);
 	} else if (update) {
 		const stem = join(ROOT, 'previews', quill.name);
 		mkdirSync(join(ROOT, 'previews'), { recursive: true });
-		const report = quillmark(['render', quill.dir, '-o', `${stem}.png`, '--ppi', String(PREVIEW_PPI), '--today', TODAY]);
+		const report = quillmark(['render', quill.dir, ...(shown ? [shown] : []), '-o', `${stem}.png`, '--ppi', String(PREVIEW_PPI), '--today', TODAY]);
 		const first = (report.files ?? []).map((file) => file.path ?? file).sort()[0];
 		if (first && existsSync(join(ROOT, first)) && join(ROOT, first) !== `${stem}.png`) {
 			renameSync(join(ROOT, first), `${stem}.png`);

@@ -1,6 +1,10 @@
 # The catalogue: which quills the gallery shows, under which heading and in what order.
 # A name with no quill under quills/ yet is planned and is left out of the site.
 
+# The name shown for a quill where its document's own title would not tell it from another.
+titles:
+  resume_two_column: Two-column resume
+
 categories:
   - id: billing
     title: Billing

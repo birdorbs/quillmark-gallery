@@ -73,6 +73,12 @@ export function fixtures(name) {
 		.map((file) => ({ id: file.slice(0, -3), file: join(dir, file) }));
 }
 
+/** The full document that leads a quill, `design/<name>/showcase.md`, or null where its example does. */
+export function showcase(name) {
+	const file = join(ROOT, 'design', name, 'showcase.md');
+	return existsSync(file) ? file : null;
+}
+
 /** Every file under a directory, as paths from it. */
 export function walk(dir, base = dir) {
 	return readdirSync(dir).flatMap((entry) => {
@@ -116,8 +122,13 @@ export const REPO = 'https://github.com/birdorbs/quillmark-gallery';
 
 const humanize = (key) => key.charAt(0).toUpperCase() + key.slice(1).replaceAll('_', ' ');
 
-/** The name a reader sees for a quill: its document's title, else its key humanized. */
-export const titleOf = (quill) => quill.schema.main?.title ?? humanize(quill.name);
+/**
+ * The name a reader sees for a quill: the one gallery.yaml gives it, else its document's title,
+ * else its key humanized.
+ */
+export const titleOf = (quill) => titles()[quill.name] ?? quill.schema.main?.title ?? humanize(quill.name);
+let named;
+const titles = () => (named ??= readYaml(join(ROOT, 'gallery.yaml')).titles ?? {});
 
 /**
  * gallery.yaml over the quills given: its categories in order, each with the quills it names

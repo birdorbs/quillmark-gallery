@@ -1,5 +1,5 @@
 // The gallery's gate: every quill renders clean, carries what the standard asks (AUTHORING.md)
-// and survives its stress documents.
+// and survives its stress documents. A showcase, the page visitors see first, draws no warning.
 //
 // Usage: node scripts/check.mjs [<name> ...]
 // Exits 1 on any failure. Notes, such as a field no click reaches, are printed and do not fail.
@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { exampleMarkdown } from './example.mjs';
-import { ROOT, SKILL_SCRIPTS, TODAY, fixtures, kits, node, quillmark, quills, readYaml, version, walk } from './lib.mjs';
+import { ROOT, SKILL_SCRIPTS, TODAY, fixtures, kits, node, quillmark, quills, readYaml, showcase, version, walk } from './lib.mjs';
 
 const only = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 const CACHE = join(ROOT, '.cache');
@@ -146,10 +146,17 @@ for (const quill of all) {
 
 	const out = join(CACHE, name);
 	mkdirSync(out, { recursive: true });
-	for (const fixture of fixtures(name)) {
+	const shown = showcase(name);
+	if (shown) {
+		const held = quillmark(['check', '--strict', dir, shown]);
+		for (const diagnostic of [...(held.diagnostics ?? []), ...(held.checked ?? []).flatMap((entry) => entry.diagnostics ?? [])]) {
+			fail(name, `showcase: ${diagnostic.code ?? diagnostic.severity} ${diagnostic.message}`);
+		}
+	}
+	for (const fixture of [...(shown ? [{ id: 'showcase', file: shown, strict: true }] : []), ...fixtures(name)]) {
 		const render = quillmark(['render', dir, fixture.file, '-o', join(out, `${fixture.id}.pdf`), '--today', TODAY]);
 		for (const diagnostic of render.diagnostics ?? []) {
-			if (diagnostic.severity === 'error' || !render.ok) fail(name, `${fixture.id}: ${diagnostic.message}`);
+			if (diagnostic.severity === 'error' || !render.ok || fixture.strict) fail(name, `${fixture.id}: ${diagnostic.message}`);
 			else note(name, `${fixture.id}: ${diagnostic.code ?? 'warning'} ${diagnostic.message}`);
 		}
 		if (!render.ok && (render.diagnostics ?? []).length === 0) fail(name, `${fixture.id} did not render`);

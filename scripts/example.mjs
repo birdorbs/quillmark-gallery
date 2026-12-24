@@ -33,6 +33,12 @@ export async function exampleMarkdown(name, root = ROOT) {
 	return quill.exampleDocument()?.toMarkdown() ?? null;
 }
 
+/** The pictures a document of the quill names, as the paths it writes them at. */
+export async function picturesOf(name, markdown, root = ROOT) {
+	const quill = await (await open(root)).getQuill(name);
+	return quill.references(quill.parse(markdown));
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
 	const markdown = await exampleMarkdown(process.argv[2]);
 	if (markdown === null) process.exit(1);

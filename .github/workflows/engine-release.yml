@@ -25,3 +25,5 @@ jobs:
       - run: npx quillmark --version
       - run: npm run check
       - run: npm run references
+      - run: npm run site -- --strict
+      - run: npm run site:check

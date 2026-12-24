@@ -339,12 +339,28 @@ pre {
 	justify-content: center;
 	align-items: flex-start;
 	gap: clamp(1rem, 3vw, 2rem);
-	margin: 0;
-	padding: 0;
+	margin-block: 0;
+	padding-block: 0;
 	list-style: none;
 }
 .sheet {
 	max-width: 100%;
+}
+.sheets.many .sheet {
+	max-width: calc((100% - 2 * clamp(1rem, 3vw, 2rem)) / 3);
+}
+@media (max-width: 40rem) {
+	.steps .copy pre,
+	.body > .copy pre {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	.sheets.many .sheet {
+		max-width: calc((100% - clamp(1rem, 3vw, 2rem)) / 2);
+	}
+	.sheets.many .sheet:first-child {
+		max-width: 100%;
+	}
 }
 .sheet a {
 	display: block;
