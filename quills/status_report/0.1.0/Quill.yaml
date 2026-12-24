@@ -79,7 +79,7 @@ schema:
         type: array
         title: Decisions needed
         max: 12
-        description: What you need someone to decide, one row each, the most urgent first. Leave empty for none.
+        description: What you need someone to decide, one row each, the most urgent first. The page counts them under the overall health, with the first date an answer is needed by. Leave empty for none.
         items:
           type: object
           properties:
@@ -107,7 +107,7 @@ schema:
       workstreams:
         type: array
         max: 20
-        description: The parts of the work, one row each, in an order that stays the same from report to report. Leave empty where the project has no parts. The page counts them by health beside the overall one.
+        description: The parts of the work, one row each, in an order that stays the same from report to report. Leave empty where the project has no parts. The page counts them by health beside the overall one, and one left without a health counts as not stated.
         items:
           type: object
           properties:
@@ -145,7 +145,7 @@ schema:
             due: 2027-01-29
           - name: Location feed
             health: off_track
-            note: Route 27 positions arrive 20 seconds late
+            note: Route 27 runs 20 seconds late; fix due December 16
             owner: Wen Castellane
             due: 2026-12-11
           - name: Hold consoles
@@ -242,23 +242,22 @@ schema:
               type: text
               max: 16
               default: ""
-              description: "The unit, such as % or s or riders. A currency sign prints before the number, anything else after it. Leave blank for a plain count."
-            better:
+              description: "The unit, such as s or riders. Use % for a percentage, whose change then prints in points. A currency sign prints before the number, and a scale beside it after: $M prints as $1.4M. Leave blank for a plain count."
+            better_when:
               type: enum
-              title: Better when
               values: [higher, lower]
               description: Which way is an improvement. The change is then marked better or worse. Leave blank to print the change without a verdict.
         example:
-          - { name: Missed connections, previous: 6.4, current: 5.8, unit: "%", better: lower }
-          - { name: On-time departures, previous: 90.9, current: 90.4, unit: "%", better: higher }
+          - { name: Missed connections, previous: 6.4, current: 5.8, unit: "%", better_when: lower }
+          - { name: On-time departures, previous: 90.9, current: 90.4, unit: "%", better_when: higher }
           - { name: Mean hold, previous: 38, current: 37, unit: s }
-          - { name: Route 27 feed delay, previous: 6, current: 20, unit: s, better: lower }
+          - { name: Route 27 feed delay, previous: 6, current: 20, unit: s, better_when: lower }
 
       authors:
         type: array
         title: Reported by
         max: 8
-        description: Who wrote the report and answers questions about it, one row each. Leave empty for none.
+        description: Who wrote the report and answers questions about it, one row each. One or two print at the top of the page, and three or more as a list at its foot. Leave empty for none.
         ui:
           layout: table
         items:

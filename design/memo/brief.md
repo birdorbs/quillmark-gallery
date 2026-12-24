@@ -14,20 +14,20 @@ There is no standard for a general office memo; armed forces and agencies have t
 | --- | --- | --- |
 | `to` | rows of `name`, `title`, max 40 | A memo often goes to several people. Each row is the gallery's party shape, `name` first. `letter` has one recipient with an address, so its `to` is an object; here it is a list, and `from` too. A team is a row with a name and no title. |
 | `from` | rows of `name`, `title`, max 6 | Partners and committees write together. |
-| `cc` | array of text, max 40 | The letter's field, same key and type. |
+| `cc` | rows of `name`, `title`, max 40 | The same shape as the two lists above it, so a colleague moves from To to Cc as one row. The letter's `cc` is an array of text; one shape within the form counts for more than one across the two quills. |
 | `date` | date, default `today` | The letter's field. The paper picks how it prints. |
 | `subject` | text, max 120 | The heading's last line, a level-1 heading, the PDF's title and the running head. |
 | `attachments` | array of text, max 12 | Numbered by the page, so the text can cite one. |
-| `marking` | text, max 48, titled Classification | The report kit's key for the same thing. Free words, since every organization has its own ladder. |
+| `marking` | text, max 60, titled Classification | The report kit's key for the same thing. Free words, since every organization has its own ladder. |
 | `organization`, `logo` | text, image | A memo needs little identity, so there is no letterhead group. |
 | `paper` | enum | |
-| body | richtext | Its headings print one level below the subject: `#` semibold, `##` italic. |
+| body | richtext | Its headings print one level below the subject: `#` semibold, `##` and anything deeper italic. |
 
 Left out on purpose: a priority or action-required switch (the first line of the text says it better), a memo number (an office that numbers its memos can put the number in the subject), initials or a signature image.
 
 ## What the plate computes
 
-Two columns for a list of seven or more names, read down then across; the attachments' numbers; the running head and the page count; the date's form.
+Two columns for a list of seven or more names, read across, so that rank and alphabet keep their order when the list breaks between two pages; the attachments' numbers; the running head and the page count; the date's form.
 
 ## Design
 
@@ -35,6 +35,7 @@ Two columns for a list of seven or more names, read down then across; the attach
 - **The heading block is a ledger**: hairlines the full width of the page, a tracked small-cap label and a value on one baseline in each row. The attachments close the memo in the same device.
 - "Memorandum" takes the letterhead's place and size, since what it is matters more inside the house than whose it is; the organization stands opposite in the same display face at 12 pt. The classification takes the tagline's place, in the accent.
 - The classification prints again, in ink, at the head of every later page. A marking that only the first page carries is lost when pages part.
+- A list of seven or more names may break between two pages, always between two rows of names. Every other row of the heading stays whole.
 - The text keeps the kit's 354 pt measure on both papers.
 - Attachments never open a page alone: the last lines of the text go with them.
 
@@ -45,8 +46,9 @@ The blank is a **document**: it prints the word "Memorandum" and the date its de
 The heading block, the running heads, lists, tables and the numbering all arrive as Word's own.
 
 - `docx::font_weight_flattened`: Hanken Grotesk's regular and medium become one weight.
-- The first paragraph of the example comes out justified (its lines are nearly even, and the exporter reads that as justification; the report kit met the same fault).
-- The page number in the running head has no slack in its cell and can wrap ("Page 2 of / 3"), and an auto-width table column can wrap its longest entry.
+- An auto-width table column can wrap its longest entry.
+- The exporter reads a ragged paragraph whose lines happen to end level as justified. The example's paragraphs are written to end unevenly; a writer's may not.
+- The rule under the running head and the ledger's top edge land up to 5 pt from where the PDF has them.
 
 ## Fields no click reaches
 
@@ -54,8 +56,8 @@ The heading block, the running heads, lists, tables and the numbering all arrive
 
 ## Limits
 
-An unbroken string longer than about 65 characters, such as a very long email address in `cc`, runs past the right rule. Forty recipients whose entries each take two lines fill the first page, and the heading carries on over to the second with no row split.
+An unbroken string longer than about 65 characters, such as a very long email address in `cc`, runs past the right rule. Forty recipients with names and titles near their bounds take a page and a third.
 
 ## Fixtures
 
-`minimal`; `maximal` (eleven recipients in two columns, two senders, a wrapped organization and subject, three pages); `a4` (a logo, two senders, British dates).
+`minimal`; `maximal` (eleven recipients in two columns, two senders, a wrapped organization and subject, three pages); `distribution` (forty recipients with long titles, so the heading breaks between pages); `a4` (a logo, two senders, British dates).

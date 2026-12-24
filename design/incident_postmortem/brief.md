@@ -14,14 +14,17 @@ No standard governs it. The parts are those that published site-reliability prac
 
 | Printed | From | To |
 | --- | --- | --- |
+| Users affected | started | mitigated |
 | Time to detect | started | detected |
-| Time to mitigate | detected, or started where detection is not known | mitigated |
-| Time to resolve | detected | resolved |
+| Time to mitigate | detected | mitigated |
 | Total duration | started | resolved |
 
-Teams disagree on where "time to resolve" begins. The page settles it by printing the two clock times and a bar beside each figure, so no reader has to know the convention.
+Users affected comes first and heaviest, since it is the figure everyone asks for and the one a manager will quote. Detecting and mitigating are its two parts. The total is a thin line: it counts the hours of tidying up after users were served again. "Time to resolve" is not printed. Teams disagree on where it begins, and it differs from the total only by the time to detect. The clock times and a bar stand beside each figure, with the time zone over them.
 
-- They are `datetime` fields, so an incident across midnight or across days is right without further input. The page adds the date to a clock time when the four do not share one.
+An incident with no `resolved` is open. The page says "Ongoing" where it is not mitigated either and "Not resolved" where it is, names no end date, and runs the rail on past the last event.
+
+- They are `datetime` fields, so an incident across midnight or across days is right without further input. The page adds the date to a clock time when the four do not share one, and the year when they span two.
+- **Seconds are used where they are given.** A clock time shows them, and a length under ten minutes counts them. Other lengths are rounded to the minute, and a lead-up of a day or more to the hour.
 - **`time_zone` is text and applies to every time.** The engine's `datetime` carries no offset. The description tells the writer to use UTC where the clocks changed during the incident, because then local times would give a wrong duration. The default is UTC, which is what most logs hold.
 - A time earlier than the one before it is a mistake. The plate warns at the field and prints no duration, since a wrong one would be quoted.
 
@@ -29,13 +32,13 @@ Teams disagree on where "time to resolve" begins. The page settles it by printin
 
 | Field | Form | Why |
 | --- | --- | --- |
-| `severity` | enum `sev1` to `sev4` | Engineers say "a sev 2". The page adds the word, Major, for the reader who does not know which end of the scale is worse. The description defines each by effect. |
+| `severity` | enum `sev_1` to `sev_4` | Engineers say "a sev 2", and the form shows the id as "Sev 2". The page adds the word, Major, for the reader who does not know which end of the scale is worse. The description defines each by effect. |
 | `status` | enum `draft`, `in_review`, `final` | The document's, as in `report`. An open incident is one with no `resolved`. |
 | `services` | array of `text` | For the reader who wants to know whether it is theirs, and for a script that counts. |
 | `timeline` | rows of `at` and `event` | See below. |
 | Root cause | the body | It needs log lines, code and headings, and every incident's has its own shape. The other parts are short and alike. |
 | `contributing_factors`, `went_well`, `went_badly`, `got_lucky` | arrays of `richtext` | Points, not prose. A field each, because "where we got lucky" is the one that writers skip. |
-| `actions` | rows of `action`, `type`, `owner`, `due`, `state` | `action`, `owner` and `due` are the kit's. `type` shows at a glance whether every action is of one kind. The page counts those done. |
+| `actions` | rows of `action`, `type`, `owner`, `due`, `state` | `action`, `owner` and `due` are the kit's. `type` prints under the action, which leaves the action half the width of the table. The page counts those done, prints "Unassigned" for a blank owner, and warns where a final document holds an action with neither owner nor date. The due date takes its year where one falls outside the year of issue. |
 
 Left out: a list of responders, which puts names back into a blameless document; a separate tracker field, since an action is `richtext` and takes a link; money lost, which belongs in the impact.
 
@@ -43,7 +46,9 @@ Left out: a list of responders, which puts names back into a blameless document;
 
 The timeline is the document's centre. It is a rail down the page, drawn heavy in the accent from the start to the resolution and as a hairline before and after, so that the incident has a visible length inside its history. The four turning points are filled stops with a label; every other event is an open one. The clock stands to the left of the rail and the time elapsed at the far right, before the start as a negative figure.
 
-The writer types only a time and a sentence. The plate sorts the rows, starts a stretch for each day with its weekday, counts the elapsed time, and turns the event that shares a minute with one of the four times into that turning point. Where no event does, the turning point stands alone. An event without a time stays under the row it was typed after.
+The writer types only a time and a sentence. The plate sorts the rows, names each day beside the rail and again at the head of a page it runs on to, counts the elapsed time, and turns the event at one of the four times into that turning point. It matches to the second, and to the minute only where one of the two is given without seconds. Where several events share a minute, they take the marks in turn and the last of them is the resolution, so the closing entry is inside the incident. Where no event matches, the turning point stands alone. The rail is unbroken across midnight, so the length of the violet is the length of the incident. An event without a time stays under the row it was typed after.
+
+More than three authors are named on a line under the title and listed with their roles and addresses at the end, so that a long list does not push the figures off the first page.
 
 The first page carries the same incident as four bars on one scale, each beside its figure. Together they show what the figures alone do not: whether the time went into noticing or into repairing.
 
@@ -65,12 +70,15 @@ An outage during the kit cast's pilot: an expired certificate, found by a bus op
 | `maximal` | Three days, 26 events over seven dates typed in reverse order, eight authors, six services, a table, an equation, code and ten actions |
 | `a4` | The example on A4 |
 | `undetected` | No detection and no resolution, a mitigation days later, turning points that no event shares, an event with no time, a draft |
+| `seconds` | Times to the second, two events in the closing minute, an unassigned action, a due date in the next year |
 
 The out-of-order warning has no fixture, because the gate would print it on every run. It was checked with a detection dated a day early.
 
 ## What Word cannot hold
 
-Checked through LibreOffice. The timeline is a Word table whose rail is a cell border and whose stops are drawings anchored to the text, and the page breaks agree with the PDF. The bars on the first page stand a little above their line and end a little past the margin. Semibold becomes bold.
+Checked through LibreOffice. The timeline is a Word table whose rail is a cell border and whose stops, like the rail beside a day's name, are drawings anchored to the text. LibreOffice leaves the heading "Timeline" at the foot of the first page; the heading and the line under it are both marked to keep with what follows, and this was not checked in Word itself. The bars on the first page stand a little above their line and end a little past the margin. Semibold becomes bold.
+
+Equations draw in the engine's Noto Sans Math. A math face of its own, as `design_doc` carries, would add a font to every copy for a line that few postmortems have.
 
 ## Fields no click reaches
 
