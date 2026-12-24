@@ -1,0 +1,20 @@
+origin: original
+kit: report
+blank: document
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+third_party_files: []
+fonts:
+  - family: STIX Two Math
+    files: [assets/fonts/STIXTwoMath-Regular.ttf]
+    licence: OFL-1.1
+    licence_file: assets/fonts/OFL-STIXTwoMath.txt
+    copyright: Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts), with Reserved Font Name "TM Math"
+    source: https://github.com/google/fonts/tree/main/ofl/stixtwomath
+    version: "2.12 b168a"
+    reserved_name: TM Math
+    modified: false
+packages:
+  - { name: report-kit, version: 0.1.0, licence: Apache-2.0, source: kits/report/package }
+recheck: none
