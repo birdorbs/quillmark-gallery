@@ -1,0 +1,52 @@
+# Timesheet
+
+## The document's job
+
+A timesheet says who worked how long on what in one week. The person who worked fills it in; the client or a manager checks it and signs; whoever bills or pays works from the total. It is approved more often than it is read, so the totals and the two signatures matter most.
+
+## Convention
+
+The weekly grid: a row for each job, a column for each day, totals along both edges, and a signature each for the worker and the approver. Many are still filled in by hand.
+
+## Fields
+
+Shared with the invoice, key for key: `number`, `reference`, `currency`, `paper`, `bill_to` (titled "Client"), `from`, and in each row `description` and `detail`. `from` is a name, a logo and an address, which is what the page prints: questions about hours go to the person who signed.
+
+| Field | Type | Why |
+| --- | --- | --- |
+| `week_starting` | date, no default | The first day of the week. The columns start on it, so weeks from Sunday or Saturday need no setting. No default, because `today` is seldom the first day of the week being written up. |
+| `jobs` | rows of `description`, `detail`, `mon` to `sun` | The grid as it looks. The day keys are names and not positions, so Friday's hours stay Friday's whatever day the week starts. Each is optional: blank prints nothing and a written 0 prints. At most 24 hours a cell; a day adding up to more warns. |
+| `rate` | number? | An hourly price, for a timesheet that goes out with an invoice. Blank prints hours alone. |
+| `worker`, `approval` | objects: `name`, `title` | The two who sign. `approval` is the same key and shape as on the purchase order. |
+
+Left out on purpose: totals (computed); start and end times (a time clock's record, a different document); overtime (what counts as overtime differs by state, contract and day; a second row, "Press checks, overtime", says it plainly); a rate for each job (two rates are two timesheets, or lines on the invoice); tax (the invoice's).
+
+## What the plate computes
+
+The date of each column, the hours of each job, each day and the week, and the week's price.
+
+## Design
+
+**The week is the page.** The seven days stand in equal narrow columns with their dates under their names, so a gap or a long day shows as a shape. Totals close both edges in the kit's summary row. The large figure is the week's hours.
+
+The blank is a **paper form**, the one member of the kit whose blank is. With no jobs typed, the page prints ten ruled rows with a cell for every day, rules under "Worked by", "Client" and "Week of", and two lines to sign. What the writer has filled prints in its place, so a business can fill in its own name once and print a stack.
+
+## Fonts and scripts
+
+The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints, but in the Noto Sans Math the engine falls back to, so it looks foreign beside Figtree and takes no semibold. Cyrillic and Japanese draw empty boxes, and the render warns with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
+
+## What Word cannot hold
+
+- `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its short accent rule sits close under the line above.
+- `docx::font_weight_flattened`: medium weight becomes regular.
+- The two rules of a signature meet in one line.
+
+Everything else, the band, the table with its repeating header, the totals and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
+
+## Fields no click reaches
+
+In the example, `paper` (it sets the page).
+
+## Fixtures
+
+`minimal` (no business, no client); `maximal` (30 jobs, three pages); `a4` (GBP); `sunday` (a week from Sunday, a written 0); `by_hand` (a business's own blank form); `unbroken` (long tokens, long decimals, a day of 26 hours, which warns on purpose).

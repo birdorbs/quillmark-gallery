@@ -1,0 +1,217 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: timesheet
+  version: "0.1.0"
+  backend: typst
+  description: A weekly timesheet of hours by job and day, with totals, an optional price and two lines to sign
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Timesheet
+    description: One person's hours for one week, by job and day. Write the hours; the page dates the columns and adds up each day, each job and the week, and prices the week where there is an hourly rate. Rendered empty, it prints a form to fill in by hand.
+    body:
+      description: A note on the week, printed under the hours, such as what held a job up. Leave blank for none.
+      example: |
+        Friday's posts wait on the menu photographs, which arrive Monday.
+    fields:
+      number:
+        type: text
+        title: Timesheet number
+        max: 24
+        example: TS-2026-07
+        description: Your own number for this timesheet, such as TS-2026-07. Leave blank if you do not number them.
+        ui:
+          compact: true
+
+      week_starting:
+        type: date
+        example: 2026-02-09
+        description: The first day of the week, as YYYY-MM-DD. The day columns start on it, so a Sunday gives a week from Sunday to Saturday.
+        ui:
+          compact: true
+
+      reference:
+        type: text
+        max: 32
+        example: PO HL-2304
+        description: The client's purchase order number or other reference, as they gave it, such as PO HL-2304. Leave blank if they gave none.
+        ui:
+          compact: true
+
+      jobs:
+        type: array
+        title: Hours by job
+        description: One row for each job or task, with the hours spent on it each day. Type no totals.
+        max: 30
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            description:
+              type: text
+              max: 80
+              description: The job or task, in a few words.
+              example: Café signage
+            detail:
+              type: text
+              max: 160
+              default: ""
+              description: A second, smaller line under the job, such as what was done. Leave blank for none.
+              example: Site surveys at three cafés
+            mon:
+              type: number?
+              title: Mon
+              min: 0
+              max: 24
+              description: Hours on Monday, with parts of an hour as decimals, such as 1.5. Leave blank for none.
+              example: 6
+            tue:
+              type: number?
+              title: Tue
+              min: 0
+              max: 24
+              description: Hours on Tuesday, with parts of an hour as decimals, such as 1.5. Leave blank for none.
+              example: 4.5
+            wed:
+              type: number?
+              title: Wed
+              min: 0
+              max: 24
+              description: Hours on Wednesday, with parts of an hour as decimals, such as 1.5. Leave blank for none.
+            thu:
+              type: number?
+              title: Thu
+              min: 0
+              max: 24
+              description: Hours on Thursday, with parts of an hour as decimals, such as 1.5. Leave blank for none.
+            fri:
+              type: number?
+              title: Fri
+              min: 0
+              max: 24
+              description: Hours on Friday, with parts of an hour as decimals, such as 1.5. Leave blank for none.
+            sat:
+              type: number?
+              title: Sat
+              min: 0
+              max: 24
+              description: Hours on Saturday, with parts of an hour as decimals, such as 1.5. Leave blank for none.
+            sun:
+              type: number?
+              title: Sun
+              min: 0
+              max: 24
+              description: Hours on Sunday, with parts of an hour as decimals, such as 1.5. Leave blank for none.
+        example:
+          - { description: Café signage, detail: Site surveys at three cafés, mon: 6, tue: 4.5 }
+          - { description: Menu boards, detail: Layouts and printed proofs, tue: 3, wed: 7 }
+          - { description: Press checks, detail: On site at the printer, thu: 6.5 }
+          - { description: Launch posts, detail: Templates for twelve posts, wed: 1, thu: 1.5, fri: 5 }
+          - { description: Client calls, detail: Weekly review with Dana, mon: 1, fri: 1 }
+
+      rate:
+        type: number?
+        title: Hourly rate
+        min: 0
+        max: 1000000000
+        example: 160
+        description: The price of one hour, before tax, to print what the week comes to. Leave blank to print hours alone.
+        ui:
+          compact: true
+
+      currency:
+        type: enum
+        values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+        default: USD
+        description: The ISO 4217 code of the currency every amount is in. The page prints its symbol, and its code beside the total.
+        ui:
+          compact: true
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the timesheet is printed on.
+
+      worker:
+        type: object
+        title: Worked by
+        description: Whose hours these are.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Mara Lindqvist
+            description: The person's name, printed at the top and under the line they sign.
+          title:
+            type: text
+            max: 80
+            example: Principal
+            description: Their job title. Leave blank for none.
+
+      approval:
+        type: object
+        title: Approved by
+        description: Who checks and signs off the hours.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Dana Whitfield
+            description: The approver's name, printed under the line they sign. Leave blank to sign on an unnamed line.
+          title:
+            type: text
+            max: 80
+            example: Operations
+            description: The approver's job title or department. Leave blank for none.
+
+      bill_to:
+        type: object
+        title: Client
+        description: Who the work was done for. Leave the whole group blank for a timesheet kept inside your own business.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Harbor Light Coffee Co.
+            description: The client's business or personal name.
+          attention:
+            type: text
+            max: 80
+            example: Dana Whitfield, Operations
+            description: The person or department the timesheet is for. Leave blank for none.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: The client's billing address, one line each.
+            example: |
+              88 Lanternhouse Row
+              Boston, MA 02109
+
+      from:
+        type: object
+        title: From
+        description: Your business, as it should appear on every timesheet.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Lumen & Pine Studio
+            description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 200 pixels tall, printed in place of the monogram. A square mark sits beside your name; a wide wordmark replaces the name at the head of the page. Leave blank to keep the monogram.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: Your address, one line each.
+            example: |
+              214 Saltgrass Wharf, Suite 3
+              Portland, ME 04101
