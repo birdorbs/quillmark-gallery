@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: business_cards
+  version: "0.1.0"
+  backend: typst
+  description: Business cards for each person in a small team, over one shared organisation, for a print shop or for sheets of perforated card
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Business cards
+    description: Business cards for everyone in a team, from one form. List the people, one to a row; each row prints its own cards over the organisation's name, address, email, phone and website. Leave the list empty to print the organisation's own card.
+    fields:
+      people:
+        type: array
+        max: 12
+        description: Who gets cards, one person to a row, in the order the cards should print. An empty list prints one card for the organisation alone.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 40
+              description: The person's name as it should read on the card. Put credentials after a comma, such as Dana Whitcombe, PE. A Jr., Sr., II, III or IV at the end is read as a suffix, with a comma or without. A long name prints on two lines. The typefaces print Latin and Cyrillic letters, not Greek, Chinese or Japanese. An ʻokina prints as a letter of its word, so type it as the name is spelled.
+              example: Ines Calloway
+            job_title:
+              type: text
+              max: 60
+              default: ""
+              description: The person's role, such as Founder and Lead Joiner. A long title prints on two lines. Its typeface prints Latin letters, not Cyrillic, Greek, Chinese or Japanese. Leave blank for none.
+              example: Founder and Lead Joiner
+            pronouns:
+              type: text
+              max: 20
+              default: ""
+              description: The pronouns the person wants printed, such as she/her or they/them, after the job title, in Latin letters. Leave blank for none.
+            email:
+              type: text
+              max: 50
+              default: ""
+              description: The person's own email address, printed as typed on one line. Leave blank to print the organisation's email instead.
+              example: ines@fernhollow.example
+            phone:
+              type: text
+              max: 20
+              default: ""
+              description: The person's direct number, with its area code, such as (541) 555-0128. Leave blank to print the organisation's phone instead.
+              example: (541) 555-0128
+            family_name:
+              type: text
+              max: 40
+              default: ""
+              description: Only where the family name is not the name's last word, such as García Márquez in Lucía García Márquez, or Kobayashi in Kobayashi Hana, typed as it appears in the name. It files the person correctly in a phone's contacts when the QR code is scanned, and is never printed. Leave blank to file under the last word, before any credentials or Jr.
+        example:
+          - name: Ines Calloway
+            job_title: Founder and Lead Joiner
+            email: ines@fernhollow.example
+            phone: (541) 555-0128
+          - name: Rafael Ndiaye-Brooks
+            job_title: Workshop Manager
+            pronouns: he/him
+            email: rafael@fernhollow.example
+
+      size:
+        type: enum
+        values: [north_america, europe]
+        default: north_america
+        description: The card's size. North America is 3.5 by 2 inches, the size in the United States and Canada; Europe is 85 by 55 mm, the size in the United Kingdom and most of Europe.
+        ui:
+          compact: true
+
+      back:
+        type: enum
+        values: [blank, logo, contact_qr]
+        default: blank
+        description: What the back of each card prints. Blank prints no backs, for one-sided cards. Logo centres the organisation's logo, or its initials where it has none. Contact QR prints a code that a phone scans to save the person's name, title, phone, email, website and address to its contacts, with the person's name beside it.
+        example: contact_qr
+        ui:
+          compact: true
+
+      accent:
+        type: enum
+        values: [teal, indigo, forest, oxblood, graphite]
+        default: teal
+        description: The ink of the short rule above the contact lines, and of the same rule under the initials on a logo back. Everything else prints in black. Choose graphite for a black and white printer.
+        ui:
+          compact: true
+
+      print_on:
+        type: enum
+        values: [print_shop, letter_sheet, a4_sheet]
+        default: print_shop
+        description: How the cards are printed. Print shop writes one card a page with white bleed and no crop marks, ordered one person at a time, each back after its front; a shop that asks for less bleed crops it and loses nothing. Letter sheet and A4 sheet print ten of one person's cards to a sheet, edge to edge, for microperforated card stock without gaps between the cards (North America cards on Letter, Europe cards on A4); print the backs two-sided, turning on the long edge.
+        ui:
+          compact: true
+
+      organization:
+        type: object
+        title: Organisation
+        description: The business every card is for, printed on each one.
+        properties:
+          name:
+            type: text
+            max: 40
+            description: The organisation's name, printed in capitals at the top of every person's card, beside a square logo. A wordmark logo prints in its place. Its typeface prints Latin letters, not Cyrillic, Greek, Chinese or Japanese. Leave blank where the logo already says it.
+            example: Fernhollow Joinery
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 300 pixels tall, on a white or transparent ground. A square or upright mark prints at the top right of each card, at most 8 mm tall; a wordmark, more than two and a half times as wide as it is tall, prints at the top left in place of the organisation's name. A logo back prints it large.
+          address:
+            type: text
+            shape: lines
+            max: 56
+            description: The address people visit or write to, on two lines; the card prints it on one, its lines joined by commas. Leave blank for a business people do not visit.
+            example: |-
+              41 Mill Race Lane
+              Hood River, OR 97031
+          email:
+            type: text
+            max: 50
+            default: ""
+            description: The general address, such as hello@fernhollow.example, printed as typed on the organisation's own card and on the card of anyone with no address of their own. Leave blank for none.
+          phone:
+            type: text
+            max: 20
+            description: The main number, printed on the card of anyone with no direct number. Leave blank for none.
+            example: (541) 555-0127
+          website:
+            type: text
+            max: 32
+            description: The website, printed as typed, such as fernhollow.example. The contact code adds https:// where it has no scheme. Leave blank for none.
+            example: fernhollow.example
