@@ -59,10 +59,10 @@ schema:
               type: enum
               values: [holiday, event, birthday, anniversary]
               default: event
-              description: What kind of day it is. A holiday, a day off, prints as a red pill; a public holiday of two days, such as Christmas and Boxing Day, is two rows, and a school break is one holiday with a last day. A birthday or an anniversary prints as an outlined pill, an event as a bar under the date. Birthdays and anniversaries come round every year; holidays and events print only on the date given.
+              description: What kind of day it is. A holiday, a day off, prints as a red pill, a birthday or an anniversary as an outlined pill, an event as a bar under the date; birthdays and anniversaries come round every year, holidays and events print only on the date given.
             through:
               type: date
-              description: For a break or an event that runs over several days, such as a school holiday or a week of camp, the last day it runs, as YYYY-MM-DD. The days print on a grey band, with a red rule under a holiday's; a public holiday of two days is two rows instead, so each prints red. Leave blank for a single day; a birthday or an anniversary ignores it.
+              description: For a break or an event that runs over several days, the last day it runs, as YYYY-MM-DD; a school break is a holiday, a week of camp an event. The days print on a grey band, with a red rule under a holiday's; a public holiday of two days is two rows instead, so each prints red. Leave blank for a single day; a birthday or an anniversary ignores it.
             show_years:
               type: boolean
               default: true

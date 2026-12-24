@@ -18,8 +18,8 @@ marked_days:
   - { label: Tag der Deutschen Einheit, day: 2027-10-03, kind: holiday }
   - { label: 1. Weihnachtstag, day: 2027-12-25, kind: holiday }
   - { label: 2. Weihnachtstag, day: 2027-12-26, kind: holiday }
-  - { label: Sommerferien, day: 2027-07-22, kind: event, through: 2027-09-01 }
-  - { label: Herbstferien, day: 2027-10-18, kind: event, through: 2027-10-30 }
+  - { label: Sommerferien, day: 2027-07-22, kind: holiday, through: 2027-09-01 }
+  - { label: Herbstferien, day: 2027-10-18, kind: holiday, through: 2027-10-30 }
   - { label: Fiete, day: 2018-01-04, kind: birthday }
   - { label: Oma Hilde, day: 1947-06-02, kind: birthday }
   - { label: Hochzeitstag, day: 2011-08-13, kind: anniversary }

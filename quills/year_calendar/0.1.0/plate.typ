@@ -279,17 +279,17 @@
       used += sep-w + it.w
       continue
     }
-    if current.len() > 0 { lines.push((body: current.join(sep), count: 1)) }
+    if current.len() > 0 { lines.push((body: current.join(sep), count: 1, clip: false)) }
     current = ()
     used = 0pt
     if it.single {
       current = (it.body,)
       used = it.w
     } else {
-      lines.push((body: it.body, count: it.need))
+      lines.push((body: it.body, count: it.need, clip: it.clip))
     }
   }
-  if current.len() > 0 { lines.push((body: current.join(sep), count: 1)) }
+  if current.len() > 0 { lines.push((body: current.join(sep), count: 1, clip: false)) }
   if lines.map(l => l.count).sum(default: 0) > list-lines { none } else { lines }
 }
 
@@ -303,7 +303,11 @@
       let h = measure(block(width: block-w, body)).height
       int(calc.round((h - small-size * cap-ratio) / list-lead)) + 1
     }
-    (body: body, w: w, need: need, single: w <= block-w)
+    // A word wider than the block cannot wrap. Such an entry keeps one line, its date and shape first,
+    // and is cut at the block's edge, as the title is.
+    let too-wide = need > 1 and qm.str(e.row.label).split(" ").any(word => measure(word).width > block-w)
+    if too-wide { (body: box(width: w, body), w: w, need: 1, single: false, clip: true) }
+    else { (body: body, w: w, need: need, single: w <= block-w, clip: false) }
   })
   // When the lines run out, the strongest kinds keep their place first (holiday, then birthday or anniversary,
   // then event), each kind in date order; whatever is kept still prints in date order, and a later entry
@@ -320,7 +324,11 @@
     }
   }
   for line in lines {
-    block(width: block-w, height: line.count * list-lead, line.body)
+    block(width: block-w, height: line.count * list-lead, clip: line.clip, line.body)
+  }
+  for i in kept.filter(i => items.at(i).clip) {
+    let row = entries.at(i).row
+    qm.warn(row.at("$path") + "label", qm.str(row.label) + " has a word too long for one line under " + month-word + ", so it is cut off. Shorten it.")
   }
   let dropped = range(entries.len()).filter(i => i not in kept).map(i => entries.at(i))
   if dropped.len() > 0 {
@@ -347,7 +355,8 @@
       entries.push((from: from.day(), to: to.day(), kind: mark.kind, span: mark.span, count: mark.count, n: mark.n, row: mark.row))
     }
   }
-  entries = entries.sorted(key: e => e.from * 1000 + e.n)
+  // On a shared first day, single days list before spans, so the red-letter day leads.
+  entries = entries.sorted(key: e => e.from * 1000 + (if e.span { 500 } else { 0 }) + e.n)
 
   let heading-cells = range(7).map(c => {
     let weekday = calc.rem(start - 1 + c, 7) + 1
@@ -368,6 +377,10 @@
       rows.push(if 1 <= day and day <= last-day {
         let x = date(y, m, day)
         day-cell(x, x.weekday() == rest, last-day)
+      } else if in-month.len() == 0 {
+        // A row with no day still holds a space at the date's size: Word otherwise counts an empty row's
+        // height twice, once in the row and once above the list, and drops that list a line below its neighbours'.
+        text(size: date-size, sym.space.nobreak)
       } else { [] })
     }
   }
