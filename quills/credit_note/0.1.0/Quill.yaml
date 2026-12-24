@@ -1,0 +1,234 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: credit_note
+  version: "0.1.0"
+  backend: typst
+  description: A credit note against an invoice, typed in positive amounts, that says why and how the credit is given
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Credit note
+    description: One credit note, taking back all or part of an invoice already sent. Write what is credited as positive quantities and prices; the page computes each line's credit, the discount, the tax and the total credit.
+    body:
+      description: A note to the client, printed beside the totals. Keep it to a few sentences, or leave it blank.
+      example: |
+        Foghorn Espresso and Breakwater Decaf came off the launch list before we drew them, and the second photography day finished early. We have credited both at the price we charged.
+    fields:
+      number:
+        type: text
+        title: Credit note number
+        max: 24
+        example: CN-2026-002
+        description: Your own number for this credit note, such as CN-2026-002. Printed under the title and at the foot of every page.
+        ui:
+          compact: true
+
+      issued:
+        type: date
+        default: today
+        example: 2026-03-10
+        description: The day the credit note is issued, as YYYY-MM-DD, or today.
+        ui:
+          compact: true
+
+      invoice_number:
+        type: text
+        title: For invoice
+        max: 24
+        example: INV-2026-014
+        description: The number of the invoice being credited, exactly as printed on it. Many tax authorities require it.
+        ui:
+          compact: true
+
+      invoice_issued:
+        type: date
+        title: Invoice date
+        example: 2026-02-16
+        description: The day that invoice was issued, as YYYY-MM-DD. Leave blank to print none.
+        ui:
+          compact: true
+
+      reason:
+        type: text
+        max: 120
+        example: Two bag designs and part of a photography day not needed
+        description: Why the credit is given, in one line, such as Goods returned, Overcharged or Order cancelled.
+
+      items:
+        type: array
+        title: Credited items
+        description: What is credited, one row each, usually copied from the invoice with only the quantity taken back. Type positive numbers, since the document itself says the money goes back. A row's credit is its quantity times its rate, so type neither amounts nor totals.
+        max: 40
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            description:
+              type: text
+              max: 120
+              description: What is credited, in a few words, as it read on the invoice.
+              example: Packaging design
+            detail:
+              type: text
+              max: 160
+              default: ""
+              description: A second, smaller line under the description, such as which ones or why. Leave blank for none.
+              example: Foghorn Espresso and Breakwater Decaf, per bag design
+            quantity:
+              type: number
+              default: 1
+              min: 0
+              max: 1000000000
+              description: How many units, hours or days are credited, as a positive number. Decimals are fine, and up to six places print.
+              example: 2
+            rate:
+              type: number
+              min: 0
+              max: 1000000000
+              description: The price credited for one unit, before tax, as a positive number in the invoice's currency. Up to six decimal places print.
+              example: 450
+        example:
+          - description: Packaging design
+            detail: Foghorn Espresso and Breakwater Decaf, per bag design
+            quantity: 2
+            rate: 450
+          - description: Art direction
+            detail: Second photography day, per hour
+            quantity: 2.5
+            rate: 160
+
+      currency:
+        type: enum
+        values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+        default: USD
+        description: The ISO 4217 code of the currency every amount is in. The page prints its symbol, and its code beside the total credit.
+        ui:
+          compact: true
+
+      discount_rate:
+        type: number
+        title: Discount (%)
+        min: 0
+        max: 100
+        default: 0
+        description: The percentage the invoice took off before tax, such as 10, so the credit gives back no more than was charged. Leave at 0 if it had no discount.
+        ui:
+          compact: true
+
+      tax_label:
+        type: text
+        max: 24
+        default: Tax
+        example: Sales tax
+        description: What the tax was called on the invoice, such as Sales tax, VAT or GST. Printed beside the rate.
+        ui:
+          compact: true
+
+      tax_rate:
+        type: number
+        title: Tax rate (%)
+        min: 0
+        max: 100
+        default: 0
+        example: 5.5
+        description: The tax percentage the invoice charged on these items, such as 5.5. Leave at 0 for no tax line.
+        ui:
+          compact: true
+
+      settlement:
+        type: enum
+        title: How the credit is given
+        values: [on_account, off_invoice, refunded]
+        default: on_account
+        example: on_account
+        description: Choose on_account to hold the credit for the client's next invoice, off_invoice to take it off what is still owed on the invoice above, or refunded once the money has been sent back.
+        variants:
+          refunded:
+            refunded_on:
+              type: date
+              example: 2026-03-12
+              description: The day the money was sent back, as YYYY-MM-DD. Printed on the stamp. Leave blank to print none.
+            method:
+              type: text
+              title: Refunded by
+              max: 40
+              example: Bank transfer
+              description: How the money was sent back, such as Bank transfer or Card. Leave blank to print none.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the credit note is printed on.
+
+      bill_to:
+        type: object
+        title: Credit to
+        description: The client who receives the credit, as named on the invoice.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Harbor Light Coffee Co.
+            description: The client's business or personal name.
+          attention:
+            type: text
+            max: 80
+            example: Dana Whitfield, Operations
+            description: The person or department the credit note is for. Leave blank for none.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: The client's billing address, one line each.
+            example: |
+              88 Lanternhouse Row
+              Boston, MA 02109
+
+      from:
+        type: object
+        title: From
+        description: Your business, as it should appear on every credit note.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Lumen & Pine Studio
+            description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 200 pixels tall, printed in place of the monogram. A square mark sits beside your name; a wide wordmark replaces the name at the head of the page. Leave blank to keep the monogram.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: Your address, one line each.
+            example: |
+              214 Saltgrass Wharf, Suite 3
+              Portland, ME 04101
+          email:
+            type: text
+            max: 80
+            example: accounts@lumenandpine.example
+            description: Where the client sends questions about the credit.
+          phone:
+            type: text
+            max: 40
+            example: (207) 555-0142
+            description: A telephone number for questions. Leave blank for none.
+          website:
+            type: text
+            max: 80
+            example: lumenandpine.example
+            description: Your website, without https://. Leave blank for none.
+          tax_id:
+            type: text
+            title: Tax ID
+            max: 40
+            example: EIN 01-5550142
+            description: Your tax registration with its own label, such as EIN 01-5550142 or VAT GB 123 4567 89. Leave blank if you have none.
