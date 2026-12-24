@@ -21,21 +21,23 @@ Shared with the invoice, key for key: `number`, `issued`, `items`, `currency`, `
 | `approval` | object: `name`, `title` | Who signs. The same key and shape as on the timesheet. |
 | body | richtext | Instructions to the supplier, under that label. |
 
-Left out on purpose: line numbers to type (computed from the order of the rows); a shipping amount (a line item, as on the invoice); Incoterms and general terms of purchase (the instructions, or a contract); a budget code (the buyer's own business, not the supplier's); a deposit (the example says it in the instructions, and the invoice takes it off).
+Left out on purpose: line numbers to type (computed from the order of the rows); a shipping amount (a line item, as on the invoice); Incoterms and general terms of purchase (the instructions, or a contract); a column for the supplier's item code or the unit of measure (`detail` takes both, since one more column would crowd the table); a budget code (the buyer's own business, not the supplier's); a deposit (the example says it in the instructions, and the invoice takes it off).
 
 ## What the plate computes
 
-The line numbers, each amount, the discount, the tax and the order total. A line with no price warns, since a signed order for $0.00 is a commitment nobody meant, and so does a delivery date before the issue date.
+The line numbers, each amount, the discount, the tax and the order total. A line with no price warns, since a signed order for $0.00 is a commitment nobody meant, and so do an order that comes to nothing or less and a delivery date before the issue date.
 
 ## Design
 
-The kit's page with the two things an order adds: **numbered lines** in a narrow first column, and two addresses side by side in the band, the supplier and the door the goods go to. One row under them holds the facts a supplier works from: their quote, the issue date, the deadline and the terms. The foot pairs where the invoice goes with the authorized signature on the totals' line.
+The kit's page with the two things an order adds: **numbered lines** in a narrow first column, and two addresses side by side in the band, the supplier and the door the goods go to. One row under them holds the facts a supplier works from: their quote, the issue date, the deadline and the terms. The first column has a fixed width, so a blank fact never moves another off its line, and without a quote the issue date takes that column. The foot pairs where the invoice goes with the authorized signature on the totals' line.
 
 The blank is a **document**: the word, today's date and the default terms. The signature prints once there is something to sign.
 
+Instructions are meant to be short, and the help says so. Very long ones run on to a second page in the left half of the sheet, with no warning, since nothing is lost.
+
 ## Fonts and scripts
 
-The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints, but in the Noto Sans Math the engine falls back to, so it looks foreign beside Figtree and takes no semibold. Cyrillic and Japanese draw empty boxes, and the render warns with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
+The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and Japanese draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
 
 ## What Word cannot hold
 

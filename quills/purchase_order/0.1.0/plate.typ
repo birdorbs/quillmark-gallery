@@ -4,6 +4,8 @@
 #let d = qm.data
 
 #let line-column = 0.35in
+// The band's first column, of a fixed width so that a blank fact moves none of the others.
+#let party-column = 100% - kit.aside - kit.widths.fact - 2 * kit.unit
 
 #let currency = if d.currency != "" { d.currency } else { "USD" }
 #let money = kit.money.with(currency: currency)
@@ -32,7 +34,7 @@
     details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
   )
   kit.facts(
-    columns: (kit.tracks.party, 2 * kit.tracks.fact + 2 * kit.unit),
+    columns: (party-column, 1fr),
     kit.fact[Supplier][#kit.party(d.to)],
     kit.fact[Deliver to][#kit.party(d.ship_to)],
     figure: if itemised {
@@ -40,7 +42,8 @@
     },
   )
   kit.facts(
-    columns: (kit.tracks.party, kit.tracks.fact, kit.tracks.fact, kit.tracks.figure),
+    // The first fact there is takes the wide column, so the next stands under "Deliver to".
+    columns: (party-column, if d.quote_number != "" { kit.tracks.fact } else { party-column }, kit.tracks.fact, kit.tracks.figure),
     kit.fact[Your quote][#qm.region("quote_number", qm.ink(d, "quote_number"))],
     kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)],
     kit.fact[Deliver by][#qm.ink(d, "deliver_by", kit.dates.short)],
@@ -53,6 +56,9 @@
 }
 #for row in d.items.filter(row => row.rate == 0) {
   qm.warn(row.at("$path") + "rate", "This line is ordered at no price. Type the agreed price of one unit.")
+}
+#if itemised and sums.total <= 0 and d.items.all(row => row.rate != 0) {
+  qm.warn("items", "The order comes to nothing or less. Check the quantities and the reductions.")
 }
 
 #let contact = kit.lines(qm.ink(d, "from.email"), qm.ink(d, "from.phone"))
@@ -82,7 +88,8 @@
     },
   ),
   foot: kit.foot(
-    kit.fact[Invoices and questions][#contact],
-    if contact != none { approval } else if approval != none { align(right, block(width: kit.aside, align(left, approval))) },
+    // Alone in the foot, the signature keeps its place on the totals' line.
+    if contact != none { kit.fact[Invoices and questions][#contact] } else if approval != none { box() },
+    approval,
   ),
 )
