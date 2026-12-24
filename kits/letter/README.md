@@ -13,6 +13,11 @@ The fonts travel inside the package (`package/fonts/`), so a member quill carrie
 
 The cast for every example is Birdorbs Architects, a two-partner architecture and preservation practice in Providence, Rhode Island, writing to Ines Marchetti of the Birdorbs Theatre in Warren.
 
+<p>
+<img src="https://raw.githubusercontent.com/birdorbs/quillmark/main/crates/fixtures/resources/birdorbs/architects.svg" height="64" alt="Birdorbs Architects">
+<img src="https://raw.githubusercontent.com/birdorbs/quillmark/main/crates/fixtures/resources/birdorbs/theatre.svg" height="64" alt="Birdorbs Theatre">
+</p>
+
 ## A letter, top to bottom
 
 A complete plate, for a quill with `date`, `closing`, `paper`, `to.name`, `to.address` and `from.name`:

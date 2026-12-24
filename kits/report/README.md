@@ -44,6 +44,11 @@ A repeated part with a title and one text, such as a finding, is a card with a b
 
 ### The cast
 
+<p>
+<img src="https://raw.githubusercontent.com/birdorbs/quillmark/main/crates/fixtures/resources/birdorbs/systems.svg" height="64" alt="Birdorbs Systems">
+<img src="https://raw.githubusercontent.com/birdorbs/quillmark/main/crates/fixtures/resources/birdorbs/transit.svg" height="64" alt="Birdorbs Transit">
+</p>
+
 Every example is the paperwork of one project, held in full in `kit.yaml` under `cast`. Use its values as they are.
 
 | Part | Value |

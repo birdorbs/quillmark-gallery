@@ -23,6 +23,11 @@ What the kit does not supply, and a sibling writes itself: its schema; what it c
 
 ## The cast
 
+<p>
+<img src="https://raw.githubusercontent.com/birdorbs/quillmark/main/crates/fixtures/resources/birdorbs/elementary.svg" height="64" alt="Birdorbs Elementary School">
+<img src="https://raw.githubusercontent.com/birdorbs/quillmark/main/crates/fixtures/resources/birdorbs/university.svg" height="64" alt="University of Birdorbs">
+</p>
+
 Two schools, held in `kit.yaml` under `cast`, since a lesson plan and a syllabus come from different ones: an elementary school and a university.
 
 | Part | Value |
