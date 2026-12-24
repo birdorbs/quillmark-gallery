@@ -1,0 +1,46 @@
+origin: original
+kits: [money]
+blank: document
+source:
+  name: FDA Food Code 2022, §3-603.11 Consumer advisory, ¶ (B)(2) and (C)(2)
+  url: https://www.fda.gov/food/fda-food-code/food-code-2022
+  version: "2022"
+  retrieved: 2026-12-24
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+  wording: public-domain
+attribution: The raw-food advisory follows the FDA Food Code (§3-603.11), a work of the United States government.
+changes: The layout, schema, sample menus and every other word are written for this gallery. The advisory joins the Code's disclosure footnote, ¶ (B)(2), "the items are served raw or undercooked, or contain (or may contain) raw or undercooked ingredients", as a sentence opening "These items", to its reminder, ¶ (C)(2), "Consuming raw or undercooked MEATS, POULTRY, SEAFOOD, SHELLFISH, or EGGS may increase your RISK of foodborne illness", with the Code's capitalised defined terms in ordinary case. It prints only with raw_food_advisory set to us_food_code.
+wording_check:
+  checked: 2026-12-24
+  against:
+    - FDA Food Code 2022 (https://www.fda.gov/media/164194/download), the 2022 edition the FDA lists as current beside the 2026 one. Its PDF was reachable, but this workspace could read only its first 120,000 characters (front matter and part of Chapter 1); §3-603.11, which its table of contents places on page 38, lies beyond them, so its text was not read in the FDA's own file.
+    - The 2026 Food Code's summary of changes (https://www.fda.gov/food/fda-food-code/summary-changes-2026-fda-food-code), which lists no change to §3-603.11; the 2026 PDF could not be read past Chapter 1 either.
+    - Wisconsin's adoption of the Code, ATCP 75 Appendix (https://docs.legis.wisconsin.gov/code/admin_code/atcp/055/75_/_950), whose ¶ (B)(2) matches the disclosure word for word; its ¶ (C)(2) adds "Whether dining out or preparing FOOD at home," before the FDA's reminder, a Wisconsin change the plate does not carry.
+    - Minnesota Rules 4626.0442 (https://www.law.cornell.edu/regulations/minnesota/Minn-R-4626-0442), which gives the same three reminder statements without Wisconsin's addition.
+  open: Read §3-603.11 in the FDA's own 2022 PDF (page 38) or the 2026 PDF (page 82 by its contents) and confirm ¶ (B)(2) and (C)(2) word for word; recheck when a new edition is published.
+third_party_files: []
+fonts:
+  - family: Alegreya
+    files: [assets/fonts/Alegreya-Regular.ttf, assets/fonts/Alegreya-Italic.ttf, assets/fonts/Alegreya-Medium.ttf]
+    licence: OFL-1.1
+    licence_file: assets/fonts/OFL-Alegreya.txt
+    copyright: Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
+    source: https://github.com/huertatipografica/Alegreya/tree/v2.008/fonts/ttf
+    version: "2.008"
+    reserved_name: none
+    modified: false
+  - family: Alegreya SC
+    files: [assets/fonts/AlegreyaSC-Regular.ttf]
+    licence: OFL-1.1
+    licence_file: assets/fonts/OFL-Alegreya.txt
+    copyright: Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
+    source: https://github.com/huertatipografica/Alegreya/tree/v2.008/fonts/ttf
+    version: "2.008"
+    reserved_name: none
+    modified: false
+packages:
+  - { name: money-kit, version: 0.1.0, licence: Apache-2.0, source: kits/money/package }
+  - { name: quillmark-helper, version: 0.2.0, licence: Apache-2.0, source: supplied by the Quillmark engine }
+recheck: quarterly

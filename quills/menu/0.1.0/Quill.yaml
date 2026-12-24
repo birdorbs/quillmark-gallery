@@ -1,0 +1,259 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: menu
+  version: "0.1.0"
+  backend: typst
+  description: A centred menu for a restaurant, cafe or dinner, with prices, diet and allergy marks and their key computed per page
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Menu
+    description: What there is to eat and drink, in the order it is eaten. Add a section for each course or heading, with its dishes as rows. The page prints the marks after each dish, a key to the marks used on that side, and the raw-food advisory where a dish needs it.
+    body:
+      description: A short welcome or the allergy prompt, printed under the title, such as "Please tell us about any allergy before you order." A sentence or two; leave blank for none.
+      example: |
+        Everything here is cooked from what the valley’s farms sent us this week. Please tell us about any allergy before you order, since not every ingredient is listed.
+    fields:
+      title:
+        type: text
+        max: 60
+        example: Fernhill Supper Room
+        description: The restaurant's name, or the event's, such as Fernhill Supper Room or The Okafor–Lindqvist Wedding. Printed large at the head.
+
+      subtitle:
+        type: text
+        max: 80
+        example: Dinner
+        description: A line under the name, such as Dinner, Supper for Ama and Theo, or a set price such as Three courses, 45. Leave blank for none.
+
+      held_on:
+        type: date
+        title: Date
+        description: The day of a dinner or event, as YYYY-MM-DD. The page prints it with its weekday, such as Saturday, June 12, 2027. Leave blank for a menu that stands from day to day.
+
+      sections:
+        type: array
+        max: 12
+        description: The menu's courses or headings, such as To start, Mains and Sweet, in the order the meal is eaten, each with its dishes.
+        items:
+          type: object
+          properties:
+            title:
+              type: text
+              max: 40
+              default: ""
+              description: The section's heading, such as To start, Mains or Sweet. Leave blank for a course that is only ruled apart from the one before, as on a dinner card.
+              example: To start
+            note:
+              type: richtext
+              max: 120
+              default: ""
+              description: A short line under the heading, such as its set price, "Two courses 32 · three 40", or "All served with grilled bread." Leave blank for none.
+              example: Ask for the dessert wines
+            choose_one:
+              type: boolean
+              default: false
+              description: Tick when the guest picks one of these dishes rather than having them all, as with a main and its vegetarian alternative at a dinner. The page prints "or" between them.
+            dishes:
+              type: array
+              max: 20
+              description: The section's dishes, one row each, in the order they should read.
+              items:
+                type: object
+                properties:
+                  name:
+                    type: text
+                    max: 60
+                    description: The dish's name, such as Beef tartare.
+                    example: Beef tartare
+                  description:
+                    type: text
+                    max: 120
+                    default: ""
+                    description: What is in it, in a few words, such as Hand-cut sirloin, cured egg yolk, capers and rye crisps. Two lines read best. Write market price, or glass 12 · bottle 48, here too. Leave blank for none.
+                    example: Hand-cut sirloin, cured egg yolk, capers, shallot and rye crisps
+                  price:
+                    type: number?
+                    min: 0
+                    max: 100000
+                    description: The price in the menu's currency, such as 14 or 9.5. Leave blank for a set menu or market price.
+                    example: 17
+                  marks:
+                    type: matrix
+                    members:
+                      vegetarian: Vegetarian (V)
+                      vegan: Vegan (VG)
+                      gluten_free: Gluten-free (GF)
+                      dairy_free: Dairy-free (DF)
+                      contains_tree_nuts: Contains tree nuts (N)
+                      contains_peanuts: Contains peanuts (P)
+                      spicy: Spicy
+                      raw_or_undercooked: Raw or undercooked (*)
+                    description: "Tick each that applies; the page prints the marks after the name and a key to them at the foot. Vegan prints VG alone, so Vegetarian beside it adds nothing. Name the nut in the description when you tick tree nuts. Tick gluten-free or dairy-free only where the kitchen stands behind it, shared fryer included; otherwise write made without gluten in the description. Raw or undercooked prints an asterisk and the advisory that the menu's raw-food setting chooses."
+                    example: {dairy_free: true, raw_or_undercooked: true}
+                    ui:
+                      compact: true
+        example:
+          - title: To start
+            dishes:
+              - name: Charred leeks
+                description: Buttermilk dressing, toasted hazelnuts, dill and a little smoked salt
+                price: 13
+                marks: {vegetarian: true, gluten_free: true, contains_tree_nuts: true}
+              - name: Beef tartare
+                description: Hand-cut sirloin, cured egg yolk, capers, shallot and rye crisps
+                price: 17
+                marks: {dairy_free: true, raw_or_undercooked: true}
+              - name: Chilled beet soup
+                description: Yellow beets, cucumber, horseradish cream and chive oil
+                price: 11
+                marks: {vegetarian: true, gluten_free: true}
+              - name: Squash blossoms
+                description: Fried, with ricotta, lemon and hot honey
+                price: 14
+                marks: {vegetarian: true, spicy: true}
+          - title: Mains
+            dishes:
+              - name: Roast half chicken
+                description: Brined overnight, with charred spring onions, salsa verde and crisp potatoes
+                price: 28
+                marks: {gluten_free: true, dairy_free: true}
+              - name: Hake in brown butter
+                description: Pan-roasted, with littleneck clams, white beans, fennel and a parsley crumb
+                price: 31
+              - name: Barley risotto
+                description: Pearl barley, roasted maitake, aged cheddar and thyme
+                price: 24
+                marks: {vegetarian: true}
+              - name: Pork shoulder
+                description: Slow-cooked with guajillo and orange, with pickled red onion, corn tortillas and lime
+                price: 27
+                marks: {gluten_free: true, dairy_free: true, spicy: true}
+          - title: Sides
+            dishes:
+              - name: Crisp potatoes
+                description: Rosemary salt and garlic aioli
+                price: 8
+                marks: {vegetarian: true, gluten_free: true}
+              - name: Little gem salad
+                description: Radish, soft herbs and mustard vinaigrette
+                price: 9
+                marks: {vegan: true, gluten_free: true}
+              - name: Charred carrots
+                description: Whipped feta, dukkah and mint
+                price: 9
+                marks: {vegetarian: true, gluten_free: true, contains_tree_nuts: true}
+              - name: Grilled bread
+                description: Cultured butter and flaky salt
+                price: 6
+                marks: {vegetarian: true}
+          - title: Sweet
+            note: Ask about the dessert wines.
+            dishes:
+              - name: Brown butter cake
+                description: Roasted plums and crème fraîche
+                price: 11
+                marks: {vegetarian: true}
+              - name: Dark chocolate pot
+                description: Salted peanut brittle and whipped cream
+                price: 10
+                marks: {vegetarian: true, gluten_free: true, contains_peanuts: true}
+              - name: Buttermilk panna cotta
+                description: Rhubarb poached in rosé, with a ginger shortbread
+                price: 10
+                marks: {vegetarian: true}
+              - name: Sorbet
+                description: Three scoops; ask for today’s flavors
+                price: 9.5
+                marks: {vegan: true, gluten_free: true}
+
+      format:
+        type: enum
+        values: [page, card_5x7]
+        default: page
+        example: page
+        description: A page is a Letter or A4 sheet for a restaurant, and runs onto its back when the menu is long. A 5 x 7 card is a single portrait card for a place setting at a dinner or wedding, and holds about five dishes.
+        variants:
+          page:
+            layout:
+              type: enum
+              values: [one_column, two_columns]
+              default: one_column
+              example: two_columns
+              description: One centred column, or two columns side by side for a longer menu. Whole sections are shared between the two columns so they end near the same height.
+
+      currency:
+        type: enum
+        values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+        default: USD
+        description: The ISO 4217 code of the currency the prices are in. It sets the decimal places (JPY has none) and, with prices printed with the symbol, the symbol.
+        ui:
+          compact: true
+
+      price_style:
+        type: enum
+        values: [plain, with_symbol]
+        default: plain
+        description: Plain prints a price as a bare number after the description, as most menus do, such as 14 or 9.50. With symbol prints the currency too, such as $14. A whole price prints without decimals either way.
+        ui:
+          compact: true
+
+      raw_food_advisory:
+        type: enum
+        values: [us_food_code, none]
+        default: us_food_code
+        description: What the asterisk on a dish marked raw or undercooked points to. US Food Code prints the consumer advisory of the FDA Food Code (§3-603.11), which most US states require on such a menu. None explains the asterisk in plain words only, for a menu outside the US.
+        ui:
+          compact: true
+
+      note:
+        type: richtext
+        shape: lines
+        max: 300
+        example: |
+          A service charge of 18% is added for parties of six or more.
+          The menu changes with the season.
+        description: Small print for the foot of the last side, one line each, such as a service charge, tax, or "The menu changes with the season." Leave blank for none.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size a page menu is printed on. A 5 x 7 card ignores it.
+
+      venue:
+        type: object
+        title: Venue
+        description: Where the menu is served, printed as one line at the foot of the last side. Leave it all blank for a dinner at home.
+        properties:
+          name:
+            type: text
+            max: 80
+            description: The venue's name, only where it differs from the menu's title, such as the hall a wedding dinner is held in. Leave blank otherwise.
+          address:
+            type: text
+            shape: lines
+            max: 160
+            example: |
+              41 Mill Pond Road
+              Millbrook Falls, NY 12534
+            description: The street address, one line each. The foot prints the lines joined by commas.
+          phone:
+            type: text
+            max: 40
+            example: (518) 555-0137
+            description: A telephone number for bookings. Leave blank for none.
+          website:
+            type: text
+            max: 80
+            example: fernhill.example
+            description: The website, without https://. Leave blank for none.
+          hours:
+            type: text
+            max: 60
+            example: Wed–Sun, 5–10 pm
+            description: When it is open, in a few words, such as Wed–Sun, 5–10 pm. Leave blank for none.

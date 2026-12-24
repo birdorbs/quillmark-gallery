@@ -1,0 +1,353 @@
+#import "@local/quillmark-helper:0.2.0" as qm
+#import "@local/money-kit:0.1.0" as money-kit
+
+#let d = qm.data
+
+#let ink = rgb("#201B18")
+#let claret = rgb("#7A2335")
+#let serif = "Alegreya"
+#let caps = "Alegreya SC"
+
+#let formats = (
+  page: (margin: 54pt, title: 32pt, head: 18pt, dish: 13pt, text: 11pt),
+  card_5x7: (margin: 36pt, title: 22pt, head: 15pt, dish: 12pt, text: 10.5pt),
+)
+#let small = 9pt
+#let device-length = 36pt
+#let hairline = 0.5pt + claret
+#let column-gutter = 36pt
+#let dish-gap = 11pt
+#let section-gap = 21pt
+#let foot-gap = 14pt
+#let narrow-measure = 324pt
+#let slack = 2pt
+
+#let mark-words = (
+  vegetarian: (code: "v", word: "vegetarian"),
+  vegan: (code: "vg", word: "vegan"),
+  gluten_free: (code: "gf", word: "gluten-free"),
+  dairy_free: (code: "df", word: "dairy-free"),
+  contains_tree_nuts: (code: "n", word: "contains tree nuts"),
+  contains_peanuts: (code: "p", word: "contains peanuts"),
+  spicy: (code: "", word: "spicy"),
+)
+#let advisories = (
+  us_food_code: [These items are served raw or undercooked, or contain (or may contain) raw or undercooked ingredients. Consuming raw or undercooked meats, poultry, seafood, shellfish, or eggs may increase your risk of foodborne illness.],
+  "none": [served raw or undercooked],
+)
+
+#let card = d.format.value == "card_5x7"
+#let two-columns = d.format.value == "page" and d.format.layout == "two_columns"
+#let size = formats.at(if card { "card_5x7" } else { "page" })
+#let paper = if d.paper == "a4" { "a4" } else { "us-letter" }
+#let page-height = if card { 7in } else if paper == "a4" { 841.89pt } else { 11in }
+#let measure-width = if card { 5in - 2 * size.margin } else if paper == "a4" { 595.28pt - 2 * size.margin } else { 8.5in - 2 * size.margin }
+#let column-width = if two-columns { (measure-width - column-gutter) / 2 } else { calc.min(narrow-measure, measure-width) }
+#let advisory = if d.raw_food_advisory == "none" { "none" } else { "us_food_code" }
+
+#let currency = if d.currency != "" { d.currency } else { "USD" }
+#let price-of(dish) = money-kit.money(dish.price, currency: currency, whole: true, symbol: d.price_style == "with_symbol")
+
+#let dishes-of(section) = section.dishes.filter(dish => dish.name != "" or dish.description != "" or dish.price != none)
+#let sections = d.sections.filter(s => s.title != "" or s.note != "" or dishes-of(s).len() > 0)
+
+// The marks a dish prints, in the roster's order: VG stands for V, and the asterisk is apart.
+#let marks-of(dish) = {
+  let held = mark-words.keys().filter(id => id in dish.marks)
+  if "vegan" in held { held.filter(id => id != "vegetarian") } else { held }
+}
+#let raw-of(dish) = "raw_or_undercooked" in dish.marks
+
+#let every-dish = sections.map(dishes-of).flatten()
+#let any-raw = every-dish.any(raw-of)
+#let used-ids = mark-words.keys().filter(id => every-dish.any(dish => id in marks-of(dish)))
+
+#let chilli(h) = box(height: h, width: 0.78 * h, {
+  place(curve(
+    fill: ink,
+    curve.move((0.36 * h, 0.30 * h)),
+    curve.cubic((0.66 * h, 0.24 * h), (0.80 * h, 0.42 * h), (0.70 * h, 0.62 * h)),
+    curve.cubic((0.58 * h, 0.86 * h), (0.32 * h, 0.99 * h), (0.02 * h, 1.0 * h)),
+    curve.cubic((0.22 * h, 0.90 * h), (0.32 * h, 0.74 * h), (0.28 * h, 0.54 * h)),
+    curve.cubic((0.25 * h, 0.42 * h), (0.26 * h, 0.33 * h), (0.36 * h, 0.30 * h)),
+    curve.close(),
+  ))
+  place(curve(
+    fill: ink,
+    curve.move((0.24 * h, 0.34 * h)),
+    curve.cubic((0.36 * h, 0.18 * h), (0.60 * h, 0.18 * h), (0.70 * h, 0.36 * h)),
+    curve.cubic((0.56 * h, 0.28 * h), (0.40 * h, 0.28 * h), (0.24 * h, 0.34 * h)),
+    curve.close(),
+  ))
+  place(curve(
+    stroke: (paint: ink, thickness: 0.075 * h, cap: "round"),
+    curve.move((0.47 * h, 0.24 * h)),
+    curve.cubic((0.48 * h, 0.12 * h), (0.56 * h, 0.05 * h), (0.68 * h, 0.04 * h)),
+  ))
+})
+
+#let mark-glyph(id) = if id == "spicy" { chilli(0.8em) } else {
+  text(font: caps, tracking: 0.04em, mark-words.at(id).code)
+}
+
+// Centred lines of near equal length: the narrowest measure that keeps the line count, with
+// `slack` so that a word processor's own metrics do not push a word onto a line of its own.
+#let balanced(body) = layout(region => {
+  let tall = measure(body, width: region.width).height
+  let (narrow, wide) = (region.width / 2, region.width)
+  for _ in range(7) {
+    let middle = (narrow + wide) / 2
+    if measure(body, width: middle).height > tall { narrow = middle } else { wide = middle }
+  }
+  align(center, block(width: calc.min(wide + slack, region.width), body))
+})
+
+#set document(
+  title: if d.title != "" { qm.str(d.title) } else { "Menu" },
+  author: if d.venue.name != "" { qm.str(d.venue.name) } else { qm.str(d.title) },
+)
+#set text(font: serif, size: size.text, fill: ink, lang: "en", hyphenate: false)
+#set par(leading: 0.58em, spacing: 0.7em, justify: false)
+
+#let key(ids, raw) = {
+  let entries = ids.map(id => [#mark-glyph(id)#h(0.3em)#mark-words.at(id).word])
+  if raw and advisory == "none" { entries.push(qm.region("raw_food_advisory")[\*#h(0.2em)#advisories.at("none")]) }
+  if entries.len() > 0 { par(entries.join[#h(0.45em)·#h(0.45em)]) }
+  if raw and advisory == "us_food_code" {
+    qm.region("raw_food_advisory", balanced(par[\*#h(0.15em)#advisories.us_food_code]))
+  }
+}
+
+#let venue-line = {
+  let v = d.venue
+  let address = qm.str(v.address).split("\n").map(line => line.trim()).filter(line => line != "")
+  let parts = (
+    qm.ink(v, "name"),
+    if address.len() > 0 { qm.region("venue.address", address.join(", ")) },
+    qm.ink(v, "phone"),
+    qm.ink(v, "website"),
+    qm.ink(v, "hours"),
+  ).filter(part => part != none and part != "")
+  if parts.len() > 0 { parts.join[#h(0.45em)·#h(0.45em)] }
+}
+
+#let foot(ids, raw) = {
+  set text(size: small)
+  set par(leading: 0.42em, spacing: 0.5em)
+  set align(center)
+  key(ids, raw)
+}
+
+#let colophon = if d.note != "" or venue-line != none {
+  set text(size: small)
+  set par(leading: 0.42em, spacing: 0.5em)
+  set align(center)
+  if d.note != "" { qm.ink(d, "note") }
+  if venue-line != none { balanced(par(venue-line)) }
+}
+
+// The room the key and the advisory take at the foot of every side, made for all the marks
+// the menu uses, so that every side keeps the same height.
+#let foot-room() = {
+  let reserve = measure(block(width: measure-width, foot(used-ids, any-raw))).height
+  if reserve > 0pt { reserve + foot-gap } else { 0pt }
+}
+
+#show: body => context {
+  let room = foot-room()
+  set page(
+    ..if card { (width: 5in, height: 7in) } else { (paper: paper) },
+    margin: (x: size.margin, top: size.margin, bottom: size.margin + room),
+    footer-descent: 0pt,
+    footer: context {
+      let side = here().page()
+      let marked = query(<menu-dish>).filter(m => m.location().page() == side).map(m => m.value)
+      let ids = used-ids.filter(id => marked.any(m => id in m.marks))
+      let raw = marked.any(m => m.raw)
+      block(height: room, width: 100%, align(bottom, foot(ids, raw)))
+    },
+  )
+  body
+}
+
+#show heading: it => block(above: 0pt, below: 0pt, sticky: true, it.body)
+#let section-level = if d.title != "" { 2 } else { 1 }
+
+#let device = align(center, line(length: device-length, stroke: hairline))
+
+#let headed = d.title != "" or d.subtitle != "" or d.held_on != none or d.at("$body", default: "") != ""
+
+#let masthead = {
+  set align(center)
+  if d.title != "" { heading(level: 1, text(font: caps, size: size.title, tracking: 0.03em, qm.ink(d, "title"))) }
+  if d.subtitle != "" { block(above: 12pt, below: 0pt, text(style: "italic", size: size.dish, qm.ink(d, "subtitle"))) }
+  if d.held_on != none {
+    block(above: 8pt, below: 0pt, text(font: caps, tracking: 0.05em, lower(qm.ink(d, "held_on", "[weekday repr:long], [month repr:long] [day padding:none], [year]"))))
+  }
+  let welcome = d.at("$body", default: "")
+  if welcome != "" { block(above: 14pt, below: 0pt, width: calc.min(narrow-measure, measure-width), balanced(welcome)) }
+  if headed { block(above: 18pt, below: 0pt, device) }
+}
+
+// A name centred on the column's axis, its asterisk and marks hanging to its right, where
+// the line has room for them on both sides; otherwise the whole line is centred.
+#let hung(name, tail) = layout(region => {
+  let width = measure(tail).width
+  if measure(name).width + 2 * width > region.width {
+    balanced(par(name + tail))
+  } else {
+    align(center, par(h(width) + name + tail))
+  }
+})
+
+#let dish-block(dish) = {
+  let path = dish.at("$path")
+  let marks = marks-of(dish)
+  let price = price-of(dish)
+  let name = text(size: size.dish, weight: "medium", qm.ink(dish, "name"))
+  let tail = {
+    if raw-of(dish) { qm.region(path + "marks", text(size: size.dish)[\*]) }
+    if marks.len() > 0 {
+      h(0.35em)
+      qm.region(path + "marks", marks.map(mark-glyph).join(h(0.25em)))
+    }
+  }
+  let priced = if price != none { [#sym.wj#h(0.5em)#sym.wj#qm.region(path + "price", price)] }
+  [#metadata((marks: marks, raw: raw-of(dish)))<menu-dish>]
+  block(breakable: false, width: 100%, above: 0pt, below: 0pt, {
+    if dish.description != "" {
+      hung(name, tail)
+      block(above: 5pt, below: 0pt, balanced(par(text(style: "italic", qm.ink(dish, "description")) + priced)))
+    } else {
+      balanced(par(name + tail + priced))
+    }
+  })
+}
+
+#let or-line(section) = block(above: 6pt, below: 6pt, align(center, qm.region(section.at("$path") + "choose_one", text(style: "italic", fill: claret)[or])))
+
+// A section as it stands in its column. `top` is true at the head of a column or page, where an
+// untitled course needs no rule to part it from the one before.
+#let section-block(section, top) = {
+  let dishes = dishes-of(section)
+  if section.title != "" {
+    heading(level: section-level, text(font: caps, size: size.head, fill: claret, tracking: 0.03em, qm.ink(section, "title")))
+    block(above: 7pt, below: 0pt, sticky: true, device)
+  } else if not top {
+    block(above: 0pt, below: 0pt, sticky: true, device)
+  }
+  if section.note != "" {
+    block(above: 9pt, below: 0pt, sticky: true, align(center, text(style: "italic", size: small + 1pt, qm.ink(section, "note"))))
+  }
+  let opening = if section.title != "" or section.note != "" or not top { 12pt } else { 0pt }
+  for (i, dish) in dishes.enumerate() {
+    if i == 0 { v(opening) } else if section.choose_one { or-line(section) } else { v(dish-gap) }
+    dish-block(dish)
+  }
+}
+
+#let stacked(list) = block(width: column-width, {
+  set align(center)
+  for (i, section) in list.enumerate() {
+    if i > 0 { v(section-gap) }
+    section-block(section, i == 0 or dishes-of(list.at(i - 1)).len() == 0)
+  }
+})
+
+#if headed {
+  masthead
+  v(section-gap)
+}
+
+// Two columns hold whole sections. Each side fills its left column and then its right, until
+// the rest fits on one side above the closing note; that side is shared between its columns at
+// the split that leaves the taller of them shortest.
+#let two-column-sides(available-first, available, closing) = {
+  let heights = sections.map(section => measure(block(width: column-width, section-block(section, false))).height)
+  let height-of(from, to) = if to <= from { 0pt } else {
+    heights.slice(from, to).sum() + section-gap * (to - from - 1)
+  }
+  let sides = ()
+  let start = 0
+  let room = available-first
+  while start < sections.len() {
+    let end = sections.len()
+    let last-room = room - closing
+    let best = none
+    let tallest = none
+    for split in range(start + 1, end + 1) {
+      let higher = calc.max(height-of(start, split), height-of(split, end))
+      if higher <= last-room and (tallest == none or higher < tallest) {
+        best = (start, split, end)
+        tallest = higher
+      }
+    }
+    if best != none {
+      sides.push(best)
+      return sides
+    }
+    let split = start
+    while split < end and height-of(start, split + 1) <= room { split += 1 }
+    let stop = split
+    while stop < end and height-of(split, stop + 1) <= room { stop += 1 }
+    if split == start or stop == split { return none }
+    if stop == end { stop -= 1 }
+    sides.push((start, split, stop))
+    start = stop
+    room = available
+  }
+  sides
+}
+
+#let closing = if colophon != none { block(width: 100%, above: 0pt, below: 0pt, breakable: false, colophon) }
+
+#if card { v(1fr) }
+
+#if two-columns {
+  context {
+    let available = page-height - 2 * size.margin - foot-room()
+    let first = available - if headed { measure(block(width: measure-width, masthead)).height + section-gap } else { 0pt }
+    let after = if closing != none { measure(block(width: measure-width, closing)).height + section-gap } else { 0pt }
+    let sides = two-column-sides(first, available, after)
+    if sides == none {
+      columns(2, gutter: column-gutter, stacked(sections))
+    } else {
+      for (i, (start, split, stop)) in sides.enumerate() {
+        if i > 0 { pagebreak() }
+        let left = stacked(sections.slice(start, split))
+        if stop == split {
+          align(center, left)
+        } else {
+          grid(columns: (column-width, column-width), column-gutter: column-gutter, left, stacked(sections.slice(split, stop)))
+        }
+      }
+    }
+  }
+} else {
+  align(center, stacked(sections))
+}
+
+#if closing != none {
+  v(section-gap)
+  v(1fr)
+  [#metadata(none)<menu-closing>]
+  closing
+}
+
+#context {
+  let sides = counter(page).final().first()
+  if card and sides > 1 {
+    qm.warn("sections", "This menu runs past one side of the card. Take out a dish or shorten the descriptions, or choose the page format.")
+  } else if not card and sides > 2 {
+    qm.warn("sections", if two-columns {
+      "This menu runs past the back of the page. Take out a few dishes or shorten their descriptions."
+    } else {
+      "This menu runs past the back of the page. Take out a few dishes, or choose two columns."
+    })
+  } else if closing != none {
+    let side = query(<menu-closing>).first().location().page()
+    if side > 1 and query(<menu-dish>).all(m => m.location().page() != side) {
+      qm.warn("note", "The note and the venue line run onto a side of their own. Take out a dish, or shorten the note.")
+    }
+  }
+}
