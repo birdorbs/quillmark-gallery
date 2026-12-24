@@ -289,7 +289,7 @@ ${main}
 </main>
 <footer class="wrap foot">
 <p>Made with <a href="${QUILLMARK}">Quillmark</a>, which turns a document into a form people fill in. <a href="${QUILLMARK_REPO}">Its source is on GitHub.</a></p>
-<p><a href="${REPO}">The gallery's source</a> · <a href="${up}llms.txt">llms.txt</a></p>
+<p><a href="${REPO}#use-these-in-your-app">Use these in your app</a> · <a href="${REPO}">The gallery's source</a> · <a href="${up}llms.txt">llms.txt</a></p>
 </footer>
 ${COPY_SCRIPT}
 </body>
@@ -428,7 +428,7 @@ ${provenanceList(quill)}
 	});
 }
 
-function indexPage(categories, count) {
+function indexPage(categories) {
 	const sections = categories
 		.map(
 			(category) => `<section class="category" id="${category.id}" aria-labelledby="${category.id}-title">
@@ -451,7 +451,6 @@ ${category.entries
 		)
 		.join('\n');
 	const first = categories[0]?.entries[0];
-	const sample = first?.quill.name ?? 'letter';
 	const description = 'Everyday documents as Quillmark quills: each a typed form over a designed page. Open one in the editor, render it from a terminal, or unpack it to make your own.';
 
 	const main = `<div class="wrap intro">
@@ -460,23 +459,11 @@ ${category.entries
 <nav aria-label="Categories">
 <ul class="contents">
 ${categories.map((category) => `<li><a href="#${category.id}">${escape(category.title)}</a></li>`).join('\n')}
-<li><a href="#developers">For developers</a></li>
 </ul>
 </nav>
 </div>
 <div class="wrap">
 ${sections}
-<section class="category part" id="developers" aria-labelledby="developers-title">
-<h2 id="developers-title">For developers</h2>
-<div class="body">
-<p>Every quill here is one <code>.quill</code> file, linked from its page with its JSON Schema. An app that renders in the browser loads all ${count} at once from the gallery's packed quiver, by address:</p>
-${copyBlock(`import { Quiver } from '@quillmark/quiver';
-
-const quiver = await Quiver.fromBuiltUrl('${SITE}app/quiver/');
-const quill = await quiver.getQuill('${sample}');`)}
-<p><a href="app/quiver/quiver.json"><code>app/quiver/quiver.json</code></a> lists the quills and versions it holds. <a href="llms.txt"><code>llms.txt</code></a> indexes the gallery for a model: each quill with its page, its schema and its file. <a href="${QUILLMARK}">Quillmark's documentation</a> covers rendering a quill from JavaScript, Python and Rust.</p>
-</div>
-</section>
 </div>`;
 
 	return page({
@@ -667,7 +654,7 @@ for (const entry of entries) {
 	mkdirSync(join(dir, 'open'));
 	writeFileSync(join(dir, 'open', 'index.html'), openingPage(entry));
 }
-writeFileSync(join(DIST, 'index.html'), indexPage(categories, entries.length));
+writeFileSync(join(DIST, 'index.html'), indexPage(categories));
 writeFileSync(join(DIST, 'llms.txt'), llmsTxt(categories));
 writeFileSync(join(DIST, 'sitemap.xml'), sitemap(entries));
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
