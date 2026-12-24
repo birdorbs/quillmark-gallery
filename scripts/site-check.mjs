@@ -72,9 +72,11 @@ console.log(`${links} links on ${pages.length} pages`);
 
 const names = pages.filter((page) => /^[^/]+\/index\.html$/.test(page)).map((page) => page.split('/')[0]);
 const linked = names.filter((name) => /class="button primary" href="(open\/|[^"]*#doc=)/.test(readFileSync(join(DIST, name, 'index.html'), 'utf8')));
-const name = linked.find((each) => existsSync(join(DIST, each, 'open'))) ?? linked[0] ?? names[0];
+const picturesOf = (each) => (existsSync(join(DIST, each, 'example')) ? walk(join(DIST, each, 'example')).length : 0);
+// The one with the most pictures: a picture inside a closed row of the form is not drawn there.
+const name = linked.sort((a, b) => picturesOf(b) - picturesOf(a))[0] ?? names[0];
 const what = linked.length > 0 ? `the showcase of ${name}` : name;
-const pictures = existsSync(join(DIST, name, 'example')) ? walk(join(DIST, name, 'example')).length : 0;
+const pictures = picturesOf(name);
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
 try {
 	const tab = await browser.newPage();
