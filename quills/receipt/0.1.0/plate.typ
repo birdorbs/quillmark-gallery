@@ -17,6 +17,12 @@
 #let earlier = round(d.paid_earlier)
 #let received = if d.amount_received != none { round(d.amount_received) } else if itemised { calc.max(0, round(sums.total - earlier)) }
 #let balance = if itemised { round(sums.total - earlier - received) }
+#if received == none and d.bill_to.name != "" {
+  qm.warn("amount_received", "Type the amount received, or list what was paid for.")
+}
+#if earlier > 0 and not itemised {
+  qm.warn("paid_earlier", "An earlier payment counts against the line items, and there are none.")
+}
 #let settled = itemised and balance <= 0 and received > 0
 
 #let sender = qm.str(d.from.name)
@@ -42,15 +48,19 @@
     columns: (kit.tracks.party, kit.tracks.fact, kit.tracks.fact),
     kit.fact[Received from][#kit.party(d.bill_to)],
     kit.stacked(
-      kit.fact[Received][#qm.ink(d, "received", kit.dates.short)],
-      kit.fact[For invoice][#qm.ink(d, "invoice_number")],
+      kit.fact[Received on][#qm.ink(d, "received", kit.dates.short)],
+      kit.fact[For invoice][#qm.region("invoice_number", qm.ink(d, "invoice_number"))],
     ),
     kit.stacked(
-      kit.fact[Paid by][#qm.ink(d, "method")],
-      kit.fact[Payment ref.][#qm.ink(d, "payment_reference")],
+      kit.fact[Method][#qm.region("method", qm.ink(d, "method"))],
+      kit.fact[Payment ref.][#qm.region("payment_reference", qm.ink(d, "payment_reference"))],
     ),
     figure: if received != none {
-      kit.headline[Amount received · #qm.region("currency", currency)][#qm.region("amount_received", money(received))]
+      kit.headline(
+        [Amount received · #qm.region("currency", currency)],
+        qm.region("amount_received", money(received)),
+        note: if itemised and balance > 0 { qm.region("items")[#money(balance) still owed] },
+      )
       if settled { v(stamp-room) }
     },
     stamp: if settled { move(dy: -stamp-room, qm.region("amount_received", kit.stamp("Paid", detail: "In full"))) },
@@ -63,7 +73,7 @@
     (
       if earlier > 0 { kit.total-row(kind: "credit")[Paid earlier][#qm.region("paid_earlier", money(-earlier))] },
       kit.total-row(kind: "credit")[This payment][#qm.region("amount_received", money(-received))],
-      kit.total-row(kind: "due", if balance < 0 [Credit balance] else [Balance due], qm.region("items", money(calc.abs(balance)))),
+      kit.total-row(kind: "due", if balance < 0 [Credit balance] else [Balance left], qm.region("items", money(calc.abs(balance)))),
     )
   },
 )

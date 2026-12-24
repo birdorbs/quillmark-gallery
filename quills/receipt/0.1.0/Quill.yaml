@@ -3,7 +3,7 @@ quill:
   name: receipt
   version: "0.1.0"
   backend: typst
-  description: A receipt for a payment, itemised, that says how it was paid, what it settles and what is still owed
+  description: A receipt for a payment, itemized, that says how it was paid, what it settles and what is still owed
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
@@ -36,9 +36,17 @@ schema:
         ui:
           compact: true
 
+      amount_received:
+        type: number?
+        min: 0
+        max: 1000000000
+        description: How much arrived, tax included. Type it for a deposit, a part payment, or a receipt with no line items. Leave it blank only when this payment settles all that was owed; the page then works it out and stamps the receipt PAID.
+        ui:
+          compact: true
+
       method:
         type: text
-        title: Paid by
+        title: Payment method
         max: 40
         example: Bank transfer
         description: How the payment was made, such as Bank transfer, Card, Cash or Check. Leave blank to print none.
@@ -65,7 +73,7 @@ schema:
       items:
         type: array
         title: Line items
-        description: Everything the sale or the invoice covers, one row each, even where this payment is only part of it. A row's amount is its quantity times its rate, so type neither amounts nor totals. A fixed discount is a row with a negative rate.
+        description: Everything the sale or the invoice covers, one row each, even where this payment is only part of it. Leave empty for a payment taken before there is anything to itemize, and type the amount received. A row's amount is its quantity times its rate, so type neither amounts nor totals. A fixed discount is a row with a negative rate.
         max: 40
         ui:
           layout: table
@@ -155,16 +163,10 @@ schema:
       paid_earlier:
         type: number
         min: 0
+        max: 1000000000
         default: 0
         example: 5000
-        description: What had already been paid before this payment, such as a deposit. It is taken off the total. Leave at 0 if this is the only payment.
-        ui:
-          compact: true
-
-      amount_received:
-        type: number?
-        min: 0
-        description: What this payment came to, only where it is not the whole of what was owed. Leave blank when it settles everything, and the page works it out and stamps the receipt PAID.
+        description: What had already been paid before this payment, such as a deposit. It is taken off the total of the line items. Leave at 0 if this is the only payment.
         ui:
           compact: true
 
@@ -189,7 +191,7 @@ schema:
             type: text
             max: 80
             example: Harbor Light Coffee Co.
-            description: The client's business or personal name.
+            description: The payer's business or personal name.
           attention:
             type: text
             max: 80
@@ -199,7 +201,7 @@ schema:
             type: text
             shape: lines
             max: 240
-            description: The client's billing address, one line each.
+            description: The payer's address, one line each. Leave blank for none.
             example: |
               88 Lanternhouse Row
               Boston, MA 02109

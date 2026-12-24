@@ -21,4 +21,4 @@ from:
   email: accounts@lumenandpine.example
 ~~~
 
-Received toward the spring catalogue, before its invoice.
+Received toward the spring catalog, before its invoice.
