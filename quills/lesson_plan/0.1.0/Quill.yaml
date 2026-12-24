@@ -137,9 +137,8 @@ schema:
         shape: lines
         max: 600
         example: >-
-          An exit ticket: each student draws the chain through the marsh periwinkle and
-          predicts, in a sentence, what happens to the blue crabs if the periwinkles vanish. Sort
-          the tickets into *got it*, *nearly* and *not yet* before Thursday.
+          An exit ticket: each student predicts, in a sentence, what happens to the blue crabs if
+          the marsh periwinkles vanish. Sort them into *got it*, *nearly* and *not yet*.
         description: How you will know the objectives were met, such as an exit ticket, a quiz or what you will listen for.
 
       vocabulary:
@@ -148,7 +147,7 @@ schema:
         items:
           type: text
           max: 40
-        example: [producer, primary consumer, secondary consumer, decomposer, food chain, food web, energy pyramid]
+        example: [producer, consumer, decomposer, food chain, food web, energy pyramid]
         description: The words students meet or use in the lesson, one to a line. The page prints them as one run.
 
       materials:
@@ -161,9 +160,7 @@ schema:
           - Species cards, a set of 12 per group
           - Yarn in two colours, cut to 40 cm
           - Butcher paper and markers
-          - Projector and the marsh photo
           - Exit-ticket half-sheets
-          - Timer
         description: What you need to have ready, one thing to a line. The page prints them as a list to tick off.
 
       support:
@@ -173,7 +170,7 @@ schema:
         max: 600
         example: >-
           English learners new to the school work with a bilingual partner and get cards labelled
-          in English and Spanish. Every table has a word bank of the seven terms, and the board a
+          in English and Spanish. Every table has a word bank of the six terms, and the board a
           starter for the prediction: "If the … disappear, then …"
         description: How you will support students who need it, including language support, such as partners, sentence starters or a word bank.
 

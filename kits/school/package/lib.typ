@@ -96,31 +96,31 @@
 #let lines(..parts) = parts.pos().map(_trimmed).filter(part => not _blank(part)).join(linebreak())
 
 // Lets a run of characters too long for its line, such as an email address or a standard's
-// code, break after each stretch of punctuation: `d.okafor@` `saltmeadow-` `ms.` `example`.
-// Only a piece still wider than the line breaks between its characters. The breaks are empty
-// boxes, which leave no character behind, so the run copies out as typed and a click on it
-// still reaches its field. A run that fits its line is left whole.
+// code, break after its punctuation: first after a dot, slash, colon, `@` or the like
+// (`CCSS.` `ELA-LITERACY.` `WHST.` `6-8.1.B`), so a hyphened part such as a grade band `6-8`
+// stays whole; only a part still wider than the line also breaks after its hyphens, and only a
+// piece wider than that between its characters. The breaks are empty boxes, which leave no
+// character behind, so the run copies out as typed and a click on it still reaches its field.
+// A run that fits its line is left whole.
+#let _parts = regex("[^/.,:;@_]*[/.,:;@_]+|[^/.,:;@_]+")
 #let _pieces = regex("[^/.,:;@_-]*[/.,:;@_-]+|[^/.,:;@_-]+")
 #let _breaking(body) = layout(cell => {
   show regex("\S{12,}"): run => context {
     if measure(run).width <= cell.width { return run }
-    show _pieces: piece => context {
-      if measure(piece).width <= cell.width { return piece + box() }
-      show regex(".\p{M}*"): character => character + box()
-      piece
+    show _parts: part => context {
+      if measure(part).width <= cell.width { return part + box() }
+      show _pieces: piece => context {
+        if measure(piece).width <= cell.width { return piece + box() }
+        show regex(".\p{M}*"): character => character + box()
+        piece
+      }
+      part
     }
     run
   }
   body
 })
 
-// The body at its own size where its line is wide enough, else scaled down to fit it.
-#let _fit(body) = layout(line => {
-  let natural = measure(body)
-  if natural.width <= line.width { body } else {
-    scale(line.width / natural.width * 100%, origin: top + left, reflow: true, body)
-  }
-})
 
 // Vollkorn draws ? and ! with a wide left side; a typesetter closes the gap.
 #let _closed(body) = {
@@ -137,6 +137,45 @@
   number-width: "proportional",
   upper(body),
 )
+
+// The characters of content, for cutting it short: its words and the spaces between them.
+#let _plain(body) = {
+  if body == none { return "" }
+  if type(body) == str { return body }
+  if type(body) != content { return str(body) }
+  let kind = body.func()
+  if kind == text { return body.text }
+  if kind in ([ ].func(), linebreak, parbreak) { return " " }
+  if kind == smartquote { return if body.double { "\"" } else { "'" } }
+  if body.has("children") { return body.children.map(_plain).join(default: "") }
+  if body.has("body") { return _plain(body.body) }
+  if body.has("child") { return _plain(body.child) }
+  ""
+}
+
+// A running head in `caps` on one line `width` wide, never smaller than the label beside it.
+// Where it is too wide, its later parts go first, then the first is cut at its last word break
+// that fits and an ellipsis added; a single word too long for the line is cut between letters.
+#let _running(running, width) = {
+  let parts = if type(running) == array { running.filter(part => not _blank(part)) } else { (running,) }
+  if parts.len() == 0 or _blank(parts.first()) { return }
+  let fits(body) = measure(caps(body)).width <= width
+  for n in range(parts.len(), 0, step: -1) {
+    let head = parts.slice(0, n).join([ · ])
+    if fits(head) { return caps(head) }
+  }
+  let cut(pieces, joiner) = {
+    for n in range(pieces.len() - 1, 0, step: -1) {
+      let shortened = pieces.slice(0, n).join(joiner).trim(regex("[\s,.;:·–—-]+"), at: end) + "…"
+      if fits(shortened) { return shortened }
+    }
+  }
+  let words = _plain(parts.first()).trim().split(regex("\s+"))
+  let shortened = cut(words, " ")
+  if shortened == none { shortened = cut(words.first().clusters(), "") }
+  if shortened == none { shortened = "…" }
+  caps(shortened)
+}
 
 // An address may break after its punctuation, so a long one wraps inside its cell.
 #let _address(body) = {
@@ -165,7 +204,10 @@
 /// Sets the page, the text and the PDF's title. Use it as `#show: kit.sheet.with(..)`.
 /// `body-size` is the reading size, `size.body` (11 pt on 15 pt lines) for a page a teacher
 /// keeps, or `size.reading` (12 pt on 16 pt) for one handed to students. `running` prints from
-/// the second page in a header beside the page count, which `page-label` words.
+/// the second page in a header beside the page count, which `page-label` words: content, or an
+/// array of parts that print joined by middle dots. It stays one line at the label's size: too
+/// long, its later parts are left out first, then the first is shortened at a word break and an
+/// ellipsis added.
 #let sheet(
   paper: "us_letter",
   title: none,
@@ -188,7 +230,7 @@
         columns: (1fr, auto),
         column-gutter: 6 * unit,
         align: (left + bottom, right + bottom),
-        _fit(caps(running)),
+        layout(cell => _running(running, cell.width)),
         caps(page-label(counter(page).display("1"), [#pages])),
       )
       v(-unit, weak: false)
@@ -277,14 +319,26 @@
 /// A row of the rail: `side` in the rail, `body` in the column beside it. A row less than
 /// `keep` high (by default about eight lines) never breaks across pages; a longer one breaks
 /// between lines, its first lines staying with `side`. `sticky: true` keeps the row on the
-/// page of the one after it, for a heading with nothing beside it.
-#let rail-row(side, body, above: 3 * unit, sticky: false, keep: 30 * unit) = context block(
-  above: above,
-  below: 0pt,
-  sticky: sticky,
-  breakable: not _short(body, keep),
-  grid(columns: (rail.width, 1fr), block(width: rail.measure, side), body),
-)
+/// page of the one after it, for a heading with nothing beside it. `foot`, such as a total
+/// under a strong rule, is set under the row across the rail and the column, and never opens a
+/// page alone: a short row keeps it whole; a long one sets it at the end of its column, after
+/// the body's last block, so a body that ends in a sticky block (`block(sticky: true, ..)`)
+/// carries that block's lines over with it.
+#let rail-row(side, body, above: 3 * unit, sticky: false, keep: 30 * unit, foot: none) = context {
+  let short = _short(body, keep)
+  let row(body) = grid(columns: (rail.width, 1fr), block(width: rail.measure, side), body)
+  block(above: above, below: 0pt, sticky: sticky, breakable: not short, if foot == none {
+    row(body)
+  } else if short {
+    row(body)
+    foot
+  } else {
+    row({
+      body
+      pad(left: -rail.width, foot)
+    })
+  })
+}
 
 /// A section: its level-2 heading in the rail, its body beside it, kept whole or broken as
 /// `rail-row` keeps a row. `none` where the body is blank, so an unfilled part leaves no heading.
@@ -430,11 +484,21 @@
           ))
         }
         let labels = if piece.label == none { () } else if type(piece.label) == array { piece.label } else { (piece.label,) }
-        let label = labels.map(label => text(
-          size: size.label, weight: "medium", tracking: 0.08em, fill: fore, number-width: "tabular", upper(label),
-        )).find(label => measure(label).width + 6pt <= solid)
+        let set-label(label, fill) = text(
+          size: size.label, weight: "medium", tracking: 0.08em, fill: fill, number-width: "tabular", upper(label),
+        )
+        let label = labels.map(label => set-label(label, fore)).find(label => measure(label).width + 6pt <= solid)
+        let hatched = drawn - solid
         if label != none {
           place(top + left, dx: x, dy: reach, box(width: solid, height: height, align(center + horizon, label)))
+        } else if hatched > 0.1pt {
+          // A segment that runs past the tick, too short before it for its label, labels its
+          // hatched part, in the accent on a white ground.
+          let chip = labels.map(label => box(fill: white, inset: (x: 3pt), outset: (y: 1pt), set-label(label, palette.accent)))
+            .find(chip => measure(chip).width + 6pt <= hatched)
+          if chip != none {
+            place(top + left, dx: x + solid, dy: reach, box(width: hatched, height: height, align(center + horizon, chip)))
+          }
         }
       }
       x += width

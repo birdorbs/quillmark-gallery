@@ -67,7 +67,7 @@
   paper: paper,
   title: if d.title != "" { qm.str(d.title) } else { "Lesson plan" },
   author: qm.str(d.teacher.name),
-  running: kit.joined(heading-text, qm.ink(d, "taught_on", days.full)),
+  running: (heading-text, qm.ink(d, "taught_on", days.full)),
 )
 
 #if d.start_time != "" and start == none {
@@ -179,7 +179,36 @@
   )
 }
 
-#let phase-body(phase) = {
+// The characters of inline content, to tell a short paragraph from a long one.
+#let characters(body) = {
+  if type(body) == str { return body.len() }
+  if type(body) != content { return 0 }
+  if body.has("text") and type(body.text) == str { return body.text.len() }
+  if body.has("children") { return body.children.map(characters).sum(default: 0) }
+  if body.has("body") { return characters(body.body) }
+  if body.has("child") { return characters(body.child) }
+  1
+}
+
+// A body whose last paragraph, where it is short (about three lines), is a block kept with what
+// follows it, so a long phase that breaks across pages carries its last lines to the total.
+#let keep-last(body) = {
+  if type(body) != content or not body.has("children") { return body }
+  let children = body.children
+  while children.len() > 0 and children.last().func() in (parbreak, [ ].func()) { let _ = children.pop() }
+  let from = children.rev().position(child => child.func() == parbreak)
+  let at = if from == none { 0 } else { children.len() - from }
+  let tail = children.slice(at)
+  if tail.len() == 0 or characters(tail.join()) > 240 { return body }
+  if tail.any(child => child.func() in (std.list.item, std.enum.item, std.terms.item, std.heading)) { return body }
+  children.slice(0, at).join()
+  context block(above: if at == 0 { 0pt } else { par.spacing }, below: 0pt, sticky: true, tail.join())
+}
+
+// The last phase carries the sequence's total (the kit's `foot`), which never opens a page
+// alone; where that phase is long enough to break, its check, or else its body's last short
+// paragraph, is sticky, so it goes over with the total.
+#let phase-body(phase, last: false) = {
   let card = phase.card
   block(above: 0pt, below: 2 * kit.unit, sticky: true, grid(
     columns: (auto, 1fr),
@@ -188,9 +217,11 @@
     heading(level: 3, if card.name != "" { qm.ink(card, "name") } else [Phase #phase.number]),
     if card.grouping != "" { qm.region(card.at("$path") + "grouping", kit.caps(groupings.at(card.grouping))) },
   ))
-  if phase.body != "" { kit.written(phase.body, under: 3) }
+  if phase.body != "" {
+    kit.written(if last and card.check_for_understanding == "" { keep-last(phase.body) } else { phase.body }, under: 3)
+  }
   if card.check_for_understanding != "" {
-    block(above: if phase.body != "" { gap } else { 0pt }, below: 0pt)[
+    block(above: if phase.body != "" { gap } else { 0pt }, below: 0pt, sticky: last)[
       *Check for understanding:* #qm.ink(card, "check_for_understanding")
     ]
   }
@@ -198,10 +229,8 @@
 
 #if phases.len() > 0 {
   kit.section-head("Sequence")
-  for phase in phases {
-    kit.rail-row(phase-rail(phase), phase-body(phase), above: 4 * kit.unit, keep: 50 * kit.unit)
-  }
-  if timed.len() > 0 {
+  // The total: a strong rule across the rail and the column, over "TOTAL" and the minutes in words.
+  let foot = if timed.len() > 0 {
     let words = if period == none { minutes(total) } else if total == period [#total of #minutes(period)] else if total < period [
       #total of #minutes(period) · #minutes(period - total) unplanned
     ] else [#total of #minutes(period) · #minutes(total - period) over]
@@ -209,6 +238,10 @@
       line(length: 100%, stroke: kit.rule.strong)
       kit.rail-row(kit.caps[Total], text(size: kit.size.small, qm.region("period_minutes", words)), above: gap)
     })
+  }
+  for (i, phase) in phases.enumerate() {
+    let last = i == phases.len() - 1
+    kit.rail-row(phase-rail(phase), phase-body(phase, last: last and foot != none), above: 4 * kit.unit, keep: 50 * kit.unit, foot: if last { foot })
   }
 }
 
