@@ -13,29 +13,29 @@ chair: Dimitra Papadopoulou-Christodoulou
 note_taker: Þórdís Ævarsdóttir
 items:
 - title: Approve the consolidated budget for the joint ticketing, fare collection and passenger information programme, including the contingency for the interchange work
-  minutes: 10
+  duration_minutes: 10
   purpose: inform
-  notes: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
+  background: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
 - title: Report 1
   presenter: Tomás Okafor
-  minutes: 25
+  duration_minutes: 25
   purpose: discuss
 - title: Update from the working group
   presenter: Tomás Okafor
-  minutes: 5
+  duration_minutes: 5
   purpose: decide
 - title: Approve the consolidated budget for the joint ticketing, fare collection and passenger information programme, including the contingency for the interchange work
   presenter: Tomás Okafor
-  minutes: 90
-  notes: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
+  duration_minutes: 90
+  background: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
 - title: Report 4
-  minutes: 10
+  duration_minutes: 10
   purpose: discuss
 - title: Update from the working group
   presenter: Dimitra Papadopoulou-Christodoulou
-  minutes: 25
+  duration_minutes: 25
   purpose: decide
-  notes: 'The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
+  background: 'The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
 
 
     # Choices
@@ -76,49 +76,49 @@ items:
     The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.'
 - title: Approve the consolidated budget for the joint ticketing, fare collection and passenger information programme, including the contingency for the interchange work
   presenter: Tomás Okafor
-  minutes: 5
+  duration_minutes: 5
   purpose: inform
-  notes: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
+  background: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
 - title: Report 7
   presenter: Tomás Okafor
-  minutes: 90
+  duration_minutes: 90
 - title: Update from the working group
-  minutes: 10
+  duration_minutes: 10
   purpose: decide
 - title: Approve the consolidated budget for the joint ticketing, fare collection and passenger information programme, including the contingency for the interchange work
   presenter: Tomás Okafor
-  minutes: 25
+  duration_minutes: 25
   purpose: inform
-  notes: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
+  background: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
 - title: Report 10
   presenter: Dimitra Papadopoulou-Christodoulou
-  minutes: 5
+  duration_minutes: 5
   purpose: discuss
 - title: Update from the working group
   presenter: Tomás Okafor
-  minutes: 90
+  duration_minutes: 90
 - title: Approve the consolidated budget for the joint ticketing, fare collection and passenger information programme, including the contingency for the interchange work
-  minutes: 10
+  duration_minutes: 10
   purpose: inform
-  notes: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
+  background: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
 - title: Report 13
   presenter: Tomás Okafor
-  minutes: 25
+  duration_minutes: 25
   purpose: discuss
 - title: Update from the working group
   presenter: Tomás Okafor
-  minutes: 5
+  duration_minutes: 5
   purpose: decide
 - title: Approve the consolidated budget for the joint ticketing, fare collection and passenger information programme, including the contingency for the interchange work
   presenter: Dimitra Papadopoulou-Christodoulou
-  minutes: 90
-  notes: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
+  duration_minutes: 90
+  background: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
 - title: Report 16
-  minutes: 10
+  duration_minutes: 10
   purpose: discuss
 - title: Update from the working group
   presenter: Tomás Okafor
-  minutes: 25
+  duration_minutes: 25
   purpose: decide
 attendees:
 - name: Lorna Beckett

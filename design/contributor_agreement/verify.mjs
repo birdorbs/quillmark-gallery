@@ -1,8 +1,12 @@
-// Proves two things.
+// Proves three things.
 //
-// The quill's wording is the ASF's: the text of its published PDF and of the rendered blank form
-// are the same from first word to last, character for character and in order, with only
-// whitespace and the rules to write on left out. A filled form keeps the terms the same.
+// The quill's wording is the ASF's with exactly the changes listed in brief.md: the source PDF's
+// text, with each row of that table applied, equals the text of every rendered document from
+// first word to last, character for character and in order, with only whitespace and the rules to
+// write on left out. A row that no longer matches the source, or matches it another number of
+// times, fails.
+//
+// The ASF is named once on the page, in the note that this version is derived and differs.
 //
 // What a person types copies out of the PDF as typed.
 //
@@ -58,16 +62,76 @@ function printed(pdf) {
 	return execFileSync('pdftotext', ['-raw', '-nopgbrk', ...area, pdf, '-'], QUIET);
 }
 
+// The table under "The changes" in the brief: `from | to | times | when`, an empty cell for
+// words left out or a change that always applies.
+const changes = readFileSync(fileURLToPath(new URL('./brief.md', import.meta.url)), 'utf8')
+	.split('\n')
+	.map((line) => /^\| \d+ \| `(.+?)` \| (?:`(.+?)`)? *\| (\d+) \| (\w*) *\|/.exec(line))
+	.filter(Boolean)
+	.map(([, from, to = '', times, when]) => ({ from, to, times: Number(times), when }));
+const [, NOTE] = /^> (This agreement is derived from .+)$/m.exec(readFileSync(fileURLToPath(new URL('./brief.md', import.meta.url)), 'utf8'));
+
+function adapt(source, d) {
+	const { project = '', steward = {} } = d;
+	const applies = {
+		'': true,
+		unpromised: steward.nonprofit_promise !== 'included',
+		policy: Boolean(steward.privacy_policy),
+		unpublished: !steward.privacy_policy
+	};
+	const facts = { project, steward: steward.name ?? '', email: steward.email ?? '', policy: steward.privacy_policy ?? '' };
+	let text = source;
+	for (const { from, to, times, when } of changes) {
+		if (!(when in applies)) throw new Error(`the brief lists a change for an unknown case: ${when}`);
+		if (!applies[when]) continue;
+		const parts = text.split(from);
+		if (parts.length - 1 !== times) throw new Error(`"${from}" stands ${parts.length - 1} times in the source, not ${times}`);
+		text = parts.join(to.replace(/\{(\w+)\}/g, (_, key) => facts[key]));
+	}
+	return `${text} ${NOTE}`;
+}
+
+const MONTHS = 'January February March April May June July August September October November December'.split(' ');
+const longDate = (day) => {
+	const [y, m, d] = day.split('-').map(Number);
+	return `${MONTHS[m - 1]} ${d}, ${y}`;
+};
+
+// The agreement with the contributor's answers written after its labels.
+function completed(text, { contributor = {} }) {
+	const answers = [
+		['Full name:', contributor.name],
+		['suffix, or middle name', contributor.public_name],
+		['Residence Address:', contributor.address],
+		['Country:', contributor.country],
+		['E-Mail:', contributor.email],
+		['account id(s):', contributor.account_ids?.join(', ')],
+		['Date:', contributor.signed && longDate(contributor.signed)]
+	];
+	let filled = text;
+	for (const [label, answer] of answers) {
+		if (filled.split(label).length !== 2) throw new Error(`"${label}" does not stand once in the agreement`);
+		if (answer) filled = filled.replace(label, () => `${label} ${answer}`);
+	}
+	return contributor.family_name_first ? filled.replace('check this box', '× check this box') : filled;
+}
+
 const strings = (value) =>
 	typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
+
+const examples = (fields) =>
+	Object.fromEntries(
+		Object.entries(fields)
+			.map(([key, field]) => [key, field.properties ? examples(field.properties) : field.example])
+			.filter(([, value]) => value !== undefined)
+	);
 
 try {
 	const bytes = process.argv[2] ? readFileSync(process.argv[2]) : await download(file.url);
 	report(sha256(bytes) === file.sha256, 'the source matches its recorded sha256');
 	const original = join(out, 'source.pdf');
 	writeFileSync(original, bytes);
-	const text = execFileSync('pdftotext', ['-layout', original, '-'], QUIET);
-	const terms = text.slice(text.indexOf('You accept and agree'), text.search(/^Please sign:/m));
+	const text = words(execFileSync('pdftotext', ['-layout', original, '-'], QUIET));
 
 	if (!process.argv[2]) {
 		const page = await download(source.permission.read_at);
@@ -75,25 +139,29 @@ try {
 		report(words(page.toString('utf8')).includes(words(source.permission.quote)), 'the permission quoted in provenance.yaml stands on it');
 	}
 
-	compare('assets/terms.md, words and the spaces between them', words(terms), words(readFileSync(join(QUILL, 'assets/terms.md'), 'utf8').replace(/\*\*/g, '')));
+	report(changes.length > 0, `${changes.length} changes listed in the brief`);
+	const promised = adapt(text, { steward: { nonprofit_promise: 'included' } });
+	const terms = promised.slice(promised.indexOf('You accept and agree'), promised.indexOf(' Please sign:'));
+	compare('assets/terms.md, words and the spaces between them', terms, words(readFileSync(join(QUILL, 'assets/terms.md'), 'utf8').replace(/\*\*/g, '')));
 
-	const example = Object.values(readYaml(join(QUILL, 'Quill.yaml')).schema.main.fields).flatMap((field) => strings(field.example));
-	const typed = (path) => {
-		const { $quill, $kind, paper, ...fields } = parse(readFileSync(path, 'utf8').split('~~~')[1]);
-		return strings(fields).filter((value) => !/^\d{4}-\d\d-\d\d$/.test(value));
-	};
-	for (const { id, args, values } of [
-		{ id: 'blank', args: ['--blank'], values: [] },
-		{ id: 'example', args: [], values: example },
-		...fixtures('contributor_agreement').map(({ id, file: path }) => ({ id, args: [path], values: typed(path) }))
+	for (const { id, args, typed } of [
+		{ id: 'blank', args: ['--blank'], typed: {} },
+		{ id: 'example', args: [], typed: examples(readYaml(join(QUILL, 'Quill.yaml')).schema.main.fields) },
+		...fixtures('contributor_agreement').map(({ id, file: path }) => ({ id, args: [path], typed: parse(readFileSync(path, 'utf8').split('~~~')[1]) }))
 	]) {
 		const pdf = join(out, `${id}.pdf`);
 		const result = quillmark(['render', QUILL, ...args, '-o', pdf, '--today', TODAY]);
 		if (!result.ok) throw new Error(`${id} does not render: ${result.diagnostics.map((d) => d.message).join('; ')}`);
 		const page = printed(pdf);
-		if (id === 'blank') compare('blank: the whole agreement, whitespace aside', squeeze(text), squeeze(page));
-		else report(squeeze(page).includes(squeeze(terms)), `${id}: the terms are the source's`);
+		compare(`${id}: the whole agreement, whitespace aside`, squeeze(completed(adapt(text, typed), typed)), squeeze(page));
 		report(!INVISIBLE.test(page), `${id}: no invisible character`);
+
+		const everything = [execFileSync('pdftotext', ['-raw', '-nopgbrk', pdf, '-'], QUIET), execFileSync('pdfinfo', [pdf], QUIET)].map(words).join(' ');
+		const note = everything.split(NOTE);
+		report(note.length === 2 && !/apache|foundation|\basf\b/i.test(note.join(' ')), `${id}: the ASF is named in the derivation note alone`);
+
+		const { $quill, $kind, paper, project, steward: { nonprofit_promise, ...steward } = {}, contributor: { signed, ...contributor } = {} } = typed;
+		const values = strings([project, steward, contributor]);
 		const lost = values.filter((value) => !squeeze(page).includes(squeeze(value)));
 		report(lost.length === 0, `${id}: ${values.length} typed values copy out as typed`, lost.join('\n      '));
 	}
