@@ -39,7 +39,9 @@
   title: if d.event != "" { "Tickets: " + qm.str(d.event) } else { "Event tickets" },
   author: if d.organizer.name != "" { qm.str(d.organizer.name) } else { () },
 )
-#set text(font: faces.text, size: size.fact, lang: "en", top-edge: "cap-height", bottom-edge: "baseline")
+// Ligatures off: Barlow's `liga` draws a typed `--` as one long dash, so that `xn--bcher-kva.example`
+// would print an address no one can type back. Its fi and fl are the two letters as they are.
+#set text(font: faces.text, size: size.fact, lang: "en", ligatures: false, top-edge: "cap-height", bottom-edge: "baseline")
 #set par(leading: leading.text, spacing: 0pt, justify: false)
 #set block(spacing: 0pt)
 #show heading: set block(above: 0pt, below: 0pt)
@@ -303,22 +305,31 @@
 #let event-name(first, layout) = if d.event != "" {
   show heading: it => {
     set par(leading: leading.event)
-    block(width: layout.event.width, event-at(layout.event.size, halves: layout.event.halves))
+    block(width: layout.event.width, clip: layout.event.cut, outset: (y: 0.3em), event-at(layout.event.size, halves: layout.event.halves))
   }
   heading(level: 1, outlined: false, bookmarked: first, qm.str(d.event))
 }
 
+// The website and phone print with straight quotes, since they are typed back in as they read.
 #let contact = {
   let parts = (
     if d.organizer.website != "" { qm.ink(d, "organizer.website") },
     if d.organizer.phone != "" { qm.ink(d, "organizer.phone") },
   ).filter(part => part != none)
-  if parts.len() > 0 { parts.join(dot) }
+  if parts.len() > 0 {
+    set smartquote(enabled: false)
+    parts.join(dot)
+  }
 }
 
 // The small print: the terms, then how to reach the organiser, on one line where they share one.
+// Terms with a word too long for any line, which has warned, are cut off on one line, so that
+// only that line is clipped and Word draws only it as a picture.
 #let foot = {
-  let parts = (if d.terms != "" { qm.ink(d, "terms") }, contact).filter(part => part != none)
+  let terms = if d.terms != "" {
+    context if unbroken(d.terms, text, body-width) { held(body-width, qm.ink(d, "terms")) } else { qm.ink(d, "terms") }
+  }
+  let parts = (terms, contact).filter(part => part != none)
   if parts.len() > 0 {
     set text(size: size.small)
     context {
@@ -431,8 +442,8 @@
 // measure on both halves, the seats' form, and the venue's form.
 #let layout = state("layout", none)
 #context {
-  let event = (size: size.event-least, width: body-width, halves: false)
-  let stub = (width: stub-width, halves: false)
+  let event = (size: size.event-least, width: body-width, halves: false, cut: false)
+  let stub = (width: stub-width, halves: false, cut: false)
   if d.event != "" {
     let sizes = range(int(size.event.pt()), int(size.event-least.pt()) - 1, step: -1).map(n => n * 1pt)
     let fits = sizes.find(s => lines-of(event-at(s), body-width, s, leading.event) <= 2)
@@ -447,6 +458,10 @@
     stub = if halves-fit(stub-face, stub-width) { (width: stub-width, halves: true) } else {
       (width: balanced(stub-event(), stub-width, size.small, leading.text), halves: false)
     }
+    // A word too long for any line, which has warned, is cut off at the measure, so that only
+    // the name is clipped and Word draws only it as a picture, not the whole half.
+    event.cut = unbroken(d.event, word => event-face(at, word), body-width)
+    stub.cut = unbroken(d.event, stub-face, stub-width)
   }
 
   let rows = tickets.map(((i, seat)) => seat)
@@ -496,7 +511,10 @@
     rows: (auto, 1fr, auto),
     {
       block(width: stub-width, { number(i); h(1fr); qm.region("tickets.value", caps[Admit one]) })
-      if d.event != "" { v(7pt); block(width: layout.stub.width, stub-event(halves: layout.stub.halves)) }
+      if d.event != "" {
+        v(7pt)
+        block(width: layout.stub.width, clip: layout.stub.cut, outset: (y: 0.3em), stub-event(halves: layout.stub.halves))
+      }
       if d.starts != none { v(4pt); text(size: size.small, when("short", doors: false)) }
       let seat-block = stub-admits(seat, layout.stacked)
       if seat-block != none { v(6pt); seat-block }
