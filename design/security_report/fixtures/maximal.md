@@ -76,6 +76,7 @@ scope:
 - target: https://v.tickets.example/a-very-long-path-with-no-space-in-it/
   detail: Production
 out_of_scope:
+- ''
 - The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.
 - The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.
 - The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.
@@ -111,7 +112,6 @@ $kind: finding
 title: Transfer of tickets 0 is not checked against the owner
 severity: low
 status: open
-cvss_score: 9.8
 cvss_vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
 cwe: CWE-862 Missing Authorization
 affected:
@@ -126,7 +126,7 @@ affected:
 - https://partners.tickets.example/api/v3/partners/{partner}/customers/{customer}/tickets/8
 - https://partners.tickets.example/api/v3/partners/{partner}/customers/{customer}/tickets/9
 - https://partners.tickets.example/api/v3/partners/{partner}/customers/{customer}/tickets/10
-- https://partners.tickets.example/api/v3/partners/{partner}/customers/{customer}/tickets/11
+- https://partners.tickets.example/reset?token=eyJhbGciOiJub25lIn0QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB
 remediation: "The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.\n\n- The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.\n- The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.\n\n```python\nif ticket.owner != session.customer:\n    raise Forbidden()\n```"
 references:
 - '[A guide to authorization](https://owasp.org/www-project-top-ten/)'
@@ -146,7 +146,7 @@ title: Transfer of tickets 1 is not checked against the owner
 severity: high
 status: fixed
 retested_on: '2027-01-28'
-cvss_score: 5.3
+cvss_score: 7.0
 cvss_vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N/E:P/CR:H/IR:M/AR:L/MAV:A/MAC:H/MPR:L/MUI:N/MVC:H/MVI:L/MVA:N/MSC:L/MSI:S/MSA:N/S:P/AU:Y/R:U/V:C/RE:L/U:Amber
 cwe: CWE-862 Missing Authorization
 affected:
@@ -193,8 +193,7 @@ $kind: finding
 title: The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answe
 severity: medium
 status: risk_accepted
-cvss_score: 3.7
-cvss_vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
+cvss_vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:P/RL:O/RC:C/CR:L/IR:M/AR:L/MAV:A/MAC:H/MPR:L/MUI:R
 cwe: CWE-862 Missing Authorization
 affected:
 - https://partners.tickets.example/api/v3/partners/{partner}/customers/{customer}/tickets/0
@@ -336,7 +335,7 @@ $kind: finding
 title: Transfer of tickets 3 is not checked against the owner
 severity: informational
 status: partly_fixed
-cvss_score: 8.1
+cvss_score: 7.0
 cvss_vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N/E:P/CR:H/IR:M/AR:L/MAV:A/MAC:H/MPR:L/MUI:N/MVC:H/MVI:L/MVA:N/MSC:L/MSI:S/MSA:N/S:P/AU:Y/R:U/V:C/RE:L/U:Amber
 cwe: CWE-862 Missing Authorization
 affected:
@@ -417,7 +416,7 @@ title: Transfer of tickets 5 is not checked against the owner
 severity: low
 status: fixed
 retested_on: '2027-01-28'
-cvss_score: 5.3
+cvss_score: 7.0
 cvss_vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N/E:P/CR:H/IR:M/AR:L/MAV:A/MAC:H/MPR:L/MUI:N/MVC:H/MVI:L/MVA:N/MSC:L/MSI:S/MSA:N/S:P/AU:Y/R:U/V:C/RE:L/U:Amber
 cwe: CWE-862 Missing Authorization
 affected:
@@ -487,7 +486,7 @@ $kind: finding
 title: Transfer of tickets 7 is not checked against the owner
 severity: medium
 status: partly_fixed
-cvss_score: 8.1
+cvss_score: 7.0
 cvss_vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N/E:P/CR:H/IR:M/AR:L/MAV:A/MAC:H/MPR:L/MUI:N/MVC:H/MVI:L/MVA:N/MSC:L/MSI:S/MSA:N/S:P/AU:Y/R:U/V:C/RE:L/U:Amber
 cwe: CWE-862 Missing Authorization
 affected:

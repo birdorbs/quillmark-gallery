@@ -19,7 +19,7 @@ schema:
         "# Heading" for each. A statement of work that stands alone should say here who owns the deliverables, what is
         kept confidential, how far each side is liable and how either may end the work. Leave blank for none.
       example: |
-        This Statement of Work carries out Provider's proposal BW-PR-2026-022 of December 11, 2026, and replaces it.
+        This Statement of Work replaces Provider's proposal BW-PR-2026-022.
     fields:
       title:
         type: richtext
@@ -54,7 +54,7 @@ schema:
         title: Contract
         values: [master_agreement, standalone]
         example: master_agreement
-        description: Whether this statement of work comes under a separate agreement the two sides have signed, or stands alone as the whole contract. The page prints a notice until one is chosen.
+        description: Whether this statement of work comes under a separate agreement the two sides have signed, or stands alone as the whole contract. The page prints a notice, and no lines to sign, until one is chosen.
         ui:
           blank_title: "(choose one)"
         variants:
@@ -72,7 +72,7 @@ schema:
               type: enum
               values: [agreement, statement_of_work]
               example: agreement
-              description: Which one holds where the two disagree. The agreement itself may already say, so read it first.
+              description: Which one holds where the two disagree. The agreement itself may already say, so read it first. The lines to sign print once this is chosen.
           standalone:
             governing_law:
               type: text
@@ -111,8 +111,8 @@ schema:
         example:
           - Countdown displays for riders, and any other sign at a transfer point.
           - Changes to the timetables themselves.
-          - Replacement of a console damaged after Customer has accepted it.
-          - Monthly results reports after the one listed as D4.
+          - A new console in place of one that Customer has accepted and that is then damaged by accident or misuse.
+          - Any report on results after the one listed as D4.
 
       deliverables:
         type: array
@@ -123,7 +123,7 @@ schema:
             requirements: 42 buses each show and clear a test hold within two seconds on a drive around the depot.
             due: 2027-03-12
           - name: Operator training
-            requirements: Eight sessions held, and a one-page card delivered for each cab.
+            requirements: Eight sessions of one hour held, each with a signed attendance sheet, and 42 cab cards delivered.
             due: 2027-03-05
           - name: Six transfer points in service
             requirements: Over five weekdays, 95 of every 100 holds at each point end within 90 seconds, and no bus already three minutes late is held.
@@ -142,8 +142,7 @@ schema:
               type: text
               shape: lines
               max: 800
-              title: Accepted when
-              description: What it must do or contain to be accepted, as something a person could check and answer yes or no.
+              description: What it must do or contain, as something a person could check and answer yes or no. The page prints it under Accepted when where acceptance is required, and under Requirements where it is not.
             due:
               type: date
               description: The day it is due, as YYYY-MM-DD. Leave blank if it has no date of its own.
@@ -152,7 +151,7 @@ schema:
         type: enum
         values: [required, not_required]
         example: required
-        description: Whether the customer reviews each deliverable and may reject it. If required, a deliverable not rejected in time counts as accepted.
+        description: Whether the customer reviews each deliverable and may reject it. If required, a deliverable not rejected in time counts as accepted. If not, it is complete once delivered and as its requirements say; Other terms can add how a fault is put right.
         variants:
           required:
             rejection_days:
@@ -161,14 +160,14 @@ schema:
               min: 1
               max: 365
               example: 10
-              description: How many days the customer has to reject a deliverable, counted from its delivery. A corrected deliverable starts the same count again.
+              description: How many calendar days the customer has to reject a deliverable, counted from its delivery. A corrected deliverable starts the same count again.
             resubmission_days:
               type: integer?
               title: Resubmission Period (days)
               min: 1
               max: 365
               example: 10
-              description: How many days the provider has to correct a rejected deliverable and hand it over again, counted from the customer's notice.
+              description: How many calendar days the provider has to correct a rejected deliverable and hand it over again, counted from the customer's notice. The page sets no limit on how often this can repeat; add one in Other terms if you want it.
 
       fees:
         type: enum
@@ -195,7 +194,7 @@ schema:
               min: 0
               max: 1000000000000
               example: 30000
-              description: The most the fees may come to, such as 30000. Leave blank for no limit.
+              description: The most the fees may come to, such as 30000. Say in Other terms whether the provider finishes the work or stops when they reach it. Leave blank for no limit.
           monthly:
             monthly_fee:
               type: number?
@@ -214,13 +213,13 @@ schema:
       currency:
         type: enum
         values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
-        default: USD
-        description: The ISO 4217 code of the currency every amount is in. The page prints its symbol, and its code beside the fee.
+        example: USD
+        description: The ISO 4217 code of the currency every amount is in. The page prints its symbol, and its code beside the fee or over the amounts. No lines to sign print while an amount has no currency.
 
       milestones:
         type: array
         max: 30
-        description: The points at which the customer pays, one row each, in order. The page numbers them M1, M2 and so on, adds the amounts up, and shows any difference from a fixed fee. Leave empty where the fee is not paid by milestone.
+        description: The points at which the customer pays, one row each, in order. The page numbers them M1, M2 and so on, adds the amounts up, and shows any difference from a fixed fee. Under an hourly or monthly fee they mark progress only, so give them no amount. Leave empty for none.
         ui:
           layout: table
         items:
@@ -237,7 +236,7 @@ schema:
               type: number?
               min: 0
               max: 1000000000000
-              description: What the customer pays then, before taxes, such as 12000.
+              description: What the customer pays then, before taxes, such as 12000. Leave blank under an hourly or monthly fee.
         example:
           - { milestone: Statement of work signed by both sides, due: 2027-01-08, amount: 26880 }
           - { milestone: Timetables of all six points loaded and tested, due: 2027-01-29, amount: 25500 }
@@ -259,14 +258,14 @@ schema:
         min: 1
         max: 365
         example: 30
-        description: How many days the customer has to pay an invoice, counted from the date on it.
+        description: How many calendar days the customer has to pay an invoice, counted from the date on it.
 
       expenses:
         type: text
         shape: lines
         max: 600
         example: The fee includes travel, delivery and materials. Provider bills no expenses.
-        description: Which costs the customer repays on top of the fee, with any limit, or that there are none. Leave blank to say nothing, though a dispute is likelier then.
+        description: Which costs the customer repays on top of the fee, with any limit, or that there are none, and who pays any sales tax or VAT. Leave blank to say nothing, though a dispute is likelier then.
 
       customer_obligations:
         type: text
@@ -278,7 +277,7 @@ schema:
           Send timetables by January 15, 2027.
           Free two buses a night for fitting.
           Release operators for eight sessions.
-        description: What the provider needs from the customer to do the work, one on each line, with a date where there is one. Start each with a verb.
+        description: What the provider needs from the customer to do the work, one on each line, with a date where there is one. Start each with a verb, or write whole sentences. Leave blank for none.
 
       provider_obligations:
         type: text
@@ -288,9 +287,9 @@ schema:
         example: |
           Return each bus by 5:00 AM.
           Report progress every Friday.
-          Replace failed consoles for two years.
-          Warn Customer of any risk to a date.
-        description: What the provider promises about how it works, beyond the services and deliverables, one on each line. Start each with a verb.
+          Replace faulty consoles for two years.
+          Report a risk to a date the same day.
+        description: What the provider promises about how it works, beyond the services and deliverables, one on each line. Start each with a verb, or write whole sentences. Leave blank for none.
 
       assumptions:
         type: array
@@ -298,7 +297,7 @@ schema:
         items:
           type: richtext
           max: 400
-        description: What the fee and the dates take for granted, one entry each, as a full sentence. If one proves wrong, that is a reason to use the change procedure.
+        description: What the fee and the dates take for granted, one entry each, as a full sentence. The page says over them that if one proves wrong, either side may ask for a change.
         example:
           - The consoles on order reach the depot by February 12, 2027.
           - Every bus on the routes has the wiring found in the pilot's buses.
@@ -310,8 +309,8 @@ schema:
         shape: blocks
         max: 3000
         example: |
-          Either side may ask for a change in writing. Within five working days Provider states its effect on the services, the dates and the fee. A change binds both sides once each has signed it. Until then the work goes on as written here.
-        description: How the services, dates or fee can be changed once both sides have signed. Leave blank where a master agreement already says.
+          Either side asks for a change in writing. Within five working days Provider states its effect on dates and fee. A change binds once both sign.
+        description: How the services, dates or fee can be changed once both sides have signed. Say which days a period counts, calendar or working. Leave blank where a master agreement already says.
 
       marking:
         type: text
@@ -360,7 +359,7 @@ schema:
             description: The email or postal address where the customer receives notices. Put a postal address on one line per part.
           name:
             type: text
-            title: Print Name
+            title: "Signer's Name"
             max: 80
             example: Lorna Beckett
             description: The full name of the person signing. Leave blank to write it by hand.
@@ -395,7 +394,7 @@ schema:
             description: The email or postal address where the provider receives notices. Put a postal address on one line per part.
           name:
             type: text
-            title: Print Name
+            title: "Signer's Name"
             max: 80
             example: Priya Raman
             description: The full name of the person signing. Leave blank to write it by hand.

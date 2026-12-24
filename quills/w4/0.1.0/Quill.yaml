@@ -16,7 +16,9 @@ schema:
       Tells an employer how much federal income tax to withhold from an employee's pay.
       This is the IRS's own form for 2027 (created 12/17/26); look for a newer one at www.irs.gov/FormW4, and use the form for the year the pay falls in.
       The employee fills Steps 1 to 4, prints the form, signs and dates Step 5 by hand and gives it to the employer, not to the IRS. It is not valid unsigned.
-      The amounts are not added up here: do the arithmetic each field describes. The worksheets on pages 4 to 7 can be filled in the finished PDF and are kept for the employee's own records.
+      A nonresident alien sees Notice 1392, Supplemental Form W-4 Instructions for Nonresident Aliens, before completing this form.
+      The amounts are not added up here: do the arithmetic each field describes. The day of hire and the identification numbers are not checked either, so read the page before you sign.
+      Give the employer page 1. The worksheets on pages 4 to 7 can be filled in the finished PDF; they are the employee's own records, so keep those pages back.
       The finished file holds a social security number, so keep it private.
       Not affiliated with or endorsed by the IRS.
     fields:
@@ -24,12 +26,12 @@ schema:
         type: text
         title: First name and middle initial
         example: Tomasz R.
-        description: Step 1(a). The employee's first name and middle initial, as on the social security card.
+        description: Step 1(a). The employee's first name and middle initial, as on the social security card. A letter outside the Western European ones, such as ễ or Ł, may print as a question mark or not at all, so check it on the page.
 
       last_name:
         type: text
         example: Wierzbicki
-        description: Step 1(a). The employee's last name, as on the social security card.
+        description: Step 1(a). The employee's last name, as on the social security card. A letter outside the Western European ones, such as ễ or Ł, may print as a question mark or not at all, so check it on the page.
 
       social_security_number:
         type: text
@@ -51,6 +53,7 @@ schema:
 
       withholding:
         type: enum
+        title: Withhold tax or claim exemption
         values: [withhold_tax, claim_exemption]
         default: withhold_tax
         example: withhold_tax
@@ -68,31 +71,29 @@ schema:
               type: boolean
               title: Two jobs in total
               example: true
-              description: Step 2(c). Check if you, or you and your spouse filing jointly, hold exactly two jobs in total, and check it on the Form W-4 for the other job too. Leave it unchecked if you use the IRS estimator or the Multiple Jobs Worksheet instead, since only one of the three applies.
+              description: Step 2(c). Check if you, or you and your spouse filing jointly, hold exactly two jobs in total, and check it on the Form W-4 for the other job too. Leave it unchecked if you use the IRS estimator or the Multiple Jobs Worksheet instead, since only one of the three applies. This box is generally more accurate than the worksheet if pay at the lower paying job is more than half of the pay at the higher paying job; otherwise the worksheet is more accurate.
 
             credits:
               type: object
               title: "Step 3: Credits"
               description: For a total income of $200,000 or less ($400,000 or less if married filing jointly). With more than one job, fill Steps 3 to 4(b) on only one Form W-4, best the highest paying job's.
               properties:
-                qualifying_children:
+                qualifying_children_amount:
                   type: integer?
-                  title: Qualifying children amount
-                  min: 0
+                  min: 2300
                   example: 4600
-                  description: "Step 3(a). The number of qualifying children under age 17 times $2,300, in whole dollars: 2300 for one child, 4600 for two, 6900 for three."
-                other_dependents:
+                  description: "Step 3(a). An amount in whole dollars, not a count: the number of qualifying children times $2,300, so 2300 for one child, 4600 for two, 6900 for three. A child must be under age 17 as of December 31 and have the required social security number. Leave blank for none."
+                other_dependents_amount:
                   type: integer?
-                  title: Other dependents amount
-                  min: 0
+                  min: 500
                   example: 500
-                  description: "Step 3(b). The number of other dependents times $500, in whole dollars: 500 for one, 1000 for two."
+                  description: "Step 3(b). An amount in whole dollars, not a count: the number of other dependents times $500, so 500 for one, 1000 for two. Leave blank for none."
                 total:
                   type: integer?
                   title: Total credits
-                  min: 0
+                  min: 20
                   example: 5100
-                  description: Step 3. The amounts of Steps 3(a) and 3(b) added together. If you expect other credits too, enter line 16 of the Credits Worksheet instead.
+                  description: Not added up for you, and not checked. Step 3, in whole dollars. The amounts of Steps 3(a) and 3(b) added together; if you expect other credits too, line 16 of the Credits Worksheet instead. Leave blank for none.
 
             other_adjustments:
               type: object
@@ -103,7 +104,7 @@ schema:
                   type: integer?
                   min: 0
                   example: 1200
-                  description: Step 4(a). Income you expect this year that has no withholding and is not from jobs, such as interest, dividends and retirement income, in whole dollars. Leave blank for none, or if you do not want tax withheld for it.
+                  description: Step 4(a). Income you expect this year that has no withholding and is not from jobs, such as self-employment, interest, dividends and retirement income, in whole dollars. Leave blank for none, or if you do not want tax withheld for it.
                 deductions:
                   type: integer?
                   min: 0
@@ -128,9 +129,10 @@ schema:
               Fennimore Tool Library
               640 Canal Park Drive, Duluth, MN 55802
           first_date_of_employment:
-            type: date
-            example: 2027-01-04
-            description: The employee's first day of work. Prints as year-month-day.
+            type: text
+            max: 10
+            example: 01/04/2027
+            description: "The employee's first day of work: two-digit month and day and four-digit year, as in 01/04/2027. The date is not checked."
           employer_identification_number:
             type: text
             title: Employer identification number (EIN)

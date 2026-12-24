@@ -1,0 +1,34 @@
+origin: original
+licence:
+  code: Apache-2.0
+third_party_files: []
+fonts:
+  - family: Vollkorn
+    files: [fonts/Vollkorn-SemiBold.ttf]
+    licence: OFL-1.1
+    licence_file: fonts/OFL-Vollkorn.txt
+    copyright: Copyright 2017 The Vollkorn Project Authors (https://github.com/FAlthausen/Vollkorn-Typeface)
+    source: https://github.com/FAlthausen/Vollkorn-Typeface/tree/38ab7a896bd6b163ac7f834ec696d6c68e5dedd6/fonts/ttf
+    version: "5.000"
+    reserved_name: none
+    modified: false
+  - family: Fira Sans
+    files: [fonts/FiraSans-Regular.ttf, fonts/FiraSans-Italic.ttf, fonts/FiraSans-Medium.ttf, fonts/FiraSans-SemiBold.ttf, fonts/FiraSans-SemiBoldItalic.ttf]
+    licence: OFL-1.1
+    licence_file: fonts/OFL-FiraSans.txt
+    copyright: Copyright (c) 2012-2015, The Mozilla Foundation and Telefonica S.A.
+    source: https://github.com/google/fonts/tree/main/ofl/firasans
+    # The google/fonts commit could not be resolved from this workspace (GitHub's API and web
+    # pages are closed to it), so the files are pinned by their contents instead.
+    retrieved: 2026-12-24
+    sha256:
+      fonts/FiraSans-Regular.ttf: c29556a2719bf613ef3d5e070e40d903a8965d9c081beca1375dc1e6e0f93c23
+      fonts/FiraSans-Italic.ttf: a4204f9a8029c1c55daa5385ac95936f74abea3e232770f1fb2862a19d1dfa13
+      fonts/FiraSans-Medium.ttf: cbc1842cbed8c1d1146ba7c9db97d8f28c9bedfd25f41c5b0e1259ca48622328
+      fonts/FiraSans-SemiBold.ttf: db0321f83eb3e9f527b8af384a1b3fefdc1039cf2b06fd39b3f61492bda9561c
+      fonts/FiraSans-SemiBoldItalic.ttf: 97dc5696fe0aabcabf7e041527e0ca39215661cb8174cd1a92c01d9fe224c73d
+    version: "4.203"
+    reserved_name: none
+    modified: false
+packages:
+  - { name: quillmark-helper, version: 0.2.0, licence: Apache-2.0, source: supplied by the Quillmark engine }

@@ -12,10 +12,8 @@ items:
   - { description: Packaging machine parts, quantity: 3, rate: 310, vat_treatment: intra_community_supply }
   - { description: Installation abroad, quantity: 1, rate: 900, vat_treatment: reverse_charge }
   - { description: Course for staff, quantity: 1, rate: 650, vat_treatment: exempt }
-  - { description: Study tour, quantity: 1, rate: 1280, vat_treatment: margin_travel_agents }
-  - { description: Used coffee grinder, quantity: 1, rate: 480, vat_treatment: margin_second_hand_goods }
-  - { description: Lithograph, quantity: 1, rate: 760, vat_treatment: margin_works_of_art }
-  - { description: Antique scale, quantity: 1, rate: 390, vat_treatment: margin_collectors_items }
+  - { description: Workshop in Boston, quantity: 1, rate: 1280, vat_treatment: outside_scope }
+  - { description: Photographs, detail: Bought from a photographer below the threshold, quantity: 1, rate: 480, vat_treatment: small_business }
 currency: EUR
 amount_paid: 1000
 exemption_reference: Article 132(1)(i) of Directive 2006/112/EC

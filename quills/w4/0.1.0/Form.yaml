@@ -11,15 +11,15 @@ fields:
   - { name: filing_jointly, schema_field: withholding.filing_status, option: married_filing_jointly_or_surviving_spouse, tooltip: "1(c). Married filing jointly or Qualifying surviving spouse", page: 0, rect: { x: 115.2, y: 170, w: 8, h: 8 } }
   - { name: head_of_household, schema_field: withholding.filing_status, option: head_of_household, tooltip: "1(c). Head of household", page: 0, rect: { x: 115.2, y: 181.75, w: 8, h: 8 } }
   - { name: two_jobs_total, schema_field: withholding.two_jobs_total, page: 0, rect: { x: 564, y: 398, w: 8, h: 8 } }
-  - { name: qualifying_children, schema_field: withholding.credits.qualifying_children, page: 0, rect: { x: 417.6, y: 474, w: 64.05, h: 11.5 } }
-  - { name: other_dependents, schema_field: withholding.credits.other_dependents, page: 0, rect: { x: 417.6, y: 486.5, w: 64.05, h: 11 } }
+  - { name: qualifying_children, schema_field: withholding.credits.qualifying_children_amount, page: 0, rect: { x: 417.6, y: 474, w: 64.05, h: 11.5 } }
+  - { name: other_dependents, schema_field: withholding.credits.other_dependents_amount, page: 0, rect: { x: 417.6, y: 486.2, w: 64.05, h: 11.6 } }
   - { name: credits_total, schema_field: withholding.credits.total, page: 0, rect: { x: 511.2, y: 516, w: 64.8, h: 11.5 } }
   - { name: other_income, schema_field: withholding.other_adjustments.other_income, page: 0, rect: { x: 511.2, y: 552, w: 64.8, h: 11.5 } }
   - { name: deductions, schema_field: withholding.other_adjustments.deductions, page: 0, rect: { x: 511.2, y: 588, w: 64.8, h: 11.5 } }
   - { name: extra_withholding, schema_field: withholding.other_adjustments.extra_withholding, page: 0, rect: { x: 511.2, y: 606, w: 64.8, h: 11.5 } }
   - { name: claim_exemption, schema_field: withholding.value, option: claim_exemption, tooltip: "I claim exemption from withholding for 2027, and I certify that I meet both of the conditions for exemption for 2027.", page: 0, rect: { x: 564, y: 654.5, w: 8, h: 8 } }
 
-  - { name: employer_name_and_address, schema_field: employer.name_and_address, page: 0, rect: { x: 94.6, y: 726, w: 293.45, h: 29.5 } }
+  - { name: employer_name_and_address, schema_field: employer.name_and_address, page: 0, rect: { x: 94.6, y: 731.5, w: 293.45, h: 24 } }
   - { name: first_date_of_employment, schema_field: employer.first_date_of_employment, page: 0, rect: { x: 389.8, y: 744, w: 77.45, h: 11.5 } }
   - { name: employer_identification_number, schema_field: employer.employer_identification_number, page: 0, rect: { x: 469, y: 744, w: 107, h: 11.5 } }
 
@@ -33,7 +33,7 @@ widgets:
   - { name: multiple_jobs_worksheet_3, type: text, tooltip: "Multiple Jobs Worksheet, line 3", page: 3, rect: { x: 504, y: 552, w: 72, h: 11.5 } }
   - { name: multiple_jobs_worksheet_4, type: text, tooltip: "Multiple Jobs Worksheet, line 4", page: 3, rect: { x: 511.2, y: 600, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_1a, type: text, tooltip: "Credits Worksheet, line 1a", page: 4, rect: { x: 511.2, y: 120, w: 64.8, h: 11.5 } }
-  - { name: credits_worksheet_1b, type: text, tooltip: "Credits Worksheet, line 1b", page: 4, rect: { x: 511.2, y: 132.5, w: 64.8, h: 11 } }
+  - { name: credits_worksheet_1b, type: text, tooltip: "Credits Worksheet, line 1b", page: 4, rect: { x: 511.2, y: 132.2, w: 64.8, h: 11.6 } }
   - { name: credits_worksheet_2, type: text, tooltip: "Credits Worksheet, line 2", page: 4, rect: { x: 511.2, y: 150, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_3a, type: text, tooltip: "Credits Worksheet, line 3a", page: 4, rect: { x: 511.2, y: 228, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_3b, type: text, tooltip: "Credits Worksheet, line 3b", page: 4, rect: { x: 511.2, y: 258, w: 64.8, h: 11.5 } }
@@ -42,42 +42,42 @@ widgets:
   - { name: credits_worksheet_3e, type: text, tooltip: "Credits Worksheet, line 3e", page: 4, rect: { x: 511.2, y: 348, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_3f, type: text, tooltip: "Credits Worksheet, line 3f", page: 4, rect: { x: 511.2, y: 378, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_3g, type: text, tooltip: "Credits Worksheet, line 3g", page: 4, rect: { x: 511.2, y: 420, w: 64.8, h: 11.5 } }
-  - { name: credits_worksheet_3h, type: text, tooltip: "Credits Worksheet, line 3h", page: 4, rect: { x: 511.2, y: 432.5, w: 64.8, h: 11 } }
+  - { name: credits_worksheet_3h, type: text, tooltip: "Credits Worksheet, line 3h", page: 4, rect: { x: 511.2, y: 432.2, w: 64.8, h: 11.6 } }
   - { name: credits_worksheet_3i, type: text, tooltip: "Credits Worksheet, line 3i", page: 4, rect: { x: 511.2, y: 456, w: 64.8, h: 11.5 } }
-  - { name: credits_worksheet_3j, type: text, tooltip: "Credits Worksheet, line 3j", page: 4, rect: { x: 511.2, y: 468.5, w: 64.8, h: 11 } }
+  - { name: credits_worksheet_3j, type: text, tooltip: "Credits Worksheet, line 3j", page: 4, rect: { x: 511.2, y: 468.2, w: 64.8, h: 11.6 } }
   - { name: credits_worksheet_3k, type: text, tooltip: "Credits Worksheet, line 3k", page: 4, rect: { x: 504, y: 492, w: 72, h: 11.5 } }
   - { name: credits_worksheet_3l, type: text, tooltip: "Credits Worksheet, line 3l", page: 4, rect: { x: 511.2, y: 516, w: 64.8, h: 11.5 } }
-  - { name: credits_worksheet_3m, type: text, tooltip: "Credits Worksheet, line 3m", page: 4, rect: { x: 511.2, y: 528.5, w: 64.8, h: 11 } }
+  - { name: credits_worksheet_3m, type: text, tooltip: "Credits Worksheet, line 3m", page: 4, rect: { x: 511.2, y: 528.2, w: 64.8, h: 11.6 } }
   - { name: credits_worksheet_4, type: text, tooltip: "Credits Worksheet, line 4", page: 4, rect: { x: 511.2, y: 546, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_5a, type: text, tooltip: "Credits Worksheet, line 5a", page: 4, rect: { x: 511.2, y: 600, w: 64.8, h: 11.5 } }
-  - { name: credits_worksheet_5b, type: text, tooltip: "Credits Worksheet, line 5b", page: 4, rect: { x: 511.2, y: 612.5, w: 64.8, h: 11 } }
+  - { name: credits_worksheet_5b, type: text, tooltip: "Credits Worksheet, line 5b", page: 4, rect: { x: 511.2, y: 612.2, w: 64.8, h: 11.6 } }
   - { name: credits_worksheet_5c, type: text, tooltip: "Credits Worksheet, line 5c", page: 4, rect: { x: 511.2, y: 648, w: 64.8, h: 11.5 } }
-  - { name: credits_worksheet_5d, type: text, tooltip: "Credits Worksheet, line 5d", page: 4, rect: { x: 511.2, y: 660.5, w: 64.8, h: 11 } }
+  - { name: credits_worksheet_5d, type: text, tooltip: "Credits Worksheet, line 5d", page: 4, rect: { x: 511.2, y: 660.2, w: 64.8, h: 11.6 } }
   - { name: credits_worksheet_6, type: text, tooltip: "Credits Worksheet, line 6", page: 4, rect: { x: 511.2, y: 678, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_7, type: text, tooltip: "Credits Worksheet, line 7", page: 4, rect: { x: 511.2, y: 696, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_8a_student_1, type: text, tooltip: "Credits Worksheet, line 8a, student 1", page: 5, rect: { x: 432, y: 168, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_8a_student_2, type: text, tooltip: "Credits Worksheet, line 8a, student 2", page: 5, rect: { x: 511.2, y: 168, w: 64.8, h: 11.5 } }
-  - { name: credits_worksheet_8b_student_1, type: text, tooltip: "Credits Worksheet, line 8b, student 1", page: 5, rect: { x: 432, y: 180.5, w: 64.8, h: 11 } }
-  - { name: credits_worksheet_8b_student_2, type: text, tooltip: "Credits Worksheet, line 8b, student 2", page: 5, rect: { x: 511.2, y: 180.5, w: 64.8, h: 11 } }
-  - { name: credits_worksheet_8c_student_1, type: text, tooltip: "Credits Worksheet, line 8c, student 1", page: 5, rect: { x: 432, y: 192.5, w: 64.8, h: 11 } }
-  - { name: credits_worksheet_8c_student_2, type: text, tooltip: "Credits Worksheet, line 8c, student 2", page: 5, rect: { x: 511.2, y: 192.5, w: 64.8, h: 11 } }
-  - { name: credits_worksheet_8d_student_1, type: text, tooltip: "Credits Worksheet, line 8d, student 1", page: 5, rect: { x: 432, y: 204.5, w: 64.8, h: 11 } }
-  - { name: credits_worksheet_8d_student_2, type: text, tooltip: "Credits Worksheet, line 8d, student 2", page: 5, rect: { x: 511.2, y: 204.5, w: 64.8, h: 11 } }
-  - { name: credits_worksheet_8e_student_1, type: text, tooltip: "Credits Worksheet, line 8e, student 1", page: 5, rect: { x: 432, y: 216.5, w: 64.8, h: 11 } }
-  - { name: credits_worksheet_8e_student_2, type: text, tooltip: "Credits Worksheet, line 8e, student 2", page: 5, rect: { x: 511.2, y: 216.5, w: 64.8, h: 11 } }
-  - { name: credits_worksheet_8f_student_1, type: text, tooltip: "Credits Worksheet, line 8f, student 1", page: 5, rect: { x: 432, y: 228.5, w: 64.8, h: 11 } }
-  - { name: credits_worksheet_8f_student_2, type: text, tooltip: "Credits Worksheet, line 8f, student 2", page: 5, rect: { x: 511.2, y: 228.5, w: 64.8, h: 11 } }
+  - { name: credits_worksheet_8b_student_1, type: text, tooltip: "Credits Worksheet, line 8b, student 1", page: 5, rect: { x: 432, y: 180.2, w: 64.8, h: 11.6 } }
+  - { name: credits_worksheet_8b_student_2, type: text, tooltip: "Credits Worksheet, line 8b, student 2", page: 5, rect: { x: 511.2, y: 180.2, w: 64.8, h: 11.6 } }
+  - { name: credits_worksheet_8c_student_1, type: text, tooltip: "Credits Worksheet, line 8c, student 1", page: 5, rect: { x: 432, y: 192.2, w: 64.8, h: 11.6 } }
+  - { name: credits_worksheet_8c_student_2, type: text, tooltip: "Credits Worksheet, line 8c, student 2", page: 5, rect: { x: 511.2, y: 192.2, w: 64.8, h: 11.6 } }
+  - { name: credits_worksheet_8d_student_1, type: text, tooltip: "Credits Worksheet, line 8d, student 1", page: 5, rect: { x: 432, y: 204.2, w: 64.8, h: 11.6 } }
+  - { name: credits_worksheet_8d_student_2, type: text, tooltip: "Credits Worksheet, line 8d, student 2", page: 5, rect: { x: 511.2, y: 204.2, w: 64.8, h: 11.6 } }
+  - { name: credits_worksheet_8e_student_1, type: text, tooltip: "Credits Worksheet, line 8e, student 1", page: 5, rect: { x: 432, y: 216.2, w: 64.8, h: 11.6 } }
+  - { name: credits_worksheet_8e_student_2, type: text, tooltip: "Credits Worksheet, line 8e, student 2", page: 5, rect: { x: 511.2, y: 216.2, w: 64.8, h: 11.6 } }
+  - { name: credits_worksheet_8f_student_1, type: text, tooltip: "Credits Worksheet, line 8f, student 1", page: 5, rect: { x: 432, y: 228.2, w: 64.8, h: 11.6 } }
+  - { name: credits_worksheet_8f_student_2, type: text, tooltip: "Credits Worksheet, line 8f, student 2", page: 5, rect: { x: 511.2, y: 228.2, w: 64.8, h: 11.6 } }
   - { name: credits_worksheet_9, type: text, tooltip: "Credits Worksheet, line 9", page: 5, rect: { x: 511.2, y: 246, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_10a, type: text, tooltip: "Credits Worksheet, line 10a", page: 5, rect: { x: 511.17, y: 312, w: 64.8, h: 11.5 } }
-  - { name: credits_worksheet_10b, type: text, tooltip: "Credits Worksheet, line 10b", page: 5, rect: { x: 511.17, y: 324.5, w: 64.8, h: 11 } }
+  - { name: credits_worksheet_10b, type: text, tooltip: "Credits Worksheet, line 10b", page: 5, rect: { x: 511.17, y: 324.2, w: 64.8, h: 11.6 } }
   - { name: credits_worksheet_11, type: text, tooltip: "Credits Worksheet, line 11", page: 5, rect: { x: 511.17, y: 342, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_12a, type: text, tooltip: "Credits Worksheet, line 12a", page: 5, rect: { x: 511.17, y: 408, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_12b, type: text, tooltip: "Credits Worksheet, line 12b", page: 5, rect: { x: 511.17, y: 432, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_12c, type: text, tooltip: "Credits Worksheet, line 12c", page: 5, rect: { x: 511.17, y: 468, w: 64.8, h: 11.5 } }
-  - { name: credits_worksheet_12d, type: text, tooltip: "Credits Worksheet, line 12d", page: 5, rect: { x: 511.17, y: 480.5, w: 64.8, h: 11 } }
-  - { name: credits_worksheet_12e, type: text, tooltip: "Credits Worksheet, line 12e", page: 5, rect: { x: 511.17, y: 492.5, w: 64.8, h: 11 } }
+  - { name: credits_worksheet_12d, type: text, tooltip: "Credits Worksheet, line 12d", page: 5, rect: { x: 511.17, y: 480.2, w: 64.8, h: 11.6 } }
+  - { name: credits_worksheet_12e, type: text, tooltip: "Credits Worksheet, line 12e", page: 5, rect: { x: 511.17, y: 492.2, w: 64.8, h: 11.6 } }
   - { name: credits_worksheet_12f, type: text, tooltip: "Credits Worksheet, line 12f", page: 5, rect: { x: 511.17, y: 516, w: 64.8, h: 11.5 } }
-  - { name: credits_worksheet_12g, type: text, tooltip: "Credits Worksheet, line 12g", page: 5, rect: { x: 511.17, y: 528.5, w: 64.8, h: 11 } }
+  - { name: credits_worksheet_12g, type: text, tooltip: "Credits Worksheet, line 12g", page: 5, rect: { x: 511.17, y: 528.2, w: 64.8, h: 11.6 } }
   - { name: credits_worksheet_13, type: text, tooltip: "Credits Worksheet, line 13", page: 5, rect: { x: 511.17, y: 546, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_14, type: text, tooltip: "Credits Worksheet, line 14", page: 5, rect: { x: 511.2, y: 576, w: 64.8, h: 11.5 } }
   - { name: credits_worksheet_15, type: text, tooltip: "Credits Worksheet, line 15", page: 5, rect: { x: 511.2, y: 606, w: 64.8, h: 11.5 } }
@@ -85,23 +85,23 @@ widgets:
   - { name: deductions_worksheet_1a, type: text, tooltip: "Deductions Worksheet, line 1a", page: 6, rect: { x: 511.2, y: 120, w: 64.8, h: 11.5 } }
   - { name: deductions_worksheet_1b, type: text, tooltip: "Deductions Worksheet, line 1b", page: 6, rect: { x: 511.2, y: 156, w: 64.8, h: 11.5 } }
   - { name: deductions_worksheet_1c, type: text, tooltip: "Deductions Worksheet, line 1c", page: 6, rect: { x: 511.2, y: 180, w: 64.8, h: 11.5 } }
-  - { name: deductions_worksheet_2, type: text, tooltip: "Deductions Worksheet, line 2", page: 6, rect: { x: 511.2, y: 192.5, w: 64.8, h: 11 } }
+  - { name: deductions_worksheet_2, type: text, tooltip: "Deductions Worksheet, line 2", page: 6, rect: { x: 511.2, y: 192.2, w: 64.8, h: 11.6 } }
   - { name: deductions_worksheet_3a, type: text, tooltip: "Deductions Worksheet, line 3a", page: 6, rect: { x: 511.2, y: 216, w: 64.8, h: 11.5 } }
   - { name: deductions_worksheet_3b, type: text, tooltip: "Deductions Worksheet, line 3b", page: 6, rect: { x: 511.2, y: 240, w: 64.8, h: 11.5 } }
-  - { name: deductions_worksheet_4, type: text, tooltip: "Deductions Worksheet, line 4", page: 6, rect: { x: 511.2, y: 252.5, w: 64.8, h: 11 } }
+  - { name: deductions_worksheet_4, type: text, tooltip: "Deductions Worksheet, line 4", page: 6, rect: { x: 511.2, y: 252.2, w: 64.8, h: 11.6 } }
   - { name: deductions_worksheet_5, type: text, tooltip: "Deductions Worksheet, line 5", page: 6, rect: { x: 511.2, y: 288, w: 64.8, h: 11.5 } }
   - { name: deductions_worksheet_6a, type: text, tooltip: "Deductions Worksheet, line 6a", page: 6, rect: { x: 511.2, y: 324, w: 64.8, h: 11.5 } }
   - { name: deductions_worksheet_6b, type: text, tooltip: "Deductions Worksheet, line 6b", page: 6, rect: { x: 511.2, y: 348, w: 64.8, h: 11.5 } }
   - { name: deductions_worksheet_6c, type: text, tooltip: "Deductions Worksheet, line 6c", page: 6, rect: { x: 511.2, y: 384, w: 64.8, h: 11.5 } }
-  - { name: deductions_worksheet_6d, type: text, tooltip: "Deductions Worksheet, line 6d", page: 6, rect: { x: 511.2, y: 396.5, w: 64.8, h: 11 } }
-  - { name: deductions_worksheet_6e, type: text, tooltip: "Deductions Worksheet, line 6e", page: 6, rect: { x: 511.2, y: 408.5, w: 64.8, h: 11 } }
-  - { name: deductions_worksheet_7, type: text, tooltip: "Deductions Worksheet, line 7", page: 6, rect: { x: 511.2, y: 420.5, w: 64.8, h: 11 } }
+  - { name: deductions_worksheet_6d, type: text, tooltip: "Deductions Worksheet, line 6d", page: 6, rect: { x: 511.2, y: 396.2, w: 64.8, h: 11.6 } }
+  - { name: deductions_worksheet_6e, type: text, tooltip: "Deductions Worksheet, line 6e", page: 6, rect: { x: 511.2, y: 408.2, w: 64.8, h: 11.6 } }
+  - { name: deductions_worksheet_7, type: text, tooltip: "Deductions Worksheet, line 7", page: 6, rect: { x: 511.2, y: 420.2, w: 64.8, h: 11.6 } }
   - { name: deductions_worksheet_8a, type: text, tooltip: "Deductions Worksheet, line 8a", page: 6, rect: { x: 511.2, y: 444, w: 64.8, h: 11.5 } }
-  - { name: deductions_worksheet_8b, type: text, tooltip: "Deductions Worksheet, line 8b", page: 6, rect: { x: 511.2, y: 456.5, w: 64.8, h: 11 } }
+  - { name: deductions_worksheet_8b, type: text, tooltip: "Deductions Worksheet, line 8b", page: 6, rect: { x: 511.2, y: 456.2, w: 64.8, h: 11.6 } }
   - { name: deductions_worksheet_9, type: text, tooltip: "Deductions Worksheet, line 9", page: 6, rect: { x: 511.2, y: 486, w: 64.8, h: 11.5 } }
   - { name: deductions_worksheet_10, type: text, tooltip: "Deductions Worksheet, line 10", page: 6, rect: { x: 511.2, y: 528, w: 64.8, h: 11.5 } }
   - { name: deductions_worksheet_11, type: text, tooltip: "Deductions Worksheet, line 11", page: 6, rect: { x: 511.2, y: 564, w: 64.8, h: 11.5 } }
   - { name: deductions_worksheet_12, type: text, tooltip: "Deductions Worksheet, line 12", page: 6, rect: { x: 511.2, y: 600, w: 64.8, h: 11.5 } }
-  - { name: deductions_worksheet_13, type: text, tooltip: "Deductions Worksheet, line 13", page: 6, rect: { x: 511.2, y: 612.5, w: 64.8, h: 11 } }
+  - { name: deductions_worksheet_13, type: text, tooltip: "Deductions Worksheet, line 13", page: 6, rect: { x: 511.2, y: 612.2, w: 64.8, h: 11.6 } }
   - { name: deductions_worksheet_14, type: text, tooltip: "Deductions Worksheet, line 14", page: 6, rect: { x: 511.2, y: 636, w: 64.8, h: 11.5 } }
-  - { name: deductions_worksheet_15, type: text, tooltip: "Deductions Worksheet, line 15", page: 6, rect: { x: 511.2, y: 648.5, w: 64.8, h: 11 } }
+  - { name: deductions_worksheet_15, type: text, tooltip: "Deductions Worksheet, line 15", page: 6, rect: { x: 511.2, y: 648.2, w: 64.8, h: 11.6 } }
