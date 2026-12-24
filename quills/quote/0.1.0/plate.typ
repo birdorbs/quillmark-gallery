@@ -107,15 +107,17 @@
 )
 #let closing = kit.closing(note-title: "Conditions", note: qm.ink(d, "conditions"), totals: if itemised or deposit > 0 { totals })
 
-#kit.items-table(
-  d.items,
-  kit.description-column(),
-  kit.quantity-column(),
-  kit.money-column("Rate", "rate", money, exact: true),
-  kit.amount-column(amounts, money),
-  closing: if itemised or not offered { closing },
-  foot: if not offered { foot },
-)
+#if itemised or not offered {
+  kit.items-table(
+    d.items,
+    kit.description-column(),
+    kit.quantity-column(),
+    kit.money-column("Rate", "rate", money, exact: true),
+    kit.amount-column(amounts, money),
+    closing: closing,
+    foot: if not offered { foot },
+  )
+}
 
 #let extras-part = {
   block(above: 3.5 * kit.unit, below: 2.5 * kit.unit, sticky: true, grid(
@@ -152,7 +154,7 @@
 #let claimed(width) = {
   let tall(body, width: width) = measure(width: width, body).height
   let described = kit.description-column().cell
-  let column = width - tick-column - kit.aside
+  let column = width - tick-column - kit.aside - 4 * kit.unit
   let rows = d.options.enumerate().map(((i, row)) => tall(described(row, i), width: column) + 2.5 * kit.unit)
   let heads = tall(section[Extras]) + tall(kit.caps[Add]) + 7.5 * kit.unit
   heads + rows.sum() + 5.5 * kit.unit + calc.max(tall(questions, width: width - kit.aside), tall(acceptance, width: kit.aside))

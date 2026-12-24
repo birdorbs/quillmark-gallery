@@ -37,7 +37,7 @@ The kit's band, table and foot, with one device of its own: **the page is made t
 - A quote may be options alone: the second table is headed "Options", there is no total, the deposit and the conditions follow the options, and the line to sign reads "Accepted by".
 - An extra "On request" has no price to sign for. The offer says how it will be settled, as `options_only` does; the page promises nothing the writer did not.
 - Alone in the foot, the signature keeps its place and width at the right.
-- Capacity: the example fills its US Letter page. One more row, in either table, moves the extras and the signature to a second page together: while they need less than 6 in they are never parted, so the boxes ticked are on the sheet that is signed. Longer lists break between rows.
+- Capacity: the example fills its US Letter page. One more row, in either table, moves the extras and the signature to a second page together: while the extras need less than 6 in they are kept with the signature, so the boxes ticked are on the sheet that is signed. Longer lists break between rows, and so do options with no line items before them, which would leave page 1 empty. Rates from a million up can widen the number columns enough to part a table that only just fitted.
 - A project name of 80 capital Ws with no space, or a run of 150 characters in the offer, prints past the margin.
 
 The blank is a **document**: the word, today's date, the last day of thirty and the default terms.
@@ -52,6 +52,7 @@ The kit's Figtree and Instrument Serif cover the Latin of western, central and n
 - `docx::font_weight_flattened`: medium weight becomes regular.
 - The two rules of a signature meet in one line.
 - Rows. The PDF never splits a row; through LibreOffice a long document can split one between its first line and its detail.
+- The extras and the signature are not kept on one page: Word breaks where it likes.
 
 Everything else, the band, the table with its repeating header, the totals and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
 
@@ -61,4 +62,4 @@ In the example, `discount_rate` (0 prints no line) and `paper` (it sets the page
 
 ## Fixtures
 
-`minimal`; `maximal` (35 rows, 12 extras, four pages); `a4` (GBP, no extras or conditions); `plain` (JPY, no expiry, a reduction, no offer); `options_only` (no line items, a deposit, an extra priced on request); `unbroken` (long tokens, `terms: other` with no days, a deposit above the total, which warns on purpose).
+`minimal`; `maximal` (35 rows, 12 extras, four pages); `a4` (GBP, no extras or conditions); `plain` (JPY, no expiry, a reduction, no offer); `options_only` (no line items, a deposit, an extra priced on request, and a discount with nothing to apply to, which warns on purpose); `unbroken` (long tokens, `terms: other` with no days, a deposit above the total, which warns on purpose).
