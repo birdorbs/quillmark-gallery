@@ -197,6 +197,19 @@
 <svelte:window onpagehide={save} />
 
 <div class="editor-bar">
+	<button
+		class="editor-flip"
+		type="button"
+		role="switch"
+		aria-label="Preview"
+		aria-checked={paged}
+		title={paged ? 'Show the editor' : 'Show the preview'}
+		onclick={() => (paged = !paged)}
+	>
+		<span class="thumb"></span>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4zM14.5 5.5l3 3" /></svg>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+	</button>
 	<p class="editor-kept">
 		{#if ws && aside !== null}
 			<span>Back to the example.</span> <button type="button" onclick={putBack}>Undo</button>
@@ -215,19 +228,6 @@
 			</div>
 		{/if}
 	</div>
-	<button
-		class="editor-flip"
-		type="button"
-		role="switch"
-		aria-label="Preview"
-		aria-checked={paged}
-		title={paged ? 'Show the editor' : 'Show the preview'}
-		onclick={() => (paged = !paged)}
-	>
-		<span class="thumb"></span>
-		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4zM14.5 5.5l3 3" /></svg>
-		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
-	</button>
 </div>
 <div class={['editor-panes', paged && 'paged']}>
 	<div class="editor-way">
