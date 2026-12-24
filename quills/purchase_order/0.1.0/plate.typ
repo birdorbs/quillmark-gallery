@@ -1,0 +1,75 @@
+#import "@local/quillmark-helper:0.2.0" as qm
+#import "@local/billing-kit:0.1.0" as kit
+
+#let d = qm.data
+
+#let line-column = 0.35in
+
+#let currency = if d.currency != "" { d.currency } else { "USD" }
+#let money = kit.money.with(currency: currency)
+
+#let amounts = kit.line-amounts(d.items, currency: currency)
+#let sums = kit.sums(amounts, currency: currency, discount-rate: d.discount_rate, tax-rate: d.tax_rate)
+
+#let sender = qm.str(d.from.name)
+#let itemised = d.items.len() > 0
+
+#show: kit.sheet.with(
+  paper: d.paper,
+  title: if d.number != "" { "Purchase order " + qm.str(d.number) } else { "Purchase order" },
+  author: sender,
+  sender: qm.ink(d, "from.name"),
+  running-title: if d.number != "" [Purchase order #qm.ink(d, "number")] else [Purchase order],
+)
+
+#kit.band({
+  kit.masthead(
+    "Purchase order",
+    number: qm.ink(d, "number"),
+    name: qm.ink(d, "from.name"),
+    initials: kit.initials(sender),
+    mark: qm.image.with(d.from, "logo", decorative: true),
+    details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
+  )
+  kit.facts(
+    columns: (kit.tracks.party, kit.tracks.fact, kit.tracks.fact),
+    kit.fact[Supplier][#kit.party(d.to)],
+    kit.stacked(
+      kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)],
+      kit.fact[Your quote][#qm.ink(d, "quote_number")],
+    ),
+    kit.stacked(
+      kit.fact[Deliver by][#qm.ink(d, "deliver_by", kit.dates.short)],
+      kit.fact[Terms][#qm.region("terms", kit.terms-words(d.terms))],
+    ),
+    figure: if itemised {
+      kit.headline[Order total · #qm.region("currency", currency)][#qm.region("items", money(sums.total))]
+    },
+  )
+  kit.facts(kit.fact[Deliver to][#kit.party(d.ship_to)])
+})
+
+#kit.items-table(
+  d.items,
+  kit.column("Line", width: line-column, (row, i) => kit.claim(row, "description", str(i + 1))),
+  kit.description-column(),
+  kit.quantity-column(),
+  kit.money-column("Rate", "rate", money, exact: true),
+  kit.amount-column(amounts, money),
+  closing: kit.closing(
+    note-title: "Instructions",
+    note: d.at("$body", default: ""),
+    totals: if itemised {
+      kit.totals(..kit.sum-rows(sums, money, labels: (
+        tax: if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" },
+        total: "Order total",
+      )))
+    },
+  ),
+  foot: kit.foot(
+    kit.fact[Invoices and questions][#kit.lines(qm.ink(d, "from.email"), qm.ink(d, "from.phone"))],
+    if itemised {
+      block(width: kit.aside, kit.signature("Authorized by", name: qm.ink(d, "approval.name"), title: qm.ink(d, "approval.title"), open: true))
+    },
+  ),
+)
