@@ -31,7 +31,7 @@ schema:
             bank_name:
               type: text
               title: Bank or credit union
-              max: 32
+              max: 64
               description: The name of the bank or credit union that holds the account, in Latin letters, as on your statement.
               example: Thistledown Savings Bank
             routing:
@@ -98,7 +98,7 @@ schema:
           name:
             type: text
             title: Full name
-            max: 34
+            max: 64
             description: Your full legal name in Latin letters, as on your employment records. It also prints beside your signature.
             example: Jordan Ellery
           employee_id:
@@ -111,7 +111,7 @@ schema:
               compact: true
           department:
             type: text
-            max: 20
+            max: 40
             description: The department or team you work in. Leave blank if there is none.
             example: Upholstery
             ui:
@@ -124,7 +124,7 @@ schema:
         properties:
           name:
             type: text
-            max: 44
+            max: 70
             description: The employer's name. It heads the page and is named in the authorization; leave blank to read “my employer”.
             example: Tern & Thimble Studio
           logo:
@@ -133,19 +133,19 @@ schema:
           address:
             type: text
             shape: lines
-            max: 46
+            max: 100
             description: The employer's address, one line each. It prints on one line, joined with commas.
             example: |
               27 Bobbin Lane
               Ashford, VT 05601
           email:
             type: text
-            max: 30
+            max: 60
             description: Where employees send questions about pay. Leave blank for none.
             example: payroll@ternandthimble.example
           phone:
             type: text
-            max: 14
+            max: 30
             description: A telephone number for payroll questions, such as (802) 555-0164. Leave blank for none.
             example: (802) 555-0164
           form_number:
@@ -155,6 +155,6 @@ schema:
             example: PR-02 (rev. 2026-01)
           instructions:
             type: richtext
-            max: 110
+            max: 180
             description: One or two short lines for employees, printed under the heading, such as where to return the form, when a change takes effect and, where your state requires it, that direct deposit is voluntary. Leave blank for none.
             example: Return this form to Payroll with a voided check. Changes start on the first payday ten days after we get it.

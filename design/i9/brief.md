@@ -31,6 +31,8 @@ The employee's name at the head of both supplements is Section 1's, bound to the
 
 Not fields: the nine signatures, which are written by hand. USCIS's file has text boxes on those lines, whose own help text on Supplement A says "This field cannot be signed electronically. Please print and sign in ink." A typed name there could be taken for a signature, so the quill gives those lines no box. The dates beside them keep a box, bound to no field, for the signer to fill on the day.
 
+On page 1 a box under a printed label begins 2 pt left of it, since the engine insets text by 2 pt, so what is typed stands under its label.
+
 `additional_information` prints at 12 pt, larger than its neighbours, since its box is high and the engine offers no size; a lower box would cost it the lines.
 
 The social security number is nine digits at 10.5 pt, two to a cell, because a box cannot spread them; no divider strikes one.

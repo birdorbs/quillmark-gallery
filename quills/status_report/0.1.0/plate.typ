@@ -12,7 +12,7 @@
   done: (word: "Done", tone: kit.accent, shape: "✓", trouble: false),
 )
 #let unstated = (word: "Not stated", tone: kit.muted, shape: "–")
-#let state-word = 23pt
+#let state-word = 34pt
 #let block-width = 6.8in
 #let side-margin = (kit.papers.at(d.paper, default: kit.papers.us_letter).width - block-width) / 2
 
@@ -104,7 +104,7 @@
             })
           }
           set par(justify: false)
-          qm.ink(d, "summary")
+          text(size: kit.size.lead, qm.ink(d, "summary"))
           if asked != none { block(above: 2 * kit.unit, below: 0pt, small(text(weight: "semibold", asked))) }
         },
         ..if tally != none { (small(kit.label[Workstreams] + tally.map(entry => block(above: kit.unit, below: 0pt, entry)).join()),) },
@@ -121,6 +121,7 @@
 )
 
 #kit.title-block(
+  one-line: true,
   if titled { qm.ink(d, "title") } else [Status report],
   kicker: qm.ink(d, "organization"),
   subtitle: (if titled [Status report], period).filter(part => part != none).join[, ],

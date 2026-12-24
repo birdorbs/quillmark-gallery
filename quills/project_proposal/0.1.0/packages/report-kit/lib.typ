@@ -8,7 +8,7 @@
   serif, sans, mono, size,
   unit, text-width, rule, papers, margins, dates, date-span,
   read-time, read-span, clock, clock-span,
-  sheet, title-block, cover, byline, people,
+  sheet, title-block, cover, byline, credits, people,
   label, fact, facts, lines, pill, breaking,
   sections, section, timed-section, time-width, summary, contents, plain-heading, labelled, appendices, callout,
   column, field-column, data-table, kept,

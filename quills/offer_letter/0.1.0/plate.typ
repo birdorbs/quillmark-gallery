@@ -34,14 +34,16 @@
 #let day-pattern = "[weekday]" + if d.paper == "a4" { " " } else { ", " } + date-pattern
 #let date = qm.ink(d, "date", date-pattern)
 #let candidate = qm.ink(d, "to.name")
-// The company that employs, by its legal name where that is given. Its last two words stay together.
+// The value at `path`, its last two words kept on one line.
+#let tied(path, value) = {
+  let words = qm.str(value).split()
+  qm.region(path, words.slice(0, -1).join(" ") + if words.len() > 1 [ #hide(sym.wj)] + words.last())
+}
+// The company that employs, by its legal name where that is given.
 #let employer = {
   let key = if d.from.legal_name != "" { "legal_name" } else { "name" }
   let name = d.from.at(key)
-  if name != "" {
-    let words = qm.str(name).split()
-    qm.region("from." + key, words.slice(0, -1).join(" ") + if words.len() > 1 [ #hide(sym.wj)] + words.last())
-  }
+  if name != "" { tied("from." + key, name) }
 }
 #let greeted = if d.to.greeted_as != "" { qm.ink(d, "to.greeted_as") } else { candidate }
 #let signer = if d.signature.name != "" { qm.ink(d, "signature.name") } else { qm.ink(d, "from.name") }
@@ -223,7 +225,7 @@
 
 #kit.body(
   (
-    if offered [#if employer != none [#employer is] else [We are] pleased to offer you the position of #qm.ink(d, "position").],
+    if offered [#if employer != none [#employer is] else [We are] pleased to offer you the position of #tied("position", d.position).],
     d.at("$body", default: ""),
     if offered { block(sticky: true)[The terms are these:] },
     terms,

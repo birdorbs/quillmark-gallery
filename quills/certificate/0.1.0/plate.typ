@@ -28,6 +28,8 @@
   kit.issuer(
     name: qm.ink(d, "from.name"),
     mark: (..size) => qm.image(d.from, "logo", decorative: true, ..size),
+    fitted: true,
+    lines: 2,
   ),
   {
     let number = kit.cell(row, "number")
@@ -74,7 +76,9 @@
   block(width: 100% - 106pt, kit.sign-row(
     columns: (margin,) + (line,) * signers.len(),
     gutter: gutter,
-    (value: date, caption: [Date], ..if date != none { (name: location) } else { (note: location) }),
+    if date != none { (value: date, name: location) } else {
+      (name: { kit.label[Date]; if location != none { block(above: 6pt, below: 0pt, location) } })
+    },
     ..signers.map(signer => kit.signature(
       name: kit.cell(signer, "name"),
       title: kit.cell(signer, "title"),
@@ -86,12 +90,14 @@
 #for (field, value) in (
   ("title", d.title),
   ("course", d.course),
+  ("citation", d.citation),
   ("location", d.location),
   ("credit", d.credit),
   ("wording.before_name", d.wording.before_name),
   ("wording.after_name", d.wording.after_name),
   ("from.name", d.from.name),
 ) { kit.check-letters(value, field) }
+#kit.check-address(d.verify_at, "verify_at")
 #for signer in d.signatories {
   for key in ("name", "title") { kit.check-letters(signer.at(key), kit.cell-path(signer, key)) }
 }

@@ -15,9 +15,9 @@ withholding:
     other_dependents_amount: 2500
     total: 23200
   other_adjustments:
-    other_income: 1250000
-    deductions: 1048576
-    extra_withholding: 12500
+    other_income: 126400
+    deductions: 48576
+    extra_withholding: 1250
 employer:
   name_and_address: |
     Consolidated Upper Peninsula Bookbinders Cooperative Association

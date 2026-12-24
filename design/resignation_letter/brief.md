@@ -58,7 +58,7 @@ An American "two weeks" given on a Monday often means the Friday of the next wee
 ## Design
 
 - **One idea: the last day stands in the narrow column.** Beside the employer's address stand two labelled dates, the day the letter is written and the last day, one empty line apart and on the address's own baselines. The second is the only semibold among the details, under the page's only touch of colour. The person filing the letter has both dates without reading it.
-- **A person's name, not a letterhead.** The sender's name is set in the display face at 16 pt, two thirds of a company's wordmark, with nothing beside it but the address, telephone and email in the text face in the narrow column. The page has two left edges, and everything stands on one of them. A tagline, small sans details, a coloured ampersand and the kit's return-address line on A4 were left out as a company's manners.
+- **A person's name, not a letterhead.** The sender's name is set in the display face at 19 pt, under three quarters of a company's wordmark, with nothing beside it but the address, telephone and email in the text face in the narrow column. The page has two left edges, and everything stands on one of them. A tagline, small sans details, a coloured ampersand and the kit's return-address line on A4 were left out as a company's manners.
 - **The subject stands over the greeting**, so that "Resignation" does not fall between "Dear Thea," and "I am resigning".
 - **A comma after the greeting** on both papers. The kit's colon on US Letter is for business letters between firms; this goes to somebody the writer knows.
 - The page keeps the kit's positions, so it folds into the same window envelope, and a letter handed over with no address under the name looks the same.

@@ -144,7 +144,7 @@ schema:
         type: enum
         values: [letter_sheet, a4_sheet, print_shop]
         default: letter_sheet
-        description: "How the tickets reach paper. The PDF is the file to print; a Word file keeps neither the sheet nor the bleed. Letter sheet: eight 5.5 × 2.125 in tickets edge to edge on landscape US Letter. A4 sheet: eight 148.5 × 52.5 mm tickets on landscape A4. Cut a sheet down the middle, then across into four, at the small grey crosses and ticks, and tear each stub off along its dashed line. Print shop: one 5.5 × 2 in ticket to a page with 0.125 in of white bleed. Most shops take one ticket and number the run themselves, so ask first; ask them to perforate 2 in from the right, and expect a note that the 7 pt type is small."
+        description: "How the tickets reach paper. The PDF is the file to print; a Word file keeps neither the sheet nor the bleed. Letter sheet: eight 5.5 × 2.125 in tickets edge to edge on landscape US Letter. A4 sheet: eight 148.5 × 52.5 mm tickets on landscape A4. Cut a sheet down the middle, then across into four, at the small grey crosses and ticks, and tear each stub off along its dashed line. Print shop: one 5.5 × 2 in ticket to a page with 0.125 in of bleed, its stub printed solid red. Most shops take one ticket and number the run themselves, so ask first; ask them to perforate 2 in from the right, and expect a note that the smallest type, 7 to 7.5 pt, is small."
 
       venue:
         type: object

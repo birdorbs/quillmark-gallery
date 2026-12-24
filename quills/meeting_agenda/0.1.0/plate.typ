@@ -110,6 +110,7 @@
 }
 
 #kit.title-block(
+  one-line: true,
   if d.title != "" { qm.ink(d, "title") } else [Agenda],
   kicker: qm.ink(d, "organization"),
   subtitle: (if d.title != "" [Agenda], qm.ink(d, "held_on", kit.dates.weekday)).filter(part => part != none).join[, ],
@@ -121,7 +122,7 @@
   ),
 )
 
-#kit.labelled[Objective][#qm.ink(d, "objective")]
+#if d.objective != "" { kit.labelled[Objective][#{ set par(justify: false); text(size: kit.size.lead, qm.ink(d, "objective")) }] }
 
 #let attending = d.attendees.filter(person => person.name != "")
 #let before = d.preparation.filter(line => line != "")
@@ -157,11 +158,12 @@
     time: if starts.at(i) != none { qm.region(path + "duration_minutes", time-cell(starts.at(i), before: if i > 0 { starts.at(i - 1) } else { 0 })) },
     note: if item.duration_minutes not in (none, 0) [#qm.ink(item, "duration_minutes") min],
     detail: qm.ink(item, "presenter"),
-    aside: if purpose != none { qm.region(path + "purpose", kit.pill(purpose.word, tone: purpose.tone)) },
+    aside: if purpose != none { qm.region(path + "purpose", kit.pill(purpose.word, tone: purpose.tone, solid: item.purpose == "decide")) },
     numbered: not is-break(item),
     ruled: i > 0 or not follows-strip,
     sticky: i == items.len() - 1,
     width: time-width,
+    time-size: kit.size.subsection,
   )
 }
 
@@ -172,6 +174,7 @@
   } else if complete and spare not in (none, 0) [#length(spare) to spare before #clock(stated-end)]
   kit.timed-section(
     none, "",
+    time-size: kit.size.subsection,
     time: if closing != none { time-cell(closing, before: starts.filter(time => time != none).last()) },
     detail: ([End], if complete [#length(total) of items], if margin != none { qm.region("ends_at", margin) }).filter(part => part != none).join[ #sym.dot.c ],
   )

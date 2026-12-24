@@ -39,7 +39,7 @@ In a DL envelope the address shows wherever the sheet sits. A C6/5 envelope has 
 - A sheet folded in thirds is 8 1/2 × 3 2/3 in, so inside the envelope it has 1 in of play sideways and 11/24 in (0.46 in) up and down.
 - Sideways, the window always shows the sheet from 7/8 in to 4 3/8 in. The address is set from 1 in to 4 1/4 in, 3 1/4 in wide, which keeps 1/8 in clear on each side wherever the sheet sits.
 - Up and down, the window is 1 1/8 in tall and the play is 0.46 in, so only 0.67 in (four lines) shows in every position. We assume a letter travels standing on its bottom edge with the sheet settled onto its fold; nothing we read says so. There the window shows 2.04 to 3.17 in from the top. The address therefore starts 2 1/4 in from the top and holds five lines at 12.5 pt, ending at 3.04 in, 1/8 in clear of the window's bottom in that position. A sheet that rides up more than 0.21 in hides the top of the first line.
-- A notation takes the line above the address (its capitals top out at 2.11 in), which shows in the settled position too. There is no room for a return-address line, so US Letter prints none.
+- A notation takes the line above the address (its capitals top out at 2.08 in), which shows in the settled position too. There is no room for a return-address line, so US Letter prints none.
 - Fold marks are at 3 2/3 in and 7 1/3 in. The text starts at 3 3/8 in, 0.2 in below the settled window. A sheet that rides up far enough to show the salutation has already clipped the address. The first fold falls in the space under the salutation.
 
 A tall letterhead never moves the address on its own: the sender's details stand in the narrow column, clear of it, and push only the date down. Should a sibling's own header reach the address, the kit moves the address and warns if it leaves the window.
@@ -78,13 +78,13 @@ A closing must never open a page alone. When the sign-off does not fit under the
 
 Quiet authority, for a practice that would rather be thought careful than clever.
 
-- **One idea: the narrow column.** The page is a 354 pt text column (about 76 characters of 11 pt Newsreader with their spaces, the wide end of comfortable) and a narrow column to its right. Everything practical lives in the narrow column in small type under tracked small-cap labels: the sender's address and contact lines at the top, then the date and the references level with the address. The date, labels and references sit on the five lines of the address, line for line. The text is left alone in its column from there to the foot.
+- **One idea: the narrow column.** The page is a 354 pt text column (about 76 characters of 11 pt Newsreader with their spaces, the wide end of comfortable) and a narrow column to its right. Everything practical lives in the narrow column in small type under tracked small-cap labels: the sender's address and contact lines at the top, then the date and the references level with the address. The date and the references sit on the lines of the address, line for line: the date, an empty line, then each reference beside its label. References too long for that stand under their labels. The text is left alone in its column from there to the foot.
 - **One page for an ordinary letter.** A letter of 300 words with a subject, two references, the signer's title and the registration line fits one US Letter page. With the example's three lines of enclosures and copies as well, the page holds about 240 words. A 10.5 pt text on 13.9 pt was tried to win the rest: it still ran over and the page lost its calm.
 - **Typefaces.** Newsreader for the text, at its 16 pt optical size, with a true italic; its 72 pt display cut, medium, for the wordmark. Hanken Grotesk for labels and small type. Neither is used elsewhere in the gallery.
 - **Colour.** Ink `#1f1d1c` on white paper, one oxblood accent, `#7b2d35`, used twice: the italic ampersand in the wordmark and the tagline under it. Everything else is ink or a warm grey. The page prints honestly in black and white.
 - **The letterhead** is an identity without a logo: the name in the display cut, any `&` turned to the accent italic, the tagline in tracked capitals. A logo takes the wordmark's place, held inside 180 × 44 pt whatever its proportions, and the name moves to head the details.
-- **Type scale.** Label 6.6 pt, small 7.8 pt, note 10 pt (the address, the date, the notes under the signature; the size that lets five lines sit in a No. 10 window), body 11 pt on 14.6 pt, name 22 pt.
-- **Spacing.** Parts are set apart by more than paragraphs are; the signing space is three lines; a letter of three lines and a letter of four pages share every position on the first page.
+- **Type scale.** Label 7.5 pt, small 8 pt, note 10 pt (the address, the date, the notes under the signature; the size that lets five lines sit in a No. 10 window), body 11 pt on 14.6 pt, name 26 pt, more than twice the text, so the letterhead is an identity and not a line of type.
+- **Spacing.** Parts are set apart by more than paragraphs are: the closing stands one empty line, two baselines, under the text, so that it does not read as another short paragraph; the signing space is three lines; a letter of three lines and a letter of four pages share every position on the first page.
 - **Continuation.** From page two a small header carries the recipient, the date and the page count over a hairline.
 
 The blank is a **document**: with nothing typed the page prints the date its default determines and nothing else. No label prints without a value under it.
@@ -98,7 +98,7 @@ Newsreader and Hanken Grotesk cover Latin with its accents (a test document set 
 - `docx::font_weight_flattened`: Hanken Grotesk's regular and medium become one weight in Word, so the small type is a little heavier there.
 - The address is placed by position on the page; LibreOffice shows it where the PDF does, but a Word file is not something to trust for the envelope window. Print from the PDF.
 - Word gives the page-number cell of the header and footer no slack, so "Page 1 of 4" can wrap there; the PDF holds it on one line.
-- The reference labels stand closer to their values than in the PDF.
+- With references, LibreOffice sets the date and the references a few points higher than the address beside them.
 - A table column of short amounts can come out a hair too narrow in LibreOffice and break a figure ("$186,40 / 0" in `maximal`); widen the column in Word.
 - The breaking of the last paragraph and the sign-off is computed for the PDF's pages; Word breaks pages its own way.
 
@@ -111,3 +111,7 @@ In the example, `fold_marks` (off) and `paper` (it sets the page) print nothing 
 ## Check notes
 
 `npm run check -- letter` prints the Word note and the regions note above and nothing else.
+
+## Showcase
+
+`showcase.md` is the example signed. An example document holds no picture, and a letter without its signature is an unfinished one. `images/signature.png` is drawn for the gallery.

@@ -31,20 +31,8 @@
   if entry != none { qm.region(record.at("$path", default: "") + key, kit.pill(entry.word, tone: entry.tone, solid: entry.at("solid", default: false))) }
 }
 
-// A tester with no name goes by the role, or else by the address.
-#let testers = d.authors.map(author => {
-  let given = ("name", "role", "email").filter(key => author.at(key) != "").map(key => qm.ink(author, key))
-  if given.len() > 0 { (name: given.first(), detail: given.slice(1)) }
-}).filter(tester => tester != none)
-#for author in d.authors {
-  if author.name == "" and author.role + author.email != "" {
-    qm.warn(author.at("$path") + "name", "This tester has no name, so the role or the address stands in its place.")
-  }
-}
-// More than this are named in a line under the title and listed at the end, so that the findings
-// start on the first page. A cover holds them all.
-#let most-testers = 3
-#let crowded = testers.len() > most-testers and not d.cover_page
+// A cover holds every tester.
+#let testers = kit.credits(d.authors, most: if d.cover_page { d.authors.len() } else { 3 }, title: [Testers], word: "tester")
 
 #let longest-whole-listing = 28
 #let longest-whole-list = 10
@@ -115,6 +103,10 @@
 
 // Four squares, filled to the severity, beside its word.
 #let squares(level) = box(text(font: kit.mono, size: 0.95em, tracking: 0.12em, "■" * level + "□" * (4 - level)))
+#let underlined(body) = {
+  show link: it => underline(stroke: 0.5pt + kit.muted, offset: 2pt, it)
+  body
+}
 #let severity(finding) = {
   let entry = severities.at(finding.rank)
   qm.region(finding.at("$path") + "severity", text(fill: entry.colour, weight: "semibold")[#entry.word#if entry.level != none [~#h(0.2em)#squares(entry.level)]])
@@ -171,7 +163,7 @@
   // A line break in a justified line costs the Word file its structure.
   kicker: dotted(most: 55, stacked: parbreak(), (qm.str(d.organization), qm.ink(d, "organization")), (if d.title != "" { "Security report" } else { "" }, [Security report])),
   subtitle: qm.ink(d, "subtitle"),
-  byline: if crowded { kit.byline((name: testers.map(tester => tester.name).join[, ])) } else { kit.byline(..testers) },
+  byline: testers.opening,
   facts: kit.facts(columns: if facts.len() > 3 { (1.2fr, 1.42fr, 0.6fr) } else { auto }, ..facts),
 )
 
@@ -179,6 +171,7 @@
 
 #let count(rank) = findings.filter(finding => finding.rank == rank)
 // A report of tests that found nothing says so, once it holds something to report on.
+#let count-size = 34pt
 #let reported = findings.len() > 0 or d.summary != "" or d.period_start != none or d.period_end != none or d.scope.any(row => row.target != "")
 #if reported {
   let shown = severities.pairs().filter(((rank, entry)) => rank != "unrated" or count(rank).len() > 0)
@@ -196,9 +189,9 @@
       {
         let found = count(rank)
         let some = found.len() > 0
-        block(above: 0pt, below: kit.unit, text(size: kit.size.title, weight: "semibold", fill: if some { entry.colour } else { kit.muted }, [#found.len()]))
+        block(above: 0pt, below: 1.25 * kit.unit, text(size: count-size, weight: if some { "semibold" } else { "regular" }, fill: if some { entry.colour } else { kit.muted.lighten(40%) }, [#found.len()]))
         text(weight: if some { "semibold" } else { "regular" }, fill: if some { entry.colour } else { kit.muted }, entry.word)
-        if entry.level != none { linebreak() + text(fill: if some { entry.colour } else { kit.muted }, squares(entry.level)) }
+        if entry.level != none { linebreak() + text(fill: if some { entry.colour } else { kit.muted }, squares(if some { entry.level } else { 0 })) }
         if some and settled {
           for (state, entry) in finding-states {
             let standing = found.filter(finding => finding.status == state).len()
@@ -271,7 +264,7 @@
 }
 
 #if findings.len() > 0 { kit.section([Findings], none) }
-#for finding in findings {
+#for (i, finding) in findings.enumerate() {
   let path = finding.at("$path")
   let entry = severities.at(finding.rank)
   let weakness = if finding.cwe != "" {
@@ -285,7 +278,7 @@
   set heading(numbering: none)
   show heading.where(level: 3): it => context block(
     width: 100%,
-    above: 5.5 * kit.unit,
+    above: if i == 0 { 2.5 * kit.unit } else { 6 * kit.unit },
     below: 2 * kit.unit,
     sticky: true,
     stroke: (top: 2pt + entry.colour),
@@ -304,7 +297,7 @@
         if finding.retested_on != none [ checked #qm.ink(finding, "retested_on", kit.dates.long)]
       }),
       ([CVSS], (if finding.score != none { strong(score(finding)) }, vector(finding)).filter(part => part != none).join(h(0.75em))),
-      ([Weakness], weakness),
+      ([Weakness], if weakness != none { underlined(weakness) }),
       if not is-long { affected },
     ),
   )
@@ -313,10 +306,10 @@
   if finding.at("$body", default: "") != "" { kit.sections(finding, under: 3) }
   if finding.evidence != "" { kit.section([Evidence], qm.ink(finding, "evidence"), under: 3, field: path + "evidence") }
   if finding.remediation != "" { kit.callout(title: [Remediation], kit.sections(qm.ink(finding, "remediation"), under: 3, field: path + "remediation")) }
-  if references.len() > 0 { kit.section([References], under: 3, text(size: kit.size.fact, list(..references))) }
+  if references.len() > 0 { kit.section([References], under: 3, text(size: kit.size.fact, underlined(list(..references)))) }
   [#metadata(path)<finding-end>]
 }
 
 #if strengths.len() > 0 { kit.section([What held up], list(..strengths)) }
 
-#if crowded { kit.kept(kit.labelled([Testers], kit.byline(..testers))) }
+#testers.closing

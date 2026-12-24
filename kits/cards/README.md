@@ -129,7 +129,7 @@ A sheet exports to Word as a table with the cards in the same places, through Li
 
 ## QR codes
 
-**`qr(payload, side: 72pt, alt: "QR code", least: 0.4mm, field: none, warning: ..)`** draws a code in black, at error correction M, with the four modules of white a reader needs inside `side`. `payload` is a `text` field or a string, in any script. A blank payload draws nothing. Where a module would print under `least`, or the payload is over the 2331 bytes a code holds, the schema field `field` is warned; past that limit nothing is drawn.
+**`qr(payload, side: 72pt, alt: "QR code", least: 0.4mm, field: none, ground: none, warning: ..)`** draws a code in black, at error correction M, with the four modules of white a reader needs inside `side`. `payload` is a `text` field or a string, in any script. A blank payload draws nothing. Where a module would print under `least`, or the payload is over the 2331 bytes a code holds, the schema field `field` is warned; past that limit nothing is drawn. The code has no ground of its own: on a color, pass `ground: "white"`, which is part of the picture and so reaches Word.
 
 **`qr-modules(payload)`** is how many modules wide the code is, its white included, or `none` past the limit. A plate that has something to leave out compares `side / qr-modules(payload)` with the size it needs, before it draws.
 

@@ -28,8 +28,9 @@ In two sentences: a Swiss page in a slab, where every section hangs from a pine 
 - **Faces**: Zilla Slab for the name, headings and titles; Fira Sans for the text. Both are open faces drawn for one house, the slab's plain curves answering the sans. Fira's large x-height reads at 9.5 pt in a narrow column, where the classic look's Garamond needs 11.
 - **Not the classic page with a sidebar**: the classic is a serif with italic roles, small capitals over hairlines, and dates flush right. Here rules stand above headings, hierarchy comes from weight and grey, nothing is italic but a publisher, and dates follow the role on its line. The employer is set in the slab's medium and the role in the sans semibold, so that they do not compete, and dates are in full ink, being what a recruiter hunts for; places are grey.
 - **Grid**: 0.7 in margins, a 142 pt narrow column and a 30 pt gutter, so the wide column is 339 pt on US Letter and 322 on A4, about 75 characters. The narrow column has no tint: it would cost ink and say nothing.
+- **One left edge**: bullets hang in the margin, as in the classic look, and every line of the wide column starts under its rule.
 - **Two volumes**: headings are 12.5 pt in the wide column and 9.9 in the narrow, where all type is one size and weight does the rest. A skills group runs in, "Languages: Rust, Go", so that each group opens on a bold word. The eye takes the work first.
-- **The head**: name 33 pt, headline 14 in pine, summary 10.6 as a lead paragraph. Contact stands in the narrow column, its first line on the name's baseline, and shrinks from 8.6 pt to 8 where that keeps a long address whole. A longer one takes room beside the name instead: the block steps out to the left by a gutter or more, and the name wraps before an address breaks. In `maximal`, a 50-character email prints whole at 7 pt.
+- **The head**: name 36 pt, down to 26 where it is long, headline 14 in pine, summary 10.6 as a lead paragraph. Contact stands in the narrow column, its first line on the name's baseline, and shrinks from 8.6 pt to 8 where that keeps a long address whole. A longer one takes room beside the name instead: the block steps out to the left by a gutter or more, and the name wraps before an address breaks. In `maximal`, a 50-character email prints whole at 7 pt.
 - **Breaks**: both columns run on to the next page independently, under a line with the name and "Page 2 of 3" set on the same grid. A heading keeps its first entry, an entry's title keeps its first line, an entry in the narrow column stays whole, and a role that opens a page names its employer again, "(continued)". When one column ends first, its side of the page is left white.
 
 The blank is a **document**: with nothing typed the page is empty.
@@ -60,6 +61,10 @@ The classic look's EB Garamond, about 2.5 MB, travels in `resume-kit` and is nev
 ## Fields no click reaches
 
 As in `resume`: `paper`; `basics.location.country_code`, `postal_code` and `address`; each profile's `network` and `username` where it has an address.
+
+## Showcase
+
+The example is `resume`'s, and its narrow column stops a little over half way down. `showcase.md` is the same resume with a certificate, an award, two spoken languages and interests, so that both columns end together at the foot of one page. `verify.mjs` checks its extraction too.
 
 ## Fixtures
 

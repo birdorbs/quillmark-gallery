@@ -15,7 +15,7 @@ AP style governs most American releases. Where it asks something of the writer, 
 The quill takes the letter kit's page, faces, colour and narrow column, and not its letterhead.
 
 - **The page fits.** The kit puts what a reader needs in practice beside the text. In a letter that is the date and the references; here it is the person to call. The text keeps a newspaper-like measure beside it, and the kit already keeps a document's last lines with what ends it, so ### and the About paragraph never open a page alone.
-- **The letterhead does not.** Its wordmark is 22 pt, the largest thing on a letter, and says who is writing. On a release the news must be the largest thing. The organization's name stands at 15 pt, beside the logo where there is one, with "News release" across from it at the size of the release line, and the headline is 26 pt over the whole width.
+- **The letterhead does not.** Its wordmark is 26 pt, the largest thing on a letter, and says who is writing. On a release the news must be the largest thing. The organization's name stands at 15 pt, beside the logo where there is one, with "News release" across from it at the size of the release line, and the headline is 26 pt over the whole width.
 
 ## Fields
 
@@ -45,7 +45,8 @@ It warns of an embargo with no time, or no time zone; of an embargo at midnight,
 ## Design
 
 - **One idea: the release line changes state.** For immediate release it is a quiet line between two hairlines. Under an embargo the same line turns into a solid oxblood band with the time in white, the only filled shape on the page, and a slim band of the same words heads every later page, over the headline, because pages part. In black and white the band prints near black. It is a strip about half an inch tall and costs little ink.
-- **Scale does the rest**: 26 pt display for the news, 13 pt grey for the second line, 11 pt for the text, small sans for the practical column. The number and the email, which a reporter came for, are near-black at up to 9 pt, one size for all of them, stepping down together to 7.8 pt where an address would not fit its line.
+- **Scale does the rest**: 26 pt display for the news, 13 pt grey for the second line, 11 pt for the text, small sans for the practical column. The number and the email, which a reporter came for, are near-black at up to 9 pt, one size for all of them, stepping down together to 8 pt where an address would not fit its line.
+- "News release" ends at the right margin on the baseline of the organization's name, where the rules and the band under it end.
 - **Even lines.** The headline and the second line are set to the narrowest width that takes no more lines, so neither ends on a single word.
 - **The ampersand** of the name takes the accent colour and stays upright, where the kit's wordmark sets it in italic. The two cuts of Newsreader 72pt share a family name, and LibreOffice opened the Word file with the whole headline in italic when both were embedded; Word itself was not at hand to try.
 - The first label in the narrow column sits on the baseline of the dateline.

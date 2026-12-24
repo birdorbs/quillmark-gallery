@@ -62,7 +62,7 @@ The acceptance prints whenever the letter asks for a signature. Without the cand
 - The ledger keeps to the text column, so the letter's narrow column stays quiet beside it.
 - The pay line is the only one with a second voice: the figure in ink, what it comes to in grey at the note size.
 - The deadline is the one bold phrase in the letter.
-- The example is two pages: everything about the job on the first, everything to be signed on the second. The acceptance goes wherever the sign-off goes and neither is ever split, so the candidate's signature shares a page with the employer's and with the sentence that asks for it.
+- The example is two pages: the offer and its terms on the first, what it depends on and everything to be signed on the second. The acceptance goes wherever the sign-off goes and neither is ever split, so the candidate's signature shares a page with the employer's and with the sentence that asks for it.
 
 The blank is a **document**: it prints the date its default determines and nothing else.
 

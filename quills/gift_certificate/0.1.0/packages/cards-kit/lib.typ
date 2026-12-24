@@ -199,13 +199,15 @@
 /// A QR code of `payload` in a square of `side`, black on white, at error correction M, with
 /// the four modules of white around it that a reader needs inside `side`. Nothing where the
 /// payload is blank. Where a module would print smaller than `least`, or no code holds the
-/// payload, the schema field `field` is warned with `warning`.
+/// payload, the schema field `field` is warned with `warning`. `ground` fills the square behind
+/// the code, as "white" does for one that stands on a color.
 #let qr(
   payload,
   side: 72pt,
   alt: "QR code",
   least: 0.4mm,
   field: none,
+  ground: none,
   warning: "This is too long for its QR code to scan reliably. Shorten it.",
 ) = if not _blank(payload) {
   let across = qr-modules(payload)
@@ -216,5 +218,9 @@
     regex("viewBox=\"0 0 \\d+ \\d+\""),
     "viewBox=\"-4 -4 " + str(across) + " " + str(across) + "\"",
   )
+  if ground != none {
+    let square = "<rect x=\"-4\" y=\"-4\" width=\"" + str(across) + "\" height=\"" + str(across) + "\" fill=\"" + ground + "\"/>"
+    drawing = drawing.replace(regex("<svg[^>]*>"), it => it.text + square, count: 1)
+  }
   image(bytes(drawing), format: "svg", width: side, height: side, alt: alt)
 }

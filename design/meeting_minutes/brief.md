@@ -43,7 +43,7 @@ It warns at the field when a time does not read, when one could mean the early m
 
 The page keeps the agenda's grid, a 1.1 in margin column beside the kit's text measure, so the two papers match side by side. In the agenda the margin holds the clock. Here it holds the outcome: "For decision" beside the title and DECISION under it, beside the answer. On the first page the same column holds the item numbers of the decisions and the owners of the actions. Running an eye down the left edge of any page finds everything that came of the meeting.
 
-- Decisions are the only bold text in the record, and their label the only one in the accent.
+- Decisions are the only bold text in the record and in the list at the top, which opens with a strong rule as the table of actions does, and their label in the record is the only one in the accent. The summary is set at 12.5 pt, for whoever stops after it.
 - The approval is in the words under the title, "Draft minutes of" or "Approved minutes of" the day of the meeting, so the day cannot be taken for the day of approval, and a draft repeats it at the foot of every page. A draft ends by saying where to send corrections, with the note taker's address where the attendees list holds it.
 - In the list of actions an owner's name is bold in the first row and grey in the others, cut to one line there, so a long name makes only its first row taller. The grey name stays so that a row at the head of a page still says whose it is. No count of actions stands beside a name: a figure there reads as part of the name, next to the column of item numbers.
 - An item that runs on to a page says "6, continued" on a line of its own, so the labels in the margin stay level with what they name.

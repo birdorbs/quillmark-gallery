@@ -133,7 +133,7 @@
 
 #let name = if sender != none {
   set par(leading: 0.4em)
-  text(font: kit.display, size: 16pt, weight: "medium", sender)
+  text(font: kit.display, size: 19pt, weight: "medium", sender)
 }
 // The narrow column carries the sender's details and the dates, on one left edge.
 #let details = {

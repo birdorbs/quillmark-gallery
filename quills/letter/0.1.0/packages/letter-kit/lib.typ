@@ -18,7 +18,7 @@
 #let display = "Newsreader 72pt"
 #let sans = "Hanken Grotesk"
 
-#let size = (label: 6.6pt, small: 7.8pt, note: 10pt, body: 11pt, name: 22pt)
+#let size = (label: 7.5pt, small: 8pt, note: 10pt, body: 11pt, name: 26pt)
 
 // Measures. `pitch` is the distance between baselines at each size. A line of text is as tall
 // as its capitals, `cap` of its size, which is what turns a pitch into a `leading`.
@@ -295,12 +295,18 @@
   show heading: set block(above: leading.body + 1.6 * gap, below: _between, sticky: true)
   show quote.where(block: true): it => block(above: _between, below: _between, inset: (x: 1.5em), emph(it.body))
   set list(marker: text(fill: muted)[–], indent: 0pt, body-indent: 0.7em, spacing: leading.body + 0.3 * gap)
-  set enum(indent: 0pt, body-indent: 0.7em, spacing: leading.body + 0.3 * gap)
+  set enum(number-align: left + top, indent: 0pt, body-indent: 0.7em, spacing: leading.body + 0.3 * gap)
   set table(stroke: (_, y) => (bottom: rule), inset: (x: 0pt, y: 0.5em))
   // The space between columns is inside every cell but the last, so the rules end with the text.
   show table: it => {
-    show table.cell: cell => if cell.x + cell.colspan < it.columns.len() { pad(right: 1.2em, cell) } else { cell }
-    it
+    let sides = it.align
+    let rightmost = if type(sides) == array { sides.last() } else if type(sides) == function { sides(it.columns.len() - 1, 1) } else { sides }
+    layout(area => {
+      let apart = 1.2em.to-absolute()
+      let room = calc.max(0pt, area.width - measure(it).width - (it.columns.len() - 1) * apart)
+      show table.cell: cell => if cell.x + cell.colspan < it.columns.len() { pad(right: apart, cell) } else if rightmost in (right, end) { pad(left: room, cell) } else { pad(right: room, cell) }
+      it
+    })
   }
   show table.cell.where(y: 0): set text(weight: "semibold")
   body
@@ -328,7 +334,7 @@
   }
   let strapline = if not _blank(tagline) {
     set par(leading: 0.55em)
-    block(above: 9pt, below: 0pt, label(fill: accent, tagline))
+    block(above: 10.5pt, below: 0pt, label(fill: accent, tagline))
   }
   let details = (if type(details) == array { details } else { (details,) }).map(_trimmed)
   context {
@@ -392,29 +398,46 @@
         align(bottom, _fitted(inline(return-address), least: 0.8))
       })
     }
-    if not _blank(notation) { place(bottom + left, dy: -leading.note, label(fill: ink, notation)) }
+    if not _blank(notation) { place(bottom + left, dy: -leading.note - 1.5pt, label(fill: ink, notation)) }
   })
   noted(block(width: window.width, above: 0pt, below: 0pt, within))
 }
 
 /// One labelled line of `aside`: a reference, a file number. `none` where the value is blank.
-/// A value wider than the column prints smaller.
-#let reference(name, body) = if not _blank(body) {
-  let line = block.with(height: cap.serif * size.note, above: 0pt, below: 0pt)
-  block(above: 0pt, below: 0pt, {
-    line(align(bottom, label(name)))
-    line(above: leading.note, _fitted(body))
-  })
-}
+#let reference(name, body) = if not _blank(body) { (name: name, body: body) }
 
-/// The narrow column beside the address: the date, then `reference`s, each label and value on
-/// a line of the address. Blank parts are left out.
+/// The narrow column beside the address: the date, then `reference`s, on the lines of the
+/// address. Each reference stands beside its label, one line of the address left empty over
+/// the first. Where a value is too wide for that, every label stands over its value and a
+/// value wider than the column prints smaller. Blank parts are left out.
 #let aside(..parts) = {
-  let parts = parts.pos().filter(part => not _blank(part))
+  let parts = parts.pos().filter(part => part != none and (type(part) == dictionary or not _blank(part)))
   if parts.len() == 0 { return }
+  let references = parts.filter(part => type(part) == dictionary)
+  let others = parts.filter(part => type(part) != dictionary)
+  let line = block.with(height: cap.serif * size.note, above: 0pt, below: 0pt)
   set text(size: size.note)
   set par(leading: leading.note, spacing: leading.note)
-  stack(spacing: leading.note, ..parts)
+  layout(column => {
+    let names = calc.max(0pt, ..references.map(part => measure(label(part.name)).width)) + 7pt
+    let beside = references.all(part => names + measure(part.body).width <= column.width)
+    stack(
+      spacing: leading.note,
+      ..others,
+      ..if references.len() == 0 { () } else if beside {
+        (
+          if others.len() > 0 { leading.note + pitch.note },
+          ..references.map(part => line({
+            label(part.name)
+            h(names - measure(label(part.name)).width)
+            part.body
+          })),
+        ).filter(part => part != none)
+      } else {
+        references.map(part => (line(align(bottom, label(part.name))), line(_fitted(part.body)))).flatten()
+      },
+    )
+  })
 }
 
 /// The head of the first page: `letterhead` at the top, `address` in the envelope window and
@@ -484,15 +507,15 @@
   block(above: _between, below: _between, heading(level: 1, body))
 }
 
-/// The closing, the space for a signature and the signer, kept on one page. `closing` is a
+/// The closing one empty line below the text, the space for a signature and the signer, kept on one page. `closing` is a
 /// key of `words`, and `mark` the punctuation after it. `signature` is a picture of the
 /// signature, as the function `bounded` takes, printed in the signing space.
 #let sign-off(closing: "sincerely", name: none, title: none, signature: none, words: closings, mark: ",") = {
   let word = _word(words, closing)
   let space = 3 * pitch.body
-  let signed = if signature != none { bounded(signature, width: 200pt, height: space - 10pt) }
+  let signed = if signature != none { bounded(signature, width: 200pt, height: space - 15pt) }
   if word == none and _blank(name) and _blank(title) and signature == none { return }
-  block(breakable: false, above: _between, below: 0pt, {
+  block(breakable: false, above: _between, below: 0pt, inset: (top: gap), {
     if word != none { block(above: 0pt, below: 0pt, word + mark) }
     if not _blank(name) or not _blank(title) or signature != none {
       block(above: 0pt, below: leading.body, height: space - leading.body, align(left + bottom, signed))
@@ -560,28 +583,35 @@
 // The ledger
 
 /// One row of `ledger`: a label beside its value. `none` where the value is blank. `breakable`
-/// lets the row run on over a page break, for a value that can be taller than a page.
-#let entry(name, value, breakable: false) = if not _blank(value) { (name: name, value: value, breakable: breakable) }
+/// lets the row run on over a page break, for a value that can be taller than a page. `ruled: false`
+/// leaves out the hairline over the row, which joins it to the one before. `size` is the size of the
+/// value's type, where it is not the text's, and sets the label on its baseline.
+#let entry(name, value, breakable: false, ruled: true, size: size.body) = if not _blank(value) {
+  (name: name, value: value, breakable: breakable, ruled: ruled, size: size)
+}
 
 /// Facts as ruled rows: each `entry`'s label in a column `names` wide, its value beside it on
-/// the same baseline, hairlines between and around. A row stays whole across a page break unless its
+/// the same baseline, hairlines between and around but over an `entry` that is not `ruled`. A row stays whole across a page break unless its
 /// `entry` is `breakable`.
 /// With no rows it prints nothing.
 #let ledger(..rows, names: 72pt) = {
   let rows = rows.pos().filter(row => row != none)
   if rows.len() == 0 { return }
-  let inset = 6.5pt
+  let inset(row) = 6.5pt * (row.size / size.body)
   block(width: 100%, above: _between, below: _between, grid(
     columns: (names, 1fr),
     align: left + top,
-    stroke: (_, y) => (top: rule, bottom: if y == rows.len() - 1 { rule }),
+    stroke: (_, y) => (
+      top: if y == 0 or (y < rows.len() and rows.at(y).ruled) { rule },
+      bottom: if y == rows.len() - 1 { rule },
+    ),
     ..rows.map(row => (
       grid.cell(
         breakable: row.breakable,
-        inset: (top: inset + cap.serif * size.body - cap.sans * size.label, bottom: inset, right: 8pt),
+        inset: (top: inset(row) + cap.serif * row.size - cap.sans * size.label, bottom: inset(row), right: 8pt),
         label(row.name),
       ),
-      grid.cell(breakable: row.breakable, inset: (y: inset), row.value),
+      grid.cell(breakable: row.breakable, inset: (y: inset(row)), row.value),
     )).flatten(),
   ))
 }

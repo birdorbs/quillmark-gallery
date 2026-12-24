@@ -8,7 +8,13 @@
 #let tint = accent.lighten(94%)
 #let bar-fill = accent.lighten(35%)
 #let bar-height = 6pt
-#let price-size = kit.size.title
+#let title-sizes = (40pt, 34pt, 28pt, 24pt)
+#let price-sizes = (48pt, 38pt, 30pt, 24pt)
+#let lead-size = 14pt
+// How many deliverables the first page names.
+#let listed-most = 10
+// How far the offer's tint stands out past the text on either side.
+#let hang = 3 * kit.unit
 #let calendar-width = 1.9in
 
 #let round(x) = money-kit.round-money(x, currency: d.currency)
@@ -84,6 +90,7 @@
   title: (if titled { (qm.str(d.title),) } + ("Proposal",)).join(": "),
   author: d.authors.map(author => qm.str(author.name)).filter(name => name != ""),
   accent: accent,
+  margin: (top: 1in, bottom: 1in),
   running-title: qm.ink(d, "title"),
   running-note: qm.ink(d, "from.name"),
   marking: (qm.ink(d, "marking"), numbered, if d.version != "" [Version #qm.ink(d, "version")]).filter(part => part != none).join[ #sym.dot.c ],
@@ -105,12 +112,14 @@
 
 // The offer: the price, the dates and what the client gets, read before anything else.
 
-#let figure-cell(name, value, note: none) = {
-  block(above: 0pt, below: 1.5 * kit.unit, kit.label(name))
+#let figure-cell(name, value, note: none, gap: 1.5 * kit.unit) = {
+  block(above: 0pt, below: gap, kit.label(name))
   block(above: 0pt, below: 0pt, value)
   if note != none { block(above: 1.25 * kit.unit, below: 0pt, small(note)) }
 }
 #let headline(body) = text(size: kit.size.subsection, weight: "semibold", body)
+#let state-of-price(body) = text(size: 24pt, weight: "semibold", tracking: -0.012em, body)
+#let largest(sizes, dress, room) = sizes.find(size => measure(dress(size)).width <= room)
 #let weeks = if first-day != none and first-day != last-day {
   let count = (last-day - first-day).days() + 1
   if count >= 14 { str(int(calc.round(count / 7))) + " weeks" } else { str(count) + " days" }
@@ -118,85 +127,107 @@
 #let price-cell = if items.len() + tickable.len() > 0 {
   let name = [Price #sym.dot.c #qm.ink(d, "currency")]
   if complete {
+    let figure(size) = text(size: size, weight: "semibold", fill: accent, tracking: -0.025em, sum-words(price.gross))
     figure-cell(
       name,
-      qm.region("items", text(size: price-size, weight: "semibold", fill: accent, tracking: -0.012em, sum-words(price.gross))),
+      qm.region("items", layout(space => figure(largest(price-sizes, figure, space.width + hang)))),
       note: if taxed [Including #tax-words],
+      gap: 2 * kit.unit,
     )
   } else if items.len() == 0 {
-    figure-cell(name, headline(qm.region("options")[By what you choose]), note: [Priced one by one in @options])
+    figure-cell(name, state-of-price(qm.region("options")[By what you choose]), note: [Priced one by one in @options])
   } else if items.any(has-price) {
-    figure-cell(name, headline(qm.region("items")[Not yet complete]), note: [#money(price.gross) so far#if taxed [, with tax] \ #lines-to-price not yet priced])
-  } else { figure-cell(name, headline(qm.region("items")[Not yet priced])) }
+    figure-cell(name, state-of-price(qm.region("items")[Not yet complete]), note: [#money(price.gross) so far#if taxed [, with tax] \ #lines-to-price not yet priced])
+  } else { figure-cell(name, state-of-price(qm.region("items")[Not yet priced])) }
 }
-#let date-cells(pattern) = {
-  let shown(day) = day.display(pattern)
-  (
-    if first-day != none {
-      figure-cell([Work], headline(qm.region("schedule", if first-day == last-day { shown(first-day) } else [#shown(first-day) \ to #shown(last-day)])), note: weeks)
-    },
-    if d.valid_until != none { figure-cell([Accept by], headline(qm.ink(d, "valid_until", pattern))) },
-  ).filter(cell => cell != none)
+#let work-dates = if first-day != none {
+  let shown(day) = day.display(kit.dates.long)
+  let opening = if first-day.year() == last-day.year() { first-day.display(kit.dates.day) } else { shown(first-day) }
+  let one-line = headline(if first-day == last-day { shown(first-day) } else [#opening – #shown(last-day)])
+  figure-cell([Work], qm.region("schedule", layout(space => if measure(one-line).width <= space.width { one-line } else { headline[#shown(first-day) \ to #shown(last-day)] })), note: weeks)
 }
-#let dated = first-day != none or d.valid_until != none
+#let closing-date = if d.valid_until != none { figure-cell([Accept by], headline(qm.ink(d, "valid_until", kit.dates.long))) }
+#let dates = (work-dates, closing-date).filter(cell => cell != none)
 #let named = deliverables.filter(row => row.name != "")
-#let offer = if price-cell != none or dated or named.len() > 0 {
+#let halves(..cells) = grid(columns: (1fr, 1fr), column-gutter: 4 * kit.unit, row-gutter: 3 * kit.unit, ..cells)
+#let offer = if price-cell != none or dates.len() + named.len() > 0 {
   block(
     width: 100%,
     breakable: false,
-    above: 3 * kit.unit,
-    below: 4 * kit.unit,
+    above: 4 * kit.unit,
+    below: if d.summary != "" { 5 * kit.unit } else { 3 * kit.unit },
     fill: tint,
-    stroke: (top: 2pt + accent),
-    inset: (x: 3 * kit.unit, top: 2.75 * kit.unit, bottom: 3 * kit.unit),
+    stroke: (top: 3pt + accent),
+    outset: (x: hang),
+    inset: (top: 3 * kit.unit, bottom: 3 * kit.unit),
     {
       set text(font: kit.sans, size: kit.size.fact, number-type: "lining")
       set par(justify: false, leading: 0.5em)
-      let row(cells) = grid(columns: cells.map(_ => auto), column-gutter: 1fr, ..cells)
-      // Where the long dates leave the price no room they are shortened, and a price of many digits
-      // takes a line of its own above them.
-      layout(space => {
-        let row-of(pattern) = ((price-cell,) + date-cells(pattern)).filter(cell => cell != none)
-        let fits(cells) = cells.map(cell => measure(cell).width).sum(default: 0pt) + 2.5 * kit.unit * (cells.len() - 1) <= space.width
-        let cells = (kit.dates.long, kit.dates.short).map(row-of).find(fits)
-        if cells != none { row(cells) } else {
-          let dates = date-cells(kit.dates.long)
-          price-cell
-          if dates.len() > 0 { block(above: 3 * kit.unit, below: 0pt, grid(columns: dates.map(_ => 1fr), ..dates)) }
-        }
-      })
-      if named.len() > 0 {
-        if price-cell != none or dated { block(above: 2.5 * kit.unit, below: 2.5 * kit.unit, line(length: 100%, stroke: 0.5pt + accent.lighten(70%))) }
-        block(above: 0pt, below: 1.5 * kit.unit, kit.label[What you get])
-        let half = calc.ceil(named.len() / 2)
-        grid(
-          columns: (1fr, 1fr),
-          column-gutter: 4 * kit.unit,
-          ..named.chunks(half).map(part => list(..part.map(row => breakable(row, "name")))),
-        )
-      }
+      let parts = (
+        price-cell,
+        if dates.len() > 0 { halves(..dates) },
+        if named.len() > 0 {
+          block(above: 0pt, below: 1.5 * kit.unit, kit.label[What you get])
+          let shown = if named.len() > listed-most { named.slice(0, listed-most - 1) } else { named }
+          let lines = shown.map(row => breakable(row, "name"))
+          if shown.len() < named.len() { lines.push([and #(named.len() - shown.len()) more, in @deliverables]) }
+          halves(..lines.chunks(calc.ceil(lines.len() / 2)).map(part => list(..part)))
+        },
+      ).filter(part => part != none)
+      parts.map(part => block(above: 0pt, below: 0pt, width: 100%, part)).join(block(above: 2.5 * kit.unit, below: 2.5 * kit.unit, line(length: 100%, stroke: 0.5pt + accent.lighten(70%))))
     },
   )
 }
 
 #let revised = if d.version != "" [Version #qm.ink(d, "version")]
-#let parties = kit.facts(
-  kit.fact[Prepared for][#headed(qm.ink(d, "to.name"), qm.ink(d, "to.address"))],
-  kit.fact[From][#headed(qm.ink(d, "from.name"), qm.ink(d, "from.address"), qm.ink(d, "from.phone"), qm.ink(d, "from.tax_id"))],
-  kit.fact[Issued][#headed(qm.ink(d, "issued", kit.dates.long), numbered, revised)],
-)
+#let sender = kit.fact[From][#headed(qm.ink(d, "from.name"), qm.ink(d, "from.address"), qm.ink(d, "from.phone"), qm.ink(d, "from.tax_id"))]
+#let client = kit.fact[Prepared for][#headed(qm.ink(d, "to.name"), qm.ink(d, "to.address"))]
+#let dated = kit.fact[Issued][#headed(qm.ink(d, "issued", kit.dates.long), numbered, revised)]
+#let people = d.authors.map(author => (name: qm.ink(author, "name"), detail: (qm.ink(author, "role"), qm.ink(author, "email"))))
+#let kicker = (qm.ink(d, "from.name"), if titled [Proposal]).filter(part => part != none).join[ #sym.dot.c ]
+#let title = if titled { qm.ink(d, "title") } else [Proposal]
 
-#let opening = if d.cover_page { kit.cover } else { kit.title-block }
-#opening(
-  if titled { qm.ink(d, "title") } else [Proposal],
-  kicker: (qm.ink(d, "from.name"), if titled [Proposal]).filter(part => part != none).join[ #sym.dot.c ],
-  subtitle: qm.ink(d, "subtitle"),
-  byline: kit.byline(..d.authors.map(author => (name: qm.ink(author, "name"), detail: (qm.ink(author, "role"), qm.ink(author, "email"))))),
-  facts: parties,
-)
-#offer
+#let lead = if d.summary != "" {
+  let short = qm.str(d.summary).len() <= 420
+  block(width: 100%, above: 0pt, below: 5 * kit.unit, {
+    if short {
+      set text(size: lead-size)
+      set par(justify: false, leading: 0.55em)
+      qm.ink(d, "summary")
+    } else { qm.ink(d, "summary") }
+  })
+}
 
-#kit.summary(qm.ink(d, "summary"), title: [In brief])
+#if d.cover_page {
+  kit.cover(title, kicker: kicker, subtitle: qm.ink(d, "subtitle"), byline: kit.byline(..people), facts: kit.facts(client, sender, dated))
+  offer
+  lead
+} else {
+  block(above: 0pt, below: 2 * kit.unit, kit.label(fill: accent, kicker))
+  layout(space => {
+    let one-word(size, word) = measure(text(font: kit.sans, size: size, weight: "semibold", tracking: -0.02em, word)).width
+    let whole-words(size) = qm.str(d.title).split().all(word => one-word(size, word) <= space.width)
+    let dress(size) = {
+      show heading.where(level: 1): set text(size: size, tracking: -0.02em, hyphenate: not whole-words(size))
+      show heading.where(level: 1): set par(leading: 0.32em)
+      heading(level: 1, numbering: none, title)
+    }
+    let fits(size, lines) = whole-words(size) and measure(width: space.width, dress(size)).height <= (lines + 0.2) * size
+    let tries = (2, 3).map(lines => title-sizes.map(size => (size, lines))).join()
+    dress((..tries.filter(((size, lines)) => fits(size, lines)).map(array.first), title-sizes.last()).first())
+  })
+  if d.subtitle != "" {
+    block(above: 2.25 * kit.unit, below: 0pt, { set par(justify: false, leading: 0.5em); text(size: 14.5pt, style: "italic", fill: kit.muted, qm.ink(d, "subtitle")) })
+  }
+  offer
+  lead
+  let writers = d.authors.map(author => headed(qm.ink(author, "name"), kit.lines(qm.ink(author, "role"), qm.ink(author, "email"))))
+  let writers = kit.fact[Prepared by][#kit.lines(..writers)]
+  let strip = (client, sender, dated).filter(cell => cell != none)
+  layout(space => if writers == none and strip.map(cell => measure(cell).width).sum(default: 0pt) + 4 * kit.unit * (strip.len() - 1) <= space.width { kit.facts(..strip) } else {
+    kit.facts(columns: (1fr, 1fr), ..(client, dated, sender, writers).filter(cell => cell != none))
+  })
+}
 
 #if d.table_of_contents { kit.contents() }
 
@@ -204,11 +235,11 @@
 
 #if d.at("$body", default: "") != "" { kit.section([Approach], d) }
 
-#if deliverables.len() > 0 { kit.section([What you get], none) }
+#if deliverables.len() > 0 [#heading(level: 2)[What you get] <deliverables>]
 #kit.kept(kit.data-table(
   deliverables,
   kit.column([Deliverable], width: 1fr, (row, i) => headed(strong-sans(qm.ink(row, "name")), qm.ink(row, "detail"))),
-  if deliverables.any(row => row.due != none) { kit.field-column([Ready by], "due", format: kit.dates.long, align: right) },
+  if deliverables.any(row => row.due != none) { kit.column([Ready by], align: right, (row, i) => text(number-width: "proportional", qm.ink(row, "due", kit.dates.long))) },
 ))
 
 // A stage as a bar on the calendar of the whole work, from the first of its columns to the last.

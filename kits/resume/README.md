@@ -130,7 +130,7 @@ A cover letter stands on two kits: the letter kit sets the page, the envelope wi
 )
 ```
 
-The pair match in typeface and header. They differ in measure: the letter keeps the letter kit's margins, 1 in at the left where the resume has 0.65, because the address must show through an envelope's window. The contact line gives the city and region; no quill of this kit prints `location.address` or `postal_code`.
+The pair match in typeface and header. They differ in measure: the letter keeps the letter kit's margins, 1 in at the left where the resume has 0.8, because the address must show through an envelope's window. The contact line gives the city and region; no quill of this kit prints `location.address` or `postal_code`.
 
 ## Data
 
@@ -201,18 +201,18 @@ Rows are roles at one organization where the names match, letter case aside, and
 | --- | --- |
 | `ink`, `accent`, `muted`, `hairline` | The palette: near-black, brick, grey and the rule's grey |
 | `serif` | `"EB Garamond"` |
-| `size` | The type scale: `small` 9.5 pt, `body` 11, `heading` 12, `label` 12.5, `name` 26 |
+| `size` | The type scale: `small` 9.5 pt, `body` 10.5, `heading` 12.5, `label` 13.5, `name` 32 and `name-least` 26 |
 | `gap` | The vertical spaces: `section`, `heading`, `entry`, `role`, `part`, `item` |
 
 **`sheet(paper: "us_letter", title: none, author: none, name: none, lang: "en", words: words, body)`** sets the page, the text face and the PDF's title and author. `author` is a string. `name` is content printed in the footer beside the page count, and the footer prints only where the document runs past one page. Inline code in a field prints in the text face, since the kit carries no monospace. Use it as `#show: kit.sheet.with(..)`.
 
-**`header(basics, separator: ..)`** is the head of the page: the name as the level-1 heading with the label beside it, over the `contact` items on one line. The label drops under the name where the two do not fit side by side, and the contact items wrap whole, never inside an item. `separator` stands between items; the default is a small dot in the accent. An item longer than the line breaks after its punctuation.
+**`header(basics, separator: ..)`** is the head of the page: the name as the level-1 heading with the label beside it, over the `contact` items on one line. A name too long for one line shrinks from 32 pt to 26 and then wraps. The label drops under the name where the two do not fit side by side, and the contact items wrap whole, never inside an item. `separator` stands between items; the default is a small dot in the accent. An item longer than the line breaks after its punctuation.
 
 **`summary(body)`** is the paragraph under the header. A blank body prints nothing.
 
 **`section(title)`** is a level-2 heading in small capitals over a hairline. It stays on one page with what follows it.
 
-**`entry-list(entries, words: words)`** prints the array `entries` returns. The first line of an entry holds the title in semibold with its note, and the dates flush right in semibold; the second holds the role in italic with its detail, and the place or the site flush right in italic. A further role at one organization is a line of its own, the role with its dates. The dates never leave the first line. Where there is no role, the place or the site starts the second line. The summary, the points as a hanging list and the tail follow. A section where every entry is one line prints as a close list.
+**`entry-list(entries, words: words)`** prints the array `entries` returns. The first line of an entry holds the title in semibold with its note, and the dates flush right; the second holds the role in italic with its detail, and the place or the site flush right in italic. A further role at one organization is a line of its own, the role with its dates. The dates never leave the first line. Where there is no role, the place or the site starts the second line. The summary, the points as a list and the tail follow. The bullets hang in the margin `sheet` leaves for them, outside the text's left edge. A section where every entry is one line prints as a close list.
 
 The lines that name an entry never split and stay on one page with what first follows them. A role that opens after a page break prints its employer again over it, as `words.continued` has it.
 

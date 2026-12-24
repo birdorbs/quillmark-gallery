@@ -63,26 +63,14 @@
 )
 
 #let tally = if reviewers.len() > 0 { qm.region("reviewers")[#approved.len() of #reviewers.len() approved] }
-// An author with no name goes by the role, or else by the address.
-#let authors = d.authors.map(author => {
-  let given = ("name", "role", "email").filter(key => author.at(key) != "").map(key => qm.ink(author, key))
-  if given.len() > 0 { (name: given.first(), detail: given.slice(1)) }
-}).filter(author => author != none)
-#for author in d.authors {
-  if author.name == "" and author.role + author.email != "" {
-    qm.warn(author.at("$path") + "name", "This author has no name, so the role or the address stands in its place.")
-  }
-}
-// More authors than this are named in a line under the title and listed at the end, so that the
-// summary stays on the first page.
-#let most-authors = 3
+#let authors = kit.credits(d.authors)
 // A day in its short form takes its year where one like it falls outside the year of issue.
 #let year-where-needed(..days) = if days.pos().any(day => day != none and (d.issued == none or day.year() != d.issued.year())) { kit.dates.short } else { kit.dates.row }
 #let deadline = if d.review_by != none and d.status in ("draft", "in_review") [Answer by #qm.ink(d, "review_by", year-where-needed(d.review_by))]
 #let revised = if d.version != "" [Version #qm.ink(d, "version")]
 #let changed = if d.updated != none [Updated #qm.ink(d, "updated", kit.dates.short)]
 #let facts = (
-  kit.fact[Status][#mark(d, "status", statuses)],
+  kit.fact[Status][#if d.status in statuses { qm.region("status", kit.pill(statuses.at(d.status).word, tone: statuses.at(d.status).tone, solid: true)) }],
   kit.fact[Review][#kit.lines(tally, deadline)],
   if d.number != "" { kit.fact[Document][#kit.lines(qm.ink(d, "number"), revised)] } else { kit.fact[Version][#qm.ink(d, "version")] },
   kit.fact[Created][#kit.lines(qm.ink(d, "issued", kit.dates.short), changed)],
@@ -92,7 +80,7 @@
   if d.title != "" { qm.ink(d, "title") } else [Design document],
   kicker: (qm.ink(d, "organization"), if d.title != "" [Design document]).filter(part => part != none).join[ #sym.dot.c ],
   subtitle: qm.ink(d, "subtitle"),
-  byline: if authors.len() > most-authors { kit.byline((name: authors.map(author => author.name).join[, ])) } else { kit.byline(..authors) },
+  byline: authors.opening,
   // Four facts stand in one row only while the document number is short.
   facts: kit.facts(columns: if facts.len() > 3 and qm.str(d.number).clusters().len() > 20 { (1fr, 1fr) } else { auto }, ..facts),
 )
@@ -227,4 +215,4 @@
   field-column(questions, [Due], "due", format: kit.dates.short),
 ))
 
-#if authors.len() > most-authors { kit.kept(kit.labelled([Authors], kit.byline(..authors))) }
+#authors.closing

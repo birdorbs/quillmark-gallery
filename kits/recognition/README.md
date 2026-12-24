@@ -102,7 +102,7 @@ A centred award with a medallion: a quill with `recipients` (rows of `name`), `t
 
 ## Rows
 
-A document in this kit is a list of rows and a function that draws one. An empty list draws the blank, by calling the function with `none`, so a plate reads a row through `cell` and never by `row.name`. Six functions are the cards kit's, under the same names, and its README says all they do:
+A document in this kit is a list of rows and a function that draws one. An empty list draws the blank, by calling the function with `none`, so a plate reads a row through `cell` and never by `row.name`. These functions are the cards kit's, under the same names, and its README says all they do. `cell` is that kit's too, but for the spaces round a pasted name, which it drops:
 
 | Name | Does |
 | --- | --- |
@@ -136,16 +136,16 @@ Each takes `qm.ink(..)` or `cell(..)` straight in. A blank value prints nothing,
 
 | Name | Does |
 | --- | --- |
-| `issuer(name: none, mark: none, caption: [Issued by], width: 300pt, height: 40pt, align: left, fitted: false)` | The organisation: a logo, the name, or both where the logo is not a wordmark. With neither, a rule over `caption`. With `fitted: true` a long name stays on one line, smaller. |
+| `issuer(name: none, mark: none, caption: [Issued by], width: 300pt, height: 40pt, align: left, fitted: false, lines: 1)` | The organisation: a logo, the name, or both where the logo is not a wordmark. With neither, a rule over `caption`. With `fitted: true` a long name prints smaller to stay on one line, or with `lines: 2` on two. |
 | `title(body, accent: "indigo", align: left, bookmarked: true, ..)` | The document's title, its one level-1 heading, on one line. It takes `fit`'s `size` and the rest. |
 | `recipient(body, lines: 2, fold: 56%, ..)` | The name a page is for, as a level-2 heading set by `fit`, whose arguments it takes. With the title's `bookmarked: false`, the PDF's bookmarks list the names. |
 | `fit(body, size: 60pt, width: 100%, lines: 1, fold: 60%, align: left, least: 18pt, field: none, warning: ..)` | Display type on one line, smaller where it is too long. With `lines: 2`, text that would fall under the share `fold` of `size` goes on two lines of about one length instead. Under `least` it warns `field`, and still fits. |
 | `figure-line(body, size: 48pt, accent: "indigo", ..)` | What the document is worth, as its headline, in lining figures and the accent's ink. It takes `fit`'s arguments. |
-| `balanced(body, width: 100%, align: center)` | A few lines of text of about one length, for a citation or small print. |
+| `balanced(body, width: 100%, align: center)` | A few lines of text of about one length, for a citation or small print. A hyphenated word breaks only where that saves a line. |
 | `code(body, size: 8pt, fill: muted)` | A number or a code, letter for letter as typed, with slashed zeros. Never put one in `label`, which sets capitals. |
 | `unbroken(body)` | A few words kept on one line, such as a telephone number or a street address. A `box` would do it too, but Word receives the hyphens of a boxed text as another character. |
 | `write-on(value, caption: none, width: 100%, height: 40pt, drop: 5pt, align: left)` | A value over a rule, or the rule alone. |
-| `sign-row(..entries, columns: auto, gutter: 20pt, under: 31pt, align: left)` | Rules side by side. An entry is a `signature`, or a dictionary of `value` (over the rule), `name` or else `caption`, and `note` (under it). The notes start level. |
+| `sign-row(..entries, columns: auto, gutter: 20pt, under: 31pt, align: left)` | Rules side by side. An entry is a `signature`, or a dictionary of `value` (over the rule), `name` or else `caption`, and `note` (straight under that). |
 | `signature(name: none, title: none, image: none, caption: [Signature])` | An entry of `sign-row`: a scan of the signature, or room to sign. |
 | `display(body, size: 30pt)` | Display type in the optical cut its size calls for. |
 | `label(body, fill: muted)`, `small(body, fill: muted, size: 8pt)` | A tracked small-cap label; small type. |
@@ -173,6 +173,7 @@ The ring and the medallion are ornament. Never set words in them that claim an a
 | Name | Does |
 | --- | --- |
 | `verification(address, number: none, key: "number")` | `(words, link)` for one row: what to print and what to encode, with `{number}` in the address, or `{code}` with `key: "code"`, replaced and `https://` added where no scheme is given. `none` without an address, or where the row lacks the number it asks for. |
+| `check-address(address, field, key: "number")` | Warns `field` where the address holds any brace but `{number}`, or `{code}` with `key: "code"`, since `verification` would leave it on the page. |
 | `address(check, lead: none, lines: 3)` | That, printed small as a link after `lead`. It breaks at a slash or between the parts of a query, never at a hyphen, prints smaller past `lines` lines, and copies out letter for letter. |
 
 ## Constants

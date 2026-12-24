@@ -50,15 +50,16 @@ The order of sections; each date and date range; "Present"; the contact line (li
 
 ## Design
 
-Kept from `ttq-classic-resume`: EB Garamond; the name large at the left over one contact line; section headings over a full-width rule; a bold title over an italic role, with bold dates flush right on the first line and an italic place under them; a compact page. Its code is not carried: the package takes Typst content rather than data, names a `Courier New` it does not ship, and sets 12 pt in 0.5 in margins, so the layout is written afresh in the resume kit.
+Kept from `ttq-classic-resume`: EB Garamond; the name large at the left over one contact line; section headings over a full-width rule; a bold title over an italic role, with dates flush right on the first line and an italic place under them; a compact page. Its code is not carried: the package takes Typst content rather than data, names a `Courier New` it does not ship, and sets 12 pt in 0.5 in margins, so the layout is written afresh in the resume kit.
 
 Refined:
 
 - **One idea**: a Garamond page in black with a single brick accent, used only for the section headings and the dots of the contact line. The source's diamonds gave way to dots: the face's diamond hangs below the middle of the letters, and raising it breaks extraction.
-- **Type scale**: name 26 pt regular, headline 12.5 pt italic grey beside it, section headings 12 pt letterspaced small capitals, body 11 pt, contact line 9.5 pt. Margins 0.65 in.
-- **Rhythm**: space grows with rank. Lines 5.5 pt apart, bullets 6.5, a second role 10, entries 13, sections 17 above their heading and 9 below its hairline, over entries and term lists alike. The example carries fewer bullets to pay for the space.
+- **Type scale**: name 32 pt regular, headline 13.5 pt italic grey beside it, section headings 12.5 pt letterspaced small capitals, body 10.5 pt, contact line 9.5 pt. Margins 0.8 in. A name too long for one line shrinks to 26 pt before it wraps.
+- **One left edge**: bullets hang in the margin, so the name, headings, employers, roles and every line of every bullet start on the same edge. The page's own margin is narrower by the hang and the text is padded back, because Word sets no bullet left of its margin.
+- **Rhythm**: space grows with rank. Lines 5.9 pt apart, bullets 7.5, a second role 12, entries 14, sections 19 above their heading and 10 below its hairline, over entries and term lists alike. The example's bullets are one line each, which pays for the space.
 - **Lining figures.** EB Garamond's old-style 1 reads as a small capital I, and a resume is full of numbers ("X12", "14 minutes").
-- **Dates stay on the first line** of every entry, flush right and in semibold, so the eye runs down one column. They never move for what else was typed. The place, or a project's address, takes the end of the second line in italic; where there is no role to share that line it starts it.
+- **Dates stay on the first line** of every entry, flush right, so the eye runs down one column. They are in the regular weight: the employer's name is the only bold thing on its line, and so is found first. They never move for what else was typed. The place, or a project's address, takes the end of the second line in italic; where there is no role to share that line it starts it.
 - **Successive roles** at one employer print the employer once, over the first. Each further role is its own first line, the role with its own dates.
 - **One-line sections**, such as certifications without summaries, close up into a list.
 - **Breaks**: a section heading stays with its first entry, an entry's title and role lines never split and stay with the first bullet or line under them. A role that opens after a page break prints its employer over it again, "(continued)". From two pages on, a footer carries the name and "Page 2 of 3".

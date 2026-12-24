@@ -6,22 +6,28 @@
 #let ink = rgb("#1F3A5F")
 #let tint = ink.lighten(90%)
 #let face = "Atkinson Hyperlegible Next"
-#let size = (title: 18pt, head: 12pt, value: 12pt, body: 10pt, small: 9pt)
-#let weight = (label: 600, strong: 700)
+#let size = (title: 24pt, head: 12.5pt, value: 12pt, body: 10pt, small: 9pt)
+#let weight = (name: 600, value: 600, strong: 700)
 
 #let frame = 184mm
 #let hang = 6mm
+#let margin = 10mm
 #let measure-width = frame - hang
 #let gutter = 10mm
 #let space-height = 8mm
+#let comb-height = 9mm
 #let signature-height = 10mm
 #let label-height = 3.6mm
 #let tick-size = 4mm
 #let cell = 5mm
 #let rule = 0.5pt
+#let section-rule = 1pt + ink
 #let comb-rule = 0.75pt
 #let wrap-leading = 1.7mm
-#let gap = (section: 3mm, head: 1.9mm, inside: 2mm, panel: 4mm, label: 1mm, signature: 3mm)
+#let gap = (section: 2.8mm, head: 2.2mm, inside: 2mm, panel: 3mm, label: 0.8mm, signature: 3mm, header: 1.9mm, title: 3mm, instructions: 3.2mm)
+// What the page has to spare goes to the spaces between its parts in these shares, up to `most` a share, and
+// the rest above the payroll band.
+#let share = (section: 1, head: 0.6, panel: 0.8, signature: 0.4, foot: 3, most: 4mm)
 
 #let widths = (
   employee: (75mm, 40mm, 43mm),
@@ -32,10 +38,10 @@
 #let header-column = 90mm
 #let answer-at = 9 * cell + gutter
 #let choice-pitch = 43mm
-#let instructions-width = 110mm
+#let stop-width = 110mm
 #let logo-box = (width: 20mm, height: 12mm)
 #let logo-gutter = 4mm
-#let key-height = (edge: 6mm, labels: 5mm)
+#let key-height = (edge: 7mm, labels: 5mm)
 #let key-label-room = 60mm
 #let office = (label: 24mm, gutter: 4mm, inset: (x: 1.4mm, top: 1.2mm), band: (left: hang, right: 3mm, y: 1.6mm))
 #let routing-cells = 9
@@ -52,9 +58,9 @@
 #let paper = if d.paper == "a4" { (name: "a4", width: 210mm) } else { (name: "us-letter", width: 215.9mm) }
 #set page(
   paper: paper.name,
-  margin: (y: 10mm, x: (paper.width - frame) / 2),
+  margin: (y: margin, x: (paper.width - frame) / 2),
   footer-descent: 2.6mm,
-  footer: text(size: size.small, tracking: 0.06em)[THIS FORM HOLDS BANK ACCOUNT NUMBERS. KEEP IT IN A LOCKED FILE, AND NEVER SEND IT BY EMAIL.],
+  footer: text(size: size.small)[This form holds bank account numbers. Keep it in a locked file, and never send it by email.],
 )
 #set text(font: face, size: size.body, lang: "en", region: "us", hyphenate: false)
 #set par(leading: 0.42em, spacing: 0.6em)
@@ -130,7 +136,7 @@
   ..options,
 )
 
-#let label(words) = block(height: label-height, text(weight: weight.label, words))
+#let label(words) = block(height: label-height, text(size: size.small, words))
 
 // A typed value prints on one line at 12 pt, down to 10 pt where it must, the size of its label;
 // past that it wraps to two lines, and only a value that two lines cannot hold is cut and warns.
@@ -142,7 +148,7 @@
   inset: (x: 1.6mm),
   if body != none and body != [] {
     align(left + horizon, layout(region => {
-      let set-in(size) = text(size: size, weight: weight.strong, top-edge: "ascender", bottom-edge: "descender", body)
+      let set-in(size) = text(size: size, weight: weight.value, top-edge: "ascender", bottom-edge: "descender", body)
       let natural = measure(set-in(size.value)).width
       if natural <= region.width { return box(set-in(size.value)) }
       // The inner box keeps the shrunk value from wrapping on a rounding error; nothing is clipped, so no letter's edge is lost.
@@ -152,7 +158,7 @@
       // in the department, sets the two lines smaller, down to 9 pt.
       let lines(body, at) = {
         set par(leading: wrap-leading)
-        text(size: at, weight: weight.strong, top-edge: "cap-height", bottom-edge: "baseline", body)
+        text(size: at, weight: weight.value, top-edge: "cap-height", bottom-edge: "baseline", body)
       }
       let wrap(at) = block(width: region.width, lines(body, at))
       let two = measure(block(width: region.width, lines([X \ X], size.body))).height + 0.01pt
@@ -175,7 +181,7 @@
 
 #let comb(characters, cells) = grid(
   columns: (cell,) * cells,
-  rows: space-height,
+  rows: comb-height,
   stroke: (x, y) => (
     top: comb-rule,
     bottom: comb-rule,
@@ -183,29 +189,18 @@
     right: if x == cells - 1 { comb-rule } else { none },
   ),
   align: center + horizon,
-  ..range(cells).map(i => text(size: size.value, weight: weight.strong, characters.at(i, default: ""))),
+  ..range(cells).map(i => text(size: size.value, weight: weight.value, characters.at(i, default: ""))),
 )
-
-// A section opens on a rule with its number in the margin column; a one-line answer sits beside its heading.
-#let section(number, title, answer: none) = {
-  v(gap.section)
-  line(length: frame, stroke: rule)
-  v(gap.head)
-  let head = heading(level: 2)[#box(width: hang, text(fill: ink, str(number) + " "))#title]
-  if answer == none { head } else {
-    grid(columns: (hang + answer-at, 1fr), align: left + horizon, head, answer)
-  }
-  v(gap.head)
-}
 
 #let indented(body) = pad(left: hang, body)
 
 // Header
 
-#let address-line = plain(d.employer.address).split("\n").map(line => line.trim()).filter(line => line != "").join(", ")
+#let address-lines = plain(d.employer.address).split("\n").map(line => line.trim()).filter(line => line != "")
+#let address-line = address-lines.join(", ")
 #let contact = (qm.ink(d, "employer.phone"), qm.ink(d, "employer.email")).filter(part => part != none)
 #let employer-lines = (
-  ("employer.name", text(weight: weight.label, qm.ink(d, "employer.name"))),
+  ("employer.name", text(weight: weight.name, qm.ink(d, "employer.name"))),
   ("employer.address", if address-line != none { qm.region("employer.address", address-line) }),
   (if d.employer.phone != "" { "employer.phone" } else { "employer.email" }, contact.join[ · ]),
 ).filter(((_, body)) => body != none)
@@ -213,7 +208,7 @@
 // A header line keeps to one line at 10 pt, smaller where it must, down to 9 pt. The employer's name heads
 // the block, so no line under it prints larger than the name: a long name shrinks the block together and
 // the block keeps its height, which the fullest pages need. Past 9 pt a line wraps inside its column,
-// clipped to it, and warns.
+// clipped to it, and warns; an address wraps between two of its typed lines.
 #let fitted(body) = {
   let natural = measure(body).width
   if natural <= header-column { size.body } else { size.body * ((header-column - 0.1pt) / natural) }
@@ -222,7 +217,10 @@
   let at = calc.min(most, fitted(body))
   if at >= size.small - 0.01pt { return block(text(size: at, body)) }
   qm.warn(field, "This is too long for its space on the form. Shorten it to fit.")
-  block(width: header-column, clip: true, text(size: size.small, body))
+  let wrapped = if field == "employer.address" and address-lines.len() > 1 {
+    qm.region(field, [#address-lines.slice(0, -1).join(", "),\ #address-lines.last()])
+  } else { body }
+  block(width: header-column, clip: true, text(size: size.small, bottom-edge: "descender", wrapped))
 }
 
 #let logo = {
@@ -234,9 +232,25 @@
   }
 }
 
+#let form(unit) = [
+#let space-of(part) = gap.at(part) + share.at(part) * unit
+
+// A section opens on a rule with its number in the margin column. One that is `inline` is a single line, its
+// answer beside its heading, midway between its rule and the next.
+#let section(number, title, answer: none, inline: false) = {
+  v(space-of("section"))
+  line(length: frame, stroke: section-rule)
+  v(space-of(if inline { "section" } else { "head" }))
+  let head = heading(level: 2)[#box(width: hang, text(fill: ink, str(number) + " "))#title]
+  if answer == none { head } else {
+    grid(columns: (hang + answer-at, 1fr), align: left + horizon, head, answer)
+  }
+  if not inline { v(space-of("head")) }
+}
+
 #grid(
   columns: (1fr, header-column),
-  align: (left + bottom, right + bottom),
+  align: (left + top, right + top),
   grid(
     columns: if logo != none { (auto, 1fr) } else { (1fr,) },
     column-gutter: logo-gutter,
@@ -245,13 +259,14 @@
     {
       heading(level: 1)[Direct deposit form]
       if d.employer.form_number != "" {
-        v(1.4mm)
+        v(gap.title)
         text(size: size.small, qm.ink(d, "employer.form_number"))
       }
     },
   ),
   {
-    set block(spacing: gap.head)
+    set block(spacing: gap.header)
+    set text(overhang: false)
     context {
       let most = if d.employer.name != "" { calc.max(size.small, fitted(employer-lines.first().at(1))) } else { size.body }
       employer-lines.map(((field, body)) => header-line(field, body, most: most)).join()
@@ -259,12 +274,23 @@
   },
 )
 
+// Two lines of instructions break where they come out even, so no word stands alone under the first.
 #if d.employer.instructions != "" {
-  v(gap.section)
-  block(width: instructions-width, qm.ink(d, "employer.instructions"))
+  v(gap.instructions)
+  let words = qm.ink(d, "employer.instructions")
   context {
-    let tall(body) = measure(block(width: instructions-width, body)).height
-    if tall(qm.ink(d, "employer.instructions")) > tall[x \ x] + 0.5pt {
+    let tall(width) = measure(block(width: width, words)).height
+    let two = measure[x \ x].height + 0.5pt
+    let width = frame
+    if tall(frame) > measure[x].height + 0.5pt and tall(frame) <= two {
+      let low = 0mm
+      while width - low > 0.5mm {
+        let middle = (low + width) / 2
+        if tall(middle) <= two { width = middle } else { low = middle }
+      }
+    }
+    block(width: width, words)
+    if tall(frame) > two {
       qm.warn("employer.instructions", "These instructions run past two lines. Shorten them to fit.")
     }
   }
@@ -284,7 +310,7 @@
 
 // 2. What the form does
 
-#section(2, answer: qm.region("action", choices(
+#section(2, inline: true, answer: qm.region("action", choices(
   option(action == "start")[Start direct deposit],
   option(action == "change")[Change my accounts],
   option(stopping)[Stop direct deposit],
@@ -318,7 +344,7 @@
 })
 
 #let key = {
-  let digits(n) = grid(columns: (cell,) * n, align: center, ..range(n).map(_ => text(size: size.value, "0")))
+  let digits(n) = grid(columns: (cell,) * n, align: center, ..range(n).map(_ => text(size: size.value, top-edge: "cap-height", bottom-edge: "baseline", "0")))
   let bracket(x, width, words, align-to: left) = {
     place(dx: x, line(length: 1.2mm, angle: 90deg, stroke: rule))
     place(dx: x, dy: 1.2mm, line(length: width, stroke: rule))
@@ -328,14 +354,14 @@
   }
   let account-at = hang + 9 * cell + gutter
   let check-at = frame - widths.panel-bottom.at(2)
-  pdf.artifact(block(width: frame, height: key-height.edge, stroke: (left: rule, right: rule, bottom: rule), radius: (bottom: 1.6mm), {
-    let row = 1.6mm
-    place(dx: 1.4mm, dy: row + 0.2mm, micr("transit"))
-    place(dx: hang, dy: row - 0.6mm, digits(routing-cells))
-    place(dx: hang + 9 * cell + 1.6mm, dy: row + 0.2mm, micr("transit"))
-    place(dx: account-at, dy: row - 0.6mm, digits(10))
-    place(dx: account-at + 10 * cell + 0.8mm, dy: row + 0.2mm, micr("on-us"))
-    place(dx: check-at, dy: row - 0.6mm, digits(4))
+  pdf.artifact(block(width: frame, height: key-height.edge, fill: tint, radius: (bottom: 1.6mm), {
+    let row = 1.8mm
+    place(dx: 1.4mm, dy: row, micr("transit"))
+    place(dx: hang, dy: row + 0.5mm, digits(routing-cells))
+    place(dx: hang + 9 * cell + 1.6mm, dy: row, micr("transit"))
+    place(dx: account-at, dy: row + 0.5mm, digits(10))
+    place(dx: account-at + 10 * cell + 0.8mm, dy: row, micr("on-us"))
+    place(dx: check-at, dy: row + 0.5mm, digits(4))
   }))
   v(0.8mm)
   block(width: frame, height: key-height.labels, {
@@ -401,13 +427,17 @@
           v(gap.label)
           claim("account_number", comb(account.clusters(), account-cells))
         },
-        claim("account_type", grid(
-          rows: (label-height, gap.label, space-height),
-          align: left + horizon,
-          option(type == "checking")[Checking],
-          [],
-          option(type == "savings")[Savings],
-        )),
+        {
+          label[Account type]
+          v(gap.label)
+          claim("account_type", grid(
+            rows: (tick-size, comb-height - 2 * tick-size, tick-size),
+            align: left + horizon,
+            option(type == "checking")[Checking],
+            [],
+            option(type == "savings")[Savings],
+          ))
+        },
       )
     },
   ))
@@ -420,7 +450,7 @@
   key
   let slots = if rows.len() > 0 { rows } else { (none, none, none) }
   for (i, row) in slots.enumerate() {
-    v(if i == 0 { gap.section } else { gap.panel })
+    v(space-of("panel"))
     panel(("A", "B", "C").at(i), row)
   }
 }
@@ -445,8 +475,11 @@
       let problem = account-problem(account)
       if problem != none { qm.warn(path + "account_number", problem) }
     }
-    if routing == "" and account == "" {
-      qm.warn(path + "routing", "This account has no routing or account number. Type them, or write them in by hand before signing.")
+    if routing == "" {
+      qm.warn(path + "routing", "This account has no routing number. Type it, or write it in by hand before signing.")
+    }
+    if account == "" {
+      qm.warn(path + "account_number", "This account has no account number. Type it, or write it in by hand before signing.")
     }
     if (routing != "" or account != "") and row.account_type == "" {
       qm.warn(path + "account_type", "Choose checking or savings for this account.")
@@ -493,7 +526,7 @@
     if shares.len() == 0 {
       qm.warn(at(live.last(), "deposit"), "No account takes the rest of your pay. Choose “The rest” for one account.")
     } else {
-      qm.warn(at(shares.last(), "figure"), "The percentages add up to " + percent(total) + ", so the rest of your net pay has nowhere to go. Make them add up to 100%, or choose “The rest” for one account.")
+      qm.warn(at(shares.last(), "figure"), "The percentages add up to " + percent(total) + ", so the rest of your net pay has nowhere to go. " + if amounts.len() > 0 { "Choose “The rest” for one account." } else { "Make them add up to 100%, or choose “The rest” for one account." })
     }
   }
 }
@@ -501,7 +534,7 @@
 // 4. Proof of the numbers
 
 #if not stopping {
-  section(4, answer: qm.region("verification", choices(
+  section(4, inline: true, answer: qm.region("verification", choices(
     option(d.verification == "voided_check")[A voided check],
     option(d.verification == "bank_letter")[A letter from my bank with both numbers],
   )))[Proof of the numbers]
@@ -529,14 +562,14 @@
 #let employer-named = if d.employer.name != "" [#qm.ink(d, "employer.name") (“my employer”)] else [my employer]
 
 // A form whose choice is left to the pen carries both statements, each under the choice it belongs to.
-#let condition(words) = text(weight: weight.label, words)
+#let condition(words) = text(weight: weight.name, words)
 #let stop-words = "Please stop depositing my pay. I understand I will be paid by another method my employer offers, once payroll has had reasonable time to act on this form."
 
 #section(if stopping { 3 } else { 5 })[Your authorization]
 #indented({
   set par(leading: 5.4pt, spacing: gap.section)
   if stopping {
-    block(width: instructions-width, stop-words)
+    block(width: stop-width, stop-words)
   } else {
     let words(text) = text.split(" ")
     let deposit-words = ("I", "authorize", employer-named) + words("to deposit my net pay into the account or accounts on this form, in the amounts I have set out. If a deposit is made in error, I authorize my employer to correct it by a reversing entry for no more than the amount deposited in error, and I authorize my bank to accept these entries. This replaces any earlier direct deposit instructions I have given and stays in effect until my employer receives a new form or written notice from me and has had reasonable time to act on it. I may choose any bank or credit union.")
@@ -546,7 +579,7 @@
   }
 })
 
-#v(gap.signature)
+#v(space-of("signature"))
 // The empty row keeps the payroll band clear of the signature row in Word, which drops the spacing after it.
 #indented(grid(
   columns: widths.signature,
@@ -561,14 +594,23 @@
 // For payroll
 
 #v(1fr)
-#let office-space(words) = block(width: 100%, height: space-height, stroke: rule, fill: white, inset: office.inset, align(left + top, text(size: size.small, weight: weight.label, words)))
+#let office-space(words) = block(width: 100%, height: space-height, stroke: rule, fill: white, inset: office.inset, align(left + top, text(size: size.small, words)))
 #block(width: frame, fill: tint, inset: office.band, breakable: false, grid(
   columns: (office.label,) + (1fr,) * 4,
   column-gutter: office.gutter,
   align: left + horizon,
-  text(size: size.small, weight: weight.label, tracking: 0.08em, fill: ink, stack(spacing: 1.4mm, [FOR PAYROLL], [USE ONLY])),
+  text(size: size.small, weight: weight.name, fill: ink, stack(spacing: 1.4mm, [For payroll], [use only])),
   ..([Received], [Entered by], [Prenote sent], [Effective]).map(office-space),
 ))
+
+]
+
+#context {
+  let tall(unit) = measure(block(width: frame, form(unit))).height
+  let least = tall(0mm)
+  let shares = (tall(1mm) - least) / 1mm + share.foot
+  form(calc.max(0pt, calc.min((page.height - 2 * margin - least) / shares, share.most)))
+}
 
 #context if here().page() > 1 {
   qm.warn("accounts", "This form runs past one page. Shorten the instructions or the longest entries.")

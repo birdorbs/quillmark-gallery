@@ -10,21 +10,24 @@
 
 #let sans = "Fira Sans"
 #let slab = ("Zilla Slab", sans)
-#let size = (small: 8.6pt, body: 9.5pt, summary: 10.6pt, title: 10.8pt, heading: 12.5pt, narrow: 9.9pt, label: 14pt, name-least: 26pt, contact-least: 8pt, address-least: 6pt, name: 33pt)
+#let size = (small: 8.6pt, body: 9.5pt, summary: 10.6pt, title: 10.8pt, heading: 12.5pt, narrow: 9.9pt, label: 14pt, name-least: 26pt, contact-least: 8pt, address-least: 6pt, name: 36pt)
 
 #let leading = 0.56em
-#let gap = (head: 22pt, section: 18pt, heading: 11pt, entry: 13pt, role: 11pt, part: 6.2pt, item: 6.2pt, term: 7.5pt, narrow: 7.5pt)
+// Bullets hang in the margin, so that every line of text starts on one edge.
+#let hang = 0.924 * size.body
+#let gap = (head: 24pt, section: 18pt, heading: 11pt, entry: 15pt, role: 12pt, part: 6.5pt, item: 6.5pt, term: 7.5pt, narrow: 7.5pt)
 #let rule = 1pt + accent
 #let margins = (x: 0.7in, top: 0.7in, bottom: 0.65in)
 #let side = 142pt
 #let gutter = 30pt
 
-#let pair(main, narrow, side: side, gutter: gutter) = grid(
+// Word starts no bullet left of its column, so the wide column itself reaches out by `hang`.
+#let pair(main, narrow, side: side, gutter: gutter, hang: 0pt) = pad(left: -hang, grid(
   columns: (1fr, side),
   column-gutter: gutter,
   align: left + top,
-  main, narrow,
-)
+  pad(left: hang, main), narrow,
+))
 
 // A run of letters longer than a column may break after every `every` of them.
 #let chopping(body, every: 24) = {
@@ -36,11 +39,11 @@
   set document(title: if title != none { title } else { words.resume }, author: if author == none { () } else { author })
   set page(
     paper: papers.at(paper, default: papers.us_letter),
-    margin: margins,
+    margin: (left: margins.x - hang, right: margins.x, top: margins.top, bottom: margins.bottom),
     header-ascent: 16pt,
     header: context if here().page() > 1 {
       set text(size: size.small, fill: muted)
-      pair(name, [#words.page #counter(page).display(words.page-count, both: true)])
+      pad(left: hang, pair(name, [#words.page #counter(page).display(words.page-count, both: true)]))
     },
   )
   set text(font: sans, size: size.body, fill: ink, lang: lang, hyphenate: false)
@@ -49,7 +52,7 @@
   set text(costs: (runt: 1000%))
   set strong(delta: 200)
   show raw: set text(font: sans, size: 1.25em)
-  chopping(body)
+  pad(left: hang, chopping(body))
 }
 
 // An address has no space to break at. It may break after its punctuation, and at a hyphen, which
@@ -226,7 +229,7 @@
 #let entry-list(entries, narrow: false, words: english) = {
   let body(e) = (
     e.summary,
-    if e.points.len() > 0 { list(marker: text(fill: accent)[•], indent: 0pt, body-indent: 0.6em, spacing: gap.item, ..e.points) },
+    if e.points.len() > 0 { pad(left: -hang, list(marker: text(fill: accent)[•], indent: 0pt, body-indent: 0.6em, spacing: gap.item, ..e.points)) },
     if e.tail != none { text(fill: muted, e.tail) },
   ).filter(part => part != none)
 

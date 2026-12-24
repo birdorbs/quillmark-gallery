@@ -25,7 +25,7 @@ schema:
       section_1:
         type: object
         title: "Section 1: filled by the employee"
-        description: The employee's own information and statement of citizenship or immigration status. The employer may not ask for documents to verify it.
+        description: The employee's own information and statement of citizenship or immigration status, filled no later than the first day of work, then printed, signed and dated by hand. Dates and numbers are not checked. The employer may not ask for documents to verify it.
         properties:
           last_name:
             type: text
@@ -131,7 +131,7 @@ schema:
       section_2:
         type: object
         title: "Section 2: filled by the employer"
-        description: What the employer or its authorized representative examined. The employee chooses which acceptable documents to present; the employer may not ask for particular ones.
+        description: What the employer or its authorized representative examined, filled and signed by hand within three business days after the first day of work, or by that day for a job of less than three business days. The employee chooses which acceptable documents to present; the employer may not ask for particular ones.
         properties:
           documents:
             type: enum

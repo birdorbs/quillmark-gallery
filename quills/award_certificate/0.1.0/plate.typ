@@ -2,14 +2,14 @@
 #import "@local/recognition-kit:0.1.0" as kit
 
 #let d = qm.data
-#let size = (giver: 21pt, award: 38pt, result: 34pt, name: 66pt, citation: 14pt, phrase: 13pt, small: 10pt, position: 9pt, year: 23pt)
+#let size = (giver: 21pt, award: 38pt, result: 26pt, name: 72pt, citation: 14pt, phrase: 13pt, small: 10pt, year: 23pt)
 #let medal = 60pt
 #let margin = (x: 96pt, top: 167pt, bottom: 60pt)
 #let width = (
   page: kit.papers.at(d.paper, default: kit.papers.us_letter).height - 2 * margin.x,
   giver: 480pt,
   citation: 560pt,
-  chain: 116pt,
+  chain: 96pt,
   signature: 190pt,
 )
 #let gutter = (signature: 44pt, narrow: 24pt)
@@ -83,9 +83,9 @@
   } else { blank-rule([Award], 60%, 30pt) })
   next(space.result + 0.6 * ease, if result != none { result-line(row, result) })
   next(space.phrase + ease, if d.before_name != "" { text(size: size.phrase, style: "italic", qm.ink(d, "before_name")) })
-  next(space.name + 0.75 * ease, if name != none {
-    kit.recipient(name, size: size.name, align: center, field: kit.cell-path(row, "name"))
-  } else { blank-rule([Name], 80%, 52pt) })
+  next(if name == none { 0pt } else if d.before_name != "" { space.name + 0.75 * ease } else { space.phrase + ease }, if name != none {
+    kit.recipient(name, size: size.name, fold: 51%, align: center, field: kit.cell-path(row, "name"))
+  } else { blank-rule([Name], 80%, 46pt) })
   next(space.citation + ease, if citation != none {
     kit.balanced(text(size: size.citation, citation), width: width.citation)
   } else if name == none {
@@ -100,7 +100,7 @@
 // A set of awards is laid out for its fullest page: the longest name and the longest citation.
 #let fullest = {
   let longest(key) = {
-    let rows = d.recipients.filter(row => row.at(key) != "").sorted(key: row => qm.str(row.at(key)).len())
+    let rows = d.recipients.filter(row => row.name != "" and row.at(key) != "").sorted(key: row => qm.str(row.at(key)).len())
     if rows.len() > 0 { rows.last() }
   }
   (longest("name"), longest("citation"), longest("result")).filter(row => row != none).dedup()
@@ -121,15 +121,11 @@
 
 #let foot = {
   let signers = if d.signatories.len() == 0 { (none,) } else { d.signatories }
-  let entries = signers.map(signer => {
-    let (name, title) = (kit.cell(signer, "name"), kit.cell(signer, "title"))
-    let entry = kit.signature(image: if signer != none { (..size) => qm.image(signer, "image", alt: "Signature", ..size) })
-    entry.name = {
-      if name != none { kit.balanced(name) } else { kit.label[Signature] }
-      if title != none { block(above: 5pt, below: 0pt, width: 100%, kit.balanced(kit.small(size: size.position, title))) }
-    }
-    entry
-  })
+  let entries = signers.map(signer => kit.signature(
+    name: kit.cell(signer, "name"),
+    title: kit.cell(signer, "title"),
+    image: if signer != none { (..size) => qm.image(signer, "image", alt: "Signature", ..size) },
+  ))
   if d.awarded == none and not date-in-body { entries.push((caption: [Date])) }
   let across = entries.len()
   align(center, block(
@@ -161,7 +157,7 @@
     clear: space.sign,
     head: head,
     foot: foot,
-    field: if row != none and row.citation != "" { kit.cell-path(row, "citation") } else { "citation" },
+    field: if row != none and row.citation != "" { kit.cell-path(row, "citation") } else if d.citation != "" { "citation" } else { "title" },
     composed(row),
   )
   kit.in-seal(_ => if d.awarded != none {

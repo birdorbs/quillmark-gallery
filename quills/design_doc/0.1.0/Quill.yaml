@@ -236,9 +236,9 @@ schema:
         max: 1500
         description: The problem, the proposal and what is being asked of the reader, in a paragraph or two that a busy reviewer can stop after. Printed first, above the reviewers. Leave blank for none.
         example: |
-          Transfer protection asks a bus to wait up to 90 seconds for a late connection. When it grows from four transfer points to ten in March, a bus that has been held will itself be the late connection for another, and delays can pass from route to route. We propose that holds draw on a budget of 120 seconds that travels with the delay, so that no chain of holds adds more than that to any trip.
+          A bus that waits for a late connection becomes late itself, and the next bus waits for it. We propose that every hold draw on a budget of 120 seconds that travels with the delay, so no chain of holds costs any trip more than that.
 
-          We ask reviewers to accept the budget and the ledger behind it before work starts on January 11.
+          Please accept the budget and its ledger before work starts.
 
       context:
         type: richtext

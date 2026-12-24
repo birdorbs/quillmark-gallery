@@ -1,8 +1,9 @@
 """Read back the one QR code on a rendered page, for the tests.
 
-A small decoder for clean renders, not for photographs: it finds the code by its top row, samples
-each module at its centre, and reads the data codewords without correcting errors. It reads any
-version and error correction level M, the level the cards kit draws.
+A small decoder for clean renders, not for photographs: it finds the code by the page's leftmost
+ink, which is the code's own edge, samples each module at its centre, and reads the data codewords
+without correcting errors. It reads any version and error correction level M, the level the cards
+kit draws.
 """
 
 import numpy as np
@@ -78,8 +79,8 @@ def function_modules(version):
 
 def sample(path):
     image = np.asarray(Image.open(path).convert("L")) < 128
-    rows = np.where(image.any(axis=1))[0]
-    top = rows[0]
+    edge = np.where(image.any(axis=0))[0][0]
+    top = np.where(image[:, edge + 2])[0][0]
     line = np.where(image[top + 2])[0]
     left, right = line[0], line[-1]
     run = 0

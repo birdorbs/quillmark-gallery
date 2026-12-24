@@ -37,6 +37,10 @@ The engine has no required field, no pattern and no rule across fields, so all o
 - an exempt payee code for an individual or an S corporation;
 - a number with a digit missing or a letter in it, or one that does not match the name.
 
+## The boxes
+
+Each line's box begins 2 pt left of the printed line number, since the engine insets text by 2 pt, so what is typed stands under the number. The requester's box is as high as sets three lines at the 9 pt of the other lines; a longer address shrinks.
+
 ## The digit boxes
 
 The IRS's boxes spread one digit into each printed cell, 14.4 pt wide. The engine sets a value as plain text, 12 pt at most, from the left of its box. What was tried, looked at in the engine's picture, pdfium and poppler:

@@ -130,7 +130,7 @@ schema:
 
       accent:
         type: enum
-        values: [indigo, forest, oxblood, graphite]
+        values: [indigo, forest, oxblood, bronze, graphite]
         default: indigo
         description: The ink of the border, the seal and the title. Choose graphite for a black and white printer.
         ui:

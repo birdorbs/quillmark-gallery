@@ -9,8 +9,8 @@
 #let caps = "Alegreya SC"
 
 #let formats = (
-  page: (margin: 54pt, title: 32pt, head: 18pt, dish: 13pt, text: 11pt, welcome: 324pt),
-  card_5x7: (margin: 36pt, title: 22pt, head: 15pt, dish: 12pt, text: 10.5pt, welcome: 216pt),
+  page: (margin: 54pt, title: 46pt, least-title: 30pt, head: 21pt, least-head: 18pt, dish: 13pt, text: 11pt, mark: 9.5pt, welcome: 324pt),
+  card_5x7: (margin: 36pt, title: 34pt, least-title: 22pt, head: 16pt, least-head: 15pt, dish: 12pt, text: 10.5pt, mark: 9.5pt, welcome: 216pt),
 )
 #let papers = (
   us_letter: (name: "us-letter", width: 8.5in, height: 11in),
@@ -22,13 +22,15 @@
 #let short-choice = 6
 #let note-size = 10pt
 // The masthead's spaces above the subtitle, the date, the welcome and the rule.
-#let masthead-gaps = (subtitle: 12pt, date: 8pt, welcome: 14pt, rule: 18pt)
+#let masthead-gaps = (subtitle: 15pt, date: 8pt, welcome: 14pt, rule: 18pt)
 #let device-length = 36pt
 #let hairline = 0.5pt + claret
 #let column-gutter = 36pt
 #let dish-gap = 11pt
-#let section-gap = 21pt
-#let foot-gap = 14pt
+#let section-gap = 24pt
+// How far the gaps between dishes and between sections open where a side has room to spare.
+#let most-air = 1.7
+#let foot-gap = 16pt
 #let narrow-measure = 324pt
 #let slack = 2pt
 // A one-sided menu's slack, above the masthead and below the courses: the optical centre.
@@ -216,14 +218,17 @@
   set text(size: small)
   set par(leading: 0.42em, spacing: 0.5em)
   set align(center)
-  key(ids, raw)
+  if ids.len() > 0 or raw {
+    block(above: 0pt, below: 8pt, line(length: 100%, stroke: hairline))
+    key(ids, raw)
+  }
 }
 
 #let colophon = if d.note != "" or venue-parts.len() > 0 {
-  set text(size: small)
-  set par(leading: 0.42em, spacing: 0.5em)
+  set text(size: note-size)
+  set par(leading: 0.45em, spacing: 0.7em)
   set align(center)
-  if d.note != "" { qm.ink(d, "note") }
+  if d.note != "" { text(style: "italic", qm.ink(d, "note")) }
   if venue-parts.len() > 0 { dot-lines(venue-parts) }
 }
 
@@ -261,7 +266,15 @@
 
 #let masthead = {
   set align(center)
-  if d.title != "" { heading(level: 1, text(font: caps, size: size.title, tracking: 0.03em, qm.ink(d, "title"))) }
+  if d.title != "" {
+    // The name is set as large as one line holds, and wraps only at the least size.
+    layout(region => {
+      let set-at(s) = text(font: caps, size: s, tracking: 0.02em, qm.ink(d, "title"))
+      let natural = measure(set-at(size.title)).width
+      let fit = size.title * calc.min(1, (region.width - slack) / natural)
+      heading(level: 1, set-at(calc.max(size.least-title, fit)))
+    })
+  }
   if d.subtitle != "" { block(above: masthead-gaps.subtitle, below: 0pt, balanced(text(style: "italic", size: size.dish, qm.ink(d, "subtitle")))) }
   if d.held_on != none {
     block(above: if d.subtitle != "" { masthead-gaps.date } else { masthead-gaps.subtitle }, below: 0pt, text(font: caps, tracking: 0.05em, lower(qm.ink(d, "held_on", "[weekday repr:long], [month repr:long] [day padding:none], [year]"))))
@@ -291,10 +304,10 @@
     if raw-of(dish) { qm.region(path + "marks", text(size: size.dish)[\*]) }
     if marks.len() > 0 {
       h(0.35em)
-      qm.region(path + "marks", marks.map(mark-glyph).join(h(0.25em)))
+      qm.region(path + "marks", text(size: size.mark, marks.map(mark-glyph).join(h(0.3em))))
     }
   }
-  let priced = if price != none { [#hide(sym.wj)#h(0.5em)#hide(sym.wj)#qm.region(path + "price", price)] }
+  let priced = if price != none { [#hide(sym.wj)#h(0.5em)#hide(sym.wj)#qm.region(path + "price", text(weight: "medium", price))] }
   [#metadata((marks: marks, raw: raw-of(dish)))<menu-dish>]
   block(breakable: false, sticky: sticky, width: 100%, above: 0pt, below: 0pt, {
     if dish.description != "" {
@@ -306,34 +319,40 @@
   })
 }
 
-#let or-line(section) = block(above: 6pt, below: 6pt, sticky: dishes-of(section).len() <= short-choice, align(center, qm.region(section.at("$path") + "choose_one", text(style: "italic", fill: claret)[or])))
+#let or-line(section, air) = block(above: 6pt * air, below: 6pt * air, sticky: dishes-of(section).len() <= short-choice, align(center, qm.region(section.at("$path") + "choose_one", text(style: "italic", fill: claret)[or])))
+
+#let head-text(s, body) = text(font: caps, size: s, fill: claret, tracking: 0.03em, body)
+// One size for every heading: the smaller one where any would wrap at the larger.
+#let head-size() = {
+  let wraps = sections.any(s => measure(head-text(size.head, qm.str(s.title))).width + slack > column-width)
+  if wraps { size.least-head } else { size.head }
+}
 
 // A section as it stands in its column. `top` is true at the head of a column or page, where an
 // untitled course needs no rule to part it from the one before.
-#let section-block(section, top) = {
+#let section-block(section, top, air) = {
   let dishes = dishes-of(section)
   if section.title != "" {
-    heading(level: section-level, text(font: caps, size: size.head, fill: claret, tracking: 0.03em, qm.ink(section, "title")))
-    block(above: 7pt, below: 0pt, sticky: true, device)
+    context heading(level: section-level, head-text(head-size(), qm.ink(section, "title")))
   } else if not top {
     block(above: 0pt, below: 0pt, sticky: true, device)
   }
   if section.note != "" {
     block(above: 9pt, below: 0pt, sticky: true, balanced(text(style: "italic", size: note-size, qm.ink(section, "note"))))
   }
-  let opening = if section.title != "" or section.note != "" or not top { 12pt } else { 0pt }
+  let opening = if section.title != "" or section.note != "" or not top { 13pt } else { 0pt }
   for (i, dish) in dishes.enumerate() {
-    if i == 0 { v(opening) } else if section.choose_one { or-line(section) } else { v(dish-gap) }
+    if i == 0 { v(opening) } else if section.choose_one { or-line(section, air) } else { v(dish-gap * air) }
     // An "or" never opens a side.
     dish-block(dish, sticky: section.choose_one and i + 1 < dishes.len())
   }
 }
 
-#let stacked(list) = block(width: column-width, {
+#let stacked(list, air) = block(width: column-width, {
   set align(center)
   for (i, section) in list.enumerate() {
-    if i > 0 { v(section-gap) }
-    section-block(section, i == 0 or dishes-of(list.at(i - 1)).len() == 0)
+    if i > 0 { v(section-gap * air) }
+    section-block(section, i == 0 or dishes-of(list.at(i - 1)).len() == 0, air)
   }
 })
 
@@ -348,13 +367,30 @@
   v(section-gap)
 }
 
+// The gaps' share that fills `room` with the tallest of `lists`, each a column of sections.
+#let air-for(lists, room) = {
+  let tall(air) = calc.max(..lists.map(list => measure(stacked(list, air)).height))
+  let least = tall(1)
+  let more = tall(2) - least
+  if more <= 0pt or least >= room { 1 } else { calc.min(most-air, 1 + (room - least) / more) }
+}
+
 // Two columns hold whole sections. Each side fills its left column and then its right, until
-// the rest fits on one side above the closing note; that side is shared between its columns at
-// the split that leaves the taller of them shortest.
+// the rest fits on one side above the closing note; that side is shared evenly between its
+// columns.
 #let two-column-sides(available-first, available, closing) = {
-  let heights = sections.map(section => measure(block(width: column-width, section-block(section, false))).height)
+  let heights = sections.map(section => measure(block(width: column-width, section-block(section, false, 1))).height)
   let height-of(from, to) = if to <= from { 0pt } else {
     heights.slice(from, to).sum() + section-gap * (to - from - 1)
+  }
+  // The split of a side's sections that leaves the taller of its two columns shortest.
+  let share(from, to) = {
+    let best = none
+    for split in range(from + 1, to + 1) {
+      let tall = calc.max(height-of(from, split), height-of(split, to))
+      if best == none or tall < best.tall { best = (split: split, tall: tall) }
+    }
+    best
   }
   let sides = ()
   let start = 0
@@ -362,18 +398,10 @@
   while start < sections.len() {
     let end = sections.len()
     let last-room = room - closing
-    let best = none
-    let tallest = none
-    for split in range(start + 1, end + 1) {
-      let higher = calc.max(height-of(start, split), height-of(split, end))
-      if higher <= last-room and (tallest == none or higher < tallest) {
-        best = (start, split, end)
-        tallest = higher
-      }
-    }
-    if best != none {
-      sides.push(best)
-      return sides
+    let rest = share(start, end)
+    if rest.tall <= last-room {
+      sides.push((start, rest.split, end))
+      break
     }
     let split = start
     while split < end and height-of(start, split + 1) <= room { split += 1 }
@@ -385,34 +413,51 @@
     start = stop
     room = available
   }
+  // Two sides share the sections evenly, so the back is never left with one or two.
+  if sides.len() == 2 {
+    let taken = available - available-first
+    let even = none
+    for stop in range(1, sections.len()) {
+      let (front, back) = (share(0, stop), share(stop, sections.len()))
+      if front.tall > available-first or back.tall > available - closing { continue }
+      let fullest = calc.max(front.tall + taken, back.tall + closing)
+      if even == none or fullest < even.fullest {
+        even = (fullest: fullest, sides: ((0, front.split, stop), (stop, back.split, sections.len())))
+      }
+    }
+    if even != none { return even.sides }
+  }
   sides
 }
 
 #let closing = if colophon != none { block(width: 100%, above: 0pt, below: 0pt, breakable: false, colophon) }
 
-#if two-columns {
-  context {
-    let available = page-height - 2 * size.margin - foot-room()
-    let first = available - if headed { measure(block(width: measure-width, masthead)).height + section-gap } else { 0pt }
-    let after = if closing != none { measure(block(width: measure-width, closing)).height + section-gap } else { 0pt }
-    let sides = two-column-sides(first, available, after)
-    if sides == none {
-      qm.warn("sections", "A section is taller than a column, so the two columns are not balanced. Split the longest section in two.")
-      columns(2, gutter: column-gutter, stacked(sections))
+#context {
+  let available = page-height - 2 * size.margin - foot-room()
+  let first = available - if headed { measure(block(width: measure-width, masthead)).height + section-gap } else { 0pt }
+  let after = if closing != none { measure(block(width: measure-width, closing)).height + section-gap } else { 0pt }
+  // The gaps open only so far as leaves the closing note standing clear of the last dish.
+  let spare = if closing != none { section-gap / 2 } else { 0pt }
+  if not two-columns {
+    let fits = measure(stacked(sections, 1)).height <= first - after
+    return align(center, stacked(sections, if fits { air-for((sections,), first - after - spare) } else { 1 }))
+  }
+  let sides = two-column-sides(first, available, after)
+  if sides == none {
+    qm.warn("sections", "A section is taller than a column, so the two columns are not balanced. Split the longest section in two.")
+    return columns(2, gutter: column-gutter, stacked(sections, 1))
+  }
+  for (i, (start, split, stop)) in sides.enumerate() {
+    if i > 0 { pagebreak() }
+    let lists = (sections.slice(start, split), sections.slice(split, stop)).filter(list => list.len() > 0)
+    let room = (if i == 0 { first } else { available }) - if i == sides.len() - 1 { after + spare } else { 0pt }
+    let air = air-for(lists, room)
+    if lists.len() == 1 {
+      align(center, stacked(lists.first(), air))
     } else {
-      for (i, (start, split, stop)) in sides.enumerate() {
-        if i > 0 { pagebreak() }
-        let left = stacked(sections.slice(start, split))
-        if stop == split {
-          align(center, left)
-        } else {
-          grid(columns: (column-width, column-width), column-gutter: column-gutter, left, stacked(sections.slice(split, stop)))
-        }
-      }
+      grid(columns: (column-width, column-width), column-gutter: column-gutter, ..lists.map(list => stacked(list, air)))
     }
   }
-} else {
-  align(center, stacked(sections))
 }
 
 #if closing != none {

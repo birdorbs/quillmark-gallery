@@ -29,7 +29,7 @@ Left out: a numeric rank (it would say again what `result` says), an amount of p
 
 ## What the plate computes
 
-A page per row, the citation each prints, the year, the size and line breaks of the name, the spacing, and one height for the award's name through a set. It warns at the row for a missing name and for letters the typefaces lack, and at the citation where a page is too full and is scaled down.
+A page per row, the citation each prints, the year, the size and line breaks of the name, the spacing, and one height for the award's name through a set. It warns at the row for a missing name and for letters the typefaces lack, and where a page is too full and is scaled down: at the citation it prints, or at the award's name where it prints none.
 
 ## The blank
 
@@ -41,11 +41,11 @@ A **paper form**: one page with rules for the giver, the award, the name, the re
 
 - Beside a certificate it differs in every first impression: centred and not hung from a left line, a medallion at the head and not a seal at the foot, bronze and not indigo, no rules under the name or the date, and an award's title at 38 pt, on two lines of about 30 where it is long.
 - It reads from the top: the giver, the prize, what this winner took, "presented to", the winner, the reason.
-- **The result is what a page confers.** It stands at 34 pt between two short runs of the border's chain, as the medallion stands in the chain at the head, so the pages of one evening tell apart across a room and nobody commended reads as the winner.
-- **The page composes itself.** Height left over opens each space by up to 21 pt, and what remains is halved above and below the lines, so the group sits in the middle of the page and is never strung out. In a set the name of the award stands at one height, the highest that any page of it needs, and only what is below it breathes.
+- **The result is what a page confers.** It stands at 26 pt between two short runs of the border's chain, as the medallion stands in the chain at the head, so the pages of one evening tell apart and nobody commended reads as the winner. It is a full step smaller than the award's name, since two lines of nearly one size over the winner read as one crowded block; the chain gives it its rank.
+- **The page composes itself.** Height left over opens each space by up to 21 pt, and what remains is halved above and below the lines, so the group sits in the middle of the page and is never strung out. In a set the name of the award stands at one height, the highest that any winner's page needs, and only what is below it breathes.
 - The citation breaks into lines of about one length, since a centred paragraph with a word left over looks like a mistake.
 - With three signatories and no date, the rule for the date stands under the citation, since a fourth column would be too narrow to sign in. A signer's position stands directly under the name.
-- Scale: 66 name, 38 award, 34 result, 23 year, 21 giver, 14 citation, 13 phrase, 10 venue, date and signers, 9 positions.
+- Scale: 72 name, 38 award, 26 result, 23 year, 21 giver, 14 citation, 13 phrase, 10 venue, date and signers, 8 positions. A name on two lines is held to about 37, so that it does not crowd the citation.
 
 ## What Word cannot hold
 
@@ -59,6 +59,10 @@ A **paper form**: one page with rules for the giver, the award, the name, the re
 
 `minimal` (no citation, no signatory); `maximal` and `maximal-a4` (every field at its cap, three signatories); `a4` (one signatory, one row with a citation and one without, `forest`); `stack` (no names, `graphite`); `signed` (signature scans and a square logo, `indigo`); `wordmark` (a wide logo, a team).
 
+## Showcase
+
+`showcase.md` is one evening's four winners, signed: the example's rules are empty, and an award is seen signed. Its signatures are the certificate's, drawn for the gallery from Herr Von Muellerhoff and Mr De Haviland (both OFL).
+
 ## Check notes
 
-`npm run check -- award_certificate` prints the Word note and the click note above, and one that `maximal-a4` draws on purpose: a page with every field at its cap is a little too tall for A4, so it is scaled down and says so.
+`npm run check -- award_certificate` prints the Word note and the click note above and nothing else.

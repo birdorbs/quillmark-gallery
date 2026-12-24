@@ -10,7 +10,7 @@ No standard governs the paper. The parts are those that published testing guides
 
 ## Findings are cards
 
-A finding is a part someone writes, with a body, a picture or a listing in it, and in a long report it runs over pages. AUTHORING.md names it as the case for a card. The example document holds one card of each kind, so the example is written as a test of one interface that found one thing, which is an honest report. `retest` and `maximal` show the count and the order at work.
+A finding is a part someone writes, with a body, a picture or a listing in it, and in a long report it runs over pages. AUTHORING.md names it as the case for a card. The example document holds one card of each kind, so the example is written as a test of one interface that found one thing, which is an honest report on two pages. `showcase.md` is the report a client would receive: six findings in every severity and three states, on five pages, with the counts, the summary and the whole list on the first. Its finding titles are short enough to take one line each in the list. `retest` and `maximal` show the order at work.
 
 ## Fields
 
@@ -52,7 +52,7 @@ The form of every vector is checked: that it names version 3.0, 3.1 or 4.0, that
 
 Strong colour belongs to severity. Beside it only the pills for a fixed finding and for the report's own status carry a tint, and the rest of the page is ink and one graphite, so the first thing seen on any page is how bad it is. The recurring device is the row of four squares, filled to the severity: four for critical, none for information. It stands with its word in the counts, in the list and at the head of each finding, so a black and white print loses nothing.
 
-- The first page holds five counts under five bars, then the summary, then the findings at a glance, whose numbers are links. A severity with nothing in it still shows its 0, since that is an answer.
+- The first page holds five counts under five bars, the counts at 34 pt and the largest thing on it beside the title, then the summary, then the findings at a glance, whose numbers are links. A severity with nothing in it still shows its 0, since that is an answer, in a paler grey over four empty squares, so that only what was found carries weight.
 - Once a finding is no longer open, each count says how many stand in each state, in the words of the pills: "3 open, 1 partly fixed, 5 accepted". An accepted risk is never taken for a fixed one.
 - A report that says something and holds no finding prints the five zeros and "No findings", so a clean result is told from an unfinished report.
 - On paper a finding is found by the page number in the list, since they stand by severity and not by number. A page that a finding runs on to names it in the header, "F-07, continued".
@@ -60,6 +60,7 @@ Strong colour belongs to severity. Beside it only the pills for a fixed finding 
 - An affected address and a tested system keep their straight quotes, since a reader may paste them.
 - With several affected addresses, the rest of a long one is set in and the space between two is wider than within one.
 - A finding opens with a heavy rule in its severity's colour and a short table of facts with their labels on the left, so the same fact is in the same place on every finding.
+- The links to a weakness and to further reading are underlined, since the graphite of the accent is too near the ink to say link by itself.
 - The remediation is set apart by a rule, for the reader who comes only for that.
 - Up to ten affected addresses keep to one page with the head of the finding. A longer list breaks, so that it cannot push the finding off a page that has room.
 - A request and its answer keep to one page up to 28 lines. Longer listings break. Lines past 84 characters wrap under themselves with a warning, which is the kit's.

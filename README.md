@@ -152,7 +152,7 @@ Pages for the kitchen, the wall and the game table.
 
 ### Official forms
 
-Government PDF forms filled from typed, checked fields.
+US government PDF forms, each on its issuer's own page, filled from typed fields to print and sign.
 
 | Preview | Quill | What it is |
 | --- | --- | --- |

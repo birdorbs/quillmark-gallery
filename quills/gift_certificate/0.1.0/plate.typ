@@ -12,8 +12,9 @@
 }
 #let inset = (x: 50pt, top: 43pt, bottom: 36pt)
 // `offer` ends clear of the dates over the ring, which begin further left than the ring does.
-#let column = (business: 292pt, contact: 304pt, till: 184pt, title: 168pt, names: 372pt, gutter: 18pt, offer: 326pt)
-#let size = (title: 20pt, value: 58pt, service: 28pt, led: 24pt, name: 14pt, text: 11.5pt, terms: 8pt, code: 8.5pt, contact: 7.5pt)
+#let column = (business: 284pt, contact: 304pt, till: 184pt, title: 168pt, names: 382pt, gutter: 14pt, offer: 326pt)
+#let size = (title: 20pt, value: 62pt, service: 30pt, note: (14pt, 13pt, 12pt, 11pt, 10pt), message: (12.5pt, 12pt, 11.5pt, 11pt, 10.5pt, 10pt, 9.5pt, 9pt, 8.5pt), name: 14pt, terms: 8pt, code: 8.5pt, contact: 7.5pt)
+#let height-of = (note: 50pt)
 #let dates = kit.date-pattern(d.paper)
 #let empty = sym.space.nobreak
 
@@ -65,7 +66,7 @@
 
 // Over the ring: what the counter reads. A fact nobody typed is a rule with room for a pen.
 #let facts(row) = {
-  let writing = if d.expires == none { 22pt } else { 17pt }
+  let writing = if d.expires == none { 22pt } else if kit.cell(row, "code") == none { 17pt } else { 14pt }
   let fact(name, value) = block(above: 0pt, below: if value != none { 5.5pt } else { 0pt }, if value != none {
     kit.label(name); h(0.6em); value
   } else {
@@ -88,7 +89,7 @@
     }
   } else if blank-code { fact([Code], none) }
   fact([Issued], day("issued"))
-  if d.expires != none { if d.issued == none { v(6pt) }; fact([Expires], day("expires")) }
+  if d.expires != none { if d.issued == none { v(9pt) }; fact([Expires], day("expires")) }
 }
 
 // The amount as it prints. One that rounds to nothing is no amount.
@@ -103,79 +104,71 @@
   )
 }
 
-// A headline with what stands to its right, their middles level.
-#let beside(across, headline, note) = grid(
-  columns: (across, 20pt, 1fr),
-  align: left + horizon,
-  headline, [], note,
-)
-
+// The offer has the whole width to itself, and what the giver says is one line of its own over
+// the names, so no text beside a figure has to give way to it.
 #let offer(row) = {
+  // Word keeps the width of a cell and not of a block.
+  let held(across, body) = grid(columns: (0pt, across), [], body)
   let worth = worth(row)
   let service = kit.cell(row, "service")
-  let message = kit.cell(row, "message")
-  // The kit has no semibold italic, so what is stressed in an italic line stands upright.
-  let message = if message != none {
-    show strong: set text(style: "normal")
-    kit.balanced(align: left, text(size: size.text, style: "italic", message))
-  }
-  let headline(..rest) = kit.figure-line(service, lines: 2, fold: 75%, least: 12pt, accent: d.accent, field: kit.cell-path(row, "service"), ..rest)
-  let under(above, body) = if body != none { block(above: above, below: 0pt, body) }
   if worth != none {
-    let notes = (if service != none { kit.balanced(align: left, text(size: size.text, service)) }, message).filter(part => part != none)
     context {
-      let most = if notes.len() > 0 { 0.5 } else { 0.85 } * column.offer
       let full = measure(kit.display(worth.sum, size: size.value)).width + 4pt
-      let across = calc.min(full, most)
+      let wide = measure(worth.code).width
+      let (join, gap) = (2pt, 20pt)
+      let across = calc.min(full, if service != none { 0.55 * column.offer } else { column.offer - wide - join })
       let sum = kit.figure-line(worth.sum, size: size.value, accent: d.accent, field: kit.cell-path(row, "value"))
       // As tall as the figure, so that the code stands on its line.
       let code = if worth.code != none { block(height: measure(sum, width: across).height, align(bottom, worth.code)) }
-      let wide = measure(worth.code).width
+      let rest = column.offer - across - join - wide - gap
+      let note = if service != none {
+        let set-in(size) = kit.balanced(align: left, text(size: size, service))
+        let fitted = size.note.find(size => measure(set-in(size), width: rest).height <= height-of.note)
+        set-in(if fitted == none { size.note.last() } else { fitted })
+      }
       // Word starts a table whose first cell holds large type too far left, so an empty column leads.
       grid(
-        columns: (0pt, across, 3pt, wide, 20pt, column.offer - across - wide - 23pt),
+        columns: (0pt, across, join, wide, gap, rest),
         align: left + horizon,
-        [], sum, [], code, [], stack(spacing: 13pt, ..notes),
+        [], sum, [], code, [], note,
       )
     }
   } else if service != none {
-    context {
-      let long = measure(kit.display(service, size: 0.75 * size.service)).width
-      if message == none or long <= column.offer {
-        headline(size: size.service)
-        under(13pt, message)
-      } else if long <= 1.25 * column.offer {
-        beside(0.56 * column.offer, headline(size: size.service), message)
-      } else {
-        headline(size: size.led)
-        under(9pt, message)
-      }
-    }
+    held(column.offer, kit.figure-line(service, size: size.service, lines: 2, fold: 86%, least: 12pt, accent: d.accent, field: kit.cell-path(row, "service")))
   } else {
-    beside(180pt, kit.write-on(empty, caption: [Value], height: 34pt), message)
+    held(180pt, kit.write-on(empty, caption: [Value], height: 34pt))
   }
 }
 
+#let message(row) = {
+  // The kit has no semibold italic, so what is stressed in an italic line stands upright.
+  show strong: set text(style: "normal")
+  layout(room => {
+    let body = kit.cell(row, "message")
+    let set-in(size) = text(size: size, style: "italic", body)
+    let fitted = size.message.find(size => measure(set-in(size)).width <= room.width)
+    set-in(if fitted == none { size.message.last() } else { fitted })
+  })
+}
+
 #let foot(row) = block(width: column.names, {
-  let name = kit.cell(row, "recipient")
-  let half = (column.names - column.gutter) / 2
+  if row != none and row.message != "" { block(above: 0pt, below: 8pt, message(row)) }
   // The rules belong to the cells, which keep their width in Word whatever stands in them.
   let on(value) = grid.cell(stroke: (bottom: kit.rule), inset: (bottom: 5pt), if value != none { value } else { text(size: size.name, empty) })
-  let caption(body) = grid.cell(inset: (top: 7pt), kit.label(body))
+  let lead(body) = grid.cell(inset: (bottom: 5pt), kit.label(body))
   grid(
-    columns: (half, column.gutter, half, 0pt),
-    rows: (21pt, auto),
-    align: (_, y) => left + if y == 0 { bottom } else { top },
-    on(kit.recipient(name, size: size.name, lines: 1, least: 8pt, field: kit.cell-path(row, "recipient"))),
-    [],
-    on(kit.fit(kit.cell(row, "giver"), size: size.name, least: 8pt, field: kit.cell-path(row, "giver"))),
-    [],
-    caption[For], [], caption[From], [],
+    columns: (auto, 6pt, 1fr, column.gutter, auto, 6pt, 1fr, 0pt),
+    rows: 22pt,
+    align: left + bottom,
+    lead[For], [],
+    on(kit.recipient(kit.cell(row, "recipient"), size: size.name, lines: 1, least: 7.5pt, field: kit.cell-path(row, "recipient"))), [],
+    lead[From], [],
+    on(kit.fit(kit.cell(row, "giver"), size: size.name, least: 7.5pt, field: kit.cell-path(row, "giver"))), [],
   )
   if d.terms != "" {
     set par(leading: 0.5em)
     block(above: 9pt, below: 0pt, kit.balanced(align: left, text(size: size.terms, qm.ink(d, "terms"))))
-  } else { v(13pt) }
+  }
 })
 
 #let card(row) = {
@@ -208,7 +201,7 @@
     dy: inset.top,
     block(width: width - 2 * inset.x, height: height - inset.top - inset.bottom, body),
   )
-  kit.parts(gap: 8pt, clear: 2pt, head: head, foot: foot(row), field: kit.cell-path(row, "message"), air => {
+  kit.parts(gap: 8pt, clear: 4pt, head: head, foot: foot(row), field: kit.cell-path(row, "service"), warning: "There is too much text for the card, so it prints smaller. Shorten the service or the message.", air => {
     v(0.5 * air)
     block(width: column.offer, offer(row))
   })
@@ -220,6 +213,7 @@
   ("from.address", d.from.address),
   ("terms", d.terms),
 ) { kit.check-letters(value, field) }
+#kit.check-address(d.redeem_at, "redeem_at", key: "code")
 #if d.issued != none and d.expires != none and d.expires <= d.issued {
   qm.warn("expires", "The cards expire on or before the day they are issued. Check both dates.")
 }

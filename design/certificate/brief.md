@@ -25,7 +25,7 @@ It must not pass for a government or accredited credential, so there is no crest
 | `signatories` | rows of `name`, `title`, `image`, max 3 | An entry with a title and no name prints a rule captioned "Signature" over the title, for whoever signs that day. |
 | `verify_at` | text | An address with `{number}` where each certificate's number goes, so one field serves the class. It prints as words and as a QR code. A row without the number it asks for warns, and so does a number used twice. |
 | `title` | text, default "Certificate of Completion" | Free text: attendance, training and achievement are all real. |
-| `accent` | enum `indigo`, `forest`, `oxblood`, `graphite` | Issuers have a colour. Four pairs of inks chosen to work together, rather than a colour the writer types. |
+| `accent` | enum `indigo`, `forest`, `oxblood`, `bronze`, `graphite` | Issuers have a colour. The kit's five pairs of inks chosen to work together, rather than a colour the writer types. |
 | `paper` | enum `us_letter`, `a4` | Also decides how the date is written. |
 | `wording` | object: `before_name`, `after_name` | The fixed phrases, so that "attended" can replace "has completed". The rest of the page (No., Verify at, Date, Signature, the months) is English, so this does not translate a certificate. |
 | `from` | object: `name`, `logo` | The gallery's shared party, titled "Issued by". No address: a certificate prints none. |
@@ -36,7 +36,7 @@ Left out: an expiry date (the citation can say it, and few have one), a stored c
 
 A page per row; the date each prints; the name's size and whether it takes one line or two; the verification address and its QR code; and the PDF's title and bookmarks, which list the recipients.
 
-It warns at the row for a missing name, a missing or repeated number, and a name with letters the typefaces lack. A row without a name still prints, since the writer may want the blank.
+It warns at the address for a placeholder other than `{number}`, which would print on every page, and at the row for a missing name, a missing or repeated number, and a name with letters the typefaces lack. A row without a name still prints, since the writer may want the blank.
 
 ## The blank
 
@@ -57,6 +57,8 @@ A **paper form**. With no recipients it prints one page with a rule wherever som
 - The distinction has a line of its own in the accent's italic, since it is what sets one graduate apart.
 - Two inks and no solid colour. Converted to grey it loses nothing; `graphite` is for a printer with only black. It has not been through a real laser printer.
 - A name of up to about 22 characters prints at full size and shrinks from there. Past about 40 it goes on two lines of about one length, at up to 34 pt, broken between words, and at a hyphen only where the name would otherwise fall under 27 pt, so that most double surnames stay whole; eighty characters print at about 27 pt. The course folds the same way, and the title shrinks.
+- An issuer's name longer than the head goes on two lines of about one length, so the title below always has its clear space.
+- A signer's position stands straight under the name, as on the award, and a double surname breaks at its hyphen only where that saves a line.
 - A certificate's number is an identifier and prints as typed, never in capitals. The printed address breaks at a slash or between the parts of its query, so no hyphen at a line's end can be misread, and it copies out of the PDF and of Word letter for letter.
 - A long `before_name` or `after_name` wraps in the margin column and rises from its line, into the space over it.
 
@@ -84,6 +86,10 @@ Through LibreOffice the file is otherwise the same page, text live, one certific
 ## Fixtures
 
 `minimal`; `maximal` and `maximal-a4` (every field at its cap, three signatories); `a4` (attendance, one signatory, `forest`); `stack` (no names, two titles to sign over, `graphite`); `signed` (signature scans and a square logo); `wordmark` (a wide logo, reworded phrases, an address without a number).
+
+## Showcase
+
+The example is unsigned, and a certificate is finished when it is signed. `showcase.md` is the same class with scanned signatures, and it opens with a distinction and a name that fills its line, so the first page shows every part. The two signatures in `images/` are drawn for the gallery: lettering set in Herr Von Muellerhoff and Mr De Haviland (both OFL) and turned a few degrees. They are pictures only, and the fonts are not carried.
 
 ## Check notes
 

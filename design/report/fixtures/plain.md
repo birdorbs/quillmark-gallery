@@ -16,9 +16,9 @@ authors:
 organization: Brightwater Systems
 issued: "2026-11-20"
 summary: |-
-  For eight weeks in autumn 2026, buses on three Lakeshore routes were allowed to wait up to 90 seconds at four transfer points when a connecting bus was running late. Missed connections fell from 14.3% of attempted transfers to 6.0%, at a cost of less than one percentage point of on-time departures.
+  For eight weeks, a light on the console asked bus operators to wait up to 90 seconds for a late connection. Missed connections fell by more than half, from 14.3% to 6.0%, and on-time departures by less than a point.
 
-  We recommend making the rule permanent on the pilot routes and extending it to six more transfer points before the spring service change.
+  We recommend keeping the rule on the pilot routes, and taking it to six more transfer points by spring.
 references: |
   @techreport{lta2025survey,
     author = {{Lakeshore Transit Authority}},

@@ -10,7 +10,7 @@ The quill takes the letter kit and the resume's kits, because it is a letter in 
 
 - **From the letter kit**: the page and its measures, the address in the envelope's window, the date's form and place, the greeting and its punctuation by paper (a colon on US Letter, a comma on A4), the closings, the room to sign, the enclosures, and the rule that a sign-off never opens a page alone. Writing these again would be a second copy of the hardest part of that kit, free to drift.
 - **From the resume kit and the two-column kit**: the header and the faces. The pair must look like a pair in the reader's hands.
-- **What it costs**: the letter keeps the letter kit's margins, 1 in at the left, where the resumes have 0.65 and 0.7, since the address must show through a window. Type and header match; measure does not. The quill also ships three kits, about 5.9 MB of which most is fonts, and prints from one or two of them: Newsreader and Hanken Grotesk travel with the letter kit and are never named, and each look leaves the other's faces unused.
+- **What it costs**: the letter keeps the letter kit's margins, 1 in at the left, where the resumes have 0.8 and 0.7, since the address must show through a window. Type and header match; measure does not. The quill also ships three kits, about 5.9 MB of which most is fonts, and prints from one or two of them: Newsreader and Hanken Grotesk travel with the letter kit and are never named, and each look leaves the other's faces unused.
 
 ## Fields
 
@@ -33,8 +33,8 @@ Many postings name nobody. With no name and no greeting name the letter opens "D
 
 In two sentences: the page is the letter kit's, and the head and the type are the resume's. Nothing is added that the resume lacks, so that the two sheets side by side read as one application.
 
-- **Classic**: EB Garamond at 11 pt, the name over one contact line with brick dots.
-- **Two columns**: Fira Sans at 10 pt, its large x-height needing less, the subject in Zilla Slab. The address and the date are 9.5 pt, the resume's text size. The resume's pine rule runs once, under the head and 9 pt over the address, since the rules are what the eye knows that resume by. It clears the address by the same 1/8 in that the envelope's window does, so on a sheet that slips it can show at the window's edge, which hides nothing. The contact items stand in the letter's own narrow column, over the date. That column is 30 pt narrower than the resume's, so a longer address widens it to the left, and the date moves with it to keep one edge; no address splits.
+- **Classic**: EB Garamond at 11 pt, the name over one contact line with brick dots. One of the resume's hairlines runs across the page over the address, and gives the white the window asks for an end. The date stands flush right under it, as the resume's dates do.
+- **Two columns**: Fira Sans at 10 pt, its large x-height needing less, the subject in Zilla Slab. The address and the date are 9.5 pt, the resume's text size. The resume's pine rules run once, one to each column, under the head and 9 pt over the address and the date, since the rules are what the eye knows that resume by. They stand where the classic letter's hairline does, and a rule there clears the address by the same 1/8 in that the envelope's window does, so on a sheet that slips it can show at the window's edge, which hides nothing. The contact items stand in the letter's own narrow column, over the date. That column is 30 pt narrower than the resume's, so a longer address widens it to the left, and the date moves with it to keep one edge; no address splits.
 - The foot of the page is left empty under a short letter, as a letter is.
 
 The blank is a **document**: it prints the date, whose default is today, and nothing else.

@@ -119,7 +119,7 @@ schema:
           - title: Mains
             dishes:
               - name: Roast half chicken
-                description: Brined overnight, with charred spring onions, salsa verde and crisp potatoes
+                description: Brined overnight, with charred spring onions, salsa verde and braised chard
                 price: 28
                 marks: {gluten_free: true, dairy_free: true}
               - name: Hake in brown butter
@@ -163,7 +163,7 @@ schema:
                 price: 10
                 marks: {vegetarian: true, gluten_free: true, contains_peanuts: true}
               - name: Buttermilk panna cotta
-                description: Rhubarb poached in rosé, with a ginger shortbread
+                description: Blackberries in rosé, with a ginger shortbread
                 price: 10
                 marks: {vegetarian: true}
               - name: Sorbet

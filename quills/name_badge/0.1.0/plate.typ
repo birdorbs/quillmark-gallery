@@ -89,7 +89,8 @@
 // after it `step` below the last, plus half of what the full name above it is larger than the
 // details. A line that wraps keeps `step` to its second line (the full name, `full-pitch`) and
 // adds `group`, a quarter step, after it, so a wrapped line reads as one item. `raise` is the
-// share of the spare height that goes below the name block rather than above it.
+// share of the spare height that goes below the name block rather than above it. A large name
+// with a hyphen that would print under `two-lines` breaks after it.
 
 #let clear = 5mm
 #let low = (
@@ -99,6 +100,7 @@
   first: 28pt,
   step: 16pt,
   bar: 0.3in,
+  two-lines: 0pt,
   raise: 1 / 2,
 )
 #let tall = (
@@ -108,6 +110,7 @@
   first: 36pt,
   step: 19pt,
   bar: 0.4in,
+  two-lines: 54pt,
   raise: 2 / 3,
 )
 #let badges = (
@@ -209,8 +212,37 @@
 }
 
 #let name-warning = "This name is too long to print large enough to read across a room. Write a shorter name in Known as."
-#let large-name(large, body: auto, warn: false) = fit(if body == auto { large.body } else { body }, badge.names,
-  lead: large.word, weight: "bold", field: if warn { large.field }, warning: name-warning)
+#let large-pitch = 0.95 // From one line of a large name to the next, in ems.
+
+// A hyphenated name in two lines, `halves` at `size`, where one line would print it smaller
+// than `two-lines` and two print it larger; else `none`.
+#let two-lines(large) = {
+  if badge.two-lines == 0pt { return none }
+  let width(s, size) = measure(text(size: size, weight: "bold", in-face(s))).width - bearing(s) * size
+  let size-of(parts) = badge.names.find(size => parts.all(s => width(s, size) <= measure-width))
+  let one = size-of((large.word,))
+  if one != none and one >= badge.two-lines { return none }
+  let pieces = large.word.split("-")
+  let ways = range(1, pieces.len()).map(i => (pieces.slice(0, i).join("-") + "-", pieces.slice(i).join("-")))
+  let ways = ways.filter(((_, tail)) => tail != "").map(halves => (halves: halves, size: size-of(halves))).filter(way => way.size != none)
+  if ways.len() == 0 { return none }
+  let best = ways.sorted(key: way => -way.size.pt()).first()
+  if one == none or best.size > one { best }
+}
+
+#let large-name(large, body: auto, warn: false) = context {
+  let two = two-lines(large)
+  if two == none {
+    fit(if body == auto { large.body } else { body }, badge.names,
+      lead: large.word, weight: "bold", field: if warn { large.field }, warning: name-warning)
+  } else {
+    let (halves: (head, tail), size) = two
+    set par(leading: (large-pitch - cap) * size, justify: false)
+    let hung = h((bearing(head) - bearing(tail)) * size)
+    move(dx: -bearing(head) * size, block(width: measure-width + size, text(size: size, weight: "bold",
+      qm.region(large.field, [#in-face(head)#linebreak()#hung#in-face(tail)]))))
+  }
+}
 
 // The lines under the large name. Each is an item: `single`, the line as one run; `count`, its
 // words, the prefix's included; `part(a, b)`, its words from the `a`th up to the `b`th, to
@@ -303,7 +335,10 @@
     text(size: badge.details.first(), items.first().single)
   }
   if under == none { return 0pt }
-  let name = large-name(large)
+  let two = two-lines(large)
+  let name = if two == none { large-name(large) } else {
+    text(size: two.size, weight: "bold", in-face(two.halves.last()))
+  }
   let descent = measure({ set text(top-edge: "baseline", bottom-edge: "bounds"); name }).height
   let ascent = measure({ set text(top-edge: "bounds", bottom-edge: "baseline"); under }).height
   calc.max(0pt, descent + ascent + air - badge.first)
@@ -399,7 +434,8 @@
     if large == none { 0pt } else { measure(large-name(large)).height }
   }))
   if rise == 0pt { rise = cap * badge.names.first() }
-  let floor = accents / cap * rise
+  // Two lines reach higher; an accent over the first still needs only its own size's room.
+  let floor = accents * calc.min(rise / cap, badge.names.first())
   let first = badge.first + calc.max(0pt, ..d.attendees.map(lift))
   (rise: rise, floor: floor, first: first, limit: space - floor - rise - 0.25 * badge.details.first() - air)
 }

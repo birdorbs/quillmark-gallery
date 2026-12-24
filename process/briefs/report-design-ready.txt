@@ -1,0 +1,8 @@
+report kit moves are made and synced into all nine members; the kit changes no more except for a fault.
+1. title-block: the title is 34 pt on up to two balanced lines (28, then 24 for a long one), was 26. `one-line: true` sets it at 28 or 26 on one line (status_report, meeting_agenda, meeting_minutes use it).
+2. cover: titles 46/38/30/23, were 34/28/23; subtitle in proportion.
+3. summary: 12.5 pt (`size.lead`), ragged, no hairline under it. Over 700 characters it is set as body text.
+4. facts: a strong rule above, the hairline below stays. One firm line under every masthead.
+5. new `credits(rows, most: 3, title: [Authors], word: "author")` -> (opening, closing): the author named by role, the crowded byline and the closing list. Already in the plates of security_report, incident_postmortem and design_doc, whose own blocks are gone.
+Unchanged: size.title is still 26 pt, body, headings, tables, labels, pills, page and margins.
+Added since, default unchanged: `time-size` on `timed-section`. The kit is final.

@@ -105,7 +105,7 @@ A memo or a press release gives `opening` a letterhead alone, and the text start
 | --- | --- |
 | `ink`, `accent`, `muted`, `hairline`, `rule` | The palette, and the hairline as a stroke |
 | `serif`, `display`, `sans` | The text face, its display cut for the wordmark, and the label face |
-| `size` | The type scale: `label` 6.6 pt, `small` 7.8, `note` 10, `body` 11, `name` 22 |
+| `size` | The type scale: `label` 7.5 pt, `small` 8, `note` 10, `body` 11, `name` 26 |
 | `pitch` | The distance between baselines: `small` 10.8 pt, `note` 12.5, `body` 14.6 |
 | `leading`, `gap` | Each pitch as a Typst `leading`, and the extra space between two paragraphs |
 | `papers` | Each `paper` id's measures: the sheet, the columns, the envelope window, the folds |
@@ -137,7 +137,7 @@ Fold the sheet with the address facing out. The A4 column is the address field, 
 
 **`sheet(paper: "us_letter", title: none, author: none, lang: "en", running: none, page-label: (page, pages) => [Page #page of #pages], footer: none, continued: none, fold-marks: false, banner: none, text-font: serif, label-font: sans, body)`** sets the page, the text and the PDF's title. From the second page on, a header prints `running` (the recipient and the date) with the page number over a hairline. `footer` prints at the foot of the first page, and the page number joins it when the letter runs to more than one page. `continued` prints centered under the text at the foot of every page that another follows, for a news release's "more". `banner` prints across the whole head of every page after the first, over `running` and in place of its hairline, for a notice that has to reach a reader who holds one page alone, such as an embargo. Keep it to one line: about 20 pt fits over the running head. `fold-marks` draws the paper's fold and punch marks at the left edge of the first page.
 
-`sheet` styles the text it wraps, and only that: paragraphs set apart by space with no indent, ragged right and unhyphenated; headings in the text's size, semibold; lists under an en dash; block quotes in italic; tables ruled under each row to the end of the last column, their header row semibold.
+`sheet` styles the text it wraps, and only that: paragraphs set apart by space with no indent, ragged right and unhyphenated; headings in the text's size, semibold; lists under an en dash; block quotes in italic; tables ruled under each row, their last column widened to the end of the text, their header row semibold.
 
 ```typst
 #show: kit.sheet.with(paper: "a4", lang: "de", page-label: (page, pages) => [Seite #page von #pages])
@@ -162,7 +162,7 @@ kit.letterhead(
 
 **`address(..parts, notation: none, return-address: none, field: none, warning: fit => "…")`** sets the parts one to a line in the window. `notation` prints above them in small capitals. `return-address` prints on A4 only, its lines run together and shrunk a little to fit one line, on the foot of its band so that a sheet riding up in the envelope still shows it. When the address is taller than the window, the kit warns at the schema field `field` with `warning(fit)`, where `fit` is the number of lines the window holds, the name included.
 
-**`aside(..parts)`** stacks the date and any **`reference(name, body)`**, a label over its value, on the lines of the address beside it. A blank reference prints no label, and one too wide for the column prints smaller.
+**`aside(..parts)`** stacks the date and any **`reference(name, body)`**, a label over its value, on the lines of the address beside it. Each value stands beside its label, one line of the address left empty under the date. Where one is too wide for that, every label stands over its value, and a value wider than the column prints smaller. A blank reference prints no label. `reference` returns a row for `aside` and prints nothing by itself.
 
 ```typst
 kit.aside(date, kit.reference[Your ref][#qm.ink(d, "your_reference")])
@@ -187,7 +187,7 @@ The sign-off never opens a page alone. A last paragraph of up to three lines mov
 )
 ```
 
-**`sign-off(closing: "sincerely", name: none, title: none, signature: none, words: closings, mark: ",")`** prints the closing, three lines of room to sign, the name and the title, kept on one page. `closing` is a key of `words`: `sincerely`, `yours_sincerely`, `yours_faithfully`, `yours_truly`, `respectfully`, `kind_regards`, `best_regards` or `with_thanks`; `none` or `""` prints no closing. `signature` is a picture of the signature, a function of size arguments as `mark` is, printed in the signing room.
+**`sign-off(closing: "sincerely", name: none, title: none, signature: none, words: closings, mark: ",")`** prints the closing one empty line under the text, three lines of room to sign, the name and the title, kept on one page. `closing` is a key of `words`: `sincerely`, `yours_sincerely`, `yours_faithfully`, `yours_truly`, `respectfully`, `kind_regards`, `best_regards` or `with_thanks`; `none` or `""` prints no closing. `signature` is a picture of the signature, a function of size arguments as `mark` is, printed in the signing room.
 
 **`acceptance(statement, name: none, title: [Acceptance], date: [Date])`** is a block for the reader to sign and return: the label `title`, the `statement`, a rule to sign on over `name`, and a rule for the day over `date`. It prints nothing without a name.
 
@@ -199,7 +199,7 @@ Another language supplies its own words: `kit.salutation(d.salutation, name: ..,
 
 ## The ledger
 
-**`ledger(..rows, names: 72pt)`** sets facts as ruled rows from **`entry(name, value, breakable: false)`** rows: each label in a column `names` wide, its value beside it on the same baseline, hairlines between and around. A row stays whole across a page break, and one taller than a page runs off the foot of it: pass `breakable: true` for a value with no such bound, such as a long list of names, and give it as blocks or grid rows that may part. A blank value takes its row and its label with it, and a ledger with no rows prints nothing. It is as wide as what holds it: the text column by itself, the whole page inside `across`. The memo's heading and the offer letter's terms are ledgers.
+**`ledger(..rows, names: 72pt)`** sets facts as ruled rows from **`entry(name, value, breakable: false, ruled: true, size: size.body)`** rows: each label in a column `names` wide, its value beside it on the same baseline, hairlines between and around. A row stays whole across a page break, and one taller than a page runs off the foot of it: pass `breakable: true` for a value with no such bound, such as a long list of names, and give it as blocks or grid rows that may part. `ruled: false` leaves out the hairline over a row, which joins it to the one before. Give `size` where the value is set in another size than the text: the label keeps to its baseline and the row takes room in proportion. A blank value takes its row and its label with it, and a ledger with no rows prints nothing. It is as wide as what holds it: the text column by itself, the whole page inside `across`. The memo's heading and the offer letter's terms are ledgers.
 
 ```typst
 #kit.ledger(

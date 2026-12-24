@@ -49,11 +49,11 @@ A period, a fee or an agreement's name that a chosen term needs and nobody fille
 
 ## Design
 
-**Everything has a number.** Sections, exclusions, duties and assumptions are numbered, and deliverables and milestones carry D and M marks in the accent, so that a milestone can say "D1 and D2" and a letter can cite "Section 3, item 2". The accent is a slate barely off the ink. No tint, no pill, no figure larger than the text: the one colour that stands out is the red of a sum that does not agree.
+**Everything has a number.** Sections, exclusions, duties and assumptions are numbered, and deliverables and milestones carry D and M marks in the accent, so that a milestone can say "D1 and D2" and a letter can cite "Section 3, item 2". The numbers of the sections stand in the margin, the one place a reader looking for "Section 5" has to run down, and every heading starts on the edge of the text. The accent is a slate barely off the ink. No tint, no pill, no figure larger than the text: the one colour that stands out is the red of a sum that does not agree.
 
-The strip under the title holds the facts of the contract in two columns, one for each party, then the dates and the fee.
+The title keeps to one line where it can, smaller than the kit's others: a contract does not raise its voice. Under it stand the two parties, their names the largest type after the title, and below a hairline the dates and the fee. The number is in the line over the title, where a filed contract is looked up.
 
-The blank is a **document**: the words "Statement of Work". The lines to sign print for both sides once either is named and nothing is open, each under its party's name and whether it is Customer or Provider.
+The blank is a **document**: the words "Statement of Work". The lines to sign print for both sides once either is named and nothing is open, each under whether it is Customer or Provider, and its name.
 
 ## The example
 

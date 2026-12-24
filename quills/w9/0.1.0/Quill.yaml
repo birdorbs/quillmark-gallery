@@ -14,6 +14,7 @@ schema:
     title: Form W-9
     description: >-
       Gives your correct taxpayer identification number to a person or business that must report what it pays you.
+      Use it only if you are a U.S. person, including a resident alien; a foreign person uses the appropriate Form W-8 or Form 8233 instead.
       This is the IRS's own form, Rev. March 2024; look for a newer one at www.irs.gov/FormW9 before you use it.
       Print it, then sign and date Part II by hand. If the IRS has told you that you are subject to backup withholding for unreported interest or dividends, also cross out item 2 there.
       Give the form to the requester, not to the IRS.
@@ -114,9 +115,10 @@ schema:
         values: [social_security_number, employer_identification_number, applied_for]
         example: employer_identification_number
         description: >-
-          Part I. Which number you give; it must match the name on line 1. An individual generally gives a social security number (SSN), and a resident alien who cannot get one gives an ITIN in its place.
+          Part I. Which number you give; it must match the name on line 1. Only a U.S. person, including a resident alien, uses this form. An individual generally gives a social security number (SSN), and a resident alien who cannot get one gives an ITIN in its place.
           A sole proprietor who has an EIN may enter either the SSN or the EIN. A single-member LLC that is disregarded as an entity separate from its owner enters the owner's SSN, or the owner's EIN if the owner has one, not the LLC's. An LLC classified as a corporation or partnership enters the entity's EIN.
           Other entities give an employer identification number (EIN). Choose applied for if you have applied for a number or will soon.
+          The digits are not checked: compare them on the printed page, then sign and date Part II by hand.
         variants:
           social_security_number:
             ssn_first_3:

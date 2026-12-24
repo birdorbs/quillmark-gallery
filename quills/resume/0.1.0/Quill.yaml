@@ -75,10 +75,10 @@ schema:
             location: Minneapolis, MN
             start_date: 2022-03
             highlights:
-              - Lead the six-engineer routing platform team, whose dispatch service plans 41,000 truckloads a day for 230 carriers and has held 99.98% availability for eleven straight quarters.
+              - Lead the six-engineer routing team, whose dispatch service plans 41,000 truckloads a day at 99.98% availability.
               - Rewrote the load-matching solver as an incremental Rust service; median match time fell from 14 minutes to 9 seconds.
               - Set the company’s service-level objectives and on-call practice; paged incidents fell from 31 a quarter to 8 within a year.
-              - Mentored four engineers to senior, two of whom now lead teams of their own.
+              - Mentored four engineers to senior; two now lead teams of their own.
           - name: Lakehead Freight Systems
             position: Senior Software Engineer
             location: Minneapolis, MN
@@ -260,7 +260,7 @@ schema:
             url: https://waybill.example
             roles: [Creator and maintainer]
             start_date: 2021-02
-            description: An open-source Rust library that parses and validates X12 freight messages (204, 214, 990). It runs in production at some thirty carriers and brokers and has drawn 46 contributors.
+            description: An open-source Rust parser for X12 freight messages, in production at some thirty carriers, with 46 contributors.
 
       certificates:
         type: array

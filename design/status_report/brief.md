@@ -34,7 +34,7 @@ The count of workstreams by health; the period as a range; each measure's change
 
 ## Design
 
-The pill grown to the width of the page: the kit marks a status word with a pale tinted field, and here the overall health is that same field across the whole measure, with the state at 23 pt, the reason in the reading face and the count of workstreams at its right. Its last line counts the decisions, so the band alone is a five-second read. The strip of who wrote it, for whom and when stands above the band with the title, as on the kit's other papers, so that the decisions follow the reason with nothing between. Below it everything is quiet, small and tabular, so the eye has one place to land.
+The pill grown to the width of the page: the kit marks a status word with a pale tinted field, and here the overall health is that same field across the whole measure, with the state at 34 pt, larger than the project's name at 28, the reason in the reading face at 12.5 pt and the count of workstreams at its right. Its last line counts the decisions, so the band alone is a five-second read. The strip of who wrote it, for whom and when stands above the band with the title, as on the kit's other papers, so that the decisions follow the reason with nothing between. Below it everything is quiet, small and tabular, so the eye has one place to land.
 
 - **Never colour alone.** Each state has a word, a colour and a shape: a disc for on track, a triangle for at risk, a square for off track, a tick for done. The shapes are glyphs of the kit's mono face, so they survive a black and white printer. The Word file names the face on them for Western text only, and LibreOffice may draw them as empty boxes where the face is not installed; the word stands beside each. A verdict on a measure is a word. In the table, off track and at risk are solid pills and the two good states pale ones, so trouble stands out in grey as well.
 - **A wider block than the report's.** 6.8 in on both papers, against the kit's 5.2 in: this page is scanned, not read, and its tables hold five columns. The body, when there is one, keeps the kit's 5.2 in measure.
@@ -51,6 +51,8 @@ The blank is a **document**: "Status report" and the issue date.
 ## The example
 
 Week of December 7, 2026 on the kit's transfer-protection project, the day the extension proposal goes out. The arithmetic holds: 42 consoles at $640 are $26,880; ordered by December 18 they arrive on February 12, and four weeks of fitting end on March 12, two days before the spring service change. The measures move both ways, so both verdicts show, and one has no verdict.
+
+Two highlights and two next steps are what the page has room for: the third of each only repeated a workstream.
 
 ## Fixtures
 

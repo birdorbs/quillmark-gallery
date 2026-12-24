@@ -52,7 +52,7 @@ Editorial and technical. **Source Serif 4** carries the reading text at 11 pt on
 
 The page is the same on US Letter and A4: the measure is fixed and the side margins take up the difference, so line breaks and page breaks are nearly identical on both. Margins are generous on purpose; a 5.2 in column on office paper is what makes eleven-point text comfortable.
 
-Hierarchy runs title 26 pt, section 16, subsection 12.5, sub-subsection 11, all semibold sans, with space above each in proportion (30, 24, 18 pt). Tables have a strong rule at the head, a medium rule under the headings and hairlines between rows, and never a box. A table that needs more than the measure is set smaller, down to 7 pt, and then runs on into the right margin; past that it shrinks further and warns. A display equation too wide for its line shrinks, and warns below three quarters of its size. Code sits on a pale wash with a muted three-colour theme. Quotes and callouts are marked by a rule down the left. The cover is the title block set large under a short accent rule, with the authors and the facts at the foot.
+Hierarchy runs title 34 pt (28 or 24 for a long one), section 16, subsection 12.5, sub-subsection 11, all semibold sans, with space above each in proportion (30, 24, 18 pt). The title is twice a section, so the first page reads as the front of something. The summary is set at 12.5 pt and ragged, larger than the text it stands over, because most readers stop after it; one of more than 700 characters is set as text. One strong rule crosses the first page, over the facts. Tables have a strong rule at the head, a medium rule under the headings and hairlines between rows, and never a box. A table that needs more than the measure is set smaller, down to 7 pt, and then runs on into the right margin; past that it shrinks further and warns. A display equation too wide for its line shrinks, and warns below three quarters of its size. Code sits on a pale wash with a muted three-colour theme. Quotes and callouts are marked by a rule down the left. The cover is the title block set large under a short accent rule, with the authors and the facts at the foot.
 
 The blank is a **document**: with nothing typed the page prints the word "Report" as its title and the one fact a default determines, the issue date.
 
@@ -61,6 +61,10 @@ The blank is a **document**: with nothing typed the page prints the word "Report
 *Holding the Connection* is an invented consultancy report on a transit pilot, four pages. It shows three heading forms (section, subsection, appendix), a footnote, a citation with a locator, a citation in the sentence, a numbered display equation and inline math, a captioned listing, two captioned tables, a link, a quotation, a bulleted and a numbered list, and references to a section, a table, a listing, an equation and an appendix.
 
 **Figures in the example.** An example document cannot carry a picture: an image in a body names an attachment, an example has no attachments, and a missing one warns, which fails `check --strict`. The docs' own figure examples name files a reader is expected to supply. So the example's figures are a table and a code listing, which need no file, and the picture figure is exercised by `maximal.md`, which reads `fixtures/images/freshness.png` (drawn for this gallery with Typst).
+
+## The showcase
+
+`showcase.md` is the same report with what an example cannot hold, a picture. It puts the findings first, so that the chart of eight weeks of missed connections stands on the first page under the summary, and leaves out one author and the closing definition so that its four pages end full. The chart, `images/missed-by-week.png`, was drawn for this gallery in the kit's typeface and accent at the width of the text block. Its weekly figures average to the pilot's 14.3% and 6.0%. What stands over it names its axis; the page numbers and captions it.
 
 ## Fixtures
 

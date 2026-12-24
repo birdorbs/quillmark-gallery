@@ -24,6 +24,7 @@
 #let condensed = 75%
 #let small = 8pt
 #let step = 9.6pt
+#let name-large = 17pt
 #let name-size = 12.5pt
 #let name-step = 14.4pt
 #let name-shrunk = 12pt
@@ -38,6 +39,8 @@
 // to the first contact line, and the least air between the title and the rule.
 #let after-organization = 24pt
 #let after-name = 12pt
+#let after-organization-large = 28pt
+#let after-name-large = 13.5pt
 #let after-rule = 10.8pt
 #let least-air = 7.2pt
 #let after-monogram = 12pt
@@ -233,7 +236,12 @@
   found
 }
 
-#let front(row) = context {
+// `large` sets the name at `name-large` on one line. `probe` draws nothing and says whether the
+// card holds it so.
+#let front-of(row, large: false, probe: false) = {
+  let after-organization = if large { after-organization-large } else { after-organization }
+  let after-name = if large { after-name-large } else { after-name }
+  let name-size = if large { name-large } else { name-size }
   let person = row != none
   let wordmark = is-wordmark()
   let mark = if wordmark { logo(height: wordmark-height, width: wordmark-width) } else { logo() }
@@ -326,7 +334,9 @@
   if title != none and line-count(text(weight: "medium", title), name-width) > 2 {
     qm.warn(cards.cell-path(row, "job_title"), "This title takes more than two lines. Shorten it.")
   }
-  let settings = if name != none { name-settings(name, name-width) } else { () }
+  let settings = if name == none { () } else if large {
+    if measure(name-text(name, name-large)).width <= name-width { ((name-large, 1),) } else { () }
+  } else { name-settings(name, name-width) }
   let ends(setting) = {
     let (size, lines) = setting
     name-at + (lines - 1) * name-step + if title-lines > 0 { after-name + (title-lines - 1) * step } else { 0pt }
@@ -335,6 +345,7 @@
   let contacts = contacts-with(typed)
   let rule-at = rule-over(contacts)
   let setting = fits-under(rule-at)
+  if probe { return name == none or setting != none }
   if setting == none and packed.len() < typed.len() {
     contacts = contacts-with(packed)
     rule-at = rule-over(contacts)
@@ -376,6 +387,13 @@
   if contacts.len() > 0 {
     place(bottom + left, block(width: measure-width, contacts.join(linebreak())))
   }
+}
+
+// A team's names print large where every card of the team holds its own so, and else all by
+// `name-settings`, so that no one's name stands above a colleague's.
+#let front(row) = context {
+  let everyone = if d.people.len() > 0 { d.people } else { (none,) }
+  front-of(row, large: everyone.all(row => front-of(row, large: true, probe: true)))
 }
 
 // The back
@@ -462,7 +480,7 @@
 
 // A logo back centres the logo, or the monogram over the rule. A contact back keeps the front's
 // idea: the code stands on the foot at the left edge (its quiet white falls in the clear zone),
-// and beside it the rule rides over whose contact it is, on the same foot.
+// and beside it the rule rides over whose contact it is, on the same foot. A logo keeps its corner.
 #let back(row) = context qm.region("back", if d.back == "logo" {
   let mark = logo(height: back-logo-height, width: back-logo-width)
   align(center + horizon, if mark != none { mark } else if initials(org.name) != "" {
@@ -479,6 +497,8 @@
     let (code, quiet) = made
     let side = code-side - 2 * quiet
     place(top + left, dx: -quiet, dy: room - side - quiet, code)
+    let mark = logo()
+    if mark != none { place(top + right, mark) }
     let name = cards.curled(if row != none { words(row.name) } else { words(org.name) })
     let name-field = if row != none { cards.cell-path(row, "name") } else { "organization.name" }
     if name != "" {

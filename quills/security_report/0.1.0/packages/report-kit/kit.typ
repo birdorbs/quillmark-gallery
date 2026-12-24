@@ -27,8 +27,9 @@
   body: 11pt,
   subsection: 12.5pt,
   section: 16pt,
+  lead: 12.5pt,
   title: 26pt,
-  covers: (34pt, 28pt, 23pt),
+  covers: (46pt, 38pt, 30pt, 23pt),
 )
 
 // Measures. Space between parts is a multiple of `unit`; the text block is `text-width` wide on
@@ -309,7 +310,7 @@
     width: 100%,
     above: 3 * unit,
     below: 3 * unit,
-    stroke: if ruled { (top: rule.light, bottom: rule.light) },
+    stroke: if ruled { (top: rule.strong, bottom: rule.light) },
     inset: if ruled { (y: 1.5 * unit) } else { 0pt },
     if columns != auto {
       grid(columns: columns, column-gutter: gutter, row-gutter: 2 * unit, ..cells)
@@ -952,29 +953,44 @@
 // Openings
 
 // The type of a title.
-#let title-type(title-size) = text.with(font: sans, weight: "semibold", size: title-size)
+#let title-type(title-size) = text.with(font: sans, weight: "semibold", size: title-size, tracking: -0.012em)
+#let title-tries = (
+  two-lines: ((34pt, 2), (28pt, 2), (24pt, 4)),
+  one-line: ((28pt, 1), (26pt, 1), (28pt, 2), (24pt, 4)),
+)
 
 // The head shared by `title-block` and `cover`: a label, the title as the level-1 heading, a
 // subtitle. A title holding a word wider than the page may break it.
-#let masthead(title, kicker, subtitle, title-size, subtitle-size, gap) = {
-  if not blank(kicker) {
-    block(above: 0pt, below: 2 * unit, context label(fill: theme.get().accent, kicker))
+// `tries` are the settings a title may take, each a size and the most lines it may run to there. The
+// first it fits is the one, else the last.
+#let masthead(title, kicker, subtitle, tries, subtitle-size) = layout(space => {
+  let fits(title-size, lines) = {
+    let dress = title-type(title-size)
+    measure(width: space.width, dress(title)).height <= (lines + 0.6) * title-size and least-width(title, dress) <= space.width
   }
-  if not blank(title) { context {
-    let wide = least-width(title, title-type(title-size)) > text-width
-    show heading.where(level: 1): set text(size: title-size, hyphenate: wide)
+  let title-size = tries.find(((title-size, lines)) => fits(title-size, lines))
+  title-size = if title-size == none { tries.last().first() } else { title-size.first() }
+  if not blank(kicker) {
+    block(above: 0pt, below: 2.25 * unit, context label(fill: theme.get().accent, kicker))
+  }
+  if not blank(title) {
+    show heading.where(level: 1): set text(size: title-size, hyphenate: least-width(title, title-type(title-size)) > space.width)
+    show heading.where(level: 1): set par(leading: 0.36em, linebreaks: "simple")
+    show heading.where(level: 1): it => balanced(it)
     heading(level: 1, numbering: none, title)
-  } }
+  }
   if not blank(subtitle) {
     set par(justify: false, leading: 0.5em)
-    block(above: gap, below: 0pt, balanced(text(size: subtitle-size, style: "italic", fill: muted, subtitle)))
+    block(above: calc.max(2.25 * unit, 0.46 * title-size), below: 0pt, balanced(text(size: subtitle-size(title-size), style: "italic", fill: muted, subtitle)))
   }
-}
+})
 
 /// The head of a first page: `kicker` (a label: the organisation, the kind of document), the
 /// title as the level-1 heading, a subtitle, the `byline`, and a strip of `facts`.
-#let title-block(title, kicker: none, subtitle: none, byline: none, facts: none) = {
-  masthead(title, kicker, subtitle, size.title, 13.5pt, 2 * unit)
+/// The title is set large, on two lines where it needs them; `one-line: true` sets it at
+/// 28 pt or 26 where that keeps it to one, which suits a page that is used more than read.
+#let title-block(title, kicker: none, subtitle: none, byline: none, facts: none, one-line: false) = {
+  masthead(title, kicker, subtitle, if one-line { title-tries.one-line } else { title-tries.two-lines }, _ => 13.5pt)
   if byline != none { block(above: 3 * unit, below: 0pt, byline) }
   if facts != none { facts } else { v(4 * unit) }
 }
@@ -987,15 +1003,7 @@
   v(1fr)
   context line(length: 6 * unit, stroke: 2pt + theme.get().accent)
   v(3 * unit)
-  context {
-    let fits(title-size) = {
-      let dress = title-type(title-size)
-      measure(width: text-width, dress(title)).height <= 3.6 * title-size and least-width(title, dress) <= text-width
-    }
-    let title-size = size.covers.find(fits)
-    if title-size == none { title-size = size.covers.last() }
-    masthead(title, kicker, subtitle, title-size, 0.45 * title-size, 0.55 * title-size)
-  }
+  masthead(title, kicker, subtitle, size.covers.map(title-size => (title-size, 3)), title-size => calc.max(13.5pt, 0.42 * title-size))
   v(4fr)
   // Word drops the flexible space and keeps a cell's inset.
   let foot = (byline, facts).filter(part => part != none)
@@ -1119,8 +1127,8 @@
 /// `continued`. `numbered: false` takes the number off, as for a break. `outcomes` are further rows,
 /// each `(name: .., body: ..)` with the name as a label in the column on the left, level with the
 /// first line of a body set at `size`, in the colour `fill`. `continued-line` gives the number and the
-/// word `continued` a line of their own, over what runs on.
-#let timed-section(title, source, time: none, note: none, detail: none, aside: none, after: none, outcomes: (), field: none, sticky: false, ruled: true, numbered: true, width: time-width, continued: [continued], continued-line: false) = {
+/// word `continued` a line of their own, over what runs on. `time-size` is the type size of the time.
+#let timed-section(title, source, time: none, note: none, detail: none, aside: none, after: none, outcomes: (), field: none, sticky: false, ruled: true, numbered: true, width: time-width, continued: [continued], continued-line: false, time-size: size.fact) = {
   set heading(numbering: none) if not numbered
   let small(body) = text(font: sans, size: size.small, fill: muted, number-type: "lining", body)
   show heading.where(level: 2): it => {
@@ -1141,9 +1149,9 @@
   let headed = if below == none { 1 } else { 2 }
   let rows = headed + outcomes.len()
   let cells = (
-    grid.cell(rowspan: headed, inset: (bottom: if outcomes == () { 2 * unit } else { 0pt }), pad(top: level, {
+    grid.cell(rowspan: headed, inset: (bottom: if outcomes == () { 2 * unit } else { 0pt }), pad(top: if blank(time) { level } else { level - (time-size - size.fact) * 0.73 }, {
       set par(justify: false, leading: 0.5em)
-      if not blank(time) { block(above: 0pt, below: 0.75 * unit, text(font: sans, size: size.fact, weight: "semibold", number-type: "lining", time)) }
+      if not blank(time) { block(above: 0pt, below: 0.75 * unit, text(font: sans, size: time-size, weight: "semibold", number-type: "lining", time)) }
       if not blank(note) { block(above: 0pt, below: 0pt, small(note)) }
     })),
     {
@@ -1202,7 +1210,14 @@
 #let closed(body) = block(width: 100%, above: 0pt, below: 4 * unit, body + block(above: 3 * unit, below: 0pt, line(length: 100%, stroke: rule.light)))
 
 /// The summary that opens a report, under its own label and closed by a hairline.
-#let summary(body, title: [Summary]) = if not blank(body) { closed(part-heading(title) + body) }
+#let summary(body, title: [Summary]) = if not blank(body) {
+  let lead = plain(body).clusters().len() <= 700
+  block(width: 100%, above: 0pt, below: 5 * unit, part-heading(title) + {
+    set text(size: size.lead) if lead
+    set par(justify: false, leading: 0.6em) if lead
+    body
+  })
+}
 
 /// The table of contents: the sections after it, to `depth` levels below the title.
 #let contents(title: [Contents], depth: 2) = context closed(part-heading(title) + outline(
@@ -1306,6 +1321,27 @@
   breakable: measure(width: space.width, body).height > (papers.a4.height - margins.top - margins.bottom) * 2 / 5,
   body,
 ))) }
+
+/// The people a document is credited to, from rows of `name`, `role` and `email`, as `(opening: ..,
+/// closing: ..)`. `opening` is the `byline` of a title. More than `most` are named there in one line,
+/// so that they push nothing off the first page, and `closing` lists them in full under `title`, for
+/// the end of the document; it is `none` otherwise. One with no name goes by the role, or else by the
+/// address, with a warning that calls them by `word`.
+#let credits(rows, most: 3, title: [Authors], word: "author") = {
+  let people = rows.map(row => {
+    let given = ("name", "role", "email").filter(key => row.at(key) != "").map(key => qm.ink(row, key))
+    if given.len() > 0 { (name: given.first(), detail: given.slice(1)) }
+  }).filter(person => person != none)
+  let cautions = rows.filter(row => row.name == "" and row.role + row.email != "").map(row => qm.warn(
+    row.at("$path") + "name",
+    "This " + word + " has no name, so the role or the address stands in its place.",
+  )).join()
+  let crowded = people.len() > most
+  (
+    opening: if people.len() > 0 { cautions + if crowded { byline((name: people.map(person => person.name).join[, ])) } else { byline(..people) } },
+    closing: if crowded { kept(labelled(title, byline(..people))) },
+  )
+}
 
 // Events in order
 

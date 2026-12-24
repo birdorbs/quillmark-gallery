@@ -23,4 +23,4 @@
 #let (main, side) = look.split(kit.sections(d))
 
 #look.header(d.basics, summary: qm.ink(d, "basics.summary"))
-#look.pair(printed(main), printed(side, narrow: true))
+#look.pair(printed(main), printed(side, narrow: true), hang: look.hang)

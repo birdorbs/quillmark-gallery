@@ -99,7 +99,7 @@ schema:
         type: richtext
         shape: blocks
         max: 1200
-        example: The pilot did what it was meant to do, and the group now wants the hold across the network. The supplier of the consoles is the risk, and nobody has yet seen how the hold does in winter.
+        example: The pilot did what it was meant to do, and the group wants the hold across the network. The risks are the console supplier and an untested winter.
         description: The outcome in one to three sentences, for someone who was not there. The page lists the decisions and the actions right under it, so do not list them here. Leave blank for none.
 
       items:

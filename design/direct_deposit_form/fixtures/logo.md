@@ -12,5 +12,5 @@ employer:
   phone: (802) 555-0164
   email: payroll@ternandthimble.example
   form_number: PR-02 (rev. 2026-01)
-  instructions: Return this form to Payroll with a voided check. Changes start on the first payday ten days after we get it.
+  instructions: Return this form to Payroll with a voided check. Changes start on the first payday at least ten days after we get it. Direct deposit is your choice, not a condition of work.
 ~~~

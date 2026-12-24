@@ -37,7 +37,7 @@ schema:
         type: text
         max: 11
         example: 000-12-3456
-        description: Step 1(b). Nine digits with hyphens, as in 000-00-0000.
+        description: Step 1(b). Nine digits with hyphens, as in 000-00-0000. The number is not checked, so compare it on the page.
 
       street_address:
         type: text
@@ -59,6 +59,7 @@ schema:
         example: withhold_tax
         description: >-
           Choose claim exemption only if you meet both conditions: you had no federal income tax liability in 2026, and you expect none in 2027. It checks the box under "Exempt from withholding", and Steps 1(c) to 4 then stay empty, as the IRS asks. An exemption ends unless you submit a new Form W-4 by February 15, 2028.
+          A nonresident alien sees Notice 1392 before completing this form.
         variants:
           withhold_tax:
             filing_status:
@@ -82,18 +83,18 @@ schema:
                   type: integer?
                   min: 2300
                   example: 4600
-                  description: "Step 3(a). An amount in whole dollars, not a count: the number of qualifying children times $2,300, so 2300 for one child, 4600 for two, 6900 for three. A child must be under age 17 as of December 31 and have the required social security number. Leave blank for none."
+                  description: "Step 3(a). An amount in whole dollars, not a count: the number of qualifying children times $2,300, so 2300 for one child, 4600 for two, 6900 for three. A child must be under age 17 as of December 31 and have the required social security number. Leave blank, not 0, for none."
                 other_dependents_amount:
                   type: integer?
                   min: 500
                   example: 500
-                  description: "Step 3(b). An amount in whole dollars, not a count: the number of other dependents times $500, so 500 for one, 1000 for two. Leave blank for none."
+                  description: "Step 3(b). An amount in whole dollars, not a count: the number of other dependents times $500, so 500 for one, 1000 for two. Leave blank, not 0, for none."
                 total:
                   type: integer?
                   title: Total credits
                   min: 20
                   example: 5100
-                  description: Not added up for you, and not checked. Step 3, in whole dollars. The amounts of Steps 3(a) and 3(b) added together; if you expect other credits too, line 16 of the Credits Worksheet instead. Leave blank for none.
+                  description: Not added up for you, and not checked. Step 3, in whole dollars. The amounts of Steps 3(a) and 3(b) added together; if you expect other credits too, line 16 of the Credits Worksheet instead. Leave blank, not 0, for none.
 
             other_adjustments:
               type: object
@@ -118,7 +119,7 @@ schema:
       employer:
         type: object
         title: Employer's part
-        description: The employer fills this part after receiving the signed form. The employee leaves it blank.
+        description: The employer fills this part after the employee has signed and dated Step 5 by hand. The employee leaves it blank and gives the employer page 1, not the worksheets.
         properties:
           name_and_address:
             type: text

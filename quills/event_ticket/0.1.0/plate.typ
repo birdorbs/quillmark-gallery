@@ -8,10 +8,11 @@
 #let hairline = 0.3pt + luma(40%)
 #let tear = (thickness: 0.3pt, paint: luma(40%), dash: (1.5pt, 1.5pt))
 #let faces = (text: "Barlow", number: "IBM Plex Mono")
-#let size = (event: 18pt, event-least: 15pt, number: 13pt, fact: 9pt, small: 7pt)
+#let size = (event: 40pt, event-one-line: 22pt, event-full: 18pt, event-least: 15pt, seat: 16pt, number: 13pt, date: 11pt, fact: 9pt, small: 7.5pt, small-least: 7pt)
 #let leading = (event: 0.35em, text: 0.5em)
 #let tracking = 0.08em
 #let least-gap = 8pt
+#let good-gap = 12pt
 
 // Each output's ticket, its stub at the right-hand end, and how far ink keeps from a cut.
 #let formats = (
@@ -22,7 +23,7 @@
 #let format = formats.at(d.print_on, default: formats.letter_sheet)
 #let fold = 0.125in
 #let tick = 2mm
-#let code-side = 0.75in
+#let code-side = (least: 0.75in, most: 1in)
 #let bleed = 0.125in
 
 #let body-width = format.width - format.stub - format.clear - fold
@@ -31,6 +32,10 @@
 #let plan = if format.paper != none {
   cards.card-grid(format.width, format.height, paper: format.paper, landscape: true)
 }
+
+// A shop's stub is a solid of the ticket's red, which runs into the bleed and ends at the
+// perforation. The sheets, which a home printer inks, leave it white.
+#let solid = format.paper == none
 
 #let currency = if d.currency != "" { d.currency } else { "USD" }
 #let money = money-kit.money.with(currency: currency, whole: true)
@@ -122,11 +127,11 @@
   "0" * (places - n.len()) + n
 }
 #let number-of(i) = qm.str(d.number_prefix) + digits-of(i)
-#let number(i) = text(
+#let number(i, fill: red) = text(
   font: faces.number,
   size: size.number,
   weight: "medium",
-  fill: red,
+  fill: fill,
   [#qm.ink(d, "number_prefix")#qm.region("first_number", digits-of(i))],
 )
 
@@ -166,7 +171,7 @@
 
 // Tracked capitals set unkerned: Barlow kerns R before A open, which with the tracking a PDF
 // reader takes for a space ("DR AMA").
-#let caps(body, spacing: tracking) = text(size: size.small, weight: "medium", tracking: spacing, kerning: false, upper(body))
+#let caps(body, spacing: tracking, at: size.small) = text(size: at, weight: "medium", tracking: spacing, kerning: false, upper(body))
 
 // The organiser on the number's line, its tracking let out only where the line has room. Where
 // the name is too long for one line, it takes two beside the number, the first on its baseline.
@@ -179,17 +184,18 @@
   } else if spacing != none {
     block(width: body-width, { held(room, caps(name, spacing: spacing)); h(1fr); n })
   } else {
-    if lines-of(caps(name), room, size.small, leading.text) > 2 or unbroken(d.organizer.name, word => caps(word), room) {
+    let two-line = caps.with(at: size.small-least)
+    if lines-of(two-line(name), room, size.small-least, leading.text) > 2 or unbroken(d.organizer.name, word => two-line(word), room) {
       qm.warn("organizer.name", "The organizer's name is too long for two lines beside the ticket number. Shorten it.")
     }
-    let width = balanced(caps(name), room, size.small, leading.text)
-    let two = 2 * measure(caps[X]).height + leading.text.em * size.small
-    let drop = measure(n).height - measure(caps[X]).height
+    let width = balanced(two-line(name), room, size.small-least, leading.text)
+    let two = 2 * measure(two-line[X]).height + leading.text.em * size.small-least
+    let drop = measure(n).height - measure(two-line[X]).height
     grid(
       columns: (room, 1fr, auto),
       block(inset: (top: drop), block(width: room, height: two, clip: true, outset: (bottom: 0.3em), {
         set par(linebreaks: "optimized")
-        block(width: width, caps(name))
+        block(width: width, two-line(name))
       })),
       [],
       n,
@@ -228,11 +234,14 @@
   }
 }
 
-// The day in full where it fits the line, else with the weekday and month cut to three letters.
+// The day at the largest size at which it fits the line in full, else with the weekday and month
+// cut to three letters.
 #let date-line = if d.starts != none {
   context {
-    let full = when("long")
-    if measure(full).width <= body-width { full } else { when("short") }
+    let at(size, day) = text(size: size, weight: "medium", when(day))
+    let ways = ((size.date, "long"), (10pt, "long"), (size.fact, "long"), (size.fact, "short"))
+    let way = ways.find(way => measure(at(..way)).width <= body-width)
+    at(..if way == none { ways.last() } else { way })
   }
 }
 
@@ -258,8 +267,8 @@
   (
     (size: size.fact, lines: 1),
     ..if venue-parts.len() > 1 { ((size: size.fact, lines: 2),) } else { () },
-    (size: size.small, lines: 1),
-    ..if venue-parts.len() > 1 { ((size: size.small, lines: 2),) } else { () },
+    (size: size.small-least, lines: 1),
+    ..if venue-parts.len() > 1 { ((size: size.small-least, lines: 2),) } else { () },
   )
 }
 #let venue-fits(form) = {
@@ -267,18 +276,16 @@
   pieces.all(piece => measure(text(size: form.size, piece)).width <= body-width)
 }
 
-// The event at the largest size, a point at a time from 18 down to 15 pt, at which it takes two
-// lines at most, on the body and on the stub.
 #let event-face(s, body) = text(stretch: 75%, size: s, weight: "semibold", body)
 #let stub-face(body) = text(size: size.small, weight: "medium", body)
 
-// A name of a title and a subtitle has its two lines break between them, after its first ": " or
-// before its first " – " or " — ", where each fits a line; the typed space stays at the line's end.
+// A name of a title and a subtitle has its two lines break between them, after its first ": ",
+// " – " or " — ", where each fits a line; the typed space stays at the line's end.
 #let event-halves = {
   let found = cards.curled(qm.str(d.event)).match(regex("^(.+?)(: | [–—] )(.+)$"))
   if found != none {
     let (head, between, tail) = found.captures
-    if between == ": " { (head + ":", tail) } else { (head, between.trim() + " " + tail) }
+    if between == ": " { (head + ":", tail) } else { (head + " " + between.trim(), tail) }
   }
 }
 #let halves-fit(face, width) = (
@@ -328,17 +335,23 @@
   }
   let parts = (terms, contact).filter(part => part != none)
   if parts.len() > 0 {
-    set text(size: size.small)
     context {
-      let together = parts.join(dot)
-      let print = if measure(together).width <= body-width { together } else { parts.join(linebreak()) }
-      if lines-of(print, body-width, size.small, leading.text) > 2 or unbroken(d.terms, text, body-width) {
-        qm.warn("terms", "The terms and the contacts take more than two lines on the ticket. Shorten the terms.")
+      let print-at(at) = {
+        set text(size: at)
+        let together = parts.join(dot)
+        if measure(together).width <= body-width { together } else { parts.join(linebreak()) }
       }
-      if contact != none and measure(contact).width > body-width {
-        qm.warn("organizer.website", "The website and phone are too long for one line of the ticket, so the line breaks between them. Shorten the website.")
+      let holds(at) = lines-of(print-at(at), body-width, at, leading.text) <= 2 and measure(text(size: at, contact)).width <= body-width
+      let at = if holds(size.small) { size.small } else { size.small-least }
+      if not holds(at) {
+        if lines-of(print-at(at), body-width, at, leading.text) > 2 or unbroken(d.terms, text.with(size: at), body-width) {
+          qm.warn("terms", "The terms and the contacts take more than two lines on the ticket. Shorten the terms.")
+        }
+        if contact != none and measure(text(size: at, contact)).width > body-width {
+          qm.warn("organizer.website", "The website and phone are too long for one line of the ticket, so the line breaks between them. Shorten the website.")
+        }
       }
-      block(width: body-width, print)
+      block(width: body-width, print-at(at))
     }
   }
 }
@@ -375,11 +388,11 @@
   above.all(it => measure(it).width <= body-width) and measure(beside).width <= room-beside(seat)
 }
 
-// A tier prints at the facts' size. A seat prints at the number's size where every seat of the
-// run fits it, else at the facts' size, else with its section on a line above: so every ticket of
+// A tier prints at the facts' size. A seat prints at the first of these sizes that every
+// seat of the run fits, else with its section on a line above: so every ticket of
 // a run sets its seat alike, and they register.
 #let seat-forms = if listed {
-  ((size: size.number, stacked: false), (size: size.fact, stacked: false), (size: size.fact, stacked: true))
+  ((size: size.seat, stacked: false), (size: size.number, stacked: false), (size: size.fact, stacked: false), (size: size.fact, stacked: true))
 } else { ((size: size.fact, stacked: false),) }
 
 // The seat or tier on the line above the small print, and the price at the number's size at its right.
@@ -409,17 +422,19 @@
   }
 }
 
-// Every code of a run is as wide, since every number is. Its black squares meet the stub's left
-// edge and the small print's baseline; its white margin runs into the clear space around them.
+// Every code of a run is as wide, since every number is. On white its black squares meet the
+// stub's left edge and the small print's baseline, and its white margin runs into the clear space
+// around them; on the solid stub that margin is a white panel, which meets them itself.
 #let payload-of(i) = qm.str(d.qr_text).replace("{number}", number-of(i))
 #let across = if d.qr_text != "" { cards.qr-modules(payload-of(0)) }
-#let white = if across != none { 4 * code-side / across } else { 0pt }
-#let code(i) = if d.qr_text != "" {
-  move(dx: -white, dy: white, qm.region("qr_text", cards.qr(
+#let code(i, side) = if d.qr_text != "" {
+  let quiet = if across != none and not solid { 4 * side / across } else { 0pt }
+  move(dx: -quiet, dy: quiet, qm.region("qr_text", cards.qr(
     payload-of(i),
-    side: code-side,
+    side: side,
     alt: "QR code for ticket " + number-of(i),
     field: if i == 0 { "qr_text" },
+    ground: if solid { "white" },
   )))
 }
 
@@ -427,7 +442,7 @@
 #let top-group(i, layout) = {
   head-line(number(i))
   if d.event != "" { v(10pt); event-name(i == 0, layout) }
-  if date-line != none { v(8pt); date-line }
+  if date-line != none { v(calc.max(8pt, if layout.event != none { 4pt + 0.2 * layout.event.size } else { 0pt })); date-line }
   if layout.venue != none { v(5pt); venue-in(layout.venue) }
 }
 #let bottom-group(seat, layout) = {
@@ -435,32 +450,24 @@
   if foot != none { v(6pt); foot }
 }
 
-// What a run shares is settled once, the first way of each that fits: the event's size and its
-// measure on both halves, the seats' form, and the venue's form.
+// The stub above its code.
+#let stub-top(i, seat, layout) = {
+  set text(fill: white) if solid
+  block(width: stub-width, { number(i, fill: if solid { white } else { red }); h(1fr); qm.region("tickets.value", caps[Admit one]) })
+  if d.event != "" {
+    v(7pt)
+    block(width: layout.stub.width, clip: layout.stub.cut, outset: (y: 0.3em), stub-event(halves: layout.stub.halves))
+  }
+  if d.starts != none { v(4.5pt); text(size: size.small, when("short", doors: false)) }
+  let seat-block = stub-admits(seat, layout.stacked)
+  if seat-block != none { v(6.5pt); seat-block }
+}
+
+// What a run shares is settled once, the first way of each that fits. The event prints on one
+// line where it fits one at 22 pt or more, else on two, each as large as leaves the halves their
+// gap; a ticket too full for either takes 18 pt or less, and its venue gives way instead.
 #let layout = state("layout", none)
 #context {
-  let event = (size: size.event-least, width: body-width, halves: false, cut: false)
-  let stub = (width: stub-width, halves: false, cut: false)
-  if d.event != "" {
-    let sizes = range(int(size.event.pt()), int(size.event-least.pt()) - 1, step: -1).map(n => n * 1pt)
-    let fits = sizes.find(s => lines-of(event-at(s), body-width, s, leading.event) <= 2)
-    let too-wide = unbroken(d.event, word => text(stretch: 75%, size: size.event-least, weight: "semibold", word), body-width)
-    if fits == none or too-wide or lines-of(stub-event(), stub-width, size.small, leading.text) > 2 {
-      qm.warn("event", "This name is too long for two lines on the ticket. Shorten it.")
-    }
-    let at = if fits == none { size.event-least } else { fits }
-    event = if halves-fit(body => event-face(at, body), body-width) {
-      (size: at, width: body-width, halves: true)
-    } else { (size: at, width: balanced(event-at(at), body-width, at, leading.event), halves: false) }
-    stub = if halves-fit(stub-face, stub-width) { (width: stub-width, halves: true) } else {
-      (width: balanced(stub-event(), stub-width, size.small, leading.text), halves: false)
-    }
-    // A word too long for any line, which has warned, is cut off at the measure, so that only
-    // the name is clipped and Word draws only it as a picture, not the whole half.
-    event.cut = unbroken(d.event, word => event-face(at, word), body-width)
-    stub.cut = unbroken(d.event, stub-face, stub-width)
-  }
-
   let rows = tickets.map(((i, seat)) => seat)
   let seat = seat-forms.find(form => rows.all(row => seat-fits(row, form)))
   if seat == none {
@@ -471,24 +478,60 @@
     }
   }
 
-  // The venue takes a second line only where the halves keep their gap between them. Only a
-  // section set above its seat makes one ticket's lower half taller than another's.
-  let shared = (event: event, stub: stub, venue: none, seat: seat)
+  // Whether the two halves keep their gap between them. Only a section set above its seat makes
+  // one ticket's lower half taller than another's.
+  let shared = (event: none, venue: none, seat: seat)
   let tallest = rows.find(row => seat-lines(row, seat).first().len() > 0)
   let bottom = measure(block(width: body-width, bottom-group(if tallest != none { tallest } else { rows.first() }, shared))).height
-  let tall(form) = measure(block(width: body-width, top-group(0, (..shared, venue: form)))).height + bottom
-  let venue = venue-forms.find(form => venue-fits(form) and (form.lines == 1 or tall(form) + least-gap <= body-height))
+  let holds(event, venue, gap: least-gap) = {
+    let tall = measure(block(width: body-width, top-group(0, (..shared, event: event, venue: venue)))).height
+    tall + bottom + gap <= body-height
+  }
+
+  let event = (size: size.event-least, width: body-width, halves: false, cut: false)
+  let stub = (width: stub-width, halves: false, cut: false)
+  if d.event != "" {
+    let points(from, to) = range(int(from.pt()), int(to.pt()) - 1, step: -1).map(n => n * 1pt)
+    let lines-at(s) = lines-of(event-at(s), body-width, s, leading.event)
+    let set-at(s) = if halves-fit(body => event-face(s, body), body-width) {
+      (size: s, width: body-width, halves: true, cut: false)
+    } else { (size: s, width: balanced(event-at(s), body-width, s, leading.event), halves: false, cut: false) }
+    let facts = venue-forms.find(form => form.size == size.fact and venue-fits(form))
+    let roomy(s) = holds(set-at(s), facts, gap: good-gap)
+    let one = points(size.event, size.event-one-line).find(s => lines-at(s) == 1 and roomy(s))
+    let two = points(size.event, size.event-full).find(s => lines-at(s) <= 2 and roomy(s))
+    let full = points(size.event-full, size.event-least).find(s => lines-at(s) <= 2)
+    let too-wide = unbroken(d.event, word => event-face(size.event-least, word), body-width)
+    if full == none or too-wide or lines-of(stub-event(), stub-width, size.small, leading.text) > 2 {
+      qm.warn("event", "This name is too long for two lines on the ticket. Shorten it.")
+    }
+    event = set-at((one, two, full, size.event-least).find(s => s != none))
+    stub = if halves-fit(stub-face, stub-width) { (width: stub-width, halves: true) } else {
+      (width: balanced(stub-event(), stub-width, size.small, leading.text), halves: false)
+    }
+    // A word too long for any line, which has warned, is cut off at the measure, so that only
+    // the name is clipped and Word draws only it as a picture, not the whole half.
+    event.cut = unbroken(d.event, word => event-face(event.size, word), body-width)
+    stub.cut = unbroken(d.event, stub-face, stub-width)
+  }
+
+  // The venue takes a second line only where the halves keep their gap.
+  let venue = venue-forms.find(form => venue-fits(form) and (form.lines == 1 or holds(event, form)))
   if venue == none and venue-forms.len() > 0 {
     venue = venue-forms.last()
-    let name-fits = d.venue.name != "" and measure(text(size: size.small, venue-parts.first())).width <= body-width
+    let name-fits = d.venue.name != "" and measure(text(size: size.small-least, venue-parts.first())).width <= body-width
     if d.venue.name == "" or name-fits {
       qm.warn("venue.address", "The venue's address is too long for the ticket. Shorten the address.")
     } else {
       qm.warn("venue.name", "The venue's name and address are too long for the ticket. Shorten them.")
     }
   }
+
+  // The code takes the room the tallest stub leaves it.
   let stacked = not rows.all(stub-fits)
-  layout.update((event: event, stub: stub, venue: venue, seat: seat, stacked: stacked))
+  let above = calc.max(..rows.map(row => measure(block(width: stub-width, stub-top(0, row, (stub: stub, stacked: stacked)))).height))
+  let code = calc.max(code-side.least, calc.min(code-side.most, body-height - above - least-gap))
+  layout.update((event: event, stub: stub, venue: venue, seat: seat, stacked: stacked, code: code))
 }
 
 #let body(i, seat, layout) = block(
@@ -503,22 +546,11 @@
   width: 100%,
   height: 100%,
   inset: (left: fold, right: format.clear, y: format.clear),
-  clip: true,
-  grid(
-    rows: (auto, 1fr, auto),
-    {
-      block(width: stub-width, { number(i); h(1fr); qm.region("tickets.value", caps[Admit one]) })
-      if d.event != "" {
-        v(7pt)
-        block(width: layout.stub.width, clip: layout.stub.cut, outset: (y: 0.3em), stub-event(halves: layout.stub.halves))
-      }
-      if d.starts != none { v(4pt); text(size: size.small, when("short", doors: false)) }
-      let seat-block = stub-admits(seat, layout.stacked)
-      if seat-block != none { v(6pt); seat-block }
-    },
-    [],
-    code(i),
-  ),
+  clip: not solid,
+  {
+    if solid { place(top + left, dx: -fold, dy: -format.clear - bleed, rect(width: format.stub + bleed, height: format.height + 2 * bleed, fill: red)) }
+    grid(rows: (auto, 1fr, auto), stub-top(i, seat, layout), [], code(i, layout.code))
+  },
 )
 
 // The marks of a sheet, which nothing perforates: the division as a fine dashed rule to tear
@@ -553,7 +585,13 @@
     if seat != none { cards.cell-path(seat, "seat") } else if numbered { "tickets.count" } else { "tickets.value" },
     context {
       let shared = layout.get()
-      grid(columns: (format.width - format.stub, format.stub), rows: format.height, body(i, seat, shared), stub(i, seat, shared))
+      grid(
+        columns: (format.width - format.stub, format.stub),
+        rows: format.height,
+        body(i, seat, shared),
+        // The cell's own fill is what Word keeps; the rectangle under it reaches the bleed.
+        grid.cell(fill: if solid { red }, stub(i, seat, shared)),
+      )
     },
   )
 }

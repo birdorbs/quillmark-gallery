@@ -9,7 +9,7 @@
 #let quiet = luma(70)
 #let accent = rgb("#7A2E2A")
 #let hair = 0.5pt
-#let size = (label: 7.5pt, text: 9.5pt, score: 11pt, figure: 18pt, name: 22pt, least-name: 18pt)
+#let size = (label: 7.5pt, text: 9.5pt, section: 8.5pt, score: 11pt, figure: 18pt, stat: 20pt, ability: 30pt, name: 40pt, least-name: 18pt)
 #let pitch = 12.5pt
 #let margin = 12.7mm
 #let foot = 9mm
@@ -21,18 +21,21 @@
 #let gap = 4mm
 #let side = 62mm
 #let stat = (width: 29mm, height: 15mm)
-#let score-tab = (width: 10mm, height: 6.5mm)
+#let score-tab = (width: 8.5mm, height: 6mm)
 #let head-h = 5.5mm
 #let continued-h = 5mm
 #let card-gap = 3mm
 #let card-lines = 5
 #let notes-gutter = 6mm
 #let portrait-size = (width: 56mm, height: 75mm)
+#let token-size = 20mm
 #let rows-cap = (
   attacks: 5,
   spells: if a4 { 21 } else { 18 },
-  equipment: if a4 { 15 } else { 12 },
+  equipment: if a4 { 18 } else { 15 },
 )
+// Rows in each of the two equipment columns of a sheet with no spells.
+#let bare-equipment = 12
 #let middle-h = if a4 { 136mm } else { 118mm }
 
 #let abilities = (
@@ -56,7 +59,7 @@
 )
 #let short-of = abilities.fold((:), (all, a) => all + ((a.id): a.short))
 #let coins = (
-  ([Copper], "CP"), ([Silver], "SP"), ([Electrum], "EP"), ([Gold], "GP"), ([Platinum], "PP"),
+  ("Copper", "CP"), ("Silver", "SP"), ("Electrum", "EP"), ("Gold", "GP"), ("Platinum", "PP"),
 )
 #let attribution = "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
 
@@ -104,8 +107,8 @@
   set par(leading: 1.5pt)
   text(size: size.label, weight: "medium", tracking: 0.08em, number-type: "lining", upper(body))
 }
-#show heading.where(level: 2): set text(weight: "medium")
-#show heading.where(level: 2): it => block(above: 0pt, below: 1.6mm, sticky: true, label(it.body))
+// A region's title stands over the labels within it by weight, colour and a point of size.
+#show heading.where(level: 2): it => block(above: 0pt, below: 1.3mm, sticky: true, text(size: size.section, weight: "extrabold", fill: accent, tracking: 0.08em, number-type: "lining", par(leading: 1.5pt, upper(it.body))))
 #show heading.where(level: 1): it => block(above: 0pt, below: 0pt, it.body)
 
 // The recurring device: a square box to tick.
@@ -162,7 +165,7 @@
 }
 
 // A box with a label over one large figure.
-#let stat-box(caption, value, width: stat.width, height: stat.height, value-size: size.figure) = box(
+#let stat-box(caption, value, width: stat.width, height: stat.height, value-size: size.stat) = box(
   width: width,
   height: height,
   stroke: hair + rule,
@@ -184,7 +187,7 @@
       rows: (auto, 1fr),
       align: (x, y) => if y == 0 { top + left } else if x == 0 { bottom + left } else { bottom + right },
       grid.cell(colspan: 2, label(ability-name.at(a.id))),
-      qm.region(a.id, figures(text(size: size.figure, weight: "bold", top-edge: "cap-height", bottom-edge: "baseline", signed(shown(modifier(a.id)))))),
+      qm.region(a.id, figures(text(size: size.ability, weight: "extrabold", top-edge: "cap-height", bottom-edge: "baseline", signed(shown(modifier(a.id)))))),
       box(
         width: score-tab.width,
         height: score-tab.height,
@@ -239,9 +242,9 @@
   (
     tick(filled: row.held, side: mark-size),
     tick(filled: row.held and row.value.expertise, side: mark-size),
-    h(0.5mm) + row.title,
+    h(0.5mm) + text(weight: if row.held { "bold" } else { "regular" }, row.title),
     text(size: size.label, tracking: 0.08em, fill: quiet, upper(short-of.at(skill-ability.at(row.id)))),
-    align(right, figures(text(weight: "bold", signed(shown(skill-total(row)))))),
+    align(right, figures(text(weight: if row.held { "bold" } else { "regular" }, signed(shown(skill-total(row)))))),
   ),
   (mark-size, mark-size, 1fr, 7mm, 8mm),
 ))
@@ -265,7 +268,7 @@
 #let head-row(..cells, columns: none) = ledger-row(cells.pos().map(c => label(c)), columns, height: 4.5mm)
 
 #let attacks = {
-  let columns = (1fr, 11mm, 38mm, 26mm)
+  let columns = (1fr, 13mm, 37mm, 26mm)
   let rows = d.attacks.slice(0, calc.min(d.attacks.len(), rows-cap.attacks))
   heading(level: 2)[Weapons and attacks]
   head-row([Name], [Attack], [Damage], [Notes], columns: columns)
@@ -451,10 +454,10 @@
       label[Failures], ticks(3),
     )
   },
-  align(center, {
-    heading(level: 2)[Heroic inspiration]
+  {
+    block(width: 22mm, heading(level: 2)[Heroic inspiration])
     tick(side: 8mm)
-  }),
+  },
 )
 
 #let training = layout(region => {
@@ -488,14 +491,27 @@
   }
 })
 
+// The portrait's square token beside the name, as a miniature marks the character at the table.
+// It is cut close about the head, which stands a little above the middle of a portrait.
+#let token-zoom = 1.35
+#let token = {
+  let width = token-size * token-zoom
+  let height = width * (portrait-size.height / portrait-size.width)
+  let picture = qm.image(d, "portrait", width: width, height: height, fit: "cover")
+  if picture != none {
+    box(width: token-size, height: token-size, clip: true, place(dx: (token-size - width) / 2, dy: token-size / 2 - 0.43 * height, picture))
+  }
+}
+
 // Page 1: who the character is, what they can do, and how they hold up.
 #page(footer: context align(right, text(size: size.label, fill: quiet, figures[Page 1 of #counter(page).final().first()])))[
   #block(height: 100%, spacing: 0pt, grid(
     rows: (auto, auto, auto, 1fr),
     row-gutter: gap,
     grid(
-      columns: (1fr, 60mm),
+      columns: if token != none { (token-size, 1fr, 60mm) } else { (1fr, 60mm) },
       column-gutter: gap,
+      ..if token != none { (qm.region("portrait", block(stroke: hair + rule, token)),) },
       layout(region => block(width: 100%, height: 20mm, stroke: (bottom: hair + rule), inset: (bottom: 1.4mm), {
         if d.name != "" {
           place(top + left, label[Character name])
@@ -586,8 +602,8 @@
     qm.region("spellcasting_ability", stat-box([Ability], if d.spellcasting_ability != "" {
       text(weight: "bold", ability-name.at(d.spellcasting_ability))
     }, height: 12mm, value-size: 12pt)),
-    qm.region("spellcasting_ability", stat-box([Spell save DC], shown(spell-dc), height: 12mm)),
-    qm.region("spellcasting_ability", stat-box([Attack bonus], signed(shown(spell-attack)), height: 12mm)),
+    qm.region("spellcasting_ability", stat-box([Spell save DC], shown(spell-dc), height: 12mm, value-size: size.figure)),
+    qm.region("spellcasting_ability", stat-box([Attack bonus], signed(shown(spell-attack)), height: 12mm, value-size: size.figure)),
     pad(left: 2mm, bottom: -0.4mm, grid(
       columns: (auto, 1fr),
       align: (left + bottom, right + bottom),
@@ -654,57 +670,76 @@
   if spells-turn { block(width: 100%, height: row-h, above: 0pt, below: 0pt, align(bottom + right, pad(bottom: 1.2mm, turn-line(<more-spells>)))) }
 }
 
-#let coin-boxes = {
+#let coin-boxes(named: false) = {
   heading(level: 2)[Coins]
+  let captions = coins.map(((name, code)) => if named [#name (#code)] else [#code])
   grid(
-    columns: (stat.width, stat.width),
-    column-gutter: side - 2 * stat.width,
-    row-gutter: 2mm,
-    ..coins.map(((name, code)) => box(width: stat.width, height: 10mm, stroke: hair + rule, inset: (x: 2mm, top: 1.8mm), label[#name (#code)])),
+    columns: (1fr,) * coins.len(),
+    stroke: hair + rule,
+    inset: (x: 1.8mm, y: 1.8mm),
+    ..captions.map(caption => box(height: 8.4mm, label(caption))),
   )
 }
 
-#let equipment = {
-  let columns = (1fr, 10mm)
-  // The schema's maximum is what A4 holds, so letter warns of its own.
-  if not a4 and d.equipment.len() > rows-cap.equipment {
-    qm.warn("equipment", "Letter paper has " + str(rows-cap.equipment) + " lines for equipment, so only the first " + str(rows-cap.equipment) + " print. Shorten the list, or print on A4, which has 15.")
-  }
-  let rows = d.equipment.slice(0, calc.min(d.equipment.len(), rows-cap.equipment))
-  grid(columns: (1fr, auto), heading(level: 2)[Equipment], label[Qty])
-  for row in rows {
+#let equipment-columns = (1fr, 10mm)
+#let equipment-head = grid(columns: (1fr, auto), heading(level: 2)[Equipment], label[Qty])
+#let equipment-row(row) = ledger-row((
+  cell(row, "item"),
+  if row.quantity != none {
     let quantity = row.quantity
-    ledger-row((
-      cell(row, "item"),
-      if quantity != none {
-        let count = if type(quantity) == float and quantity == calc.round(quantity) { str(int(quantity)) } else { str(quantity) }
-        let field = row.at("$path") + "quantity"
-        align(right, qm.region(field, layout(region => fitted(figures(count), region.width, size.text, 7pt, field, "This number is too large for its column on the sheet. The column holds four figures."))))
-      },
-    ), columns)
-  }
-  for _ in range(rows-cap.equipment - rows.len()) { ledger-row((), columns) }
+    let count = if type(quantity) == float and quantity == calc.round(quantity) { str(int(quantity)) } else { str(quantity) }
+    let field = row.at("$path") + "quantity"
+    align(right, qm.region(field, layout(region => fitted(figures(count), region.width, size.text, 7pt, field, "This number is too large for its column on the sheet. The column holds four figures."))))
+  },
+), equipment-columns)
+#let equipment-lines(count) = {
+  let rows = d.equipment.slice(0, calc.min(d.equipment.len(), count))
+  rows.map(equipment-row) + range(count - rows.len()).map(_ => ledger-row((), equipment-columns))
 }
 
 #let notes-body = d.at("$body", default: "")
 #let portrait = qm.image(d, "portrait", width: portrait-size.width, height: portrait-size.height, fit: "cover")
 
-#block(spacing: 0pt, {
-  spell-boxes
-  v(1.5mm)
-  slot-cells
-})
-#v(gap)
-#block(height: middle-h, spacing: 0pt, grid(
-  columns: (1fr, side),
-  column-gutter: 6mm,
-  spell-list,
-  {
-    coin-boxes
-    v(2mm)
-    equipment
-  },
-))
+// A character with a class who casts nothing has no use for slots and spell rows, so the gear
+// and the notes take their room. A sheet with no class yet may still become a caster's.
+#let casts = (
+  d.spellcasting_ability != ""
+    or spells.len() > 0
+    or range(1, 10).any(l => d.spell_slots.at("level_" + str(l)) not in (none, 0))
+    or d.class == ""
+)
+
+#if casts {
+  block(spacing: 0pt, {
+    spell-boxes
+    v(1.5mm)
+    slot-cells
+  })
+  v(gap)
+  block(height: middle-h, spacing: 0pt, grid(
+    columns: (1fr, side),
+    column-gutter: 6mm,
+    spell-list,
+    {
+      coin-boxes()
+      v(gap)
+      equipment-head
+      stack(..equipment-lines(rows-cap.equipment))
+    },
+  ))
+} else {
+  block(spacing: 0pt, coin-boxes(named: true))
+  v(gap)
+  block(spacing: 0pt, {
+    let lines = equipment-lines(2 * bare-equipment)
+    grid(
+      columns: (1fr, 1fr),
+      column-gutter: notes-gutter,
+      equipment-head, align(right, label[Qty]),
+      stack(..lines.slice(0, bare-equipment)), stack(..lines.slice(bare-equipment)),
+    )
+  })
+}
 #v(gap)
 // Notes split where page 2 ends, between paragraphs or, failing that, between words, so each
 // page sets its own columns: beside the portrait on page 2, the full width after it. The same
@@ -870,7 +905,15 @@
     }
   }
   if portrait != none {
-    grid(columns: (1fr, portrait-size.width), column-gutter: notes-gutter, notes, qm.region("portrait", block(stroke: hair + rule, portrait)))
+    // Where the region is taller than the frame, the write-in lines run on under it.
+    let under = calc.max(0, calc.floor((region - portrait-size.height - 2mm) / write-h))
+    grid(columns: (1fr, portrait-size.width), column-gutter: notes-gutter, notes, {
+      qm.region("portrait", block(above: 0pt, below: 0pt, stroke: hair + rule, portrait))
+      if under > 0 and overflow.get() == none {
+        v(region - portrait-size.height - under * write-h)
+        stack(..range(under).map(_ => block(width: 100%, height: write-h, stroke: (bottom: hair + rule))))
+      }
+    })
   } else {
     notes
   }

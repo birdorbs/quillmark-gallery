@@ -143,9 +143,9 @@ schema:
         max: 2500
         description: For a reader who is not an engineer and stops after it. Say how the systems stood up, what the worst that could happen is, and what to do first. Leave out the counts and the list of findings, since the page prints both beside it. Leave blank for none.
         example: |
-          The console interface keeps outsiders out, but it trusts its own consoles too much. A person with one bus's console can switch off the hold light on any other bus. Riders would miss connections, and nobody would see why.
+          The interface keeps outsiders out, but it trusts its own consoles too much. One bus's console can switch off the hold light on any other bus, and nobody would see why.
 
-          Fix this before the 42 new consoles go in. The change is a small one.
+          Fix this before the 42 new consoles go in.
 
       scope:
         type: array
@@ -231,7 +231,7 @@ schema:
       title:
         type: richtext
         max: 160
-        example: One console can control the hold light of any bus
+        example: One console can control every hold light
         description: What is wrong and what it allows, in a few words and without a full stop, such as "Session cookies can be read by scripts".
 
       severity:

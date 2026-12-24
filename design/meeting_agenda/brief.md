@@ -45,10 +45,10 @@ It warns at the field for each of these, and when the items run past the stated 
 
 ## Design
 
-The clock runs down the margin: the block is the kit's 5.2 in text measure plus a 1.1 in column of times, and everything about an item hangs beside its time. The last line of the page is the time everyone can leave.
+The clock runs down the margin, its times as large as the titles beside them, so that someone who looks up in the middle of the meeting finds the hour first: the block is the kit's 5.2 in text measure plus a 1.1 in column of times, and everything about an item hangs beside its time. The last line of the page is the time everyone can leave.
 
 - A hairline opens each item, and no boxes, no table. Titles stand at the kit's subsection size, since there are many on a page and none is a chapter.
-- `decide` takes the accent and the other two purposes are grey, because the decisions are what people must not miss. The word is always there.
+- `decide` is a solid pill in the accent and the other two purposes are pale and grey, because the decisions are what people must not miss. The word is always there.
 - Attendees and preparation stand side by side, until there are more than ten people; then the people take the full width in two columns.
 - An item keeps to one page until it is a third of a page tall, and one that runs on says "6, continued" in the column of times. The last one keeps the closing line with it.
 - No hairline opens an item right under another line: at the top of a page, or under the strip of facts.

@@ -16,7 +16,7 @@ schema:
     body:
       description: Your own words to the candidate, a short paragraph or two, printed between the opening line and the terms. Say why you chose them and what the job will be. Leave out the greeting, the terms, the deadline and the sign-off, which the page prints from their own fields.
       example: |
-        Jonah and I both came away from our conversations wishing we had met you a year ago. Your work on the Bristol customs house is the kind of patient, well-drawn repair this practice exists to do, and we would like you to lead the next one with us, starting this spring at the Fenner Street meeting house.
+        Jonah and I both came away from our conversations wishing we had met you a year ago. Your drawings for the Bristol customs house show the patience this practice is built on: every stone numbered, and nothing replaced that could be mended. We would like you to lead the window repairs at the Fenner Street Meeting House from your first day, and to help us choose the building that comes next.
     fields:
       position:
         type: text
@@ -110,7 +110,7 @@ schema:
         type: richtext
         shape: lines
         max: 300
-        example: Up to 8% of salary each December, at the partners' discretion
+        example: Up to 8% of salary, decided by the partners each December
         description: Any bonus or commission, with its amount and what it depends on, such as a signing bonus and when it is paid. Leave blank for none.
 
       equity:

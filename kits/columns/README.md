@@ -25,12 +25,13 @@ The second look of the job-search kit (`kits/resume`), with no fields, vocabular
 | `size`, `gap` | The type scale and the vertical spaces |
 | `rule` | The pine rule each section hangs from, as a stroke |
 | `side`, `gutter` | The narrow column, 142 pt, and the space before it, 30 pt |
+| `hang` | How far a bullet stands in the margin, outside the text's left edge |
 
 **`sheet(paper: "us_letter", title: none, author: none, name: none, lang: "en", words: words, body)`** sets the page, the text and the PDF's title, as the classic `sheet` does. It also lets any run of 24 letters or more break, for the whole document, since a word can be wider than the narrow column, and it sets paragraphs so that a last line is not one short word. From the second page on, a header prints `name` over the wide column and the page count over the narrow one.
 
-**`pair(main, narrow, side: side, gutter: gutter)`** sets two bodies side by side, each flowing over as many pages as it needs. The wide one comes first in the file.
+**`pair(main, narrow, side: side, gutter: gutter, hang: 0pt)`** sets two bodies side by side, each flowing over as many pages as it needs. The wide one comes first in the file. Pass `hang: look.hang` where the wide one holds `entry-list`: the text stays where it is, and Word gets a column wide enough to hang the bullets in.
 
-**`header(basics, summary: none, side: side, gutter: gutter)`** is the head of the page: the name as the level-1 heading over the headline and the summary, and the contact items one to a line in the narrow column, the first on the name's baseline. A name too long for one line shrinks from 33 pt to 26 and then wraps. A blank `basics` prints nothing.
+**`header(basics, summary: none, side: side, gutter: gutter)`** is the head of the page: the name as the level-1 heading over the headline and the summary, and the contact items one to a line in the narrow column, the first on the name's baseline. A name too long for one line shrinks from 36 pt to 26 and then wraps. A blank `basics` prints nothing.
 
 An email or web address is never split while it could be set smaller. Contact items too wide for the narrow column shrink together, from 8.6 pt to 8. Past that their column grows to the left, into the room beside the name, by a gutter or more; then the widest item alone shrinks, to 6 pt at the least. Only an address that does not fit at 6 pt, near 60 characters beside a long name, breaks after its punctuation, with no character added.
 
@@ -48,7 +49,7 @@ An email or web address is never split while it could be set smaller. Contact it
 
 ## Why the narrow column is set in one size
 
-`pdftotext` groups lines into blocks by size and spacing, then looks for tables: four blocks whose edges line up two by two read as cells, row by row, and the columns interleave. Headings level across the page above entries level across the page are such a table. In the narrow column every line is within 5% of one size and no more than one and a half sizes from the next, so a section is one tall block and nothing pairs with it. The first contact item stands on the name's baseline and not at its top for the same reason, and an entry's closing line is grey at the body's size, since a smaller line would part its section in two. Changing `size.narrow`, `size.body`, `gap.narrow`, `gap.term` or `gap.item` can undo this; run `node design/resume_two_column/verify.mjs` after.
+`pdftotext` groups lines into blocks by size and spacing, then looks for tables: four blocks whose edges line up two by two read as cells, row by row, and the columns interleave. Headings level across the page above entries level across the page are such a table. In the narrow column every line is within 5% of one size and no more than one and a half sizes from the next, so a section is one tall block and nothing pairs with it. The first contact item stands on the name's baseline and not at its top for the same reason, and an entry's closing line is grey at the body's size, since a smaller line would part its section in two. The wide column's spaces count too: bullets 7 pt apart, or sections 19, were enough to interleave a page. Changing `size.narrow`, `size.body` or anything in `gap` can undo this; run `node design/resume_two_column/verify.mjs` after.
 
 ## Fonts
 

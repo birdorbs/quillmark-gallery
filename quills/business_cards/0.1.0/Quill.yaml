@@ -110,7 +110,7 @@ schema:
             example: Fernhollow Joinery
           logo:
             type: image
-            description: A logo, PNG or JPEG, at least 300 pixels tall, on a white or transparent ground. A square or upright mark prints at the top right of each card, at most 8 mm tall; a wordmark, more than two and a half times as wide as it is tall, prints at the top left in place of the organization's name. A logo back prints it large.
+            description: A logo, PNG or JPEG, at least 300 pixels tall, on a white or transparent ground. A square or upright mark prints at the top right of each card, at most 8 mm tall; a wordmark, more than two and a half times as wide as it is tall, prints at the top left in place of the organization's name. A contact QR back repeats it at the top right, and a logo back prints it large.
           address:
             type: text
             shape: lines

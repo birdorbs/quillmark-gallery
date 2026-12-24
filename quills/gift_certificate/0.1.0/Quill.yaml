@@ -101,7 +101,7 @@ schema:
       terms:
         type: richtext
         max: 180
-        example: Good for any class, tool or timber at the school. Whatever you do not spend stays on the card. We cannot replace a lost card.
+        example: Good for any class, tool or timber at the school. What you do not spend stays on the card.
         description: How the card is used, in a sentence or two of small print, such as where it is good, what happens to a balance and whether a lost card is replaced. Leave blank for none.
 
       redeem_at:

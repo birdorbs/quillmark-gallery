@@ -184,7 +184,7 @@ The kit prints no English of its own except in parameters: `folio` on `sheet`, `
 | `ink`, `accent`, `muted`, `hairline`, `wash` | The palette. `accent` is the default a quill replaces through `sheet(accent: ..)` |
 | `tones` | The status colours `neutral`, `good`, `warn`, `bad` |
 | `serif`, `sans`, `mono` | The families. `sans` and `mono` fall back to the serif for a script they lack, such as Greek |
-| `size` | The type scale: `label` 7 pt, `running` 7.5, `small` and `table` 8.5, `fact` 9, `body` 11, `subsection` 12.5, `section` 16, `title` 26, `covers` 34, 28 or 23 |
+| `size` | The type scale: `label` 7 pt, `running` 7.5, `small` and `table` 8.5, `fact` 9, `body` 11, `lead` 12.5, `subsection` 12.5, `section` 16, `title` 26 for a figure as large as a heading of the page, `covers` 46, 38, 30 or 23. A title at the head of a page is 34, 28 or 24 |
 | `unit` | 6 pt; vertical space is a multiple of it |
 | `text-width` | 5.2 in, the width of the text block |
 | `rule` | `strong`, `medium` and `light`, the three strokes |
@@ -237,9 +237,9 @@ Styling the body is `sheet`'s documented job, so its rules reach all content aft
 
 ## Openings
 
-**`title-block(title, kicker: none, subtitle: none, byline: none, facts: none)`** heads a first page: `kicker` as a label in the accent (the organisation, or the kind of document), the title as the level-1 heading, a subtitle in italic, then a `byline` and a strip of `facts`.
+**`title-block(title, kicker: none, subtitle: none, byline: none, facts: none, one-line: false)`** heads a first page: `kicker` as a label in the accent (the organisation, or the kind of document), the title as the level-1 heading, a subtitle in italic, then a `byline` and a strip of `facts`. The title is as large as two lines allow, from 34 pt down to 24, on lines of near equal length. `one-line: true` sets it at 28 pt, or 26 where that keeps it to one line, which suits a page that is used more than read, such as an agenda.
 
-**`cover(title, kicker: none, subtitle: none, byline: none, facts: none)`** sets the same parts on a page of their own, the title large under a short accent rule and the byline and facts at the foot. A long title is set smaller: at the largest of `size.covers` that keeps it to about three lines, else the smallest. The cover carries the marking and no running header or page number, and ends its page.
+**`cover(title, kicker: none, subtitle: none, byline: none, facts: none)`** sets the same parts on a page of their own, the title large under a short accent rule and the byline and facts at the foot. A long title is set smaller: at the largest of `size.covers` that keeps it to three lines, else the smallest. The cover carries the marking and no running header or page number, and ends its page.
 
 ```typst
 #let opening = if d.cover_page { kit.cover } else { kit.title-block }
@@ -252,6 +252,15 @@ Styling the body is `sheet`'s documented job, so its rules reach all content aft
 #kit.byline(..d.reviewers.map(person => (name: qm.ink(person, "name"), detail: (qm.ink(person, "role"), qm.ink(person, "email")))))
 ```
 
+**`credits(rows, most: 3, title: [Authors], word: "author")`** takes rows of `name`, `role` and `email` and gives `(opening: .., closing: ..)`. `opening` is the byline of the title. More people than `most` are named there in one line, so that they push nothing off the first page, and `closing` lists them in full under `title`: print it at the end of the document. It is `none` otherwise. A row with no name goes by its role, or else its address, with a warning at the field that calls it by `word`.
+
+```typst
+#let authors = kit.credits(d.authors)
+#kit.title-block(qm.ink(d, "title"), byline: authors.opening)
+// the document
+#authors.closing
+```
+
 **`people(..people, columns: 2)`** lists those at a meeting, filling its columns downwards. Each is what `byline` takes; the first detail stands beside the name and any more under it. Put it under a label: `kit.labelled[Attending][#kit.people(..)]`.
 
 ## Labels, facts and pills
@@ -260,7 +269,7 @@ Styling the body is `sheet`'s documented job, so its rules reach all content aft
 
 **`fact(name, body)`** is a label over its value, and `none` when the value is blank. It stands on its own in the text or as a cell of `facts`.
 
-**`facts(..cells, columns: auto, ruled: true)`** is a strip of facts between two hairlines. Without `columns`, the cells that exist stand in one row from edge to edge, each as wide as it needs, and wrap onto further rows when they do not fit. With `columns`, they fill that grid and a `none` cell leaves its place empty, which keeps the others in place. `ruled: false` drops the lines, which suits a card's facts. With no cell it prints nothing.
+**`facts(..cells, columns: auto, ruled: true)`** is a strip of facts under a strong rule and over a hairline. Without `columns`, the cells that exist stand in one row from edge to edge, each as wide as it needs, and wrap onto further rows when they do not fit. With `columns`, they fill that grid and a `none` cell leaves its place empty, which keeps the others in place. `ruled: false` drops both, which suits a card's facts. With no cell it prints nothing.
 
 ```typst
 #kit.facts(columns: (1fr, 1fr, 1fr), kit.fact[Held][#qm.ink(d, "held_on")], kit.fact[Chair][#qm.ink(d, "chair")], kit.fact[Room][#qm.ink(d, "location")])
@@ -294,13 +303,13 @@ A pill prints its word, never the colour alone, so it reads in black and white.
 }
 ```
 
-**`timed-section(title, source, time: none, note: none, detail: none, aside: none, after: none, outcomes: (), field: none, sticky: false, ruled: true, numbered: true, width: time-width, continued: [continued], continued-line: false)`** is a section on a clock, such as an item of a meeting. `time`, with a `note` under it such as a length, stands in a column `width` wide on the left; `0pt` leaves the column out, for a meeting with no times. Beside it are the title, numbered with the page's sections and set at `size.subsection`; a line of `detail`, such as who leads it; an `aside` at the right edge, such as a pill; and the body of `source`. `after` follows the body in the same column: a decision, a table of actions. `numbered: false` suits a break. `outcomes` are rows under all that, each `(name: .., body: ..)` and optionally `size` and `fill`: the name is a label in the column on the left, level with the first line of the body, which takes the measure of the text. `size` is the type size of that line, for the label to stand level with, and `fill` the label's colour. One with a blank body is left out.
+**`timed-section(title, source, time: none, note: none, detail: none, aside: none, after: none, outcomes: (), field: none, sticky: false, ruled: true, numbered: true, width: time-width, continued: [continued], continued-line: false, time-size: size.fact)`** is a section on a clock, such as an item of a meeting. `time`, with a `note` under it such as a length, stands in a column `width` wide on the left; `0pt` leaves the column out, for a meeting with no times. `time-size: kit.size.subsection` sets the time as large as the title, for a page read by the clock. Beside it are the title, numbered with the page's sections and set at `size.subsection`; a line of `detail`, such as who leads it; an `aside` at the right edge, such as a pill; and the body of `source`. `after` follows the body in the same column: a decision, a table of actions. `numbered: false` suits a break. `outcomes` are rows under all that, each `(name: .., body: ..)` and optionally `size` and `fill`: the name is a label in the column on the left, level with the first line of the body, which takes the measure of the text. `size` is the type size of that line, for the label to stand level with, and `fill` the label's colour. One with a blank body is left out.
 
 A hairline opens each item, but not at the top of a page, under the header's own; `ruled: false` drops it where a strip of `facts` stands just above. An item stays on one page until it is a third of a page tall, and one that runs on repeats its number over `continued`, in the margin beside what runs on; `continued-line: true` gives those words a line of their own, which suits an item with `outcomes`, whose labels stand in the same margin. `sticky` keeps it with the one after. Set the page `kit.time-width + kit.text-width` wide and the body keeps the kit's measure. `quills/meeting_agenda/` is built on it, and `quills/meeting_minutes/` on it with `outcomes`.
 
 **`plain-heading(title)`** is an unnumbered section heading that still appears in the contents, such as References.
 
-**`summary(body, title: [Summary])`** is the summary that opens a report, under its own label and closed by a hairline.
+**`summary(body, title: [Summary])`** is the summary that opens a report, under its own label. It is set larger than the text and ragged, since it is the part a busy reader stops after; one of more than 700 characters is set as the text is.
 
 **`contents(title: [Contents], depth: 2)`** is the table of contents: the sections after it, to `depth` levels.
 

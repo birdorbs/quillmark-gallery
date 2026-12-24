@@ -87,7 +87,7 @@ schema:
 
       portrait:
         type: image
-        description: A picture of the character, printed in a 3:4 frame beside the notes on page 2. It fills the frame, cropped from the centre, so keep the face near the middle. Describe it in the picture's alt text. Leave blank for no picture and the full notes area.
+        description: A picture of the character, printed in a 3:4 frame beside the notes on page 2 and cut close to the face beside the name on page 1. It fills each frame, cropped from the centre, so keep the face at or just above the middle. Describe it in the picture's alt text. Leave blank for no picture and the full notes area.
 
       strength:
         type: integer?
@@ -231,7 +231,7 @@ schema:
         type: enum
         values: [strength, dexterity, constitution, intelligence, wisdom, charisma]
         example: intelligence
-        description: The ability the character casts spells with, such as Intelligence for a Wizard. The sheet works out the spell save DC and spell attack bonus from it. Leave blank for a character who casts no spells.
+        description: The ability the character casts spells with, such as Intelligence for a Wizard. The sheet works out the spell save DC and spell attack bonus from it. Leave blank for a character who casts no spells; with no spells or slots typed either, page 2 gives their room to equipment and notes.
         ui:
           blank_title: (casts no spells)
 
@@ -315,7 +315,7 @@ schema:
       equipment:
         type: array
         max: 15
-        description: What the character carries. Letter paper has twelve lines and A4 fifteen; on letter, the sheet warns past twelve. Coins are pencilled on the sheet, not listed here.
+        description: What the character carries, up to fifteen lines. Coins are pencilled on the sheet, not listed here.
         ui: { layout: table }
         example:
           - { item: "Spellbook (Master Reyl’s)", quantity: 1 }

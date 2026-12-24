@@ -5,6 +5,7 @@
 #let d = qm.data
 
 #let accent = rgb("#3b4a63")
+#let number-gap = 2 * kit.unit
 
 #let filled(value) = value not in ("", none)
 #let round(x) = money-kit.round-money(x, currency: d.currency)
@@ -158,17 +159,32 @@
 }
 #let revised = if d.version != "" [Version #qm.ink(d, "version")]
 
+// A section's number stands in the margin, where an eye that looks for "Section 5" runs down it, and
+// every heading starts on the edge of the text.
+#show heading.where(level: 2): it => context {
+  let number = text(fill: accent, counter(heading).display(it.numbering)) + h(number-gap)
+  let hang = measure(number).width
+  block(above: 5 * kit.unit, below: 2.25 * kit.unit, sticky: true, inset: (left: -hang - 0.8pt), text(size: kit.size.section, number + it.body))
+}
+
+#let party(key) = {
+  let name = party-name(key)
+  headed(if filled(name) { text(size: kit.size.subsection, weight: "semibold", name) }, qm.ink(d.at(key), "notice_address"))
+}
 #kit.title-block(
   if titled { qm.ink(d, "title") } else [Statement of Work],
-  kicker: if titled [Statement of Work],
-  facts: kit.facts(columns: (1fr, 1fr), ..(
-    kit.fact[Customer][#headed(strong-sans(party-name("customer")), qm.ink(d, "customer.notice_address"))],
-    kit.fact[Provider][#headed(strong-sans(party-name("provider")), qm.ink(d, "provider.notice_address"))],
-    kit.fact[Work][#work],
-    if fee-line != none { kit.fact[Fee, before taxes#if code != none [ #sym.dot.c #code]][#fee-line] },
-    kit.fact[Effective][#qm.ink(d, "effective", kit.dates.long)],
-    if d.number != "" { kit.fact[Number][#headed(qm.ink(d, "number"), revised)] } else { kit.fact[Version][#qm.ink(d, "version")] },
-  ).filter(cell => cell != none)),
+  kicker: (if titled [Statement of Work], if d.number != "" { qm.ink(d, "number") }, revised).filter(part => part != none).join[ #sym.dot.c ],
+  one-line: true,
+  facts: {
+    kit.facts(columns: (1fr, 1fr), ..(kit.fact[Customer][#party("customer")], kit.fact[Provider][#party("provider")]).filter(cell => cell != none))
+    let terms = (
+      kit.fact[Work][#strong-sans(work)],
+      if fee-line != none { kit.fact[Fee, before taxes#if code != none [ #sym.dot.c #code]][#strong-sans(fee-line)] },
+      kit.fact[Effective][#strong-sans(qm.ink(d, "effective", kit.dates.long))],
+    ).filter(cell => cell != none)
+    // Two stand under the two parties; three run from edge to edge.
+    kit.facts(ruled: false, columns: if terms.len() < 3 { (1fr, 1fr) } else { auto }, ..terms)
+  },
 )
 
 // Contract
@@ -292,7 +308,10 @@
 
 // A contract has two signers, so one side's lines never print without the other's.
 #let signer(key, role) = (
-  organization: if filled(party-name(key)) [#party-name(key) (#role)] else { role },
+  organization: {
+    role
+    if filled(party-name(key)) { block(above: 0.8 * kit.unit, below: 0pt, party-name(key)) }
+  },
   name: qm.ink(d, key + ".name"),
   title: qm.ink(d, key + ".title"),
   date: qm.ink(d, key + ".signed", kit.dates.long),

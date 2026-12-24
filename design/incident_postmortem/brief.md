@@ -19,7 +19,9 @@ No standard governs it. The parts are those that published site-reliability prac
 | Time to mitigate | detected | mitigated |
 | Total duration | started | resolved |
 
-Users affected comes first and heaviest, since it is the figure everyone asks for and the one a manager will quote. Detecting and mitigating are its two parts. The total is a thin line: it counts the hours of tidying up after users were served again. "Time to resolve" is not printed. Teams disagree on where it begins, and it differs from the total only by the time to detect. The clock times and a bar stand beside each figure, with the time zone over them.
+Users affected stands alone at 32 pt in the accent, since it is the figure everyone asks for and the one a manager will quote. Detecting and mitigating are its two parts, and under it one strip shows them end to end. The total is a thin line that runs on from them: it counts the hours of tidying up after users were served again. "Time to resolve" is not printed. Teams disagree on where it begins, and it differs from the total only by the time to detect. The three stand under the strip in the columns of the facts above, each with its clock times and the colour it has on the strip. The time zone stands over the times.
+
+The strip runs to the end of the incident, or to four times the stretch that hurt where the end is further off, and the line of the total then stops at a cut. The ordinary incident is mitigated within the hour and resolved the next day, and on a true scale its two parts would be specks. Where the mitigation is not known, the total takes the large figure, in ink, or else the one length that is known; a strip with a single length on it is left out.
 
 An incident with no `resolved` is open. The page says "Ongoing" where it is not mitigated either and "Not resolved" where it is, names no end date, and runs the rail on past the last event.
 
@@ -51,17 +53,17 @@ The writer types only a time and a sentence. The plate sorts the rows, names eac
 
 More than three authors are named on a line under the title and listed with their roles and addresses at the end, so that a long list does not push the figures off the first page.
 
-The first page carries the same incident as four bars on one scale, each beside its figure. Together they show what the figures alone do not: whether the time went into noticing or into repairing.
+The first page carries the same incident as one strip under its largest figure. It shows what the figures alone do not: whether the time went into noticing or into repairing.
 
-The accent is a deep violet, clear of the kit's status colours. Severity, status and action state are words in pills, and the turning points differ from other stops by fill, size and label, so nothing rests on colour.
+The accent is a deep violet, clear of the kit's status colours. Severity, status and action state are words in pills, the severity alone on full colour, since it is the one to be found first, and the turning points differ from other stops by fill, size and label, so nothing rests on colour.
 
-The rail is a new part of the report kit, `timeline`, since a security report's disclosure history or an agenda could use it. The bars stay in the plate.
+The rail is a new part of the report kit, `timeline`, since a security report's disclosure history or an agenda could use it. The strip stays in the plate.
 
 The blank is a **document**: the words "Incident postmortem" and today's date.
 
 ## The example
 
-An outage during the kit cast's pilot: an expired certificate, found by a bus operator before any alert. It is dated inside the pilot and its figures agree with the report's (6.0% missed in the pilot, 14.3% before). It has a lead-up a month long, so the timeline shows all three of its parts.
+An outage during the kit cast's pilot: an expired certificate, found by a bus operator before any alert. It is dated inside the pilot and its figures agree with the report's (6.0% missed in the pilot, 14.3% before). It has a lead-up a month long, so the timeline shows all three of its parts. It shows every part the quill has, so there is no showcase.
 
 ## Fixtures
 
@@ -80,7 +82,7 @@ The out-of-order warning has no fixture, because the gate would print it on ever
 
 ## What Word cannot hold
 
-Checked through LibreOffice. The timeline is a Word table whose rail is a cell border and whose stops, like the rail beside a day's name, are drawings anchored to the text. A day that runs on to a second page does not repeat its label there (`docx::shape_dropped`, `docx::ink_dropped`). LibreOffice leaves the heading "Timeline", or a day's label, at the foot of the page before; the heading and the line under it are both marked to keep with what follows, and this was not checked in Word itself. The bars on the first page stand a little above their line and end a little past the margin. Semibold becomes bold.
+Checked through LibreOffice. The timeline is a Word table whose rail is a cell border and whose stops, like the rail beside a day's name, are drawings anchored to the text. A day that runs on to a second page does not repeat its label there (`docx::shape_dropped`, `docx::ink_dropped`). LibreOffice leaves the heading "Timeline", or a day's label, at the foot of the page before; the heading and the line under it are both marked to keep with what follows, and this was not checked in Word itself. Semibold becomes bold.
 
 Equations draw in the engine's Noto Sans Math. A math face of its own, as `design_doc` carries, would add a font to every copy for a line that few postmortems have.
 

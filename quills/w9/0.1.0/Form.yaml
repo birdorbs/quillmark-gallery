@@ -4,8 +4,8 @@ schema: quillmark/form@0.3.0
 # 12 pt, the most the engine gives, where two digits all but fill one 14.4 pt cell, and starts where the
 # dividers fall between digits. An odd number of digits cannot then be centred over its cells.
 fields:
-  - { name: name, schema_field: name, page: 0, rect: { x: 58.6, y: 118, w: 517.4, h: 14 } }
-  - { name: business_name, schema_field: business_name, page: 0, rect: { x: 58.6, y: 142, w: 517.4, h: 14 } }
+  - { name: name, schema_field: name, page: 0, rect: { x: 59.6, y: 118, w: 516.4, h: 14 } }
+  - { name: business_name, schema_field: business_name, page: 0, rect: { x: 59.6, y: 142, w: 516.4, h: 14 } }
 
   - { name: tax_classification, schema_field: tax_classification.value, option: individual_or_sole_proprietor, tooltip: "3a. Individual/sole proprietor", page: 0, rect: { x: 73, y: 180.25, w: 8, h: 8 } }
   - { name: c_corporation, schema_field: tax_classification.value, option: c_corporation, tooltip: 3a. C corporation, page: 0, rect: { x: 180, y: 180.25, w: 8, h: 8 } }
@@ -21,10 +21,10 @@ fields:
   - { name: exempt_payee_code, schema_field: exempt_payee_code, page: 0, rect: { x: 543.6, y: 192, w: 32.4, h: 12 } }
   - { name: fatca_code, schema_field: fatca_code, page: 0, rect: { x: 500.6, y: 228, w: 75.4, h: 12 } }
 
-  - { name: street_address, schema_field: street_address, page: 0, rect: { x: 58.6, y: 286, w: 329.4, h: 14 } }
-  - { name: city_state_zip, schema_field: city_state_zip, page: 0, rect: { x: 58.6, y: 310, w: 329.4, h: 14 } }
-  - { name: requester, schema_field: requester, page: 0, rect: { x: 389.8, y: 286, w: 186.2, h: 38 } }
-  - { name: account_numbers, schema_field: account_numbers, page: 0, rect: { x: 58.6, y: 334, w: 517.4, h: 14 } }
+  - { name: street_address, schema_field: street_address, page: 0, rect: { x: 59.6, y: 286, w: 328.4, h: 14 } }
+  - { name: city_state_zip, schema_field: city_state_zip, page: 0, rect: { x: 59.6, y: 310, w: 328.4, h: 14 } }
+  - { name: requester, schema_field: requester, page: 0, rect: { x: 390.8, y: 289, w: 185.2, h: 35 } }
+  - { name: account_numbers, schema_field: account_numbers, page: 0, rect: { x: 59.6, y: 334, w: 516.4, h: 14 } }
 
   - { name: ssn_first_3, schema_field: taxpayer_number.ssn_first_3, page: 0, rect: { x: 424.2, y: 374.8, w: 24.1, h: 18.5 } }
   - { name: ssn_middle_2, schema_field: taxpayer_number.ssn_middle_2, page: 0, rect: { x: 481.2, y: 374.8, w: 17.4, h: 18.5 } }

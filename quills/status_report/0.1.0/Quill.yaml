@@ -48,7 +48,7 @@ schema:
         shape: blocks
         title: In a sentence or two
         max: 600
-        example: We make the March 14 service change only if the 42 hold consoles are ordered by December 18. The supplier now needs eight weeks.
+        example: We make March 14 only if the 42 hold consoles are ordered by December 18. The supplier now needs eight weeks.
         description: Why the health is what it is and what it means for the goal, for a reader who stops here. Two sentences read best.
 
       period_start:
@@ -210,7 +210,6 @@ schema:
         description: What was finished or changed this period, one line each, the most important first. Results rather than activity. Leave empty for none.
         example:
           - Sent the authority the $115,880 extension proposal
-          - Loaded timetables for four of the six new points
           - Traced the late positions to the December 9 modems
 
       next_steps:
@@ -224,7 +223,6 @@ schema:
         example:
           - Return Route 27 to the old modems by December 16
           - Order the consoles, once approved, by December 18
-          - Load the last two timetables by December 23
 
       risks:
         type: array

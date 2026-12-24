@@ -86,19 +86,7 @@
 }
 #let done = actions.filter(action => action.state == "done")
 
-// An author with no name goes by the role, or else by the address.
-#let authors = d.authors.map(author => {
-  let given = ("name", "role", "email").filter(key => author.at(key) != "").map(key => qm.ink(author, key))
-  if given.len() > 0 { (name: given.first(), detail: given.slice(1)) }
-}).filter(author => author != none)
-#for author in d.authors {
-  if author.name == "" and author.role + author.email != "" {
-    qm.warn(author.at("$path") + "name", "This author has no name, so the role or the address stands in its place.")
-  }
-}
-// More authors than this are named in a line under the title and listed at the end, so that the
-// facts of the incident stay on the first page.
-#let most-authors = 3
+#let authors = kit.credits(d.authors)
 
 #show: kit.sheet.with(
   paper: d.paper,
@@ -120,7 +108,7 @@
   )
 }
 #let facts = (
-  kit.fact[Severity][#if severity != none { kit.lines(mark(d, "severity", severities), qm.region("severity", severity.meaning)) }],
+  kit.fact[Severity][#if severity != none { kit.lines(qm.region("severity", kit.pill(severity.word, tone: severity.tone, solid: true)), qm.region("severity", severity.meaning)) }],
   kit.fact[Happened][#happened],
   kit.fact[Services][#kit.lines(..filled("services"))],
   if d.number != "" { kit.fact[Incident][#kit.lines(qm.ink(d, "number"), revised)] } else { kit.fact[Version][#qm.ink(d, "version")] },
@@ -132,7 +120,7 @@
   if d.title != "" { qm.ink(d, "title") } else [Incident postmortem],
   kicker: (qm.ink(d, "organization"), if d.title != "" [Incident postmortem]).filter(part => part != none).join[ #sym.dot.c ],
   subtitle: qm.ink(d, "subtitle"),
-  byline: if authors.len() > most-authors { kit.byline((name: authors.map(author => author.name).join[, ])) } else { kit.byline(..authors) },
+  byline: authors.opening,
   facts: kit.facts(columns: if facts.len() > 4 { (1fr, 1fr, 1fr) } else { auto }, ..facts),
 )
 
@@ -140,45 +128,78 @@
 
 #let known(..keys) = keys.pos().all(key => d.at(key) != none)
 #let durations = if disordered.len() > 0 { () } else { (
-  (word: [Users affected], from: "started", to: "mitigated", tone: "main"),
-  (word: [Time to detect], from: "started", to: "detected", tone: "part"),
-  (word: [Time to mitigate], from: "detected", to: "mitigated", tone: "part"),
-  (word: [Total duration], from: "started", to: "resolved", tone: "whole"),
+  (key: "affected", word: [Users affected], from: "started", to: "mitigated"),
+  (key: "detect", word: [Time to detect], from: "started", to: "detected"),
+  (key: "mitigate", word: [Time to mitigate], from: "detected", to: "mitigated"),
+  (key: "whole", word: [Total duration], from: "started", to: "resolved"),
 ).filter(row => known(row.from, row.to)) }
-#let tones = (
-  main: (bar: rect.with(height: 7pt, fill: accent), figure: text.with(weight: "semibold", size: kit.size.body), label: accent),
-  part: (bar: rect.with(height: 4pt, fill: accent.lighten(45%)), figure: text.with(weight: "semibold"), label: kit.muted),
-  whole: (bar: rect.with(height: 1.5pt, fill: kit.muted), figure: text, label: kit.muted),
-)
-
+#let figure-size = 32pt
 #let dated = if one-day { "" } else if one-year { kit.dates.row + ", " } else { kit.dates.short + ", " }
 #let ends = durations.map(row => (d.at(row.from), d.at(row.to))).flatten().sorted()
-#let lane(row) = layout(space => {
-  let whole = calc.max((ends.last() - ends.first()).seconds(), 1)
-  let at(key) = (d.at(key) - ends.first()).seconds() / whole * space.width
-  let width = calc.max(at(row.to) - at(row.from), 1.5pt)
-  pad(left: calc.min(at(row.from), space.width - width), (tones.at(row.tone).bar)(width: width))
+// The strip runs to the end of the incident, or to four times the stretch that hurt where the end is
+// far past it, so that a night of tidying up does not shrink that stretch to a speck. The line of the
+// total then stops at a cut.
+#let whole = if ends.len() > 0 { calc.max((ends.last() - ends.first()).seconds(), 1) }
+#let hurt = if durations.any(row => row.key == "affected") { (d.mitigated - d.started).seconds() }
+#let is-cut = hurt != none and hurt > 0 and whole > 4 * hurt
+#let scale = if is-cut { 4 * hurt } else { whole }
+#let strip-height = 12pt
+#let parts = (affected: accent, mitigate: accent, detect: accent.lighten(50%), whole: kit.muted)
+#let strip = layout(space => {
+  let at(key) = calc.min((d.at(key) - ends.first()).seconds() / scale, 1) * space.width
+  let bar(from, to, height, colour) = place(left + horizon, dx: from, rect(width: calc.max(to - from, 1.5pt), height: height, fill: colour))
+  block(width: 100%, height: strip-height, for key in ("whole", "affected", "detect", "mitigate") {
+    let row = durations.find(row => row.key == key)
+    if row == none { continue }
+    let (from, to) = (at(row.from), at(row.to))
+    if key != "whole" { bar(from, to, strip-height, parts.at(key)) } else if is-cut {
+      bar(from, to - 14pt, 1.5pt, parts.whole)
+      bar(to - 10pt, to - 7pt, 1.5pt, parts.whole)
+      bar(to - 3pt, to, 1.5pt, parts.whole)
+    } else { bar(from, to, 1.5pt, parts.whole) }
+  })
 })
+// The colour a duration has on the strip.
+#let swatch(row) = box(width: 7pt, height: 5pt, align(horizon, rect(width: 7pt, height: if row.key == "whole" { 1.5pt } else { 5pt }, fill: parts.at(row.key))))
+#let clocks(row, stacked: true) = {
+  let same-day = day-of(d.at(row.from)) == day-of(d.at(row.to))
+  let gap = if same-day or one-year and not stacked [ ] else { linebreak() }
+  text(size: kit.size.small, fill: kit.muted)[#qm.ink(d, row.from, dated + clock(d.at(row.from))) –#gap#qm.ink(d, row.to, if not same-day { dated } + clock(d.at(row.to)))]
+}
+#let length(row) = qm.region(row.to, span(d.at(row.to) - d.at(row.from)))
 #if durations.len() > 0 {
   set text(font: kit.sans, size: kit.size.fact, number-type: "lining")
   set par(justify: false)
-  block(breakable: false, above: 3 * kit.unit, below: 4 * kit.unit, grid(
-    columns: (auto, auto, auto, 1fr),
-    column-gutter: 3 * kit.unit,
-    row-gutter: 1.75 * kit.unit,
-    align: horizon,
-    ..if d.time_zone != "" { (none, none, grid.cell(colspan: 2, unnamed(text(size: kit.size.running)[Times in #qm.ink(d, "time_zone")]))) },
-    ..durations.map(row => (
-      kit.label(row.word, fill: tones.at(row.tone).label),
-      (tones.at(row.tone).figure)(qm.region(row.to, span(d.at(row.to) - d.at(row.from)))),
-      {
-        let same-day = day-of(d.at(row.from)) == day-of(d.at(row.to))
-        let gap = if one-year or same-day [ ] else { linebreak() }
-        text(size: kit.size.small, fill: kit.muted)[#qm.ink(d, row.from, dated + clock(d.at(row.from))) –#gap#qm.ink(d, row.to, if not same-day { dated } + clock(d.at(row.to)))]
-      },
-      lane(row),
-    )).flatten(),
-  ))
+  let zone = if d.time_zone != "" { text(size: kit.size.running, fill: kit.muted)[Times in #qm.ink(d, "time_zone")] }
+  // The largest figure is how long users were affected, or else the longest stretch that is known.
+  let lead = ("affected", "whole", "mitigate", "detect").map(key => durations.find(row => row.key == key)).find(row => row != none)
+  let rest = durations.filter(row => row.key != lead.key)
+  let colour = if lead.key == "whole" { kit.ink } else { accent }
+  block(breakable: false, above: 3.5 * kit.unit, below: 4.5 * kit.unit, {
+    block(above: 0pt, below: 1.5 * kit.unit, grid(
+      columns: (1fr, auto),
+      row-gutter: 1.5 * kit.unit,
+      align: (left + bottom, right + bottom),
+      kit.label(lead.word, fill: colour), zone,
+      text(size: figure-size, weight: "semibold", fill: colour, length(lead)), clocks(lead, stacked: false),
+    ))
+    if rest.len() > 0 {
+      block(above: 0pt, below: 2 * kit.unit, strip)
+      grid(
+        columns: (1fr,) * rest.len(),
+        column-gutter: 4 * kit.unit,
+        ..rest.map(row => {
+          swatch(row)
+          h(5pt)
+          kit.label(row.word)
+          linebreak()
+          text(weight: "semibold", length(row))
+          linebreak()
+          clocks(row)
+        }),
+      )
+    }
+  })
 }
 
 #kit.summary(qm.ink(d, "summary"))
@@ -311,4 +332,4 @@
   kit.column([State], (action, i) => mark(action, "state", action-states)),
 ))
 
-#if authors.len() > most-authors { kit.kept(kit.labelled([Authors], kit.byline(..authors))) }
+#authors.closing

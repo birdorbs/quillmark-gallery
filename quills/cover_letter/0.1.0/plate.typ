@@ -29,24 +29,30 @@
 #let posted = d.to.address != ""
 #let set-small(body) = if body != none { text(size: small-size, body) }
 #let reader = ("to.name", "to.title", "to.organization", "to.address").map(path => set-small(qm.ink(d, path)))
-#let head = columns.header(d.basics, side: page.aside, gutter: page.gutter)
+#let headed = d.basics.name != "" or d.basics.label != "" or resume.contact(d.basics).len() > 0
 
 #context {
   let across = page.measure + page.gutter + page.aside
   let contact = columns.reach(d.basics, across, side: page.aside, gutter: page.gutter).width
   let nameplate = block(width: across - page.gutter - contact, columns.nameplate(d.basics))
-  let rule = line(length: calc.min(page.measure, across - page.gutter - contact), stroke: columns.rule)
-  // The resume's rule, over the address as over a section and clear of it in the window.
+  // The resume's rules: one across the page, or one to each column.
+  let rules = if two-column {
+    set line(stroke: columns.rule)
+    grid(columns: (1fr, contact), column-gutter: page.gutter, line(length: 100%), line(length: 100%))
+  } else { line(length: 100%, stroke: 0.5pt + resume.hairline) }
+  let head = if two-column { columns.header(d.basics, side: page.aside, gutter: page.gutter) } else { resume.header(d.basics) }
+  // Over the address as over a section, and clear of it in the window.
   let over-address = {
-    let foot = page.head + measure(nameplate).height + letter.gap + page.window.lead
+    let left = if two-column { nameplate } else { block(width: across, head) }
+    let foot = page.head + measure(left).height + letter.gap + page.window.lead
     calc.max(page.window.top, foot) - 9pt - page.head
   }
   letter.opening(
     field: "basics.name",
-    letterhead: if not two-column { resume.header(d.basics) } else if head != none {
-      if posted { place(top + left, dy: over-address, rule) }
+    letterhead: if headed {
+      if posted { place(top + left, dy: over-address, rules) }
       head
-      if not posted { rule }
+      if not posted { block(above: if two-column { 0pt } else { 12pt }, rules) }
     },
     nameplate: if two-column { nameplate },
     warning: "Your name and headline are so tall that they push the address out of the envelope's window. Shorten them.",
@@ -57,10 +63,9 @@
         ..reader,
       )
     },
-    // The date keeps the contact items' left edge.
+    // The date stands flush right, as the classic resume's do, or on the contact items' left edge.
     aside: if posted and date != none {
-      let edge = if two-column { page.aside - contact } else { 0pt }
-      letter.aside(move(dx: edge, set-small(date)))
+      letter.aside(if two-column { move(dx: page.aside - contact, set-small(date)) } else { align(right, set-small(date)) })
     },
   )
 }

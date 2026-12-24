@@ -4,7 +4,7 @@
 
 #import "@local/quillmark-helper:0.2.0" as qm
 #import "@local/cards-kit:0.1.0" as _cards
-#import _cards: card-grid, cell, cell-path, each-card, each-page, qr, qr-modules
+#import _cards: card-grid, cell-path, each-card, each-page, qr, qr-modules
 #import "weave.typ": _around, _circle, _cut-corners, _looped, _picture, _turn, _walk, _weave
 
 // Palette. Each accent is a pair of inks: the first for the ornament and the display lines,
@@ -78,6 +78,18 @@
 
 /// Small type in the label face.
 #let small(body, fill: muted, size: size.small) = text(font: sans, stretch: 125%, size: size, fill: fill, body)
+
+/// What a row prints under `key`, as the cards kit's `cell` does, without the spaces round a name
+/// pasted from a spreadsheet, which would push it off its edge.
+#let cell(row, key, ..pattern) = {
+  let value = if row != none { row.at(key) }
+  if _blank(value) { return }
+  if type(value) != datetime {
+    let typed = qm.str(value)
+    if typed != typed.trim() { return qm.region(cell-path(row, key), _cards.curled(typed.trim())) }
+  }
+  _cards.cell(row, key, ..pattern)
+}
 
 /// Display type at `size`, in the cut that is made for it.
 #let display(body, size: size.title) = text(
@@ -184,16 +196,21 @@
 }
 
 /// A few lines of text of about one length, in as many lines as they take at `width`: a citation
-/// or a message, whose last line would otherwise hold a word or two.
+/// or a message, whose last line would otherwise hold a word or two. A line breaks at a hyphen
+/// only where that saves a line.
 #let balanced(body, width: 100%, align: center) = if not _blank(body) {
   layout(room => {
     let width = if type(width) == ratio { width * room.width } else { width }
-    let tall(at) = measure(body, width: at).height
     // A measured width hides what runs past it, so the longest word bounds it from below.
-    let words = measure({
-      show regex("\\S+"): it => it + linebreak()
+    let longest(word) = measure({
+      show regex(word): it => it + linebreak()
       body
     }).width
+    let (words, whole) = (longest("\\S+"), _bound("-", body))
+    let keeps = words < width and measure(whole, width: width).height <= measure(body, width: width).height
+    if not keeps { words = longest("[^\\s-]+-?") }
+    let body = if keeps { whole } else { body }
+    let tall(at) = measure(body, width: at).height
     let (low, high) = (calc.min(width, calc.max(width / 3, words + 0.5pt)), width)
     let most = tall(width) + 0.5pt
     for _ in range(9) {
@@ -493,9 +510,9 @@
 
 /// Rules side by side to sign and date on. Each entry is a `signature` or a dictionary of its
 /// own: `value` over the rule, and under it `name` in the text face, or else `caption` as a
-/// label, then `note` in small type, which starts level in every entry. `under` is the least
-/// room below the rules, so that a row of one line stands level with a row of two. The room to
-/// sign above them is the page's: `parts` keeps it clear.
+/// label, then `note` in small type. `under` is the least room below the rules, so that a row of
+/// one line stands level with a row of two. The room to sign above them is the page's: `parts`
+/// keeps it clear.
 #let sign-row(..entries, columns: auto, gutter: 20pt, under: 31pt, align: left) = {
   let entries = entries.pos()
   let tracks = if columns == auto { (1fr,) * entries.len() } else { columns }
@@ -505,39 +522,31 @@
   }
   // The space between two rules is a column of its own, which Word keeps as one.
   let spaced(cells) = cells.intersperse([])
-  let notes = entries.any(entry => part(entry, "note") != none)
   block(above: 0pt, below: 0pt, breakable: false, grid(
     columns: (..tracks.intersperse(gutter), 0pt),
     align: (_, y) => align + if y == 0 { bottom } else { top },
     ..spaced(entries.map(entry => grid.cell(stroke: (bottom: rule), inset: (bottom: 5pt), part(entry, "value")))),
     [],
     ..spaced(entries.map(entry => grid.cell(inset: (top: 7pt), {
-      let (name, caption) = (part(entry, "name"), part(entry, "caption"))
-      set par(linebreaks: "optimized")
-      if name != none { text(size: 10pt, name) } else if caption != none { label(caption) }
+      let (name, caption, note) = ("name", "caption", "note").map(key => part(entry, key))
+      let lines(body) = balanced(body, align: align)
+      if name != none { lines(text(size: 10pt, name)) } else if caption != none { std.align(align, label(caption)) }
+      if note != none { block(above: 6pt, below: 0pt, width: 100%, lines(small(note))) }
     }))),
-    block(height: if notes { calc.min(14pt, under) } else { under }),
-    ..if notes {
-      (
-        ..spaced(entries.map(entry => grid.cell(inset: (top: 6pt), {
-          let note = part(entry, "note")
-          if note != none { small(note) }
-        }))),
-        block(height: calc.max(0pt, under - 14pt)),
-      )
-    },
+    block(height: under),
   ))
 }
 
 /// The issuing organisation: `mark`, a picture as the function `bounded` takes, or the `name`
 /// in display type. A mark that is not a wordmark, less than two and a half times as wide as
 /// it is tall, stands beside the name. With neither, a rule to write on over `caption`. `align`
-/// is where it stands across what holds it. With `fitted`, a long name stays on one line, smaller.
-#let issuer(name: none, mark: none, caption: [Issued by], width: 300pt, height: 40pt, align: left, fitted: false) = std.align(align, context {
+/// is where it stands across what holds it. With `fitted`, a long name prints smaller to stay on
+/// one line, or with `lines: 2` on two of about one length.
+#let issuer(name: none, mark: none, caption: [Issued by], width: 300pt, height: 40pt, align: left, fitted: false, lines: 1) = std.align(align, context {
   let picture = if mark != none { bounded(mark, width: width, height: height) }
   let extent = measure(picture)
   let words = if _blank(name) { none } else if fitted {
-    fit(name, size: 21pt, width: width - if extent.width > 0pt { extent.width + 12pt } else { 0pt }, align: align)
+    fit(name, size: 21pt, lines: lines, fold: 90%, width: width - if extent.width > 0pt { extent.width + 12pt } else { 0pt }, align: align)
   } else {
     set par(leading: 0.42em)
     display(name, size: 21pt)
@@ -574,6 +583,15 @@
   }
   let bare = address.replace(regex("^[a-zA-Z][a-zA-Z0-9+.-]*://"), "")
   (words: bare, link: if bare == address { "https://" + address } else { address })
+}
+
+/// Warns the schema field `field` where `address` holds a brace that `verification` leaves on
+/// the page, such as the `{code}` of an address that takes a `{number}`.
+#let check-address(address, field, key: "number") = {
+  let slot = "{" + key + "}"
+  if not _blank(address) and qm.str(address).replace(slot, "").contains(regex("[{}]")) {
+    qm.warn(field, "Only " + slot + " is filled in, so the braces in this address print as they are and it leads nowhere. Write " + slot + " where the " + key + " belongs.")
+  }
 }
 
 /// The address `check`, as `verification` returns it, in small type and as a link. It breaks

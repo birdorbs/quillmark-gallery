@@ -32,10 +32,11 @@ Two columns for a list of seven or more names, read across, so that rank and alp
 ## Design
 
 - **One idea: the letter's narrow column moves to the left.** It becomes the column the labels hang in, and the names, the date, the subject, the text and the attachments all start on one edge beside it. Down a page of several headings that edge holds everything together, and it tells the memo from the practice's letters before a word is read.
-- **The heading block is a ledger**: hairlines the full width of the page, a tracked small-cap label and a value on one baseline in each row. The attachments close the memo in the same device.
-- "Memorandum" takes the letterhead's place and size, since what it is matters more inside the house than whose it is; the organization stands opposite in the same display face at 12 pt. The classification takes the tagline's place, in the accent.
+- **The heading block is a ledger**: a tracked small-cap label and a value on one baseline in each row. Who it is between and when is one group with no rules inside it. The subject stands alone between two full-width hairlines at 17 pt in the display face, since it is what a reader decides on. The attachments close the memo in the same device.
+- "Memorandum" takes the letterhead's place and size, since what it is matters more inside the house than whose it is; the organization stands opposite in the same display face at 13 pt, on the same baseline. The classification takes the tagline's place, in the accent.
 - The classification prints again, in ink, at the head of every later page. A marking that only the first page carries is lost when pages part.
 - A list of seven or more names may break between two pages, always between two rows of names. Every other row of the heading stays whole.
+- Names in two columns stand a little further apart than the lines of one name, so that long titles do not run together.
 - The text keeps the kit's 354 pt measure on both papers.
 - Attachments never open a page alone: the last lines of the text go with them.
 

@@ -4,19 +4,19 @@ schema: quillmark/form@0.3.0
 # space its digits over the cells, and at 10.5 pt two digits fill a cell, so no divider strikes one.
 # Every other one-line box is 13.8 pt high at most, so that all are set at 9 pt.
 fields:
-  - { name: employee_last_name, schema_field: section_1.last_name, page: 0, rect: { x: 42.72, y: 172.72, w: 155.68, h: 13.8 } }
-  - { name: employee_first_name, schema_field: section_1.first_name, page: 0, rect: { x: 204.16, y: 172.72, w: 137.68, h: 13.8 } }
-  - { name: employee_middle_initial, schema_field: section_1.middle_initial, page: 0, rect: { x: 348.44, y: 172.72, w: 65.4, h: 13.8 } }
-  - { name: employee_other_last_names, schema_field: section_1.other_last_names, page: 0, rect: { x: 420.44, y: 172.72, w: 155.68, h: 13.8 } }
-  - { name: employee_street_address, schema_field: section_1.street_address, page: 0, rect: { x: 41.88, y: 198.52, w: 186.24, h: 13.55 } }
-  - { name: employee_apartment, schema_field: section_1.apartment, page: 0, rect: { x: 233.6, y: 198.53, w: 65.68, h: 13.55 } }
-  - { name: employee_city, schema_field: section_1.city, page: 0, rect: { x: 305.88, y: 198.53, w: 149.4, h: 13.55 } }
-  - { name: employee_state, schema_field: section_1.state, page: 0, rect: { x: 461.25, y: 198.53, w: 41.18, h: 13.55 } }
-  - { name: employee_zip_code, schema_field: section_1.zip_code, page: 0, rect: { x: 509.88, y: 198.53, w: 65.4, h: 13.55 } }
-  - { name: employee_date_of_birth, schema_field: section_1.date_of_birth, page: 0, rect: { x: 41.78, y: 224.52, w: 99.09, h: 13.84 } }
+  - { name: employee_last_name, schema_field: section_1.last_name, page: 0, rect: { x: 40, y: 172.72, w: 158.4, h: 13.8 } }
+  - { name: employee_first_name, schema_field: section_1.first_name, page: 0, rect: { x: 202, y: 172.72, w: 139.84, h: 13.8 } }
+  - { name: employee_middle_initial, schema_field: section_1.middle_initial, page: 0, rect: { x: 346, y: 172.72, w: 67.84, h: 13.8 } }
+  - { name: employee_other_last_names, schema_field: section_1.other_last_names, page: 0, rect: { x: 418, y: 172.72, w: 158.12, h: 13.8 } }
+  - { name: employee_street_address, schema_field: section_1.street_address, page: 0, rect: { x: 40, y: 198.52, w: 188.12, h: 13.55 } }
+  - { name: employee_apartment, schema_field: section_1.apartment, page: 0, rect: { x: 232, y: 198.53, w: 67.28, h: 13.55 } }
+  - { name: employee_city, schema_field: section_1.city, page: 0, rect: { x: 304, y: 198.53, w: 151.28, h: 13.55 } }
+  - { name: employee_state, schema_field: section_1.state, page: 0, rect: { x: 460, y: 198.53, w: 42.43, h: 13.55 } }
+  - { name: employee_zip_code, schema_field: section_1.zip_code, page: 0, rect: { x: 508, y: 198.53, w: 67.28, h: 13.55 } }
+  - { name: employee_date_of_birth, schema_field: section_1.date_of_birth, page: 0, rect: { x: 40, y: 224.52, w: 100.87, h: 13.84 } }
   - { name: employee_social_security_number, schema_field: section_1.social_security_number, page: 0, rect: { x: 171.3, y: 223.6, w: 56.8, h: 16.2 } }
-  - { name: employee_email, schema_field: section_1.email, page: 0, rect: { x: 264.16, y: 224.52, w: 185.96, h: 13.84 } }
-  - { name: employee_phone, schema_field: section_1.phone, page: 0, rect: { x: 456.15, y: 224.56, w: 119.2, h: 13.8 } }
+  - { name: employee_email, schema_field: section_1.email, page: 0, rect: { x: 262, y: 224.52, w: 188.12, h: 13.84 } }
+  - { name: employee_phone, schema_field: section_1.phone, page: 0, rect: { x: 454, y: 224.56, w: 121.35, h: 13.8 } }
   - { name: employee_status, schema_field: section_1.status.value, option: us_citizen, tooltip: "1. A citizen of the United States", page: 0, rect: { x: 181.68, y: 259.2, w: 9.48, h: 9.48 } }
   - { name: noncitizen_national, schema_field: section_1.status.value, option: noncitizen_national, tooltip: "2. A noncitizen national of the United States", page: 0, rect: { x: 181.68, y: 271.2, w: 9.48, h: 9.48 } }
   - { name: lawful_permanent_resident, schema_field: section_1.status.value, option: lawful_permanent_resident, tooltip: "3. A lawful permanent resident", page: 0, rect: { x: 181.68, y: 283.2, w: 9.48, h: 9.48 } }
@@ -34,13 +34,13 @@ fields:
   - { name: list_a_2_title, schema_field: section_2.documents.document_2.title, page: 0, rect: { x: 126.84, y: 506.52, w: 136.44, h: 13.8 } }
   - { name: list_a_2_issuing_authority, schema_field: section_2.documents.document_2.issuing_authority, page: 0, rect: { x: 126.84, y: 524.4, w: 136.44, h: 13.8 } }
   - { name: list_a_2_number, schema_field: section_2.documents.document_2.number, page: 0, rect: { x: 126.84, y: 542.4, w: 136.44, h: 13.8 } }
-  - { name: list_a_2_expires, schema_field: section_2.documents.document_2.expires, page: 0, rect: { x: 127.28, y: 560.28, w: 136.44, h: 13.8 } }
+  - { name: list_a_2_expires, schema_field: section_2.documents.document_2.expires, page: 0, rect: { x: 126.84, y: 560.28, w: 136.44, h: 13.8 } }
   - { name: list_a_3_title, schema_field: section_2.documents.document_3.title, page: 0, rect: { x: 126.84, y: 578.52, w: 136.44, h: 13.8 } }
   - { name: list_a_3_issuing_authority, schema_field: section_2.documents.document_3.issuing_authority, page: 0, rect: { x: 126.84, y: 596.4, w: 136.44, h: 13.8 } }
-  - { name: list_a_3_number, schema_field: section_2.documents.document_3.number, page: 0, rect: { x: 127.28, y: 615.05, w: 136.44, h: 13.8 } }
+  - { name: list_a_3_number, schema_field: section_2.documents.document_3.number, page: 0, rect: { x: 126.84, y: 615.05, w: 136.44, h: 13.8 } }
   - { name: list_a_3_expires, schema_field: section_2.documents.document_3.expires, page: 0, rect: { x: 126.84, y: 632.4, w: 136.44, h: 13.8 } }
   - { name: list_b_title, schema_field: section_2.documents.list_b.title, page: 0, rect: { x: 276.84, y: 434.03, w: 142.36, h: 13.8 } }
-  - { name: list_b_issuing_authority, schema_field: section_2.documents.list_b.issuing_authority, page: 0, rect: { x: 277.49, y: 451.85, w: 142.25, h: 13.8 } }
+  - { name: list_b_issuing_authority, schema_field: section_2.documents.list_b.issuing_authority, page: 0, rect: { x: 276.84, y: 451.85, w: 142.25, h: 13.8 } }
   - { name: list_b_number, schema_field: section_2.documents.list_b.number, page: 0, rect: { x: 276.84, y: 469.76, w: 142.22, h: 13.8 } }
   - { name: list_b_expires, schema_field: section_2.documents.list_b.expires, page: 0, rect: { x: 276.84, y: 487.69, w: 142.22, h: 13.8 } }
   - { name: list_c_title, schema_field: section_2.documents.list_c.title, page: 0, rect: { x: 420.77, y: 434.17, w: 154.65, h: 13.8 } }
@@ -49,10 +49,10 @@ fields:
   - { name: list_c_expires, schema_field: section_2.documents.list_c.expires, page: 0, rect: { x: 420.77, y: 487.69, w: 154.65, h: 13.8 } }
   - { name: additional_information, schema_field: section_2.additional_information, page: 0, rect: { x: 266.73, y: 517.32, w: 309, h: 116.26 } }
   - { name: alternative_procedure, schema_field: section_2.alternative_procedure, page: 0, rect: { x: 267.51, y: 635.32, w: 9.48, h: 9.48 } }
-  - { name: first_day_of_employment, schema_field: section_2.first_day_of_employment, page: 0, rect: { x: 462.6, y: 666.13, w: 85.1, h: 13.8 } }
-  - { name: representative, schema_field: section_2.representative, page: 0, rect: { x: 36.61, y: 695.66, w: 251.27, h: 13.8 } }
-  - { name: business_name, schema_field: section_2.business_name, page: 0, rect: { x: 36.69, y: 725.26, w: 202.18, h: 13.71 } }
-  - { name: business_address, schema_field: section_2.business_address, page: 0, rect: { x: 245.82, y: 725.26, w: 329.16, h: 13.71 } }
+  - { name: first_day_of_employment, schema_field: section_2.first_day_of_employment, page: 0, rect: { x: 460, y: 666.13, w: 87.7, h: 13.8 } }
+  - { name: representative, schema_field: section_2.representative, page: 0, rect: { x: 36, y: 695.66, w: 251.88, h: 13.8 } }
+  - { name: business_name, schema_field: section_2.business_name, page: 0, rect: { x: 36, y: 725.26, w: 202.87, h: 13.71 } }
+  - { name: business_address, schema_field: section_2.business_address, page: 0, rect: { x: 244, y: 725.26, w: 330.98, h: 13.71 } }
 
   # The employee's name heads both supplements.
   - { name: supplement_a_last_name, schema_field: section_1.last_name, page: 2, rect: { x: 36.96, y: 115.16, w: 220.08, h: 13.8 } }

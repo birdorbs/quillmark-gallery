@@ -2,10 +2,10 @@
 //
 // 1. Each field of the schema is `resume`'s, descriptions and examples included.
 // 2. fixtures/resume_example.md is `resume`'s example with its `$quill` line changed.
-// 3. In every fixture of one page, `pdftotext` reads the main column's section headings, then
+// 3. In the showcase and every fixture of one page, `pdftotext` reads the main column's section headings, then
 //    the side column's, with no flags and in the file's own order (`-raw`). Longer fixtures are
 //    named as skipped: they are read by eye.
-// 4. In every fixture, however long, the email address is one unbroken word of the text, and the
+// 4. In all of them, however long, the email address is one unbroken word of the text, and the
 //    name reads as typed, its words apart and none cut. Hyphens are left out of account, since
 //    `pdftotext` with no flags drops one that ends a line.
 //
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { parse } from 'yaml';
 import { exampleMarkdown } from '../../scripts/example.mjs';
-import { TODAY, fixtures, quillmark, readYaml } from '../../scripts/lib.mjs';
+import { TODAY, fixtures, quillmark, readYaml, showcase } from '../../scripts/lib.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const QUILL = join(ROOT, 'quills/resume_two_column/0.1.0');
@@ -40,7 +40,7 @@ const moved = (await exampleMarkdown('resume')).replace('$quill: resume@', '$qui
 say(moved === readFileSync(join(ROOT, 'design/resume_two_column/fixtures/resume_example.md'), 'utf8'), 'resume_example.md');
 
 const out = mkdtempSync(join(tmpdir(), 'two-column-'));
-for (const { id, file } of fixtures('resume_two_column')) {
+for (const { id, file } of [...fixtures('resume_two_column'), { id: 'showcase', file: showcase('resume_two_column') }]) {
 	const { basics, work } = parse(readFileSync(file, 'utf8').split('~~~')[1]);
 	const [main, side] = work ? [MAIN, [...SIDE, ...EARNED]] : [[...MAIN, ...EARNED], SIDE];
 	const pdf = join(out, `${id}.pdf`);

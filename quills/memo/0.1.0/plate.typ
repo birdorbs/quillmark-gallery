@@ -5,6 +5,7 @@
 #let hang = 72pt
 #let columns-from = 7
 #let column-gap = 18pt
+#let size = (subject: 17pt, organization: 13pt)
 
 #let d = qm.data
 #let date = qm.ink(d, "date", kit.date-pattern(d.paper))
@@ -22,14 +23,14 @@
   grid(
     columns: (1fr,) * columns,
     column-gutter: column-gap,
-    row-gutter: kit.leading.body,
+    row-gutter: kit.leading.body + if columns > 1 { 3pt } else { 0pt },
     ..people.map(it => grid.cell(breakable: false, par(hanging-indent: turn, kit.held(it, width - turn)))),
   )
 }
 
 #let people-entry(name, rows) = {
   let people = rows.filter(row => row.name != "" or row.title != "").map(person)
-  if people.len() > 0 { kit.entry(name, roll(people), breakable: people.len() >= columns-from) }
+  if people.len() > 0 { kit.entry(name, roll(people), breakable: people.len() >= columns-from, ruled: false) }
 }
 
 #let written = d.at("$body", default: "") != ""
@@ -63,8 +64,10 @@
     block(above: 7pt, width: 100%, align(right, text(fill: kit.ink, weight: "medium", qm.ink(d, "organization"))))
   } else {
     show "&": text.with(style: "italic", fill: kit.accent)
-    set text(font: kit.display, size: 12pt, weight: "medium", fill: kit.ink, overhang: false)
-    block(width: 100%, align(right, qm.ink(d, "organization")))
+    set text(font: kit.display, size: size.organization, weight: "medium", fill: kit.ink, overhang: false)
+    // Down to the baseline of the word opposite.
+    v(kit.cap.serif * (kit.size.name - size.organization))
+    block(above: 0pt, width: 100%, align(right, qm.ink(d, "organization")))
   },
 ))
 
@@ -77,8 +80,11 @@
   people-entry([To], d.to),
   people-entry([From], d.from),
   people-entry([Cc], d.cc),
-  kit.entry([Date], date),
-  kit.entry([Subject], if d.subject != "" { heading(level: 1, qm.ink(d, "subject")) }),
+  kit.entry([Date], date, ruled: false),
+  kit.entry([Subject], size: size.subject, if d.subject != "" {
+    set par(leading: 0.4em)
+    heading(level: 1, text(font: kit.display, size: size.subject, weight: "medium", qm.ink(d, "subject")))
+  }),
 ))
 
 #let attachments = qm.ink(d, "attachments").filter(it => it != none)
@@ -94,7 +100,7 @@
       if written { v(kit.gap) }
       pad(left: -hang, kit.across(kit.ledger(
         names: hang,
-        kit.entry([Attachments], enum(number-align: left, ..attachments)),
+        kit.entry([Attachments], enum(..attachments)),
       )))
     },
   )

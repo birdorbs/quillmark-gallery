@@ -44,5 +44,5 @@ categories:
     quills: [year_calendar, recipe_card, menu, character_sheet, zine]
   - id: official_forms
     title: Official forms
-    description: Government PDF forms filled from typed, checked fields.
+    description: US government PDF forms, each on its issuer's own page, filled from typed fields to print and sign.
     quills: [w9, w4, i9]

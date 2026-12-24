@@ -178,7 +178,7 @@
       columns: (mark, page.measure - mark, 1fr),
       rows: height,
       column-gutter: (0pt, page.gutter),
-      align: left + bottom,
+      align: (left + bottom, left + bottom, right + bottom),
       logo, nameplate, label,
     )
   }
@@ -186,8 +186,13 @@
   grid(
     columns: (page.measure, 1fr),
     column-gutter: page.gutter,
-    align: left + top,
-    logo + nameplate, label,
+    align: (left + top, right + top),
+    logo + nameplate,
+    {
+      // Down to the baseline of the name.
+      if nameplate != none { v(kit.cap.serif * size.nameplate - kit.cap.sans * size.release) }
+      block(above: 0pt, label)
+    },
   )
 })
 

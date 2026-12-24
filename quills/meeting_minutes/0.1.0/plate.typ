@@ -136,6 +136,7 @@
 #show par: kit.breaking
 
 #kit.title-block(
+  one-line: true,
   if d.title != "" { qm.ink(d, "title") } else { kind },
   kicker: qm.ink(d, "organization"),
   subtitle: (if d.title != "" { kind }, qm.ink(d, "held_on", kit.dates.weekday)).filter(part => part != none).join[ of ],
@@ -149,16 +150,20 @@
 
 // What came of it, for whoever reads no further.
 
-#passage([Summary], "summary")
+#{
+  set text(size: kit.size.lead)
+  set par(justify: false)
+  passage([Summary], "summary")
+}
 
 #if decided.len() > 0 {
   kit.labelled[Decisions][#grid(
     columns: (kit.time-width, 1fr),
-    stroke: (top: kit.rule.light),
+    stroke: (_, y) => (top: if y == 0 { kit.rule.strong } else { kit.rule.light }, bottom: kit.rule.light),
     inset: (y: 1.25 * kit.unit),
     ..decided.map(item => (
       pad(top: 2pt, to-item(item, text(font: kit.sans, size: kit.size.small, number-type: "lining", if item.number != none [Item #item.number] else [Break]))),
-      grid.cell(breakable: false, if item.decision != "" { kit.breaking(qm.ink(item, "decision")) } else {
+      grid.cell(breakable: false, if item.decision != "" { strong(kit.breaking(qm.ink(item, "decision"))) } else {
         if item.title != "" { to-item(item, text(fill: kit.muted, kit.breaking(qm.str(item.title).trim(regex("[.:]"), at: end) + ". "))) }
         undecided(item)
       }),
