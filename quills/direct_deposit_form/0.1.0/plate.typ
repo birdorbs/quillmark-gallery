@@ -20,6 +20,7 @@
 #let cell = 5mm
 #let rule = 0.5pt
 #let comb-rule = 0.75pt
+#let wrap-leading = 1.7mm
 #let gap = (section: 3mm, head: 1.9mm, inside: 2mm, panel: 4mm, label: 1mm, signature: 3mm)
 
 #let widths = (
@@ -131,7 +132,8 @@
 
 #let label(words) = block(height: label-height, text(weight: weight.label, words))
 
-// A typed value prints on one line, smaller where it must, and warns where even that is too long.
+// A typed value prints on one line at 12 pt, down to 10 pt where it must, the size of its label;
+// past that it wraps to two lines, and only a value that two lines cannot hold is cut and warns.
 #let write-on(width: 100%, height: space-height, fill: none, stroke: rule, field: none, body) = block(
   width: width,
   height: height,
@@ -142,11 +144,25 @@
     align(left + horizon, layout(region => {
       let set-in(size) = text(size: size, weight: weight.strong, top-edge: "ascender", bottom-edge: "descender", body)
       let natural = measure(set-in(size.value)).width
-      let fit = if natural <= region.width { size.value } else { calc.max(size.value * (region.width / natural), size.small) }
-      if field != none and natural * (fit / size.value) > region.width {
-        qm.warn(field, "This is too long for its space on the form. Shorten it to fit.")
+      if natural <= region.width { return box(set-in(size.value)) }
+      // The inner box keeps the shrunk value from wrapping on a rounding error; nothing is clipped, so no letter's edge is lost.
+      let fit = size.value * (region.width / natural)
+      if fit >= size.body { return box(width: region.width, box(width: natural, set-in(fit))) }
+      // Past that it wraps at 10 pt. Only a word wider than the whole space, such as "TELECOMMUNICATIONS"
+      // in the department, sets the two lines smaller, down to 9 pt.
+      let lines(body, at) = {
+        set par(leading: wrap-leading)
+        text(size: at, weight: weight.strong, top-edge: "cap-height", bottom-edge: "baseline", body)
       }
-      box(width: region.width, clip: true, box(width: natural, set-in(fit)))
+      let wrap(at) = block(width: region.width, lines(body, at))
+      let two = measure(block(width: region.width, lines([X \ X], size.body))).height + 0.01pt
+      // A word wider than the space overruns its line, and a measure held to the width then reports the width itself.
+      let fits(at) = measure(wrap(at)).height <= two and measure(lines(body, at), width: region.width).width < region.width - 0.01pt
+      for at in (size.body, 9.75pt, 9.5pt, 9.25pt, size.small) {
+        if fits(at) { return box(height: region.height, align(horizon, wrap(at))) }
+      }
+      if field != none { qm.warn(field, "This is too long for its space on the form. Shorten it to fit.") }
+      box(width: region.width, height: region.height, clip: true, align(horizon, wrap(size.small)))
     }))
   },
 )
@@ -194,16 +210,19 @@
   (if d.employer.phone != "" { "employer.phone" } else { "employer.email" }, contact.join[ · ]),
 ).filter(((_, body)) => body != none)
 
-// A header line keeps to one line, smaller where it must; past that it wraps inside its column and warns.
-#let header-line(field, body) = context {
+// A header line keeps to one line at 10 pt, smaller where it must, down to 9 pt. The employer's name heads
+// the block, so no line under it prints larger than the name: a long name shrinks the block together and
+// the block keeps its height, which the fullest pages need. Past 9 pt a line wraps inside its column,
+// clipped to it, and warns.
+#let fitted(body) = {
   let natural = measure(body).width
-  if natural <= header-column { block(body) } else {
-    let fit = calc.max(size.body * (header-column / natural), size.small)
-    if natural * (fit / size.body) <= header-column { block(text(size: fit, body)) } else {
-      qm.warn(field, "This is too long for its space on the form. Shorten it to fit.")
-      block(width: header-column, clip: true, text(size: size.small, top-edge: "ascender", bottom-edge: "descender", body))
-    }
-  }
+  if natural <= header-column { size.body } else { size.body * ((header-column - 0.1pt) / natural) }
+}
+#let header-line(field, body, most: size.body) = context {
+  let at = calc.min(most, fitted(body))
+  if at >= size.small - 0.01pt { return block(text(size: at, body)) }
+  qm.warn(field, "This is too long for its space on the form. Shorten it to fit.")
+  block(width: header-column, clip: true, text(size: size.small, body))
 }
 
 #let logo = {
@@ -233,7 +252,10 @@
   ),
   {
     set block(spacing: gap.head)
-    employer-lines.map(((field, body)) => header-line(field, body)).join()
+    context {
+      let most = if d.employer.name != "" { calc.max(size.small, fitted(employer-lines.first().at(1))) } else { size.body }
+      employer-lines.map(((field, body)) => header-line(field, body, most: most)).join()
+    }
   },
 )
 
@@ -423,6 +445,9 @@
       let problem = account-problem(account)
       if problem != none { qm.warn(path + "account_number", problem) }
     }
+    if routing == "" and account == "" {
+      qm.warn(path + "routing", "This account has no routing or account number. Type them, or write them in by hand before signing.")
+    }
     if (routing != "" or account != "") and row.account_type == "" {
       qm.warn(path + "account_type", "Choose checking or savings for this account.")
     }
@@ -528,7 +553,7 @@
   rows: (auto, gap.section),
   column-gutter: gutter,
   space([Signature], height: signature-height),
-  space([Print name], value: qm.ink(d, "employee.name"), height: signature-height),
+  space([Print name], value: qm.ink(d, "employee.name"), height: signature-height, field: "employee.name"),
   space([Date], height: signature-height),
   [], [], [],
 ))
