@@ -11,20 +11,20 @@ objective: Move card payments to the new processor before the bank opens.
 chair: Marguerite Oyelaran
 paper: a4
 items:
-  - { title: Final checks, presenter: Søren Vestergaard, minutes: 45, purpose: inform }
+  - { title: Final checks, presenter: Søren Vestergaard, duration_minutes: 45, purpose: inform }
   - title: Go or no go
     presenter: Marguerite Oyelaran
-    minutes: 15
+    duration_minutes: 15
     purpose: decide
-    notes: |
+    background: |
       We go only if all three hold:
 
       1. The settlement run of June 30 has finished.
       2. The old processor still answers.
       3. Two of the three engineers on call are in the room.
-  - { title: Break, minutes: 10 }
-  - { title: Switch over, presenter: Søren Vestergaard, minutes: 60 }
-  - { title: Watch the first hundred payments, minutes: 20, purpose: discuss }
+  - { title: Break, duration_minutes: 10, purpose: break }
+  - { title: Switch over, presenter: Søren Vestergaard, duration_minutes: 60 }
+  - { title: Watch the first hundred payments, duration_minutes: 20, purpose: discuss }
 preparation:
   - Bring a laptop with the bank's certificate on it
 ~~~

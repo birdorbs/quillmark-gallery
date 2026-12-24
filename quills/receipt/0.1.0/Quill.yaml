@@ -1,0 +1,250 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: receipt
+  version: "0.1.0"
+  backend: typst
+  description: A receipt for a payment, itemized, that says how it was paid, what it settles and what is still owed
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Receipt
+    description: One receipt for one payment, for a sale or toward an invoice. Write what was paid for and how the money came; the page computes the total, what this payment came to and what is still owed.
+    body:
+      description: A note to the payer, printed beside the totals. Keep it to a sentence or two, or leave it blank.
+      example: |
+        Thank you. This settles invoice INV-2026-014 in full, and the source files are now in your shared folder.
+    fields:
+      number:
+        type: text
+        title: Receipt number
+        max: 24
+        example: RCT-2026-031
+        description: Your own number for this receipt, such as RCT-2026-031. Printed under the title and at the foot of every page.
+        ui:
+          compact: true
+
+      received:
+        type: date
+        title: Received on
+        default: today
+        example: 2026-03-02
+        description: The day this payment arrived, as YYYY-MM-DD, or today.
+        ui:
+          compact: true
+
+      amount_received:
+        type: number?
+        min: 0
+        max: 1000000000
+        description: How much arrived, tax included. Type it for a deposit, a part payment, or a receipt with no line items. Leave it blank only when this payment settles all that was owed; the page then works it out and stamps the receipt PAID.
+        ui:
+          compact: true
+
+      method:
+        type: text
+        title: Payment method
+        max: 40
+        example: Bank transfer
+        description: How the payment was made, such as Bank transfer, Card, Cash or Check. Leave blank to print none.
+        ui:
+          compact: true
+
+      payment_reference:
+        type: text
+        max: 32
+        example: HLC 0302-7714
+        description: What identifies the payment itself, such as a transfer reference, a check number or the last four digits of a card. Never a full card number. Leave blank for none.
+        ui:
+          compact: true
+
+      invoice_number:
+        type: text
+        title: For invoice
+        max: 24
+        example: INV-2026-014
+        description: The number of the invoice this payment goes toward, such as INV-2026-014. Leave blank for a sale with no invoice.
+        ui:
+          compact: true
+
+      items:
+        type: array
+        title: Line items
+        description: Everything the sale or the invoice covers, one row each, even where this payment is only part of it. Leave empty for a payment taken before there is anything to itemize, and type the amount received. A row's amount is its quantity times its rate, so type neither amounts nor totals. A fixed discount is a row with a negative rate.
+        max: 40
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            description:
+              type: text
+              max: 120
+              description: What was sold, in a few words.
+              example: Brand identity system
+            detail:
+              type: text
+              max: 160
+              default: ""
+              description: A second, smaller line under the description, such as the scope, the dates or the unit. Leave blank for none.
+              example: Strategy, naming and visual language
+            quantity:
+              type: number
+              default: 1
+              min: -1000000000
+              max: 1000000000
+              description: How many units, hours or days. Decimals are fine, and up to six places print.
+              example: 1
+            rate:
+              type: number
+              min: -1000000000
+              max: 1000000000
+              description: The price of one unit, before tax, in the receipt's currency. Negative for a reduction. Up to six decimal places print.
+              example: 8400
+        example:
+          - description: Brand identity system
+            detail: Strategy, naming and visual language
+            quantity: 1
+            rate: 8400
+          - description: Logo suite
+            detail: Primary and secondary marks, favicon set
+            quantity: 1
+            rate: 3200
+          - description: Packaging design
+            detail: Six roasts, per bag design
+            quantity: 6
+            rate: 450
+          - description: Art direction
+            detail: Two photography days, per hour
+            quantity: 14.5
+            rate: 160
+
+      currency:
+        type: enum
+        values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+        default: USD
+        description: The ISO 4217 code of the currency every amount is in. The page prints its symbol, and its code beside the amount received.
+        ui:
+          compact: true
+
+      discount_rate:
+        type: number
+        title: Discount (%)
+        min: 0
+        max: 100
+        default: 0
+        description: A percentage taken off the subtotal before tax, such as 10. Leave at 0 for no discount line.
+        ui:
+          compact: true
+
+      tax_label:
+        type: text
+        max: 24
+        default: Tax
+        example: Sales tax
+        description: What the tax is called where you are, such as Sales tax, VAT or GST. Printed beside the rate.
+        ui:
+          compact: true
+
+      tax_rate:
+        type: number
+        title: Tax rate (%)
+        min: 0
+        max: 100
+        default: 0
+        example: 5.5
+        description: A percentage added to the subtotal after any discount, such as 5.5. Leave at 0 for no tax line.
+        ui:
+          compact: true
+
+      paid_earlier:
+        type: number
+        min: 0
+        max: 1000000000
+        default: 0
+        example: 5000
+        description: What had already been paid before this payment, such as a deposit. It is taken off the total of the line items. Leave at 0 if this is the only payment.
+        ui:
+          compact: true
+
+      received_by:
+        type: text
+        max: 80
+        example: Theo Okafor, Accounts
+        description: Who took the payment, by name and, if it helps, role. Leave blank to print none.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the receipt is printed on.
+
+      bill_to:
+        type: object
+        title: Received from
+        description: Who paid.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Harbor Light Coffee Co.
+            description: The payer's business or personal name.
+          attention:
+            type: text
+            max: 80
+            example: Dana Whitfield, Operations
+            description: The person or department the receipt is for. Leave blank for none.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: The payer's address, one line each. Leave blank for none.
+            example: |
+              88 Lanternhouse Row
+              Boston, MA 02109
+
+      from:
+        type: object
+        title: From
+        description: Your business, as it should appear on every receipt.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Lumen & Pine Studio
+            description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 200 pixels tall, printed in place of the monogram. A square mark sits beside your name; a wide wordmark replaces the name at the head of the page. Leave blank to keep the monogram.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: Your address, one line each.
+            example: |
+              214 Saltgrass Wharf, Suite 3
+              Portland, ME 04101
+          email:
+            type: text
+            max: 80
+            example: accounts@lumenandpine.example
+            description: Where the payer sends questions about the receipt.
+          phone:
+            type: text
+            max: 40
+            example: (207) 555-0142
+            description: A telephone number for questions. Leave blank for none.
+          website:
+            type: text
+            max: 80
+            example: lumenandpine.example
+            description: Your website, without https://. Leave blank for none.
+          tax_id:
+            type: text
+            title: Tax ID
+            max: 40
+            example: EIN 01-5550142
+            description: Your tax registration with its own label, such as EIN 01-5550142 or VAT GB 123 4567 89. Leave blank if you have none.
