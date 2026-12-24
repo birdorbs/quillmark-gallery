@@ -11,7 +11,7 @@ The kit is a Typst package, `agreements-kit`, under `package/`. `npm run kits` c
 
 Import it under a name, never with `*`. A name that opens with an underscore is the kit's own; everything else is listed on this page. The kit prints no licensed wording and no English of its own except the footer's "Page 1 of 3", which `page-label` replaces.
 
-The cast for every example is Halden Buoy Works, Inc., of Rockland, Maine, and Larkmoor Instruments LLC, of Burlington, Vermont, held in full in `kit.yaml`.
+The cast for every example is Birdorbs Paper Company, of Serifton, Pennsylvania, and Birdorbs Systems, of Port Calloway, Washington, held in full in `kit.yaml`.
 
 ## Carrying someone else's wording
 

@@ -11,7 +11,7 @@ The kit is a Typst package, `letter-kit`, under `package/`. `npm run kits` copie
 
 The fonts travel inside the package (`package/fonts/`), so a member quill carries no `assets/fonts/` of its own.
 
-The cast for every example is Calder & Wynn, a two-partner architecture and preservation practice in Providence, Rhode Island, writing to Ines Marchetti of the Fenner Street Meeting House Trust in Warren.
+The cast for every example is Birdorbs Architects, a two-partner architecture and preservation practice in Providence, Rhode Island, writing to Ines Marchetti of the Birdorbs Theatre in Warren.
 
 ## A letter, top to bottom
 

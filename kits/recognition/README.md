@@ -9,7 +9,7 @@ The kit is a Typst package, `recognition-kit`, under `package/`. `npm run kits` 
 #import "@local/recognition-kit:0.1.0" as kit
 ```
 
-Import it under a name, never with `*`. A name that opens with an underscore is the kit's own and may change; everything else is on this page. The cast for every example is the Alder Quay School of Craft, in `kit.yaml`.
+Import it under a name, never with `*`. A name that opens with an underscore is the kit's own and may change; everything else is on this page. The cast for every example is Birdorbs Elementary School, in `kit.yaml`.
 
 ## Two siblings, whole
 
