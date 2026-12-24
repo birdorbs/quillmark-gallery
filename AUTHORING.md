@@ -12,9 +12,21 @@ The standard every quill in this gallery meets. A quill here is an exemplar: som
 | `design/<name>/fixtures/` | Stress documents: `minimal.md`, `maximal.md`, and one for each layout a choice switches |
 | `design/<name>/showcase.md` | The full document the gallery shows, where the example is sparse ([Showcase](#showcase)) |
 | `references/<name>/` | The reference renders every engine release is compared against |
-| `previews/<name>.png` | The first page of the showcase, or else of the example, for the README |
+| `previews/<name>.png` | The first page of the showcase, or else of the example |
+| `gallery.yaml` | The catalogue: which quills show, under which heading, in what order, and the line each quill's page opens with |
+| `app.yaml` | Quillmark App over the gallery's quills |
+| `site/`, `scripts/site.mjs` | The published site's stylesheet and its generator |
 
 Everything in a quill's directory ships in its `.quill` file, so briefs, fixtures and renders live outside it.
+
+| Command | Does |
+| --- | --- |
+| `npm run check` | Gates every quill: it renders clean and carries what this standard asks |
+| `npm run references` | Compares every render with its reference |
+| `npm run kits` | Copies each kit's package into its quills |
+| `npm run serve` | Opens the quills in the live editor, redrawn on every save |
+| `npm run site` | Writes the site into `dist/` |
+| `npm run readme` | Rewrites the generated parts of the README |
 
 ## Schema
 
@@ -55,7 +67,7 @@ Job-search quills take their keys from [JSON Resume](https://jsonresume.org/sche
 
 ## Showcase
 
-An example document holds at most one card of each kind and no picture, so a quill built of cards or made for pictures looks sparse in it. `design/<name>/showcase.md` is an ordinary document of the quill that leads in the example's place: the gallery's pictures, thumbnail and "Example document" come from it, and "Open in the editor" opens it.
+An example document holds at most one card of each kind and no picture, so a quill built of cards or made for pictures looks sparse in it. `design/<name>/showcase.md` is an ordinary document of the quill that leads in the example's place: the gallery's pictures, thumbnail and "Example document" come from it, and "Open in the live editor" opens it.
 
 - **Write one only where the example undersells the quill.** A letter or a form whose example is already a finished page has none.
 - **Make it the document a real writer would be proud of**, not a stress test: one believable subject, every part the quill is known for, its pages full and its last page not a stub. The first page is the thumbnail, so it carries the design.
