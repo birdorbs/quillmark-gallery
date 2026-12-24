@@ -1,0 +1,758 @@
+#import "@local/quillmark-helper:0.2.0" as qm
+
+#let d = qm.data
+#let a4 = d.paper == "a4"
+
+#let face = "Alegreya Sans"
+#let ink = black
+#let rule = luma(115)
+#let accent = rgb("#7A2E2A")
+#let hair = 0.5pt
+#let size = (label: 7.5pt, text: 9.5pt, figure: 18pt, name: 22pt, least-name: 16pt)
+#let pitch = 12.5pt
+#let margin = 12.7mm
+#let foot = 9mm
+#let tick-size = 4.5mm
+#let mark-size = 3mm
+#let tick-gap = 1.5mm
+#let row-h = 6mm
+#let write-h = 7.5mm
+#let gap = 4mm
+#let side = 62mm
+#let stat = (width: 29mm, height: 15mm)
+#let card-gap = 3mm
+#let card-lines = 5
+#let notes-gutter = 6mm
+#let portrait-size = (width: 56mm, height: 75mm)
+#let rows-cap = (
+  attacks: 5,
+  spells: if a4 { 21 } else { 18 },
+  equipment: if a4 { 15 } else { 12 },
+)
+#let middle-h = if a4 { 136mm } else { 118mm }
+
+#let abilities = (
+  (id: "strength", short: "Str"),
+  (id: "dexterity", short: "Dex"),
+  (id: "constitution", short: "Con"),
+  (id: "intelligence", short: "Int"),
+  (id: "wisdom", short: "Wis"),
+  (id: "charisma", short: "Cha"),
+)
+#let ability-name = (
+  strength: "Strength", dexterity: "Dexterity", constitution: "Constitution",
+  intelligence: "Intelligence", wisdom: "Wisdom", charisma: "Charisma",
+)
+#let skill-ability = (
+  acrobatics: "dexterity", animal_handling: "wisdom", arcana: "intelligence", athletics: "strength",
+  deception: "charisma", history: "intelligence", insight: "wisdom", intimidation: "charisma",
+  investigation: "intelligence", medicine: "wisdom", nature: "intelligence", perception: "wisdom",
+  performance: "charisma", persuasion: "charisma", religion: "intelligence", sleight_of_hand: "dexterity",
+  stealth: "dexterity", survival: "wisdom",
+)
+#let short-of = abilities.fold((:), (all, a) => all + ((a.id): a.short))
+#let coins = (
+  ([Copper], "CP"), ([Silver], "SP"), ([Electrum], "EP"), ([Gold], "GP"), ([Platinum], "PP"),
+)
+#let attribution = "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
+
+// The arithmetic. A value is none until every input it needs is typed.
+#let shown(value) = if d.pencil_totals { none } else { value }
+#let modifier(id) = {
+  let score = d.at(id)
+  if score == none { none } else { calc.floor((score - 10) / 2) }
+}
+#let proficiency = if d.level == none { none } else { 2 + calc.floor((d.level - 1) / 4) }
+#let with-proficiency(base, times) = {
+  if base == none or (times > 0 and proficiency == none) { none } else { base + times * proficiency }
+}
+#let save-rows = qm.roster(d, "saving_throws")
+#let skill-rows = qm.roster(d, "skills")
+#let skill-times(row) = if not row.held { 0 } else if row.value.expertise { 2 } else { 1 }
+#let skill-total(row) = with-proficiency(modifier(skill-ability.at(row.id)), skill-times(row))
+#let save-total(row) = with-proficiency(modifier(row.id), if row.held { 1 } else { 0 })
+#let perception = skill-total(skill-rows.find(row => row.id == "perception"))
+#let passive = if perception == none { none } else { 10 + perception }
+#let casting = if d.spellcasting_ability == "" { none } else { modifier(d.spellcasting_ability) }
+#let spell-dc = with-proficiency(if casting == none { none } else { 8 + casting }, 1)
+#let spell-attack = with-proficiency(casting, 1)
+#let dice-typed = qm.str(d.hit_point_dice)
+#let dice-count = (
+  dice-typed
+    .matches(regex("(\d*)\s*[dD]\s*\d+"))
+    .map(m => if m.captures.at(0) == "" { 1 } else { int(m.captures.at(0)) })
+    .sum(default: 0)
+)
+
+#let signed(n) = if n == none { none } else if n < 0 [−#(-n)] else [+#n]
+#let figures(body) = text(number-type: "lining", number-width: "tabular", body)
+
+#set document(
+  title: if d.name != "" { qm.str(d.name) } else { "5e character sheet" },
+  author: if d.player != "" { qm.str(d.player) } else { () },
+)
+#set text(font: face, size: size.text, lang: "en", fill: ink, number-type: "old-style", top-edge: 0.8em, bottom-edge: -0.2em)
+#set par(leading: pitch - 1em, spacing: pitch - 1em)
+#set page(paper: if a4 { "a4" } else { "us-letter" }, margin: margin)
+
+#let label(body) = {
+  set par(leading: 1.5pt)
+  text(size: size.label, weight: "medium", tracking: 0.08em, upper(body))
+}
+#show heading.where(level: 2): set text(weight: "medium")
+#show heading.where(level: 2): it => block(above: 0pt, below: 1.6mm, sticky: true, label(it.body))
+#show heading.where(level: 1): it => block(above: 0pt, below: 0pt, it.body)
+
+// The recurring device: a square box to tick.
+#let tick(filled: false, side: tick-size) = box(
+  width: side,
+  height: side,
+  stroke: hair + if filled { accent } else { rule },
+  fill: if filled { accent } else { none },
+)
+#let ticks(count, per-row: 10, filled: 0) = {
+  let rows = range(count).chunks(per-row)
+  stack(spacing: tick-gap, ..rows.map(row => stack(dir: ltr, spacing: tick-gap, ..row.map(i => tick(filled: i < filled)))))
+}
+
+// Text of fixed room: set as large as fits between two sizes, warning only past the least.
+#let fitted(body, width, from, least, field, message) = context {
+  let sizes = range(int(from.pt() * 2), int(least.pt() * 2) - 1, step: -1).map(s => s * 0.5pt)
+  let fits = sizes.filter(s => measure(text(size: s, body)).width <= width)
+  if fits.len() == 0 {
+    qm.warn(field, message)
+    text(size: least, body)
+  } else {
+    text(size: fits.first(), body)
+  }
+}
+
+// A labelled field on a hairline, as the header and identity band set them.
+#let entry(caption, field, width, value-size: size.text) = {
+  let value = if field != none { qm.ink(d, field) }
+  block(width: 100%, stroke: (bottom: hair + rule), inset: (bottom: 1.2mm), stack(
+    spacing: 1.8mm,
+    label(caption),
+    box(height: 0.7 * value-size, width: 100%, text(top-edge: "cap-height", bottom-edge: "baseline", if value != none {
+      fitted(value, width, value-size, 7.5pt, field, "This is too long for its box on the sheet. Shorten it.")
+    })),
+  ))
+}
+
+// A box with a label over one large figure.
+#let stat-box(caption, value, width: stat.width, height: stat.height, value-size: size.figure) = box(
+  width: width,
+  height: height,
+  stroke: hair + rule,
+  inset: (x: 2mm, top: 1.8mm, bottom: 1.5mm),
+  grid(
+    rows: (auto, 1fr),
+    align: (_, y) => if y == 0 { top + left } else { bottom + left },
+    label(caption),
+    figures(text(size: value-size, weight: "bold", top-edge: "cap-height", bottom-edge: "baseline", [#value])),
+  ),
+)
+
+#let ability-box(a) = {
+  let score = d.at(a.id)
+  let save = save-rows.find(row => row.id == a.id)
+  box(width: 100%, height: 30mm, stroke: hair + rule, {
+    block(inset: (x: 2mm, top: 1.8mm, bottom: 2.6mm), height: 22mm, width: 100%, grid(
+      columns: (1fr, auto),
+      rows: (auto, 1fr),
+      align: (x, y) => if y == 0 { top + left } else if x == 0 { bottom + left } else { bottom + right },
+      grid.cell(colspan: 2, label(ability-name.at(a.id))),
+      qm.region(a.id, figures(text(size: size.figure, weight: "bold", top-edge: "cap-height", bottom-edge: "baseline", signed(shown(modifier(a.id)))))),
+      box(
+        width: 10mm,
+        height: 6.5mm,
+        radius: 1mm,
+        fill: if score != none { accent } else { none },
+        stroke: if score != none { none } else { hair + rule },
+        align(center + horizon, figures(text(fill: white, weight: "bold", size: 11pt, qm.ink(d, a.id)))),
+      ),
+    ))
+    qm.region(save.path, block(
+      width: 100%,
+      height: 8mm,
+      stroke: (top: hair + rule),
+      inset: (x: 2mm),
+      align(horizon, grid(
+        columns: (auto, 1fr, auto),
+        column-gutter: 1.5mm,
+        align: horizon,
+        tick(filled: save.held, side: mark-size),
+        label[Save],
+        figures(text(weight: "bold", signed(shown(save-total(save))))),
+      )),
+    ))
+  })
+}
+
+// A key to the marks: each entry is its words and how many filled marks show it.
+#let legend(..entries) = text(size: size.label, fill: luma(70), entries.pos().map(((words, count)) => {
+  box(stack(dir: ltr, spacing: 0.6mm, ..range(count).map(_ => box(baseline: 0.2mm, tick(filled: true, side: 2.2mm)))))
+  h(1mm)
+  words
+}).join(h(3mm)))
+
+// A row's cell: one line, set smaller where it must be, warning past the least size.
+#let cell(body, field, base: size.text) = layout(region => fitted(body, region.width, base, 7pt, field, "This is too long for its column on the sheet. Shorten it."))
+
+#let ledger-row(cells, columns, height: row-h) = block(
+  width: 100%,
+  height: height,
+  stroke: (bottom: hair + rule),
+  above: 0pt,
+  below: 0pt,
+  align(bottom, pad(bottom: 1.2mm, grid(columns: columns, column-gutter: 1.5mm, align: bottom, ..cells))),
+)
+
+#let skill-line(row) = qm.region(row.path, ledger-row(
+  (
+    tick(filled: row.held, side: mark-size),
+    tick(filled: row.held and row.value.expertise, side: mark-size),
+    h(0.5mm) + row.title,
+    text(size: size.label, tracking: 0.08em, fill: luma(70), upper(short-of.at(skill-ability.at(row.id)))),
+    align(right, figures(text(weight: "bold", signed(shown(skill-total(row)))))),
+  ),
+  (mark-size, mark-size, 1fr, 7mm, 8mm),
+))
+
+#let skills = {
+  heading(level: 2)[Skills]
+  place(top + right, dy: -0.2mm, legend(([proficient], 1), ([expertise], 2)))
+  grid(
+    columns: (1fr, 1fr),
+    column-gutter: 6mm,
+    ..skill-rows.chunks(9).map(half => stack(..half.map(skill-line))),
+  )
+}
+
+#let over(field, rows, cap, noun) = if rows.len() > cap {
+  qm.warn(field, "The sheet has " + str(cap) + " lines for " + noun + "; only the first " + str(cap) + " print.")
+}
+
+#let head-row(..cells, columns: none) = ledger-row(cells.pos().map(c => label(c)), columns, height: 4.5mm)
+
+#let attacks = {
+  let columns = (1fr, 11mm, 38mm, 26mm)
+  over("attacks", d.attacks, rows-cap.attacks, "attacks")
+  let rows = d.attacks.slice(0, calc.min(d.attacks.len(), rows-cap.attacks))
+  heading(level: 2)[Weapons and attacks]
+  head-row([Name], [Attack], [Damage], [Notes], columns: columns)
+  for row in rows {
+    let path = row.at("$path")
+    ledger-row((
+      cell(text(weight: "bold", qm.ink(row, "name")), path + "name"),
+      cell(figures(qm.ink(row, "attack_bonus")), path + "attack_bonus"),
+      cell(qm.ink(row, "damage"), path + "damage"),
+      cell(qm.ink(row, "notes"), path + "notes", base: 8.5pt),
+    ), columns)
+  }
+  for _ in range(rows-cap.attacks - rows.len()) { ledger-row((), columns) }
+}
+
+#let features = (
+  d
+    .at("$cards", default: ())
+    .filter(c => c.at("$kind") == "feature")
+    .filter(c => c.name != "" or c.at("$body", default: "") != "")
+)
+
+#let card-inset = (x: 2.2mm, top: 2mm, bottom: 2.2mm)
+
+#let feature-card(c, width) = block(width: width, breakable: false, stroke: hair + rule, inset: card-inset, above: 0pt, below: 0pt, {
+  let body = c.at("$body", default: "")
+  grid(
+    columns: (1fr, auto),
+    column-gutter: 2mm,
+    align: (left + bottom, right + bottom),
+    text(weight: "bold", qm.ink(c, "name")),
+    if c.recharge != "" { text(size: size.label, tracking: 0.08em, fill: luma(70), upper(qm.ink(c, "recharge"))) },
+  )
+  if c.uses != none {
+    v(1.5mm)
+    qm.region(c.at("$path") + "uses", ticks(c.uses, per-row: 5))
+  }
+  if body != "" {
+    v(1.4mm)
+    qm.region(c.at("$path") + "$body", block(above: 0pt, below: 0pt, {
+      set par(justify: false)
+      body
+    }))
+  }
+})
+
+#let warn-long(c, width) = context {
+  let body = c.at("$body", default: "")
+  if body != "" and measure(block(width: width - card-inset.x * 2, body)).height > card-lines * pitch + 1pt {
+    qm.warn(c.at("$path") + "$body", "This feature runs past five lines. It prints in full, but takes room from the other cards; shorten it if you can.")
+  }
+}
+
+#let empty-card(width, height) = block(width: width, height: height, stroke: hair + rule, inset: card-inset, above: 0pt, below: 0pt, {
+  let lines = calc.max(0, calc.floor((height - 9mm) / write-h))
+  block(width: 100%, height: 5mm, stroke: (bottom: hair + rule))
+  for _ in range(lines) { block(width: 100%, height: write-h, stroke: (bottom: hair + rule), above: 0pt, below: 0pt) }
+})
+
+#let pad-cards(width, room) = {
+  let least = 20mm
+  let count = calc.floor((room + card-gap) / (least + card-gap))
+  if count > 0 {
+    let height = (room - (count - 1) * card-gap) / count
+    stack(spacing: card-gap, ..range(count).map(_ => empty-card(width, height)))
+  }
+}
+
+// Fills the front's two columns in order and hands back the cards that miss them.
+#let place-features(width, height) = {
+  let columns = ((), ())
+  let used = (0pt, 0pt)
+  let column = 0
+  let rest = ()
+  for c in features {
+    let h = measure(feature-card(c, width)).height
+    let need(i) = if columns.at(i).len() == 0 { h } else { h + card-gap }
+    if column == 0 and used.at(0) + need(0) > height { column = 1 }
+    if rest.len() == 0 and used.at(column) + need(column) <= height {
+      used.at(column) += need(column)
+      columns.at(column).push(c)
+    } else {
+      rest.push(c)
+    }
+  }
+  (columns: columns, used: used, rest: rest)
+}
+
+#let feature-area = layout(region => block(height: region.height, {
+  heading(level: 2)[Features and traits]
+  let width = (region.width - 6mm) / 2
+  let height = region.height - 5.5mm
+  let laid = place-features(width, height - 5mm)
+  let laid = if laid.rest.len() == 0 { place-features(width, height) } else { laid }
+  grid(
+    columns: (width, width),
+    column-gutter: 6mm,
+    ..range(2).map(i => {
+      let placed = laid.columns.at(i)
+      stack(spacing: card-gap, ..placed.map(c => feature-card(c, width)))
+      let room = height - laid.used.at(i) - (if placed.len() > 0 { card-gap } else { 0pt }) - (if laid.rest.len() > 0 { 5mm } else { 0pt })
+      if laid.rest.len() == 0 or i == 0 { v(if placed.len() > 0 { card-gap } else { 0pt }, weak: true) }
+      if laid.rest.len() == 0 { pad-cards(width, room) }
+    }),
+  )
+  if laid.rest.len() > 0 {
+    place(bottom + right, text(style: "italic", [Continued on page 3]))
+  }
+  for c in features { warn-long(c, width) }
+  [#metadata(laid.rest) <features-rest>]
+}))
+
+#let stats = grid(
+  columns: (stat.width, stat.width),
+  column-gutter: side - 2 * stat.width,
+  row-gutter: 3mm,
+  qm.region("armor_class", stat-box([Armor class], qm.ink(d, "armor_class"))),
+  qm.region("dexterity", stat-box([Initiative], signed(shown(modifier("dexterity"))))),
+  qm.region("speed", stat-box([Speed], if d.speed != none [#qm.ink(d, "speed") #text(size: size.text, weight: "regular")[ft]])),
+  qm.region("level", stat-box([Proficiency bonus], signed(shown(proficiency)))),
+  qm.region("skills.perception", stat-box([Passive Perception], shown(passive))),
+  qm.region("hit_point_maximum", stat-box([Hit point maximum], qm.ink(d, "hit_point_maximum"))),
+)
+
+#let hit-points = grid(
+  columns: (stat.width, stat.width),
+  column-gutter: side - 2 * stat.width,
+  stat-box([Current hit points], none, height: 18mm),
+  stat-box([Temporary hit points], none, height: 18mm),
+)
+
+#let hit-dice = {
+  if d.level != none and dice-count > 0 and dice-count != d.level {
+    qm.warn("hit_point_dice", "These dice add up to " + str(dice-count) + ", but the level is " + str(d.level) + ". A character has one Hit Point Die for each level.")
+  }
+  grid(
+    columns: (1fr, auto),
+    align: (left + bottom, right + bottom),
+    heading(level: 2)[Hit point dice],
+    move(dy: 1.3mm, figures(text(weight: "bold", qm.ink(d, "hit_point_dice")))),
+  )
+  if d.level != none {
+    qm.region("level", ticks(d.level))
+  } else {
+    grid(
+      columns: (1fr, 1fr),
+      column-gutter: gap,
+      ..([Dice], [Spent]).map(caption => block(width: 100%, height: 8mm, stroke: (bottom: hair + rule), align(bottom, pad(bottom: 1.2mm, label(caption))))),
+    )
+  }
+}
+
+#let death-saves = grid(
+  columns: (1fr, auto),
+  column-gutter: 4mm,
+  {
+    heading(level: 2)[Death saves]
+    grid(
+      columns: (auto, auto),
+      column-gutter: 3mm,
+      row-gutter: 2mm,
+      align: horizon,
+      label[Successes], ticks(3),
+      label[Failures], ticks(3),
+    )
+  },
+  align(center, {
+    heading(level: 2)[Heroic inspiration]
+    tick(side: 8mm)
+  }),
+)
+
+#let training = layout(region => {
+  heading(level: 2)[Training and languages]
+  let height = region.height - 5.5mm
+  let body = d.training_and_languages
+  if body == "" {
+    for _ in range(calc.floor(height / write-h)) {
+      block(width: 100%, height: write-h, stroke: (bottom: hair + rule), above: 0pt, below: 0pt)
+    }
+  } else {
+    let ruled = {
+      set par(leading: row-h - 1em, spacing: row-h - 1em)
+      body
+    }
+    let tall = measure(block(width: region.width, ruled)).height
+    let set-body = if tall + 1.2mm <= height { ruled } else { body }
+    if measure(block(width: region.width, set-body)).height > height {
+      qm.warn("training_and_languages", "This is too long for its lines on the sheet. Shorten it.")
+    }
+    block(height: height, width: 100%, clip: true, {
+      if set-body == ruled {
+        for _ in range(calc.floor(height / row-h)) {
+          block(width: 100%, height: row-h, stroke: (bottom: hair + rule), above: 0pt, below: 0pt)
+        }
+        place(top + left, dy: row-h - 1.2mm - 0.8em, qm.region("training_and_languages", set-body))
+      } else {
+        qm.region("training_and_languages", set-body)
+      }
+    })
+  }
+})
+
+// Page 1: who the character is, what they can do, and how they hold up.
+#page(footer: context align(right, text(size: size.label, fill: luma(70), figures[Page 1 of #counter(page).final().first()])))[
+  #block(height: 100%, spacing: 0pt, grid(
+    rows: (auto, auto, auto, 1fr),
+    row-gutter: gap,
+    grid(
+      columns: (1fr, 60mm),
+      column-gutter: gap,
+      layout(region => block(width: 100%, height: 20mm, stroke: (bottom: hair + rule), inset: (bottom: 1.4mm), {
+        if d.name != "" {
+          place(top + left, label[Character name])
+          let name = qm.ink(d, "name")
+          let fits = (
+            range(int(size.name.pt()), int(size.least-name.pt()) - 1, step: -1)
+              .map(n => n * 1pt)
+              .filter(n => measure(text(size: n, weight: "extrabold", name)).width <= region.width)
+          )
+          let widest = calc.max(..qm.str(d.name).split(" ").map(w => measure(text(size: size.least-name, weight: "extrabold", w)).width))
+          let wrapped = if widest > region.width { size.least-name * (region.width / widest) } else { size.least-name }
+          if fits.len() == 0 { qm.warn("name", "This name is too long to print at full size, so it wraps. Shorten it to keep it on one line.") }
+          place(bottom + left, block(width: region.width, {
+            set par(leading: 0.2em)
+            heading(level: 1, text(size: fits.at(0, default: wrapped), weight: "extrabold", name))
+          }))
+        } else {
+          place(top + left, heading(level: 1, text(size: size.label, weight: "medium", tracking: 0.08em)[CHARACTER NAME]))
+        }
+      })),
+      block(height: 20mm, grid(rows: (1fr, auto), align: (_, y) => if y == 0 { top } else { bottom }, entry([Player], "player", 60mm), entry([Experience points], none, 60mm))),
+    ),
+    grid(
+      columns: (44fr, 12mm, 34fr, 32mm, 32mm, 26mm),
+      column-gutter: 2mm,
+      entry([Class], "class", 42mm),
+      qm.region("level", entry([Level], "level", 10mm)),
+      entry([Subclass], "subclass", 32mm),
+      entry([Species], "species", 30mm),
+      entry([Background], "background", 30mm),
+      entry([Alignment], "alignment", 24mm),
+    ),
+    grid(columns: (1fr,) * 6, column-gutter: 2mm, ..abilities.map(ability-box)),
+    grid(
+      columns: (1fr, side),
+      column-gutter: 6mm,
+      grid(
+        rows: (59mm, 40mm, 1fr),
+        row-gutter: gap,
+        skills,
+        attacks,
+        feature-area,
+      ),
+      grid(
+        rows: (auto, auto, auto, auto, 1fr),
+        row-gutter: gap,
+        stats,
+        hit-points,
+        hit-dice,
+        death-saves,
+        training,
+      ),
+    ),
+  ))
+]
+
+// Page 2 and after: magic, gear and the character's story.
+#set page(
+  margin: (x: margin, top: margin, bottom: margin + foot),
+  footer-descent: 3mm,
+  footer: context {
+    let at = here().page()
+    let total = counter(page).final().first()
+    set text(size: size.label, fill: luma(70))
+    if at == 2 {
+      par(leading: 2.2pt, {
+        attribution.split(" ").map(w => if w.starts-with("http") { box(w) } else { w }).join(" ")
+        h(1fr)
+        h(6mm)
+        figures[Page 2 of #total]
+      })
+    } else {
+      align(right, figures[#if d.name != "" { qm.str(d.name) + " · " }Page #at of #total])
+    }
+  },
+)
+
+#let spell-boxes = {
+  heading(level: 2)[Spellcasting]
+  grid(
+    columns: (stat.width,) * 3 + (1fr,),
+    column-gutter: gap,
+    align: (left, left, left, left + bottom),
+    qm.region("spellcasting_ability", stat-box([Ability], if d.spellcasting_ability != "" {
+      text(weight: "bold", ability-name.at(d.spellcasting_ability))
+    }, height: 12mm, value-size: 12pt)),
+    qm.region("spellcasting_ability", stat-box([Spell save DC], shown(spell-dc), height: 12mm)),
+    qm.region("spellcasting_ability", stat-box([Attack bonus], signed(shown(spell-attack)), height: 12mm)),
+    pad(left: 2mm, bottom: -0.4mm, grid(
+      columns: (auto, 1fr),
+      align: (left + bottom, right + bottom),
+      heading(level: 2)[Spell slots],
+      text(size: size.label, fill: luma(70), style: "italic")[Tick one for each slot you spend],
+    )),
+  )
+}
+
+#let slot-cells = {
+  let levels = range(1, 10)
+  let counts = levels.map(l => d.spell_slots.at("level_" + str(l)))
+  let any = counts.any(c => c != none)
+  grid(
+    columns: (1fr,) * 9,
+    stroke: (x, y) => (left: if x > 0 { hair + rule }, top: hair + rule, bottom: hair + rule),
+    inset: (x: 1.6mm, y: 1.6mm),
+    ..levels.map(l => {
+      let count = counts.at(l - 1)
+      qm.region("spell_slots.level_" + str(l), {
+        grid(
+          columns: (1fr, auto),
+          align: (left + bottom, right + bottom),
+          label[Level #l],
+          figures(text(weight: "bold", if count != none and count > 0 { str(count) } else if count == 0 or any [–] else { box(width: 4mm, height: 0.8em, stroke: (bottom: hair + rule)) })),
+        )
+        v(1.6mm)
+        let n = if count == none and not any { 4 } else if count == none { 0 } else { count }
+        box(height: 2 * tick-size + tick-gap, ticks(n, per-row: 2))
+      })
+    }),
+  )
+}
+
+#let spell-list = {
+  let columns = (mark-size, 6mm, 1fr, 46mm)
+  let ordered = d.spells.sorted(key: s => if s.level == none { 10 } else { s.level })
+  over("spells", ordered, rows-cap.spells, "spells")
+  let rows = ordered.slice(0, calc.min(ordered.len(), rows-cap.spells))
+  heading(level: 2)[Spells]
+  place(top + right, dy: -0.2mm, legend(([prepared], 1)))
+  ledger-row(([], label[Lvl], label[Spell], label[Notes]), columns, height: 4.5mm)
+  for row in rows {
+    let path = row.at("$path")
+    ledger-row((
+      qm.region(path + "prepared", tick(filled: row.prepared, side: mark-size)),
+      qm.region(path + "level", figures(if row.level == 0 [C] else if row.level != none [#row.level])),
+      cell(text(weight: "bold", qm.ink(row, "name")), path + "name"),
+      cell(qm.ink(row, "notes"), path + "notes", base: 8.5pt),
+    ), columns)
+  }
+  for _ in range(rows-cap.spells - rows.len()) { ledger-row((tick(side: mark-size),), columns) }
+}
+
+#let coin-boxes = {
+  heading(level: 2)[Coins]
+  grid(
+    columns: (stat.width, stat.width),
+    column-gutter: side - 2 * stat.width,
+    row-gutter: 2mm,
+    ..coins.map(((name, code)) => box(width: stat.width, height: 10mm, stroke: hair + rule, inset: (x: 2mm, top: 1.8mm), label[#name (#code)])),
+  )
+}
+
+#let equipment = {
+  let columns = (1fr, 10mm)
+  over("equipment", d.equipment, rows-cap.equipment, "equipment")
+  let rows = d.equipment.slice(0, calc.min(d.equipment.len(), rows-cap.equipment))
+  grid(columns: (1fr, auto), heading(level: 2)[Equipment], label[Qty])
+  for row in rows {
+    let quantity = row.quantity
+    ledger-row((
+      cell(qm.ink(row, "item"), row.at("$path") + "item"),
+      align(right, qm.region(row.at("$path") + "quantity", figures(if quantity != none {
+        if type(quantity) == float and quantity == calc.round(quantity) { str(int(quantity)) } else { str(quantity) }
+      }))),
+    ), columns)
+  }
+  for _ in range(rows-cap.equipment - rows.len()) { ledger-row((), columns) }
+}
+
+#let notes-body = d.at("$body", default: "")
+#let portrait = qm.image(d, "portrait", width: portrait-size.width, height: portrait-size.height, fit: "cover")
+
+#block(spacing: 0pt, {
+  spell-boxes
+  v(1.5mm)
+  slot-cells
+})
+#v(gap)
+#block(height: middle-h, spacing: 0pt, grid(
+  columns: (1fr, side),
+  column-gutter: 6mm,
+  spell-list,
+  {
+    coin-boxes
+    v(2mm)
+    equipment
+  },
+))
+#v(gap)
+// Notes split where page 2 ends, between paragraphs or, failing that, between words, so each
+// page sets its own columns: beside the portrait on page 2, the full width after it.
+#let notes-style(body) = {
+  set par(justify: true, linebreaks: "optimized", spacing: pitch - 1em + 4pt)
+  body
+}
+#let paragraphs(body) = {
+  let kids = if body.has("children") { body.children } else { (body,) }
+  let found = ((),)
+  for kid in kids {
+    if kid.func() == parbreak { found.push(()) } else { found.last().push(kid) }
+  }
+  found.filter(p => p.any(kid => kid != [ ]))
+}
+#let words(pieces) = (
+  pieces
+    .map(kid => if kid.func() == text { kid.text.split(" ").map(w => (text(w), [ ])).flatten() } else { (kid,) })
+    .flatten()
+)
+#let joined(paras) = paras.map(p => p.join()).join(parbreak())
+#let split-notes(body, width, room) = {
+  let fits(part) = measure(block(width: width, notes-style(part))).height <= room
+  let paras = paragraphs(body)
+  let whole = paras.len()
+  while whole > 0 and not fits(joined(paras.slice(0, whole))) { whole -= 1 }
+  if whole == paras.len() { return (joined(paras), none) }
+  let head = paras.slice(0, whole)
+  let pieces = words(paras.at(whole))
+  let (low, high) = (0, pieces.len())
+  while low < high {
+    let mid = calc.ceil((low + high) / 2)
+    if fits(joined(head + (pieces.slice(0, mid),)) + linebreak(justify: true)) { low = mid } else { high = mid - 1 }
+  }
+  let first = if low == 0 { head } else { head + (pieces.slice(0, low),) }
+  let rest = (if low < pieces.len() { (pieces.slice(low),) } else { () }) + paras.slice(whole + 1)
+  (
+    if first.len() > 0 { joined(first) + if low > 0 { linebreak(justify: true) } } else { none },
+    if rest.len() > 0 { joined(rest) } else { none },
+  )
+}
+#let balanced(body, width, gutter, room: none) = {
+  let column = (width - gutter) / 2
+  let tall = measure(block(width: column, notes-style(body))).height
+  let height = tall / 2 + 1.5 * pitch
+  block(width: width, height: if room == none { height } else { calc.min(room, height) }, columns(2, gutter: gutter, notes-style(body)))
+}
+
+#let write-lines(width, height) = {
+  let lines = calc.max(0, calc.floor(height / write-h))
+  if lines > 0 {
+    block(width: width, above: 0pt, below: 0pt, grid(columns: (1fr, 1fr), column-gutter: notes-gutter, ..range(2).map(_ => stack(..range(lines).map(_ => block(width: 100%, height: write-h, stroke: (bottom: hair + rule)))))))
+  }
+}
+
+#heading(level: 2)[Notes]
+#let overflow = state("overflow", none)
+#context {
+  let page-height = if a4 { 297mm } else { 279.4mm }
+  let room = page-height - margin - foot - here().position().y - 1mm
+  let full = page.width - 2 * margin
+  let width = if portrait != none { full - portrait-size.width - notes-gutter } else { full }
+  let column = (width - notes-gutter) / 2
+  let notes = if notes-body == "" {
+    write-lines(width, room)
+  } else {
+    let (here-part, rest) = split-notes(notes-body, column, 2 * (room - 6mm) - pitch)
+    overflow.update(rest)
+    if rest == none {
+      let typed = qm.region("$body", balanced(here-part, width, notes-gutter, room: room))
+      let left = room - measure(typed).height - 2mm
+      typed
+      write-lines(width, left)
+    } else {
+      block(width: width, height: room, {
+        if here-part != none { qm.region("$body", columns(2, gutter: notes-gutter, notes-style(here-part))) }
+        place(bottom + right, text(style: "italic", [Continued on page 3]))
+      })
+    }
+  }
+  if portrait != none {
+    grid(columns: (1fr, portrait-size.width), column-gutter: notes-gutter, notes, qm.region("portrait", block(stroke: hair + rule, portrait)))
+  } else {
+    notes
+  }
+}
+
+#context {
+  let rest = overflow.final()
+  let cards = query(<features-rest>)
+  let cards = if cards.len() > 0 { cards.first().value } else { () }
+  if rest != none or cards.len() > 0 { pagebreak() }
+  if rest != none {
+    heading(level: 2)[Notes, continued]
+    let full = page.width - 2 * margin
+    let column = (full - notes-gutter) / 2
+    let tall = measure(block(width: column, notes-style(rest))).height
+    let page-height = if a4 { 297mm } else { 279.4mm }
+    let room = page-height - 2 * margin - foot - 6mm
+    qm.region("$body", if tall <= 2 * room - 3 * pitch { balanced(rest, full, notes-gutter) } else { columns(2, gutter: notes-gutter, notes-style(rest)) })
+    v(6mm)
+  }
+  if cards.len() > 0 {
+    heading(level: 2)[Features and traits, continued]
+    let width = (page.width - 2 * margin - 12mm) / 3
+    let heights = cards.map(c => measure(feature-card(c, width)).height)
+    let packs(limit) = {
+      let (column, used) = (1, 0pt)
+      for h in heights {
+        let need = if used == 0pt { h } else { used + card-gap + h }
+        if need <= limit { used = need } else { column += 1; used = h }
+      }
+      column <= 3
+    }
+    let limit = calc.max(..heights)
+    while not packs(limit) { limit += 2mm }
+    block(height: limit + 1mm, columns(3, gutter: 6mm, stack(spacing: card-gap, ..cards.map(c => feature-card(c, 100%)))))
+  }
+}

@@ -1,0 +1,18 @@
+origin: built-from-standard
+blank: paper-form
+source:
+  name: System Reference Document 5.2.1
+  url: https://www.dndbeyond.com/srd
+  version: "5.2.1"
+  retrieved: 2026-12-24
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+  wording: CC-BY-4.0
+attribution: This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+changes: Only rules terms and the arithmetic of the SRD are used (abilities and their modifiers, the Proficiency Bonus by level, the eighteen skills and their abilities, saves, death saves, Heroic Inspiration, Hit Point Dice, passive Perception, spell save DC and attack bonus, spell slots, the five coins). No SRD prose is reproduced; the attribution statement prints word for word at the foot of page 2. The layout is the gallery's own, not the official sheet's.
+third_party_files: []
+fonts:
+  - { family: Alegreya Sans, licence: OFL-1.1, licence_file: assets/fonts/OFL-AlegreyaSans.txt, reserved_name: none, modified: false }
+packages: []
+recheck: quarterly

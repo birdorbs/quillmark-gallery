@@ -1,0 +1,398 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: character_sheet
+  version: "0.1.0"
+  backend: typst
+  description: A two-page fifth-edition character sheet that works out modifiers, saves, skills and spell numbers from the scores you type, with room to pencil what changes at the table
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Character
+    description: One player's fifth-edition character. Type what stays the same between sessions (scores, proficiencies, class, gear, spells and features); the sheet works out modifiers, saves, skills, initiative, passive Perception and the spell numbers, and leaves boxes to pencil what changes every scene, such as current hit points, spent slots and coins.
+    body:
+      description: Backstory, appearance, allies and anything else to remember, printed under Notes on page 2. Runs on to a third page when long.
+      example: |
+        Odile grew up on the lock-keeper’s barge at Fenmouth, sorting the tide ledgers of the canal company for a copper a day. When a crate of water-stained grimoires came in as salvage, she read them by lamplight instead of cataloguing them, and the third one answered back.
+
+        She left with the company’s blessing and a debt she means to repay: the archive’s founder, Master Tobin Reyl, lent her the spellbook she still carries. She keeps a list of every magical text she has seen, where it lies now and who holds it.
+
+        Tall and stooped from years under low ceilings, ink on her cuffs, a grey canal-boat coat with too many pockets. Speaks softly and writes everything down.
+    fields:
+      name:
+        type: text
+        max: 40
+        example: Odile Marsh
+        description: The character's name, not the player's. Printed large at the top of page 1 and in the PDF's title.
+
+      player:
+        type: text
+        max: 40
+        example: Priya Okafor
+        description: Your own name, so the sheet finds its way back to you. Leave blank for none.
+        ui:
+          compact: true
+
+      class:
+        type: text
+        max: 24
+        example: Wizard
+        description: The class, such as Wizard. For more than one, name each with its levels, such as Fighter 3, Rogue 2.
+        ui:
+          compact: true
+
+      level:
+        type: integer?
+        min: 1
+        max: 20
+        example: 5
+        description: The character's total level, 1 to 20 (all classes together). It sets the Proficiency Bonus and the number of Hit Point Dice boxes. Leave blank to pencil them.
+        ui:
+          compact: true
+
+      subclass:
+        type: text
+        max: 24
+        example: Evoker
+        description: The subclass, once the class grants one. Leave blank before then.
+        ui:
+          compact: true
+
+      species:
+        type: text
+        max: 20
+        example: Human
+        description: The character's species, such as Human or Dwarf.
+        ui:
+          compact: true
+
+      background:
+        type: text
+        max: 20
+        example: Canal archivist
+        description: The background, such as Sage or one of your own.
+        ui:
+          compact: true
+
+      alignment:
+        type: text
+        max: 16
+        example: Neutral Good
+        description: The alignment, such as Neutral Good. Leave blank for none.
+        ui:
+          compact: true
+
+      portrait:
+        type: image
+        description: A picture of the character, printed in a 3:4 frame beside the notes on page 2. It fills the frame, cropped from the centre, so keep the face near the middle. Describe it in the picture's alt text. Leave blank for no picture and the full notes area.
+
+      strength:
+        type: integer?
+        min: 1
+        max: 30
+        example: 8
+        description: The Strength score, 1 to 30. The sheet works out its modifier. Leave blank to pencil it.
+        ui:
+          compact: true
+
+      dexterity:
+        type: integer?
+        min: 1
+        max: 30
+        example: 14
+        description: The Dexterity score, 1 to 30. Its modifier is also the initiative.
+        ui:
+          compact: true
+
+      constitution:
+        type: integer?
+        min: 1
+        max: 30
+        example: 13
+        description: The Constitution score, 1 to 30.
+        ui:
+          compact: true
+
+      intelligence:
+        type: integer?
+        min: 1
+        max: 30
+        example: 17
+        description: The Intelligence score, 1 to 30.
+        ui:
+          compact: true
+
+      wisdom:
+        type: integer?
+        min: 1
+        max: 30
+        example: 12
+        description: The Wisdom score, 1 to 30. Passive Perception counts from it.
+        ui:
+          compact: true
+
+      charisma:
+        type: integer?
+        min: 1
+        max: 30
+        example: 10
+        description: The Charisma score, 1 to 30.
+        ui:
+          compact: true
+
+      saving_throws:
+        type: matrix
+        members:
+          strength: Strength
+          dexterity: Dexterity
+          constitution: Constitution
+          intelligence: Intelligence
+          wisdom: Wisdom
+          charisma: Charisma
+        example:
+          intelligence: true
+          wisdom: true
+        description: Tick the saving throws the character is proficient in, usually two from the first class. Each save adds the Proficiency Bonus when ticked.
+        ui:
+          compact: true
+
+      skills:
+        type: matrix
+        members:
+          acrobatics: Acrobatics
+          animal_handling: Animal Handling
+          arcana: Arcana
+          athletics: Athletics
+          deception: Deception
+          history: History
+          insight: Insight
+          intimidation: Intimidation
+          investigation: Investigation
+          medicine: Medicine
+          nature: Nature
+          perception: Perception
+          performance: Performance
+          persuasion: Persuasion
+          religion: Religion
+          sleight_of_hand: Sleight of Hand
+          stealth: Stealth
+          survival: Survival
+        properties:
+          expertise:
+            type: boolean
+            default: false
+            description: Tick for Expertise, which doubles the Proficiency Bonus on this skill.
+        example:
+          arcana: true
+          history: { expertise: true }
+          insight: true
+          investigation: true
+        description: Tick the skills the character is proficient in. The sheet adds the Proficiency Bonus to each ticked skill, and twice over where the skill's details also tick Expertise (expertise true). Each skill's ability is the rules' own, so there is nothing else to choose.
+        ui:
+          compact: true
+
+      armor_class:
+        type: integer?
+        min: 0
+        example: 12
+        description: Armor Class, with armor and shield. Without either it is 10 plus the Dexterity modifier. Leave blank to pencil it.
+        ui:
+          compact: true
+
+      speed:
+        type: integer?
+        min: 0
+        example: 30
+        description: Speed in feet, such as 30.
+        ui:
+          compact: true
+
+      hit_point_maximum:
+        type: integer?
+        min: 1
+        example: 27
+        description: The Hit Point maximum. Current and temporary hit points are pencilled on the sheet.
+        ui:
+          compact: true
+
+      hit_point_dice:
+        type: text
+        max: 12
+        example: 5d6
+        description: The Hit Point Dice, one per level, such as 5d6, or 3d10, 2d8 for more than one class. The sheet warns when they do not add up to the level.
+        ui:
+          compact: true
+
+      spellcasting_ability:
+        type: enum
+        values: [strength, dexterity, constitution, intelligence, wisdom, charisma]
+        example: intelligence
+        description: The ability the character casts spells with, such as Intelligence for a Wizard. The sheet works out the spell save DC and spell attack bonus from it. Leave blank for a character who casts no spells.
+        ui:
+          blank_title: (casts no spells)
+
+      attacks:
+        type: array
+        title: Weapons and attacks
+        max: 5
+        description: Up to five weapons or attacks, as you roll them. Type each bonus yourself, since a weapon's properties decide which ability it uses.
+        ui: { layout: table }
+        example:
+          - { name: Quarterstaff, attack_bonus: "+2", damage: 1d6 − 1 bludgeoning, notes: "Versatile (1d8)" }
+          - { name: Dagger, attack_bonus: "+5", damage: 1d4 + 2 piercing, notes: "Finesse, thrown" }
+          - { name: Fire Bolt, attack_bonus: "+6", damage: 2d10 fire, notes: "Cantrip, 120 ft" }
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 20
+              description: The weapon or attack, such as Dagger.
+            attack_bonus:
+              type: text
+              title: Attack
+              max: 5
+              default: ""
+              description: The attack roll's bonus with its sign, such as +5, or a save such as DC 14.
+            damage:
+              type: text
+              max: 24
+              default: ""
+              description: The damage and its type, such as 1d4 + 2 piercing.
+            notes:
+              type: text
+              max: 16
+              default: ""
+              description: Range or properties, such as Finesse, thrown. Leave blank for none.
+
+      spells:
+        type: array
+        max: 18
+        description: Cantrips and spells the character knows or has in their spellbook, up to eighteen. The sheet sorts them by level, cantrips first.
+        ui: { layout: table }
+        example:
+          - { name: Fire Bolt, level: 0, notes: "2d10 fire, 120 ft" }
+          - { name: Light, level: 0 }
+          - { name: Mage Hand, level: 0 }
+          - { name: Mending, level: 0 }
+          - { name: Magic Missile, level: 1, prepared: true, notes: "3 darts, 1d4 + 1 force" }
+          - { name: Shield, level: 1, prepared: true, notes: Reaction }
+          - { name: Detect Magic, level: 1, notes: "Ritual, concentration" }
+          - { name: Misty Step, level: 2, prepared: true, notes: "Bonus action, 30 ft" }
+          - { name: Fireball, level: 3, prepared: true }
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              max: 28
+              description: The spell's name, such as Magic Missile.
+            level:
+              type: integer?
+              min: 0
+              max: 9
+              description: The spell's level, 1 to 9, or 0 for a cantrip, which prints as C.
+            prepared:
+              type: boolean
+              default: false
+              description: Tick if the spell is prepared today. Cantrips need no tick.
+            notes:
+              type: text
+              max: 24
+              default: ""
+              description: What to remember at the table, such as Reaction or Ritual. Leave blank for none.
+
+      equipment:
+        type: array
+        max: 12
+        description: What the character carries, up to twelve lines. Coins are pencilled on the sheet, not listed here.
+        ui: { layout: table }
+        example:
+          - { item: "Spellbook (Master Reyl’s)", quantity: 1 }
+          - { item: Quarterstaff, quantity: 1 }
+          - { item: Dagger, quantity: 1 }
+          - { item: Ink bottle and quills, quantity: 1 }
+          - { item: Parchment sheets, quantity: 10 }
+          - { item: "Lantern, hooded", quantity: 1 }
+          - { item: Oil flasks, quantity: 3 }
+          - { item: Waxed canvas satchel, quantity: 1 }
+        items:
+          type: object
+          properties:
+            item:
+              type: text
+              max: 28
+              description: The item, such as Rope (50 feet).
+            quantity:
+              type: number?
+              min: 0
+              description: How many. Leave blank for a single item.
+
+      training_and_languages:
+        type: richtext
+        shape: lines
+        max: 240
+        example: |
+          Armor: none
+          Weapons: simple weapons
+          Tools: calligrapher’s supplies
+          Languages: Common, Draconic, Elvish
+        description: The armor, weapons and tools the character is trained with, and the languages they speak, a line for each. Leave blank to pencil them.
+
+      pencil_totals:
+        type: boolean
+        default: false
+        description: Tick to print every worked-out box empty (ability modifiers, saves, skills, initiative, passive Perception, Proficiency Bonus, spell save DC and attack) so that you pencil them all. Use it when something the sheet cannot see changes them, such as a feature that adds to initiative, to every skill or ability check, or to every saving throw, or a magic item that adds to saves or spell attacks.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper the sheet prints on.
+
+      spell_slots:
+        type: object
+        title: Spell slots
+        description: How many spell slots of each level the character has, from the class's table, up to 4 each. Leave a level blank, or 0, for none; with every level blank the sheet prints four boxes and a line to write the count at each.
+        properties:
+          level_1: { type: integer?, min: 0, max: 4, example: 4, title: Level 1, description: "Slots of level 1.", ui: { compact: true } }
+          level_2: { type: integer?, min: 0, max: 4, example: 3, title: Level 2, description: "Slots of level 2.", ui: { compact: true } }
+          level_3: { type: integer?, min: 0, max: 4, example: 2, title: Level 3, description: "Slots of level 3.", ui: { compact: true } }
+          level_4: { type: integer?, min: 0, max: 4, title: Level 4, description: "Slots of level 4.", ui: { compact: true } }
+          level_5: { type: integer?, min: 0, max: 4, title: Level 5, description: "Slots of level 5.", ui: { compact: true } }
+          level_6: { type: integer?, min: 0, max: 4, title: Level 6, description: "Slots of level 6.", ui: { compact: true } }
+          level_7: { type: integer?, min: 0, max: 4, title: Level 7, description: "Slots of level 7.", ui: { compact: true } }
+          level_8: { type: integer?, min: 0, max: 4, title: Level 8, description: "Slots of level 8.", ui: { compact: true } }
+          level_9: { type: integer?, min: 0, max: 4, title: Level 9, description: "Slots of level 9.", ui: { compact: true } }
+
+  feature:
+    title: Feature
+    description: A class feature, species trait or feat, as a card on page 1. Give it a name and the rule in a few lines; tick boxes print for its uses.
+    fields:
+      name:
+        type: text
+        max: 28
+        example: Arcane Recovery
+        description: The feature's name, such as Arcane Recovery.
+      uses:
+        type: integer?
+        min: 1
+        max: 10
+        example: 1
+        description: How many times it can be used before it recharges, 1 to 10. The card prints that many boxes to tick. Leave blank for a feature with no uses.
+        ui:
+          compact: true
+      recharge:
+        type: text
+        max: 16
+        default: ""
+        example: Long Rest
+        description: When the uses come back, such as Long Rest or Short Rest. Leave blank for none.
+        ui:
+          compact: true
+    body:
+      description: The rule in your own words, up to about five lines (190 characters). A longer one prints in full and warns, since it takes room from the other cards.
+      example: After a Short Rest, regain spent spell slots whose levels add up to no more than half your Wizard level, rounded up, none of them level 6 or higher.
