@@ -1,6 +1,6 @@
 # Quillmark Gallery
 
-Everyday documents you fill in like a form, and download as PDF or Word.
+Everyday documents. You write the content, Quillmark lays it out, and you download it as PDF or Word.
 
 **[Browse the gallery](https://gallery.quillmark.dev/)**
 

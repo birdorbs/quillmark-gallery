@@ -383,7 +383,7 @@ ${fieldTable(card, `The fields of a ${kind} card`)}`
 <h1>${escape(title)}</h1>
 <p class="lede">${prose(lead)}</p>
 <p class="actions">
-<a class="button primary" href="${editor}">Fill it in</a>
+<a class="button primary" href="${editor}">Start editing</a>
 </p>${note ? `\n<p class="caveat">${prose(note)}</p>` : ''}
 </div>
 <div class="desk">
@@ -448,10 +448,10 @@ ${entries
 		...categories.map((category) => section(category.id, category.title, category.entries))
 	].join('\n');
 	const first = categories[0]?.entries[0];
-	const description = 'Pick a document, type in your details, and download it as PDF or Word. Nothing leaves your browser.';
+	const description = 'Pick a document, write the content, and download it as PDF or Word. Nothing leaves your browser.';
 
 	const main = `<div class="wrap intro">
-<h1>Fill in a form. Get a finished document.</h1>
+<h1>You write it. Quillmark lays it out.</h1>
 <p class="lede">Download it as PDF or Word. Nothing leaves your browser.</p>
 <nav aria-label="Categories">
 <ul class="contents">
@@ -466,7 +466,7 @@ ${sections}
 	return page({
 		up: '',
 		path: '',
-		title: 'Quillmark Gallery: documents you fill in like a form',
+		title: 'Quillmark Gallery: documents that lay themselves out',
 		description,
 		image: first && { path: `${first.quill.name}/${first.pages[0].file}`, ...first.pages[0], alt: `The first page of the example ${first.title}.` },
 		main
@@ -478,7 +478,7 @@ function llmsTxt(categories) {
 	const lines = [
 		'# Quillmark Gallery',
 		'',
-		'> Everyday documents as Quillmark quills. A quill is a document template: a typed form over a designed page. A document is a Markdown file whose YAML block fills the form, and Quillmark renders it to PDF, Word, PNG or SVG.',
+		'> Everyday documents as Quillmark quills. A quill is a document template: typed fields over a designed page. A document is a Markdown file whose YAML block fills the fields, and Quillmark renders it to PDF, Word, PNG or SVG.',
 		'',
 		`Each quill below has a page with pictures of its example, a JSON Schema of its fields, and a \`.quill\` file, a zip of its source. To write a document for a quill, read its schema and write Markdown that opens with a \`~~~\` block naming \`$quill: <name>\` and the fields. Quillmark itself is documented at ${QUILLMARK} and its source is at ${QUILLMARK_REPO}.`,
 		'',

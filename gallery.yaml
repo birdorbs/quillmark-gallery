@@ -36,8 +36,8 @@ leads:
   security_report: A security assessment that sorts and numbers its findings by severity.
   incident_postmortem: A blameless postmortem that draws the incident as a timeline.
   design_doc: A software design document, from goals to rollout.
-  mutual_nda: Common Paper's standard mutual NDA, with its cover page as a form.
-  services_agreement: Common Paper's standard services terms, behind a cover page you fill in.
+  mutual_nda: Common Paper's standard mutual NDA, behind a short cover page.
+  services_agreement: Common Paper's standard services terms, behind a cover page you write.
   contributor_agreement: A license agreement for people who contribute to your open-source project.
   certificate: One certificate for each person on your list.
   award_certificate: Awards for one winner or a whole list.
@@ -57,7 +57,7 @@ leads:
   w4: The official 2027 IRS form that sets your paycheck withholding.
   i9: The official USCIS form that verifies a new hire may work in the US.
 
-# What a reader must know before they fill a quill in, in a line of small type under the button. The
+# What a reader must know before they use a quill, in a line of small type under the button. The
 # full description stays on the page under "Licence and source".
 notes:
   eu_invoice: Latin alphabet only. Not a structured e-invoice such as ZUGFeRD or Factur-X.
@@ -92,11 +92,11 @@ categories:
     quills: [letter, memo, offer_letter, resignation_letter, press_release, direct_deposit_form]
   - id: engineering
     title: Engineering
-    description: The documents engineers are asked to write, as typed forms an agent can fill.
+    description: The documents engineers are asked to write, as typed fields an agent can fill.
     quills: [security_report, incident_postmortem, design_doc]
   - id: agreements
     title: Agreements
-    description: Open standard agreements, their wording unchanged or every change listed, with the cover page as a form.
+    description: Open standard agreements, their wording unchanged or every change listed, with the cover page as typed fields.
     quills: [mutual_nda, services_agreement, contributor_agreement]
   - id: recognition
     title: Events and cards

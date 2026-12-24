@@ -1,7 +1,7 @@
 {
 	"name": "quillmark-gallery",
 	"private": true,
-	"description": "Everyday documents as Quillmark quills: each a typed form over a designed page.",
+	"description": "Everyday documents as Quillmark quills: each a set of typed fields over a designed page.",
 	"license": "Apache-2.0",
 	"type": "module",
 	"engines": {
