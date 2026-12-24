@@ -1,0 +1,245 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: packing_slip
+  version: "0.1.0"
+  backend: typst
+  description: A packing slip that counts what is in the shipment and what is still to follow, with no prices
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Packing slip
+    description: One packing slip for one shipment, tucked in the parcel so the receiver can check it. Write what was ordered and what is in the box; the page works out what is still to follow and adds up the units. It carries no prices.
+    body:
+      description: A note to the receiver, printed under the list, such as what arrives later or how to store something. Leave blank for none.
+      example: |
+        The last three menu boards are at the sign painter and ship on March 6, at no extra cost. Keep the window vinyl flat and *above 50 °F* until you fit it.
+    fields:
+      number:
+        type: text
+        title: Packing slip number
+        max: 24
+        example: PS-2026-011
+        description: Your own number for this shipment, such as PS-2026-011. Printed under the title and at the foot of every page.
+        ui:
+          compact: true
+
+      shipped:
+        type: date
+        title: Shipped on
+        default: today
+        example: 2026-02-27
+        description: The day the parcel leaves, as YYYY-MM-DD, or today.
+        ui:
+          compact: true
+
+      reference:
+        type: text
+        title: Order
+        max: 32
+        example: PO HL-2291
+        description: The client's purchase order number or other reference, as they gave it, such as PO HL-2291. Leave blank if they gave none.
+        ui:
+          compact: true
+
+      parcels:
+        type: integer
+        min: 0
+        max: 9999
+        default: 1
+        example: 3
+        description: How many boxes, tubes or pallets the shipment is in.
+        ui:
+          compact: true
+
+      carrier:
+        type: text
+        max: 60
+        example: Tidewater Express, ground
+        description: Who carries it and by what service, or Collected or Hand delivery. Leave blank for none.
+        ui:
+          compact: true
+
+      tracking:
+        type: text
+        title: Tracking number
+        max: 60
+        example: TWX 5550 0142 7731
+        description: The carrier's tracking number. Leave blank for none.
+        ui:
+          compact: true
+
+      items:
+        type: array
+        title: Contents
+        description: What the order called for, one row each, with how many are in this shipment. The page prints a box for the receiver to tick beside each row that has something in it.
+        max: 80
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            description:
+              type: text
+              max: 120
+              description: What the item is, in a few words, as the receiver would know it.
+              example: Printed bag proofs
+            detail:
+              type: text
+              max: 160
+              default: ""
+              description: A second, smaller line under the description, such as the size, the color or the unit counted. Leave blank for none.
+              example: One of each launch roast, 12 oz
+            sku:
+              type: text
+              title: Item code
+              max: 24
+              default: ""
+              description: Your code for the item, as it reads on its label. The page prints this column only where a row has one.
+              example: LP-BAG-12
+            ordered:
+              type: number?
+              min: 0
+              max: 1000000000
+              description: How many were ordered, less any sent before. Leave blank where it is the same as the number shipped.
+              example: 4
+            quantity:
+              type: number
+              title: Shipped
+              default: 1
+              min: 0
+              max: 1000000000
+              description: How many are in this shipment. Use 0 for an item that follows later.
+              example: 4
+        example:
+          - description: Printed bag proofs
+            detail: One of each launch roast, 12 oz
+            sku: LP-BAG-12
+            ordered: 4
+            quantity: 4
+          - description: Loyalty cards
+            detail: Boxes of 500
+            sku: LP-CARD-500
+            ordered: 4
+            quantity: 4
+          - description: Menu boards
+            detail: Oak frame, 24 × 36 in
+            sku: LP-BOARD-24
+            ordered: 9
+            quantity: 6
+          - description: Window vinyl
+            detail: Lanternhouse Row, left and right panes
+            sku: LP-VINYL-LR
+            ordered: 2
+            quantity: 2
+          - description: Brand guidelines
+            detail: Printed and bound, 48 pages
+            sku: LP-GUIDE-48
+            ordered: 3
+            quantity: 3
+
+      problems:
+        type: richtext
+        shape: lines
+        max: 300
+        title: If something is wrong
+        description: What the receiver should do about anything missing or damaged, and by when. Leave blank to print none.
+        example: Tell us within seven days, with a photograph of the parcel and its label, and keep the packaging until we reply.
+
+      sign_for_receipt:
+        type: boolean
+        title: Line to sign for it
+        default: false
+        example: true
+        description: Print a line for the receiver to sign and date, so a signed copy proves delivery.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the packing slip is printed on.
+
+      ship_to:
+        type: object
+        title: Ship to
+        description: Where the parcel goes.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Harbor Light Roastery
+            description: The name on the door where the parcel arrives.
+          attention:
+            type: text
+            max: 80
+            example: Receiving, Dock 2
+            description: The person, department or dock that takes the delivery. Leave blank for none.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: The delivery address, one line each.
+            example: |
+              14 Cooperage Lane
+              Chelsea, MA 02150
+
+      bill_to:
+        type: object
+        title: Ordered by
+        description: The client who placed the order, where it is not who receives it. Leave the whole group blank otherwise.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Harbor Light Coffee Co.
+            description: The client's business or personal name.
+          attention:
+            type: text
+            max: 80
+            example: Dana Whitfield, Operations
+            description: The person or department that placed the order. Leave blank for none.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: The client's billing address, one line each. Leave blank for none.
+
+      from:
+        type: object
+        title: From
+        description: Your business, as it should appear on every packing slip.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Lumen & Pine Studio
+            description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 200 pixels tall, printed in place of the monogram. A square mark sits beside your name; a wide wordmark replaces the name at the head of the page. Leave blank to keep the monogram.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: Your address, one line each.
+            example: |
+              214 Saltgrass Wharf, Suite 3
+              Portland, ME 04101
+          email:
+            type: text
+            max: 80
+            example: accounts@lumenandpine.example
+            description: Where the receiver writes if something is missing or damaged.
+          phone:
+            type: text
+            max: 40
+            example: (207) 555-0142
+            description: A telephone number for questions. Leave blank for none.
+          website:
+            type: text
+            max: 80
+            example: lumenandpine.example
+            description: Your website, without https://. Leave blank for none.
