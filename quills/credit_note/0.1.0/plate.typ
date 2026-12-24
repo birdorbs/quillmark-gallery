@@ -11,14 +11,13 @@
 #let refunded = d.settlement.value == "refunded"
 
 #let amounts = kit.line-amounts(d.items, currency: currency)
-#let sums(settled) = kit.sums(
+#let credit = kit.sums(
   amounts,
   currency: currency,
   discount-rate: d.discount_rate,
   tax-rate: d.tax_rate,
-  settled: settled,
+  settled: refunded,
 )
-#let credit = sums(refunded)
 
 #let sender = qm.str(d.from.name)
 #let itemised = d.items.len() > 0
@@ -31,6 +30,12 @@
   running-title: if d.number != "" [Credit note #qm.ink(d, "number")] else [Credit note],
 )
 
+#let credited = {
+  qm.region("invoice_number", qm.ink(d, "invoice_number"))
+  if d.invoice_number != "" and d.invoice_issued != none [ of ]
+  qm.ink(d, "invoice_issued", kit.dates.short)
+}
+
 #kit.band({
   kit.masthead(
     "Credit note",
@@ -41,15 +46,18 @@
     details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
   )
   kit.facts(
-    columns: (kit.tracks.party, kit.tracks.fact, kit.tracks.fact),
+    columns: (kit.tracks.party, 2 * kit.tracks.fact + 2 * kit.unit),
     kit.fact[Credit to][#kit.party(d.bill_to)],
-    kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)],
     kit.stacked(
-      kit.fact[For invoice][#qm.ink(d, "invoice_number")],
-      kit.fact[Invoice date][#qm.ink(d, "invoice_issued", kit.dates.short)],
+      kit.fact[For invoice][#credited],
+      kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)],
     ),
     figure: if itemised {
-      kit.headline[Total credit · #qm.region("currency", currency)][#qm.region("items", money(credit.total))]
+      kit.headline(
+        [Total credit · #qm.region("currency", currency)],
+        qm.region("items", money(credit.total)),
+        note: qm.region("settlement", if d.settlement.value == "on_account" [Held on your account]),
+      )
       if refunded { v(stamp-room) }
     },
     stamp: if refunded and itemised {
@@ -60,7 +68,7 @@
   )
 })
 
-#let totals(sums) = kit.totals(..kit.sum-rows(sums, money, claims: (settled: "settlement"), labels: (
+#let totals = kit.totals(..kit.sum-rows(credit, money, claims: (settled: "settlement"), labels: (
   tax: if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" },
   total: "Total credit",
   settled: "Refunded",
@@ -68,13 +76,13 @@
 )))
 
 #let given = if itemised {
-  if d.settlement.value == "on_account" [Held on your account and taken off your next invoice.]
+  if d.settlement.value == "on_account" [Held on your account, to set against what you owe.]
   else if d.settlement.value == "off_invoice" [
-    Taken off what is still owed on #if d.invoice_number != "" [invoice #qm.ink(d, "invoice_number")] else [the invoice].
+    Taken off what you still owe on #if d.invoice_number != "" [invoice #qm.ink(d, "invoice_number")] else [the invoice].
   ]
-  else if refunded {
-    kit.lines([Sent back to you.], qm.ink(d, "settlement.method"), qm.ink(d, "settlement.refunded_on", kit.dates.long))
-  }
+  else if refunded [
+    Sent back to you#if d.settlement.refunded_on != none [ on #qm.ink(d, "settlement.refunded_on", kit.dates.long)]#if d.settlement.method != "" [ (#qm.ink(d, "settlement.method"))].
+  ]
 }
 
 #if d.reason != "" { block(below: 4 * kit.unit, kit.fact[Reason][#text(font: kit.font.serif, size: kit.size.lead, qm.ink(d, "reason"))]) }
@@ -85,11 +93,7 @@
   kit.quantity-column(),
   kit.money-column("Rate", "rate", money, exact: true),
   kit.amount-column(amounts, money, heading: "Credit"),
-  closing: kit.closing(
-    note: d.at("$body", default: ""),
-    totals: if itemised { totals(credit) },
-    room: if itemised { totals(sums(true)) },
-  ),
+  closing: kit.closing(note: d.at("$body", default: ""), totals: if itemised { totals }),
   foot: kit.foot(
     kit.fact[How the credit is given][#qm.region("settlement", given)],
     kit.fact[Questions][#kit.lines(qm.ink(d, "from.email"), qm.ink(d, "from.phone"), qm.ink(d, "from.website"))],

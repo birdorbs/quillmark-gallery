@@ -56,12 +56,12 @@ schema:
         type: text
         max: 120
         example: Two bag designs and part of a photography day not needed
-        description: Why the credit is given, in one line, such as Goods returned, Overcharged or Order cancelled.
+        description: Why the credit is given, in one line, such as Goods returned, Overcharged or Order canceled.
 
       items:
         type: array
         title: Credited items
-        description: What is credited, one row each, usually copied from the invoice with only the quantity taken back. Type positive numbers, since the document itself says the money goes back. A row's credit is its quantity times its rate, so type neither amounts nor totals.
+        description: What is credited, one row each, usually copied from the invoice with only the quantity taken back. Where the invoice took a fixed amount off, credit the price after that reduction. Type positive numbers, since the document itself says the money goes back. A row's credit is its quantity times its rate, so type neither amounts nor totals.
         max: 40
         ui:
           layout: table
@@ -146,7 +146,7 @@ schema:
         values: [on_account, off_invoice, refunded]
         default: on_account
         example: on_account
-        description: Choose on_account to hold the credit for the client's next invoice, off_invoice to take it off what is still owed on the invoice above, or refunded once the money has been sent back.
+        description: Choose on_account to hold the credit against whatever the client owes, off_invoice to take it off what is still owed on the invoice above, or refunded once the whole credit has been sent back. For a refund of only part, issue a credit note for each part.
         variants:
           refunded:
             refunded_on:

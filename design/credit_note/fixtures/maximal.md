@@ -1,20 +1,12 @@
 ~~~
 $quill: credit_note@0.1
 $kind: main
-number: CN-2026-002-REVISED-B
+number: CN-2026-004-REVISED-B
 issued: 2026-04-20
 invoice_number: INV-2026-014-REV-B
 invoice_issued: 2026-02-16
-reason: Order cancelled by agreement after the first phase, with every item not yet started credited in full at its price
+reason: Order canceled by agreement after the first phase, with every item not yet started credited in full at its price
 items:
-  - description: "Brand strategy workshop"
-    detail: "Two half-day sessions with the founding team, including preparation and a written summary of decisions"
-    quantity: 2
-    rate: 1450
-  - description: "Naming exploration"
-    detail: "Forty candidate names screened for trademark conflicts in classes 30 and 43"
-    quantity: 1
-    rate: 2600
   - description: "Brand identity system"
     detail: "Strategy, naming and visual language"
     quantity: 1
@@ -23,7 +15,7 @@ items:
     detail: "Primary and secondary marks, favicon set"
     quantity: 1
     rate: 3200
-  - description: "Colour and type specification"
+  - description: "Color and type specification"
     detail: "Print and screen values, licensed font recommendations"
     quantity: 1
     rate: 900
@@ -56,7 +48,7 @@ items:
     quantity: 1
     rate: 675
   - description: "Shipping carton artwork"
-    detail: "One-colour flexo, three carton sizes"
+    detail: "One-color flexo, three carton sizes"
     quantity: 3
     rate: 220
   - description: "Label system for cold brew"
@@ -71,7 +63,7 @@ items:
     detail: "Two photography days, per hour"
     quantity: 14.5
     rate: 160
-  - description: "Photography licence"
+  - description: "Photography license"
     detail: "Twelve images, two years, all media"
     quantity: 12
     rate: 95
@@ -92,11 +84,11 @@ items:
     quantity: 1
     rate: 410
   - description: "Apron and cap embroidery files"
-    detail: "Digitised artwork, per item"
+    detail: "Digitized artwork, per item"
     quantity: 2
     rate: 125
   - description: "Window vinyl"
-    detail: "Lanternhouse Row and harbourside cafés"
+    detail: "Lanternhouse Row and harborside cafés"
     quantity: 2
     rate: 390
   - description: "Wayfinding icons"
@@ -123,7 +115,7 @@ items:
     detail: "Printed card and email version"
     quantity: 1
     rate: 540
-  - description: "Wholesale catalogue"
+  - description: "Wholesale catalog"
     detail: "16 pages, design and artwork"
     quantity: 16
     rate: 165
@@ -135,7 +127,7 @@ items:
     detail: "Weekly calls and reporting, per week"
     quantity: 14
     rate: 210
-  - description: "Stock illustration licences"
+  - description: "Stock illustration licenses"
     detail: "Passed on at cost"
     quantity: 1
     rate: 286.4
@@ -143,10 +135,6 @@ items:
     detail: "Passed on at cost"
     quantity: 1
     rate: 173.18
-  - description: "Returning client programme"
-    detail: "Agreed on 9 January"
-    quantity: 1
-    rate: 500
 currency: USD
 discount_rate: 7.5
 tax_label: Maine sales tax

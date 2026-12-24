@@ -19,17 +19,17 @@ Shared with the invoice, key for key: `number`, `issued`, `items`, `currency`, `
 | `invoice_number` | text | The invoice credited. The same key as on the receipt. |
 | `invoice_issued` | date | Its date, which finds an invoice when a number is mistyped. |
 | `reason` | text, one line | Why. Clients and auditors ask first. |
-| `settlement` | enum `on_account`, `off_invoice`, `refunded`; `refunded` carries `refunded_on` and `method` | What happens to the money is a closed set, and only a refund has a date. Default `on_account`, which promises the least. |
+| `settlement` | enum `on_account`, `off_invoice`, `refunded`; `refunded` carries `refunded_on` and `method` | What happens to the money is a closed set, and only a refund has a date. Default `on_account`, which promises the least. `refunded` means the whole credit; the help sends a part refund to a second note. |
 
-Left out on purpose: a refund of only part of the credit (issue two notes, or record the refund on the statement); a stored total; restocking fees (a row on a new invoice, since a credit is never negative).
+Left out on purpose: a refund of only part of the credit (issue two notes, or record the refund on the statement); a stored total; restocking fees (a row on a new invoice, since a credit is never negative); the fixed reductions an invoice can carry as a negative row (the help says to credit the price after the reduction).
 
 ## What the plate computes
 
-Each line's credit, the discount, the tax and the total credit. A refund adds "Refunded" and "Credit remaining" to the totals, and the closing keeps room for them always, so marking a note refunded moves no page break.
+Each line's credit, the discount, the tax and the total credit. A refund adds "Refunded" and "Credit remaining" to the totals. That can move a page break on a full page, which is accepted: the kit's `closing(room: ..)` would prevent it and lets a long note print over the foot, the worse fault.
 
 ## Design
 
-The kit's page, led by **the reason**: one line in the serif over the table, where the quote has the project's name. The amount column is headed "Credit", the large figure is the total credit, and the foot says in a sentence what happens to it. A refunded note wears the kit's stamp, with its date; the band keeps room for it.
+The kit's page, led by **the reason**: one line in the serif over the table, where the quote has the project's name. The amount column is headed "Credit", the large figure is the total credit, with "Held on your account" under it where that is so, and the foot says in a sentence what happens to it. The invoice's number and date print together, "INV-2026-014 of Feb 16, 2026", in a cell twice a fact's width, so a number of the full 24 characters keeps to one line. A refunded note wears the kit's stamp, with its date; the band keeps room for it.
 
 The blank is a **document**: the word and today's date.
 
@@ -41,7 +41,8 @@ The kit's Figtree and Instrument Serif cover the Latin of western, central and n
 
 - `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its short accent rule sits close under the line above.
 - `docx::font_weight_flattened`: medium weight becomes regular.
-- `docx::rasterized`: the tilted stamp is carried as a picture (refunded notes only).
+- Rows. The PDF never splits a row; through LibreOffice a long document can split one between its first line and its detail.
+- `docx::rasterized`: the tilted stamp is carried as a picture (refunded notes only). Through LibreOffice it sits higher than on the page and touches the amount.
 
 Everything else, the band, the table with its repeating header, the totals and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
 
@@ -51,4 +52,4 @@ In the example, `discount_rate` (0 prints no line) and `paper` (it sets the page
 
 ## Fixtures
 
-`minimal`; `maximal` (35 rows, three pages, refunded); `a4` (GBP, off the invoice); `refunded`; `unbroken` (long tokens, a refund with no date or method).
+`minimal`; `maximal` (35 rows, three pages, refunded); `a4` (GBP, off the invoice); `refunded`; `long_note` (nine rows and a note taller than the totals); `unbroken` (long tokens, a refund with no date or method).
