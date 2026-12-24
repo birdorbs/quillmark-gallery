@@ -32,7 +32,7 @@ schema:
         title: MNDA Term
         values: [fixed_term, until_terminated]
         example: fixed_term
-        description: How long the agreement lasts, and so what disclosures it covers. fixed_term ends it a number of years after the Effective Date; until_terminated keeps it running until a party ends it.
+        description: How long the agreement lasts, and so what disclosures it covers. A fixed term ends a number of years after the Effective Date; until terminated, the agreement runs until a party ends it.
         variants:
           fixed_term:
             years:
@@ -48,7 +48,7 @@ schema:
         values: [fixed_term, in_perpetuity]
         title: Term of Confidentiality
         example: fixed_term
-        description: How long Confidential Information stays protected, even after the agreement itself has ended. With fixed_term, trade secrets stay protected for as long as the law treats them as trade secrets.
+        description: How long Confidential Information stays protected, even after the agreement itself has ended. After a fixed term, trade secrets still stay protected for as long as the law treats them as trade secrets; in perpetuity, everything does, with no end.
         variants:
           fixed_term:
             years:

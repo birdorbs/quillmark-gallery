@@ -1,6 +1,6 @@
 name: recognition
 title: Recognition
-description: Documents made one per name on a list, a page or a card each, over one woven border, one display face and one signature block.
+description: Documents made one per name on a list, a page or a card each, over one family of woven borders, one display face and one signature block.
 package: recognition-kit
 version: 0.1.0
 uses: [cards]

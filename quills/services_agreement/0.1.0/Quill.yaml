@@ -1,0 +1,408 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: services_agreement
+  version: "0.1.0"
+  backend: typst
+  description: A professional services agreement on Common Paper's standard terms, Version 1.1, printed word for word behind a cover page that sets the first statement of work and the key terms. The cover page is this gallery's own. Not legal advice, and not affiliated with or endorsed by Common Paper.
+  author: Quillmark Gallery
+  license: Apache-2.0 AND CC-BY-4.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Services Agreement
+    description: The cover page of a professional services agreement between a customer and a provider. It supplies every term that Common Paper's Professional Services Agreement, Version 1.1, leaves to the parties; those standard terms print after it, word for word. The cover page was written for this gallery, not by Common Paper. A field left blank prints a rule to complete by hand. This form is not legal advice.
+    fields:
+      effective:
+        type: date
+        title: Effective Date
+        example: 2027-02-22
+        description: The day the agreement starts, as YYYY-MM-DD. Write the day itself, not today, which would change each time the page is made.
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the agreement is printed on.
+
+      customer:
+        type: object
+        title: Customer
+        description: The party that receives the services and pays for them, and who signs for it.
+        properties:
+          name:
+            type: text
+            title: Print Name
+            max: 80
+            example: Imogen Achterberg
+            description: The full name of the person signing.
+          title:
+            type: text
+            max: 80
+            example: Chief Operating Officer
+            description: The signer's title at the company. Leave blank for a person signing for themselves.
+          company:
+            type: text
+            max: 100
+            example: Halden Buoy Works, Inc.
+            description: The customer's full legal name, such as Halden Buoy Works, Inc. A person buying in their own name writes that name.
+          notice_address:
+            type: text
+            title: Notice Address
+            shape: lines
+            max: 200
+            example: legal@haldenbuoy.example
+            description: The email or postal address where the customer receives notices under the agreement. Put a postal address on one line per part.
+          signed:
+            type: date
+            title: Date
+            description: The day the customer signs, as YYYY-MM-DD. Leave blank to date it by hand beside the signature.
+
+      provider:
+        type: object
+        title: Provider
+        description: The party that performs the services, and who signs for it.
+        properties:
+          name:
+            type: text
+            title: Print Name
+            max: 80
+            example: Desmond Oyelaran
+            description: The full name of the person signing.
+          title:
+            type: text
+            max: 80
+            example: Managing Member
+            description: The signer's title at the company. Leave blank for a person signing for themselves.
+          company:
+            type: text
+            max: 100
+            example: Larkmoor Instruments LLC
+            description: The provider's full legal name, such as Larkmoor Instruments LLC. A person working in their own name writes that name.
+          notice_address:
+            type: text
+            title: Notice Address
+            shape: lines
+            max: 200
+            example: |
+              410 Tannery Lane, Suite 2
+              Burlington, VT 05401
+            description: The email or postal address where the provider receives notices under the agreement. Put a postal address on one line per part.
+          signed:
+            type: date
+            title: Date
+            description: The day the provider signs, as YYYY-MM-DD. Leave blank to date it by hand beside the signature.
+
+      statement_of_work:
+        type: object
+        title: Statement of Work
+        description: The first SOW under the agreement, which says what the provider does and what the customer pays. Later work takes an SOW of its own.
+        properties:
+          services:
+            type: richtext
+            shape: blocks
+            max: 3000
+            example: Provider will fit its dissolved-oxygen sensor to Customer’s lake buoy, write the software that reads it, and test the two together on the water for one season.
+            description: What the provider will do, in enough detail to tell whether it was done. Paragraphs and lists are fine.
+
+          sow_term:
+            type: object
+            title: SOW Term
+            description: When the work begins and ends. The agreement itself runs until 12 months after the last SOW ends.
+            properties:
+              starts:
+                type: date
+                example: 2027-03-01
+                description: The first day of the work, as YYYY-MM-DD.
+              ends:
+                type: date
+                example: 2027-10-29
+                description: The last day of the work, as YYYY-MM-DD.
+
+          deliverables:
+            type: array
+            max: 20
+            description: What the provider hands over to the customer, one row each. If the work hands nothing over, write one row named None.
+            example:
+              - name: Sensor driver
+                requirements: Source code and manual. Reads the sensor every ten minutes on the buoy’s own data logger for thirty days without a fault.
+                due: 2027-04-30
+              - name: Calibration report
+                requirements: Readings within 0.2 mg/L of a laboratory reference at 5, 15 and 25 °C.
+                due: 2027-05-28
+              - name: Season report
+                requirements: All readings from the lake trial as CSV files, with a written account of every gap longer than one hour.
+                due: 2027-10-15
+            items:
+              type: object
+              properties:
+                name:
+                  type: text
+                  max: 120
+                  description: What is handed over, in a few words.
+                requirements:
+                  type: text
+                  shape: lines
+                  max: 800
+                  description: What it must do or contain. The customer accepts or rejects it, and the provider warrants it, against these words.
+                due:
+                  type: date
+                  description: The day it is due, as YYYY-MM-DD. Leave blank if it has no date of its own.
+
+          acceptance:
+            type: enum
+            values: [required, not_required]
+            example: required
+            description: Whether the customer reviews each deliverable and may reject it. If required, a deliverable not rejected in time counts as approved.
+            variants:
+              required:
+                rejection_days:
+                  type: integer?
+                  title: Rejection Period (days)
+                  min: 1
+                  max: 365
+                  example: 10
+                  description: How many days the customer has to reject a deliverable, counted from its delivery.
+                resubmission_days:
+                  type: integer?
+                  title: Resubmission Period (days)
+                  min: 1
+                  max: 365
+                  example: 15
+                  description: How many days the provider has to correct a rejected deliverable and hand it over again, counted from the customer's notice.
+
+          time_of_assignment:
+            type: enum
+            title: Time of Assignment
+            values: [on_payment, on_delivery, other]
+            example: on_payment
+            description: When ownership of a deliverable passes from the provider to the customer. On payment is once the fees due for it are paid; on delivery is when it is handed over.
+            variants:
+              other:
+                when:
+                  type: text
+                  max: 300
+                  example: When Customer approves the Deliverable in writing.
+                  description: The moment ownership passes, as a sentence that opens with When and ends in a full stop.
+
+          third_party_materials:
+            type: enum
+            title: Third-Party Materials
+            values: [allowed, not_allowed]
+            example: allowed
+            description: Whether the provider may build materials owned by others, such as open-source code or stock images, into the deliverables. Where allowed, the customer must still authorize them in writing.
+
+          fees:
+            type: enum
+            values: [fixed, hourly, monthly, other]
+            example: fixed
+            description: What the customer pays for the services, before taxes. Choose other for a mix, such as several hourly rates.
+            variants:
+              fixed:
+                amount:
+                  type: number?
+                  min: 0
+                  max: 1000000000000
+                  example: 48000
+                  description: The whole fee for this SOW, in the currency's major unit, such as 48000.
+              hourly:
+                rate:
+                  type: number?
+                  min: 0
+                  max: 1000000000
+                  example: 145
+                  description: The price of one hour, such as 145.
+                limit:
+                  type: number?
+                  min: 0
+                  max: 1000000000000
+                  example: 30000
+                  description: The most the fees may come to under this SOW, such as 30000. Leave blank for no limit.
+              monthly:
+                monthly_fee:
+                  type: number?
+                  min: 0
+                  max: 1000000000000
+                  example: 6000
+                  description: The fee for each month of the SOW Term, such as 6000.
+              other:
+                terms:
+                  type: text
+                  shape: lines
+                  max: 1000
+                  example: $145 an hour for engineering and $90 an hour for testing.
+                  description: How the fees are worked out, in full sentences, one rate or part on each line. Write each amount with its currency symbol.
+
+          currency:
+            type: enum
+            values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+            default: USD
+            description: The ISO 4217 code of the currency every amount on the cover page is in, the caps on liability included.
+
+          invoicing:
+            type: text
+            title: Invoices
+            shape: lines
+            max: 600
+            example: One third on the Effective Date, one third when Customer approves the calibration report, and one third when Customer approves the season report.
+            description: When the provider sends invoices, and for what part of the fees.
+
+          payment_days:
+            type: integer?
+            title: Payment Period (days)
+            min: 1
+            max: 365
+            example: 30
+            description: How many days the customer has to pay an invoice, counted from the date on it. The customer must raise any dispute about the invoice in the same time.
+
+          customer_obligations:
+            type: text
+            title: Customer Obligations
+            shape: lines
+            max: 1200
+            example: Customer will lend Provider one buoy by March 8, 2027, and give it access to the mooring on Chickawaukee Lake during the trial.
+            description: What the provider needs from the customer to do the work, such as access, equipment or decisions by a date. Write None if there is nothing.
+
+          insurance_minimums:
+            type: text
+            title: Insurance Minimums
+            shape: lines
+            max: 800
+            example: "Each party: commercial general liability, $1,000,000 for each occurrence."
+            description: The insurance each party must carry until six months after the agreement ends, and its lowest coverage limits. Write None if none is required.
+
+      key_terms:
+        type: object
+        title: Key Terms
+        description: The legal terms. They hold for this SOW and every later one under the agreement.
+        properties:
+          governing_law:
+            type: text
+            title: Governing Law
+            max: 120
+            example: The laws of the State of Maine
+            description: The law that governs the agreement, named in full, such as The laws of the State of Maine.
+
+          chosen_courts:
+            type: text
+            title: Chosen Courts
+            max: 200
+            example: The state and federal courts located in Portland, Maine
+            description: The only courts where a lawsuit about the agreement may be brought.
+
+          general_cap:
+            type: enum
+            title: General Cap Amount
+            values: [multiple_of_fees, fixed_amount]
+            example: multiple_of_fees
+            description: The most either party can owe the other for all claims under the agreement, apart from any Increased or Unlimited Claims below.
+            variants:
+              multiple_of_fees:
+                multiple:
+                  type: number?
+                  min: 0
+                  max: 100
+                  example: 1
+                  description: How many times the last 12 months of fees the cap is, such as 1 or 1.5.
+              fixed_amount:
+                amount:
+                  type: number?
+                  min: 0
+                  max: 1000000000000
+                  example: 100000
+                  description: The cap, such as 100000, in the currency chosen in the statement of work.
+
+          increased_claims:
+            type: text
+            title: Increased Claims
+            shape: lines
+            max: 800
+            example: A breach of Section 3 (Privacy & Security).
+            description: Claims that fall under a higher cap than the general one, one on each line. Name the section each belongs to. The waiver of lost profits and indirect damages in Section 8.2 does not apply to them either. Write None if there are none.
+
+          increased_cap:
+            type: enum
+            title: Increased Cap Amount
+            values: [no_increased_claims, multiple_of_fees, fixed_amount]
+            example: multiple_of_fees
+            description: The most either party can owe the other for the Increased Claims. It should be more than the General Cap Amount. Choose no increased claims where that field says None.
+            variants:
+              multiple_of_fees:
+                multiple:
+                  type: number?
+                  min: 0
+                  max: 100
+                  example: 3
+                  description: How many times the last 12 months of fees the higher cap is, such as 3.
+              fixed_amount:
+                amount:
+                  type: number?
+                  min: 0
+                  max: 1000000000000
+                  example: 500000
+                  description: The higher cap, such as 500000, in the currency chosen in the statement of work.
+
+          unlimited_claims:
+            type: text
+            title: Unlimited Claims
+            shape: lines
+            max: 800
+            example: Each party’s obligations under Section 9 (Indemnification).
+            description: Claims that no cap applies to, one on each line. Name the section each belongs to. Write None if there are none.
+
+          provider_covered_claims:
+            type: text
+            title: Provider Covered Claims
+            shape: lines
+            max: 800
+            example: Any claim that a Deliverable, used as this Agreement allows, infringes someone else’s intellectual property.
+            description: Claims by outsiders that the provider defends the customer against and pays for. Write None if there are none.
+
+          customer_covered_claims:
+            type: text
+            title: Customer Covered Claims
+            shape: lines
+            max: 800
+            example: Any claim that Customer Materials, used as this Agreement allows, infringe someone else’s intellectual property.
+            description: Claims by outsiders that the customer defends the provider against and pays for. Write None if there are none.
+
+          additional_warranties:
+            type: text
+            title: Additional Warranties
+            shape: lines
+            max: 800
+            example: None
+            description: Promises both parties make beyond those in Section 6 of the standard terms. Write None if there are none.
+
+          customer_policies:
+            type: text
+            title: Customer Policies
+            shape: lines
+            max: 400
+            example: Halden Contractor Safety Rules, dated January 4, 2027, attached.
+            description: The customer's rules the provider must follow, each by its title and date and where to find it. Write None if there are none.
+
+          security_policy:
+            type: text
+            title: Security Policy
+            shape: lines
+            max: 400
+            example: None
+            description: The security policy the provider must follow, by its title and date and where to find it. Write None if there is none.
+
+          dpa:
+            type: text
+            title: DPA
+            shape: lines
+            max: 400
+            example: None
+            description: The data processing agreement between the parties, by its title and date. One is usual where the provider handles personal data for the customer. Write None if there is none.
+
+          termination_rights:
+            type: text
+            title: Other Termination Rights
+            shape: lines
+            max: 800
+            example: None
+            description: Any right to end the agreement beyond those in Section 5.2 of the standard terms, such as ending it on 30 days’ notice. Using it ends every SOW too. Write None if there are none.

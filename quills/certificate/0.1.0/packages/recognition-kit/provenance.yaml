@@ -12,6 +12,15 @@ fonts:
     version: "1.003"
     reserved_name: none
     modified: false
+  - family: Fraunces 72pt
+    files: [fonts/Fraunces72pt-Light.ttf]
+    licence: OFL-1.1
+    licence_file: fonts/OFL-Fraunces.txt
+    copyright: Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+    source: https://github.com/undercasetype/Fraunces/tree/7ccdec31c6028118dce3e47fe864e3744460371d/fonts/ttf
+    version: "1.003"
+    reserved_name: none
+    modified: false
   - family: Fraunces 9pt
     files: [fonts/Fraunces9pt-Light.ttf, fonts/Fraunces9pt-LightItalic.ttf, fonts/Fraunces9pt-SemiBold.ttf]
     licence: OFL-1.1

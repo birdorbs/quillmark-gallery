@@ -25,13 +25,13 @@ schema:
             name:
               type: text
               max: 80
-              description: The person's name exactly as it should read on the certificate, with its accents. A long name prints smaller to stay on one line.
+              description: The person's name exactly as it should read on the certificate, in Latin letters with their accents. A long name prints on two lines. The typefaces have no Greek, Cyrillic, Arabic, Hebrew, Chinese or Japanese letters.
               example: Zoë Achterberg
             number:
               type: text
               max: 24
               default: ""
-              description: This certificate's own number, such as AQ-2026-0117. Leave blank if you do not number certificates.
+              description: This certificate's own number, such as AQ-2026-0117. It prints exactly as typed, and each row needs its own. Leave blank if you do not number certificates.
               example: AQ-2026-0117
             result:
               type: text
@@ -144,6 +144,20 @@ schema:
         ui:
           compact: true
 
+      from:
+        type: object
+        title: Issued by
+        description: The school, company or body that gives the certificate.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Alder Quay School of Craft
+            description: The organisation's name. Leave blank for a rule to write or stamp it on.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 300 pixels tall. A square mark stands beside the name; a wide wordmark takes its place. Leave blank to print the name alone.
+
       wording:
         type: object
         title: Wording
@@ -159,17 +173,3 @@ schema:
             max: 60
             default: has completed
             description: The words between the name and the course, such as has completed, attended or took part in.
-
-      from:
-        type: object
-        title: Issued by
-        description: The school, company or body that gives the certificate.
-        properties:
-          name:
-            type: text
-            max: 60
-            example: Alder Quay School of Craft
-            description: The organisation's name. Leave blank for a rule to write or stamp it on.
-          logo:
-            type: image
-            description: A logo, PNG or JPEG, at least 300 pixels tall. A square mark stands beside the name; a wide wordmark takes its place. Leave blank to print the name alone.
