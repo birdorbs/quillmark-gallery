@@ -52,7 +52,7 @@ venue:
   address: |
     9 Orchard Lane
     Wellsbury, VT 05601
-  phone: (802) 555-0164
+  phone: (570) 555-0164
   website: juniperandrye.example
   hours: Sat–Sun, 9 am–2 pm
 ~~~

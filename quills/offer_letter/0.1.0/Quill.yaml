@@ -16,7 +16,7 @@ schema:
     body:
       description: Your own words to the candidate, a short paragraph or two, printed between the opening line and the terms. Say why you chose them and what the job will be. Leave out the greeting, the terms, the deadline and the sign-off, which the page prints from their own fields.
       example: |
-        Jonah and I both came away from our conversations wishing we had met you a year ago. Your drawings for the Bristol customs house show the patience this practice is built on: every stone numbered, and nothing replaced that could be mended. We would like you to lead the window repairs at the Fenner Street Meeting House from your first day, and to help us choose the building that comes next.
+        Jonah and I both came away from our conversations wishing we had met you a year ago. Your drawings for the Bristol customs house show the patience this practice is built on: every stone numbered, and nothing replaced that could be mended. We would like you to lead the window repairs at the Fenner Street Playhouse from your first day, and to help us choose the building that comes next.
     fields:
       position:
         type: text
@@ -276,12 +276,12 @@ schema:
           name:
             type: text
             max: 48
-            example: Calder & Wynn
+            example: Birdorbs Architects
             description: The employer's name. It is the letterhead's wordmark, and the letter names it as the employer unless a legal name is given below.
           legal_name:
             type: text
             max: 80
-            example: Calder & Wynn Architects LLC
+            example: Birdorbs Architects LLC
             description: The full legal name of the company that will employ them, if it differs from the name above. The offer and the acceptance print it. Leave blank where the name above is the employer's own.
           tagline:
             type: text
@@ -307,15 +307,15 @@ schema:
           email:
             type: text
             max: 60
-            example: studio@calderwynn.example
+            example: studio@architects.birdorbs.example
             description: An email address for replies. The letter also asks for the signed copy to be returned to it. Leave blank for none.
           website:
             type: text
             max: 60
-            example: calderwynn.example
+            example: architects.birdorbs.example
             description: The website, without https://. Leave blank for none.
           registration:
             type: text
             max: 200
-            example: Calder & Wynn Architects LLC · Rhode Island architecture firm registration 0142
+            example: Birdorbs Architects LLC · Rhode Island architecture firm registration 0142
             description: The legal line some letters must carry, such as the employer's registered name, number and office, printed small at the foot of the first page. Leave blank for none.

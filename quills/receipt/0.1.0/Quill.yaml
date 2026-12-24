@@ -56,7 +56,7 @@ schema:
       payment_reference:
         type: text
         max: 32
-        example: HLC 0302-7714
+        example: BPC 0302-7714
         description: What identifies the payment itself, such as a transfer reference, a check number or the last four digits of a card. Never a full card number. Leave blank for none.
         ui:
           compact: true
@@ -113,8 +113,8 @@ schema:
             detail: Primary and secondary marks, favicon set
             quantity: 1
             rate: 3200
-          - description: Packaging design
-            detail: Six roasts, per bag design
+          - description: Ream wrapper design
+            detail: Six paper weights, per wrapper
             quantity: 6
             rate: 450
           - description: Art direction
@@ -155,8 +155,8 @@ schema:
         min: 0
         max: 100
         default: 0
-        example: 5.5
-        description: A percentage added to the subtotal after any discount, such as 5.5. Leave at 0 for no tax line.
+        example: 6
+        description: A percentage added to the subtotal after any discount, such as 6. Leave at 0 for no tax line.
         ui:
           compact: true
 
@@ -190,12 +190,12 @@ schema:
           name:
             type: text
             max: 80
-            example: Harbor Light Coffee Co.
+            example: Birdorbs Paper Company
             description: The payer's business or personal name.
           attention:
             type: text
             max: 80
-            example: Dana Whitfield, Operations
+            example: Kerning Malone, Accounting
             description: The person or department the receipt is for. Leave blank for none.
           address:
             type: text
@@ -203,8 +203,8 @@ schema:
             max: 240
             description: The payer's address, one line each. Leave blank for none.
             example: |
-              88 Lanternhouse Row
-              Boston, MA 02109
+              12 Kestrel Business Park
+              Serifton, PA
 
       from:
         type: object
@@ -214,7 +214,7 @@ schema:
           name:
             type: text
             max: 60
-            example: Lumen & Pine Studio
+            example: Birdorbs Design Studio
             description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
           logo:
             type: image
@@ -225,26 +225,26 @@ schema:
             max: 240
             description: Your address, one line each.
             example: |
-              214 Saltgrass Wharf, Suite 3
-              Portland, ME 04101
+              214 Baseline Street, Suite 3
+              Serifton, PA
           email:
             type: text
             max: 80
-            example: accounts@lumenandpine.example
+            example: accounts@design.birdorbs.example
             description: Where the payer sends questions about the receipt.
           phone:
             type: text
             max: 40
-            example: (207) 555-0142
+            example: (570) 555-0142
             description: A telephone number for questions. Leave blank for none.
           website:
             type: text
             max: 80
-            example: lumenandpine.example
+            example: design.birdorbs.example
             description: Your website, without https://. Leave blank for none.
           tax_id:
             type: text
             title: Tax ID
             max: 40
-            example: EIN 01-5550142
-            description: Your tax registration with its own label, such as EIN 01-5550142 or VAT GB 123 4567 89. Leave blank if you have none.
+            example: EIN 00-5550142
+            description: Your tax registration with its own label, such as EIN 00-5550142 or VAT GB 123 4567 89. Leave blank if you have none.

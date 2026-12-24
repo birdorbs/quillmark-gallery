@@ -7,8 +7,8 @@ quill:
 schema:
   main:
     fields:
-      customer: { type: text, example: "Halden Buoy Works, Inc." }
-      provider: { type: text, example: Larkmoor Instruments LLC }
+      customer: { type: text, example: Birdorbs Paper Company }
+      provider: { type: text, example: Birdorbs Systems }
       effective: { type: date, example: 2027-01-11 }
       cap: { type: text, example: "US$50,000" }
       rate: { type: text }

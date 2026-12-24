@@ -6,34 +6,34 @@ subtitle: Leader leases, one-way replication and a rehearsed failover for the pr
 authors:
   - name: "Dimitra Papadopoulou-Vandenberghe"
     role: "Principal Engineer, Real-Time Systems and Vehicle Location"
-    email: "dimitra.papadopoulou-vandenberghe@brightwater.example"
+    email: "dimitra.papadopoulou-vandenberghe@systems.birdorbs.example"
   - name: "Tomás Okafor"
     role: "Staff Engineer"
-    email: "tomas.okafor@brightwater.example"
+    email: "tomas@systems.birdorbs.example"
   - name: "Priya Raman"
     role: "Director of Engineering"
-    email: "priya.raman@brightwater.example"
+    email: "priya@systems.birdorbs.example"
   - name: "Wen Castellane"
     role: "Security Engineer"
-    email: "wen.castellane@brightwater.example"
+    email: "wen@systems.birdorbs.example"
   - name: "Ingrid Halvorsen"
     role: "Program Manager"
-    email: "ingrid.halvorsen@brightwater.example"
+    email: "ingrid@systems.birdorbs.example"
   - name: "Maximilian Aurelius Featherstonehaugh"
     role: "Database Engineer"
   - name: "Ngozi Adeyemi"
-    email: "ngozi.adeyemi@brightwater.example"
+    email: "ngozi@systems.birdorbs.example"
   - name: "Søren Kjærgaard"
-organization: Brightwater Systems, Real-Time Operations and Vehicle Location Group
+organization: Birdorbs Systems, Real-Time Operations and Vehicle Location Group
 status: in_review
 review_by: 2026-12-18
 reviewers:
   - name: "Lorna Beckett"
-    role: "Chief Operating Officer, Lakeshore Transit Authority"
+    role: "Chief Operating Officer, Birdorbs Transit"
     state: "approved"
     reviewed: 2026-12-10
   - name: "Devon Pryce"
-    role: "Director of Service Planning, Lakeshore Transit Authority"
+    role: "Director of Service Planning, Birdorbs Transit"
     state: "changes_requested"
     reviewed: 2026-12-11
     note: "Name the people who may start a failover outside office hours, and say who tells the dispatchers that it has happened."
@@ -74,7 +74,7 @@ reviewers:
     state: "pending"
 issued: 2026-09-30
 updated: 2026-12-21
-number: BW-DD-2026-012-REGIONAL-FAILOVER
+number: SYS-DD-2026-012-REGIONAL-FAILOVER
 version: "Draft 14, rev. B"
 marking: Client confidential. Not for distribution before the vote.
 summary: |
@@ -251,7 +251,7 @@ which @eq:gap keeps under the 30 seconds of G1. The mean is nearer $T - r/2$.
 
 ## Security {#sec:security}
 
-Traffic between the regions is encrypted and both ends present a certificate. No rider data crosses: the counters' totals stay where they were recorded, as the agreement with the authority requires.[^dpa]
+Traffic between the regions is encrypted and both ends present a certificate. No rider data crosses: the counters' totals stay where they were recorded, as the agreement with Birdorbs Transit requires.[^dpa]
 
 [^dpa]: Data processing agreement of March 2025, schedule 2. It names the state and not the data center.
 
@@ -299,7 +299,7 @@ Each console could fall back to the old 90-second rule when it hears nothing.
 ~~~
 $kind: alternative
 title: Do nothing
-why_not: "It fell in the evening peak. The authority has said that a second one would end the extension."
+why_not: "It fell in the evening peak. Birdorbs Transit has said that a second one would end the extension."
 ~~~
 
 One outage of 52 minutes in three years is an availability of 99.997%, and many systems do worse.

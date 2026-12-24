@@ -65,7 +65,7 @@ These stay as written, since they are true of any project or are the contributor
 
 ## The scope: a question for the owner
 
-The page names one project, and clause 1 licenses contributions to "any of the products owned or managed by the Steward". For Halden Buoy Works that is every product the company owns. The ASF's form names no project, so this gap comes from change 2.
+The page names one project, and clause 1 licenses contributions to "any of the products owned or managed by the Steward". For Birdorbs Systems that is every product the company owns. The ASF's form names no project, so this gap comes from change 2.
 
 No sentence about scope is added, since it would be wording of ours in the contract. The opening names the steward first, and both descriptions and the help under the steward's name say how far the licence reaches and ask the maintainer to tell contributors. A contributor who has only the posted PDF still learns it from clause 1 alone. **Open question:** whether the page should say it in a plain sentence, which needs a lawyer's wording.
 

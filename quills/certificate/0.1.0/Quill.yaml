@@ -31,8 +31,8 @@ schema:
               type: text
               max: 24
               default: ""
-              description: This certificate's own number, such as AQ-2026-0117. It prints exactly as typed, and each row needs its own. Leave blank if you do not number certificates.
-              example: AQ-2026-0117
+              description: This certificate's own number, such as BE-2026-0117. It prints exactly as typed, and each row needs its own. Leave blank if you do not number certificates.
+              example: BE-2026-0117
             result:
               type: text
               max: 40
@@ -45,24 +45,24 @@ schema:
               example: 2026-11-21
         example:
           - name: Zoë Achterberg
-            number: AQ-2026-0117
+            number: BE-2026-0117
           - name: Nguyễn Thị Minh Châu
-            number: AQ-2026-0118
+            number: BE-2026-0118
             result: With distinction
           - name: Łukasz Wiśniewski
-            number: AQ-2026-0119
+            number: BE-2026-0119
             completed: 2026-11-21
 
       course:
         type: text
         max: 90
-        example: Foundations of Wooden Boatbuilding
+        example: Foundations of Paper Boatbuilding
         description: The course, programme or event the recipients completed, by its full name. Leave blank for a rule to write it on.
 
       citation:
         type: richtext
         max: 260
-        example: Twelve weeks of lofting, planking and caulking at the bench, ending with the launch of the *Marsh Heron*, a sixteen-foot skiff the class built together.
+        example: Twelve weeks of folding, creasing and waxing at the bench, ending with the launch of the *Marsh Heron*, a sixteen-inch paper skiff the class built together.
         description: A sentence or two under the course on what it covered or what the recipients did. Leave blank for none.
 
       completed:
@@ -76,7 +76,7 @@ schema:
       location:
         type: text
         max: 48
-        example: Astoria, Oregon
+        example: Portland, Oregon
         description: Where the course was held, printed under the date. Leave blank for none.
         ui:
           compact: true
@@ -85,8 +85,8 @@ schema:
         type: text
         title: Hours or credits
         max: 48
-        example: 120 hours of instruction
-        description: The hours or credits the course carries, with their unit, such as 120 hours of instruction or 6 CPD points. Leave blank for none.
+        example: 12 hours of instruction
+        description: The hours or credits the course carries, with their unit, such as 12 hours of instruction or 6 CPD points. Leave blank for none.
 
       signatories:
         type: array
@@ -119,7 +119,7 @@ schema:
         type: text
         title: Verification address
         max: 160
-        example: alderquay.example/verify/{number}
+        example: school.birdorbs.example/verify/{number}
         description: The web address where anyone can check a certificate, printed on the page and as a QR code in the seal. Write {number} where each certificate's own number belongs. Leave blank for none.
 
       title:
@@ -152,7 +152,7 @@ schema:
           name:
             type: text
             max: 60
-            example: Alder Quay School of Craft
+            example: Birdorbs Elementary School
             description: The organisation's name. Leave blank for a rule to write or stamp it on.
           logo:
             type: image

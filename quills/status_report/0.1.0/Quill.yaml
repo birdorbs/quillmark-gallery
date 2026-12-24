@@ -209,7 +209,7 @@ schema:
           max: 300
         description: What was finished or changed this period, one line each, the most important first. Results rather than activity. Leave empty for none.
         example:
-          - Sent the authority the $115,880 extension proposal
+          - Sent Transit the $115,880 extension proposal
           - Traced the late positions to the December 9 modems
 
       next_steps:
@@ -276,31 +276,31 @@ schema:
               type: text
               max: 80
               default: ""
-              example: ingrid.halvorsen@brightwater.example
+              example: ingrid@systems.birdorbs.example
               description: An address readers can write to. Leave blank for none.
         example:
           - name: Ingrid Halvorsen
             role: Program Manager
-            email: ingrid.halvorsen@brightwater.example
+            email: ingrid@systems.birdorbs.example
 
       organization:
         type: text
         max: 80
-        example: Brightwater Systems
+        example: Birdorbs Systems
         description: The organisation or department that publishes the report, printed as a label above the title. Leave blank for none.
 
       prepared_for:
         type: text
         max: 80
-        example: Lakeshore Transit Authority
+        example: Birdorbs Transit
         description: The client, sponsor or board the report is written for. Leave blank for none.
 
       number:
         type: text
         title: Report number
         max: 32
-        example: BW-SR-2026-31
-        description: The report's own number in your series, such as BW-SR-2026-31. Leave blank for none.
+        example: SYS-SR-2026-31
+        description: The report's own number in your series, such as SYS-SR-2026-31. Leave blank for none.
         ui:
           compact: true
 

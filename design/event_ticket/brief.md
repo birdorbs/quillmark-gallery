@@ -91,7 +91,7 @@ Little content prints no empty label. The maximal fixture fills every field to i
 
 ## Showcase
 
-A sheet of eight shows no one ticket, so `showcase.md` prints one to a page for a shop: Harbor Street Players' *The Tempest*, four reserved seats in two pairs at two prices. A short name shows the event at 40 pt, a seat list shows the seat at 16 pt, and the solid stub shows only there.
+A sheet of eight shows no one ticket, so `showcase.md` prints one to a page for a shop: Birdorbs Theatre' *The Tempest*, four reserved seats in two pairs at two prices. A short name shows the event at 40 pt, a seat list shows the seat at 16 pt, and the solid stub shows only there.
 
 ## The blank
 
@@ -107,7 +107,7 @@ Currency symbols are the `money` kit's: CHF and INR print their codes, and every
 
 ## Example content
 
-The Maplewood Middle School Drama Club presents *The Wind in the Willows*, Friday, March 12, 2027 at 7 pm, doors 30 minutes before, at Maplewood Middle School, 1420 Orchard Road. Eight general-admission tickets, WW-101 to WW-108, at $8; terms "All sales final. Proceeds fund the spring trip."; maplewooddrama.example, (503) 555-0142; `qr_text` is `https://maplewooddrama.example/in/{number}`.
+Birdorbs Theatre presents *The Wind in the Willows*, Friday, March 12, 2027 at 7 pm, doors 30 minutes before, at Fenner Street Playhouse, 62 Fenner Street. Eight general-admission tickets, WW-101 to WW-108, at $8; terms "All sales final. Proceeds fund the youth troupe."; theatre.birdorbs.example, (401) 555-0136; `qr_text` is `https://theatre.birdorbs.example/in/{number}`.
 
 ## What Word cannot hold
 

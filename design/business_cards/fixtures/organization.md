@@ -3,11 +3,11 @@ $quill: business_cards@0.1
 $kind: main
 back: contact_qr
 organization:
-  name: Fernhollow Joinery
+  name: Birdorbs Paper Company
   address: |-
-    41 Mill Race Lane
-    Hood River, OR 97031
-  email: hello@fernhollow.example
-  phone: (541) 555-0127
-  website: fernhollow.example
+    12 Kestrel Business Park
+    Serifton, PA
+  email: hello@birdorbs.example
+  phone: (570) 555-0118
+  website: birdorbs.example
 ~~~

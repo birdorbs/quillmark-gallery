@@ -7,7 +7,7 @@ starts_at: 9:00 am
 ends_at: 5 pm
 time_zone: Central European Time
 location: The Gustav Adolf Conference Room, Third Floor East, 1 Union Depot Plaza, Port Calloway
-link: https://conference.lakeshoretransit.example/j/94817362514?pwd=Q2hvb3NlQVBhc3N3b3JkVGhhdElzTG9uZ0Vub3VnaFRvV3JhcFRoZUxpbmU
+link: https://conference.transit.birdorbs.example/j/94817362514?pwd=Q2hvb3NlQVBhc3N3b3JkVGhhdElzTG9uZ0Vub3VnaFRvV3JhcFRoZUxpbmU
 objective: The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work. The committee has asked for this twice, and the papers sent on *Friday* set out the three options with their costs, the risk each carries and the people who would do the work.
 chair: Dimitra Papadopoulou-Christodoulou
 note_taker: Þórdís Ævarsdóttir
@@ -391,5 +391,5 @@ marking: Confidential until the members approve it, not for the press
 next_meeting:
   held_on: '2027-01-21'
   starts_at: '14:00'
-  location: https://conference.lakeshoretransit.example/j/94817362514
+  location: https://conference.transit.birdorbs.example/j/94817362514
 ~~~

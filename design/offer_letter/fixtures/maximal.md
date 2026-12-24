@@ -15,7 +15,7 @@ pay_schedule: every_two_weeks
 bonus: |
   A signing bonus of $7,500, paid with your first paycheck and repayable if you leave within a year.
   A performance bonus of **up to 12% of salary** each December, at the partners' discretion.
-equity: 1,200 non-voting units in Calder & Wynn Architects LLC, vesting in two equal parts on the first and second anniversaries of your start date, subject to the partners' approval and to the unit agreement.
+equity: 1,200 non-voting units in Birdorbs Architects LLC, vesting in two equal parts on the first and second anniversaries of your start date, subject to the partners' approval and to the unit agreement.
 benefits:
   - 25 days of paid vacation a year, public holidays, and the week between Christmas and the New Year
   - Health, dental and vision insurance for you and your dependents from your first day
@@ -54,19 +54,19 @@ to:
     Pittsburgh, PA 15222
 signature:
   name: Thea Calder, AIA, LEED AP
-  title: Principal, for and on behalf of Calder & Wynn Architects LLC
+  title: Principal, for and on behalf of Birdorbs Architects LLC
 from:
-  name: Calder & Wynn
-  legal_name: Calder & Wynn Architects LLC
+  name: Birdorbs Architects
+  legal_name: Birdorbs Architects LLC
   tagline: Architecture and Preservation
   address: |
     The Old Tannery
     118 Tannery Row, Suite 2
     Providence, RI 02903
   phone: (401) 555-0148
-  email: materials.laboratory@calderwynnarchitects.example
-  website: calderwynnarchitects.example/materials-laboratory
-  registration: Calder & Wynn Architects LLC · Rhode Island architecture firm registration 0142
+  email: materials.laboratory@architects.birdorbs.example
+  website: architects.birdorbs.example/materials-laboratory
+  registration: Birdorbs Architects LLC · Rhode Island architecture firm registration 0142
 ~~~
 
 It has taken us two years to find the right person to run the laboratory, and an afternoon to know that it was you. The committee was struck by how plainly you explained the failure of the lime at the Allegheny depot, and by how carefully you credited the masons who had warned of it.

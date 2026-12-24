@@ -4,7 +4,7 @@ $kind: main
 number: INV-2026-023
 issued: 2026-04-20
 terms: other
-reference: 4500018273645/0010-HL-2291
+reference: 4500018273645/0010-BP-2291
 items:
   - description: Replacement label film
     detail: 'HLX7700291004418827316650094REV0021177304459981263300071845526610973'
@@ -15,14 +15,14 @@ items:
     quantity: 12
     rate: 46.25
 bill_to:
-  name: Harbor Light Coffee Co.
+  name: Birdorbs Paper Company
   address: |
-    88 Lanternhouse Row
-    Boston, MA 02109
+    12 Kestrel Business Park
+    Serifton, PA
 from:
-  name: Lumen & Pine Studio
+  name: Birdorbs Design Studio
   address: |
-    214 Saltgrass Wharf, Suite 3
-    Portland, ME 04101
-  email: accounts@lumenandpine.example
+    214 Baseline Street, Suite 3
+    Serifton, PA
+  email: accounts@design.birdorbs.example
 ~~~

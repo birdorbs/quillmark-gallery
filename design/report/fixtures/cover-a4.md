@@ -6,17 +6,17 @@ subtitle: Results of the transfer-protection pilot on Routes 4, 11 and 27
 authors:
   - name: Priya Raman
     role: Director of Engineering
-    email: priya.raman@brightwater.example
+    email: priya@systems.birdorbs.example
   - name: Tomás Okafor
     role: Staff Engineer
-    email: tomas.okafor@brightwater.example
+    email: tomas@systems.birdorbs.example
   - name: Ingrid Halvorsen
     role: Program Manager
-    email: ingrid.halvorsen@brightwater.example
-organization: Brightwater Systems
-prepared_for: Lakeshore Transit Authority
+    email: ingrid@systems.birdorbs.example
+organization: Birdorbs Systems
+prepared_for: Birdorbs Transit
 issued: "2026-11-20"
-number: BW-TR-2026-014
+number: SYS-TR-2026-014
 version: "1.0"
 status: final
 marking: Client confidential
@@ -25,10 +25,10 @@ summary: |-
 
   We recommend keeping the rule on the pilot routes, and taking it to six more transfer points by spring.
 references: |
-  @techreport{lta2025survey,
-    author = {{Lakeshore Transit Authority}},
+  @techreport{transit2025survey,
+    author = {{Birdorbs Transit}},
     title = {2025 Rider Survey: Summary of Findings},
-    institution = {Lakeshore Transit Authority},
+    institution = {Birdorbs Transit},
     address = {Port Calloway},
     year = 2025
   }
@@ -44,8 +44,8 @@ references: |
   @techreport{okafor2026counters,
     author = {Okafor, Tomás},
     title = {Accuracy of Automatic Passenger Counters on Crowded Buses},
-    institution = {Brightwater Systems},
-    number = {BW-TN-2026-006},
+    institution = {Birdorbs Systems},
+    number = {SYS-TN-2026-006},
     type = {Technical Note},
     year = 2026
   }
@@ -56,11 +56,11 @@ paper: a4
 
 # Background {#sec:background}
 
-Lakeshore's bus network is built on timed transfers. Outside the peak, most routes run every 20 to 30 minutes and meet at a handful of transfer points, so a rider who misses a connection by a few seconds waits a full headway for the next one. In the authority's 2025 rider survey, missed connections were the most common complaint, ahead of crowding and fares [@lta2025survey, p. 12].
+The Birdorbs Transit network is built on timed transfers. Outside the peak, most routes run every 20 to 30 minutes and meet at a handful of transfer points, so a rider who misses a connection by a few seconds waits a full headway for the next one. In its 2025 rider survey, missed connections were the most common complaint, ahead of crowding and fares [@transit2025survey, p. 12].
 
-*Transfer protection* is the practice of holding a departing vehicle for a short time when a connecting one is running late. It is long established on railways, and Hadley and Osei [@hadley2019holding] review two decades of evidence that it works for buses when the hold is short and the decision is automatic. Lakeshore's service standards already permit a hold of up to two minutes,[^1] but an operator has no way of knowing whether a late bus is thirty seconds away or five minutes away, and in practice fewer than one late connection in twenty was held.
+*Transfer protection* is the practice of holding a departing vehicle for a short time when a connecting one is running late. It is long established on railways, and Hadley and Osei [@hadley2019holding] review two decades of evidence that it works for buses when the hold is short and the decision is automatic. Birdorbs Transit's service standards already permit a hold of up to two minutes,[^1] but an operator has no way of knowing whether a late bus is thirty seconds away or five minutes away, and in practice fewer than one late connection in twenty was held.
 
-From September 8 to October 31, 2026, Brightwater and the authority ran a pilot on Routes 4, 11 and 27 in which the bus itself made the decision. This report sets out the rule we tested in @sec:method, what happened in @sec:results, and what we recommend in @sec:recommendations.
+From September 8 to October 31, 2026, Birdorbs Systems and Birdorbs Transit ran a pilot on Routes 4, 11 and 27 in which the bus itself made the decision. This report sets out the rule we tested in @sec:method, what happened in @sec:results, and what we recommend in @sec:recommendations.
 
 # Method {#sec:method}
 
@@ -86,7 +86,7 @@ $$B = p \, n_t \, H - n_o \, \bar{w}$$ {#eq:benefit}
 
 where $p$ is the probability that the hold saves the connection, $n_t$ the number of riders transferring, $H$ the headway of the held route, $n_o$ the number of riders already on board and $\bar{w}$ the mean length of a hold. A hold is worth making when $B > 0$, that is, when $n_t / n_o > \bar{w} / pH$.
 
-Transfers and loads came from the automatic passenger counters, and arrival and departure times from vehicle location records. The baseline is the same eight weeks of 2025 on the same routes. The trip-level data are published at [data.lakeshoretransit.example/transfer-pilot](https://data.lakeshoretransit.example/transfer-pilot).
+Transfers and loads came from the automatic passenger counters, and arrival and departure times from vehicle location records. The baseline is the same eight weeks of 2025 on the same routes. The trip-level data are published at [data.transit.birdorbs.example/transfer-pilot](https://data.transit.birdorbs.example/transfer-pilot).
 
 # Results {#sec:results}
 

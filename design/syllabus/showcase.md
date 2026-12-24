@@ -10,7 +10,7 @@ format: hybrid
 meets: |-
   Tuesdays, 6:00–8:50 p.m., Greenhouse 2
   Online work each week on the course site
-course_site: learn.ferncliff.example/hort120
+course_site: learn.university.birdorbs.example/hort120
 first_day: "2027-03-30"
 revised: "2027-04-12"
 prerequisites: None. HORT 101 helps, but we review all of it in the first two weeks.
@@ -92,16 +92,16 @@ schedule:
   - topic: Plot plans shared
     prepare: Bring your plan and one thing you grew
     due: Journal, final check; Quiz 4
-accessibility: "I want everyone to be able to take full part in this course. If you have a disability, or think you may, and something about how the course is taught or assessed gets in your way, please contact the Accessibility Resource Center ([access@ferncliff.example](mailto:access@ferncliff.example), 555-0147). They will work with you and with me to arrange accommodations. Please also tell me early about anything else that would help you learn: many changes are easy to make for everyone."
+accessibility: "I want everyone to be able to take full part in this course. If you have a disability, or think you may, and something about how the course is taught or assessed gets in your way, please contact the Accessibility Resource Center ([access@university.birdorbs.example](mailto:access@university.birdorbs.example), 555-0147). They will work with you and with me to arrange accommodations. Please also tell me early about anything else that would help you learn: many changes are easy to make for everyone."
 assistants:
   - name: Tomasz Ferreira-Lind
     role: Lab assistant
-    email: t.ferreira@ferncliff.example
+    email: t.ferreira@university.birdorbs.example
     office_hours: Tuesdays 5:15–6:00 p.m., Greenhouse 2
 teacher:
   name: Priya Halvorsen
   pronouns: she/her
-  email: p.halvorsen@ferncliff.example
+  email: p.halvorsen@university.birdorbs.example
   phone: 555-0132
   office: Building H, Room 104
   office_hours: |-
@@ -109,12 +109,12 @@ teacher:
     Thursdays 12:00–1:00 p.m., online by video
   reply_time: Within one working day
 school:
-  name: Ferncliff Community College
+  name: University of Birdorbs
   department: Horticulture and Food Systems
-  website: ferncliff.example
+  website: university.birdorbs.example
 ~~~
 
-This course is for anyone who wants to grow some of their own food and has only a balcony, a yard the size of a parking space or a sunny windowsill to do it in. We plan, plant and tend real containers in the college greenhouse, and you grow something of your own at home.
+This course is for anyone who wants to grow some of their own food and has only a balcony, a yard the size of a parking space or a sunny windowsill to do it in. We plan, plant and tend real containers in the university greenhouse, and you grow something of your own at home.
 
 You do not need any experience. You do need to come each week ready to get your hands dirty, and to write down what you see: most of what a grower knows comes from noticing what happened last time.
 

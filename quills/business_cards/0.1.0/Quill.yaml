@@ -27,13 +27,13 @@ schema:
               type: text
               max: 40
               description: The person's name as it should read on the card. Put credentials after a comma, such as Dana Whitcombe, PE. A Jr., Sr., II, III or IV at the end is read as a suffix, with a comma or without. A long name prints on two lines. The typefaces print Latin and Cyrillic letters, not Greek, Chinese or Japanese. An ʻokina prints as a letter of its word, so type it as the name is spelled.
-              example: Ines Calloway
+              example: Mark Downscott
             job_title:
               type: text
               max: 60
               default: ""
-              description: The person's role, such as Founder and Lead Joiner. A long title prints on two lines. Its typeface prints Latin letters, not Cyrillic, Greek, Chinese or Japanese. Leave blank for none.
-              example: Founder and Lead Joiner
+              description: The person's role, such as Branch Manager. A long title prints on two lines. Its typeface prints Latin letters, not Cyrillic, Greek, Chinese or Japanese. Leave blank for none.
+              example: Branch Manager
             pronouns:
               type: text
               max: 20
@@ -44,27 +44,27 @@ schema:
               max: 50
               default: ""
               description: The person's own email address, printed as typed on one line. Leave blank to print the organization's email instead.
-              example: ines@fernhollow.example
+              example: mark@birdorbs.example
             phone:
               type: text
               max: 20
               default: ""
-              description: The person's direct number, with its area code, such as (541) 555-0128. Leave blank to print the organization's phone instead.
-              example: (541) 555-0128
+              description: The person's direct number, with its area code, such as (570) 555-0128. Leave blank to print the organization's phone instead.
+              example: (570) 555-0128
             family_name:
               type: text
               max: 40
               default: ""
               description: Only where the family name is not the name's last word, such as García Márquez in Lucía García Márquez, or Kobayashi in Kobayashi Hana, typed as it appears in the name. It files the person correctly in a phone's contacts when the QR code is scanned, and is never printed. Leave blank to file under the last word, before any credentials or Jr.
         example:
-          - name: Ines Calloway
-            job_title: Founder and Lead Joiner
-            email: ines@fernhollow.example
-            phone: (541) 555-0128
-          - name: Rafael Ndiaye-Brooks
-            job_title: Workshop Manager
+          - name: Mark Downscott
+            job_title: Branch Manager
+            email: mark@birdorbs.example
+            phone: (570) 555-0128
+          - name: Dwight Space
+            job_title: Assistant to the Branch Manager
             pronouns: he/him
-            email: rafael@fernhollow.example
+            email: dwight@birdorbs.example
 
       size:
         type: enum
@@ -87,6 +87,7 @@ schema:
         type: enum
         values: [teal, indigo, forest, oxblood, graphite]
         default: teal
+        example: graphite
         description: The ink of the short rule above the contact lines, and of the same rule under the initials on a logo back. Everything else prints in black. Choose graphite for a black and white printer.
         ui:
           compact: true
@@ -107,7 +108,7 @@ schema:
             type: text
             max: 40
             description: The organization's name, printed in capitals at the top of every person's card, beside a square logo. A wordmark logo prints in its place. Its typeface prints Latin letters, not Cyrillic, Greek, Chinese or Japanese. Leave blank where the logo already says it.
-            example: Fernhollow Joinery
+            example: Birdorbs Paper Company
           logo:
             type: image
             description: A logo, PNG or JPEG, at least 300 pixels tall, on a white or transparent ground. A square or upright mark prints at the top right of each card, at most 8 mm tall; a wordmark, more than two and a half times as wide as it is tall, prints at the top left in place of the organization's name. A contact QR back repeats it at the top right, and a logo back prints it large.
@@ -117,20 +118,20 @@ schema:
             max: 56
             description: The address people visit or write to, on two lines; the card prints it on one, its lines joined by commas. Leave blank for a business people do not visit.
             example: |-
-              41 Mill Race Lane
-              Hood River, OR 97031
+              12 Kestrel Business Park
+              Serifton, PA
           email:
             type: text
             max: 50
             default: ""
-            description: The general address, such as hello@fernhollow.example, printed as typed on the organization's own card and on the card of anyone with no address of their own. Leave blank for none.
+            description: The general address, such as hello@birdorbs.example, printed as typed on the organization's own card and on the card of anyone with no address of their own. Leave blank for none.
           phone:
             type: text
             max: 20
             description: The main number, printed on the card of anyone with no direct number. Leave blank for none.
-            example: (541) 555-0127
+            example: (570) 555-0118
           website:
             type: text
             max: 32
-            description: The website, printed as typed, such as fernhollow.example. The contact code adds https:// where it has no scheme. Leave blank for none.
-            example: fernhollow.example
+            description: The website, printed as typed, such as birdorbs.example. The contact code adds https:// where it has no scheme. Leave blank for none.
+            example: birdorbs.example

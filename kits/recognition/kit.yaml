@@ -6,17 +6,17 @@ version: 0.1.0
 uses: [cards]
 cast:
   from:
-    name: Alder Quay School of Craft
-    what: An evening and weekend school of boatbuilding, bookbinding and metalwork on a working waterfront
-    place: Astoria, Oregon
-    website: alderquay.example
-    verification: alderquay.example/verify/{number}
+    name: Birdorbs Elementary School
+    what: An elementary school with an after-school club for paper boats and woodwork
+    place: Portland, Oregon
+    website: school.birdorbs.example
+    verification: school.birdorbs.example/verify/{number}
   people:
     - { name: Ingrid Solheim-Baptiste, title: Director }
     - { name: Tomás Arreola, title: Lead Instructor, Boatbuilding }
   recipients: [Zoë Achterberg, Łukasz Wiśniewski, Nguyễn Thị Minh Châu, Şebnem Aydın, Kwabena Osei-Tutu, Róisín Ní Dhálaigh, Tavita Leilua]
-  course: Foundations of Wooden Boatbuilding, one hundred and twenty hours over twelve weeks, finished on 14 November 2026
-  numbers: AQ-2026-0117 and on
+  course: Foundations of Paper Boatbuilding, twelve hours over twelve weeks, finished on 14 November 2026
+  numbers: BE-2026-0117 and on
 members:
   - certificate
   - award_certificate

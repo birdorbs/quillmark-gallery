@@ -9,7 +9,7 @@ items:
     quantity: 1
     rate: 300
 bill_to:
-  name: Harbor Light Coffee Co.
+  name: Birdorbs Paper Company
 from:
-  name: Lumen & Pine Studio
+  name: Birdorbs Design Studio
 ~~~

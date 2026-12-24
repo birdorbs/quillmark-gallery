@@ -16,14 +16,14 @@ schema:
     body:
       description: A note to the customer, printed beside the totals. Keep it to a few sentences, or leave it blank.
       example: |
-        Thank you for trusting us with the *Harbor Light* rebrand. The printed guides are on their way to your roastery.
+        Thank you for trusting us with the *Birdorbs* rebrand. The printed guides are on their way to your warehouse.
     fields:
       number:
         type: text
         title: Invoice number
         max: 24
-        example: LP-2026-014
-        description: This invoice's own number, such as LP-2026-014. Where you give no payment reference, it travels with the payment as the message.
+        example: BD-2026-014
+        description: This invoice's own number, such as BD-2026-014. Where you give no payment reference, it travels with the payment as the message.
         ui:
           compact: true
 
@@ -83,7 +83,7 @@ schema:
         type: text
         title: Customer's reference
         max: 32
-        example: PO HL-2291
+        example: PO BP-2291
         description: The customer's purchase order number or other reference, as they gave it. Leave blank if they gave none.
         ui:
           compact: true
@@ -136,8 +136,8 @@ schema:
             quantity: 1
             rate: 8400
             vat_rate: 8.1
-          - description: Packaging design
-            detail: Six roasts, per bag design
+          - description: Ream wrapper design
+            detail: Six paper weights, per wrapper
             quantity: 6
             rate: 450
             vat_rate: 8.1
@@ -199,17 +199,17 @@ schema:
           name:
             type: text
             max: 70
-            example: Harbor Light Kaffee AG
+            example: Birdorbs Paper Company AG
             description: The customer's full name.
           attention:
             type: text
             max: 80
-            example: Dana Whitfield, Einkauf
+            example: Kerning Malone, Einkauf
             description: The person or department the invoice is for, or a care-of line. It prints in the window and not on the payment part. Leave blank for none.
           street:
             type: text
             max: 70
-            example: Leuchtturmgasse
+            example: Papiergasse
             description: The street, without the house number, or a post office box such as Postfach 12.
             ui:
               compact: true
@@ -251,7 +251,7 @@ schema:
           name:
             type: text
             max: 70
-            example: Lumen & Pine Sàrl
+            example: Birdorbs Design Studio Sàrl
             description: The seller's full name. Its initials draw the monogram, and it is the payee on the payment part.
           logo:
             type: image
@@ -259,7 +259,7 @@ schema:
           street:
             type: text
             max: 70
-            example: Quai des Pins
+            example: Quai des Oiseaux
             description: The street, without the house number, or a post office box.
             ui:
               compact: true
@@ -295,7 +295,7 @@ schema:
           email:
             type: text
             max: 80
-            example: accounts@lumenandpine.example
+            example: accounts@design.birdorbs.example
             description: Where the customer sends questions about the invoice.
           phone:
             type: text

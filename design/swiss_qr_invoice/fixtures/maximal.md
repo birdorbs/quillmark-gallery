@@ -1,14 +1,14 @@
 ~~~
 $quill: swiss_qr_invoice@0.1
 $kind: main
-number: LP-2026-0000014-ZUERICHB
+number: BD-2026-0000014-ZUERICHB
 issued: 2026-12-04
 supply:
   value: completed
   from: 2026-10-26
   until: 2026-11-30
 terms: net_45
-reference: 4500018273645/0010-HL-2291-ABCDE
+reference: 4500018273645/0010-BP-2291-ABCDE
 items:
   - { description: "Markenstrategie-Arbeitstagung", detail: "Zwei halbe Tage mit dem Gründungsteam, samt Vorbereitung und schriftlicher Zusammenfassung der getroffenen Entscheidungen", quantity: 2, rate: 1450, vat_rate: 8.1 }
   - { description: "Namensentwicklung", detail: "Vierzig Vorschläge, auf Verwechslungsgefahr geprüft", quantity: 1, rate: 2600, vat_rate: 8.1 }
@@ -55,8 +55,8 @@ discount_rate: 7.5
 amount_paid: 12500
 language: german
 bill_to:
-  name: Harbor Light Kaffeerösterei und Handelsgesellschaft Zürich-Altstetten
-  attention: Dana Whitfield-Grosskreutz, Leitung Einkauf und Verwaltung, 4. Obergeschoss
+  name: Birdorbs Kaffeerösterei und Handelsgesellschaft Zürich-Altstetten
+  attention: Kerning Malone-Grosskreutz, Leitung Einkauf und Verwaltung, 4. Obergeschoss
   street: Strasse der ehemaligen Leuchtturmwärterinnen und Leuchtturmwärter
   building_number: 188a, Hinterhaus
   postal_code: "8048"
@@ -67,14 +67,14 @@ from:
   building_number: 14bis, Aufgang C
   postal_code: "9500"
   town: Wil bei Sankt Gallen (Altstadt) SG
-  email: rechnungsstelle@lumenandpine.example
+  email: rechnungsstelle@design.birdorbs.example
   phone: +41 71 555 01 42, werktags 9 bis 17 Uhr
-  website: www.lumenandpine.example/rechnungen
+  website: www.design.birdorbs.example/rechnungen
   tax_id: CHE-000.000.000 MWST
 payment:
   iban: CH4900000000055501420
   reference: RF32LP20260000014ZUERICHB
-  message: "Rechnung zum Rahmenvertrag HL-2291 vom 9. Januar 2026 erste Etappe: Erscheinungsbild, Verpackungen, Handbuch und Ladenschilder. Danke sehr."
+  message: "Rechnung zum Rahmenvertrag BP-2291 vom 9. Januar 2026 erste Etappe: Erscheinungsbild, Verpackungen, Handbuch und Ladenschilder. Danke sehr."
 ~~~
 
 Vielen Dank für Ihr Vertrauen in den vergangenen Monaten. Diese Rechnung schliesst die erste Etappe ab: Erscheinungsbild, Verpackungen und die gedruckten Handbücher für alle Standorte.

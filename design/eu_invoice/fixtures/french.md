@@ -22,15 +22,15 @@ bill_to:
     8 quai des Lanternes
     29200 Brest
 from:
-  name: Atelier Pin & Lumière SARL
+  name: Atelier Birdorbs SARL
   address: |
     14 rue des Embruns
     44000 Nantes
-  email: compta@pinetlumiere.example
+  email: compta@design.birdorbs.example
   tax_id: FR 00 000000000
 payment:
   iban: FR12 0000 0000 0000 0055 5014 200
-  bank: Banque de l’Estuaire
+  bank: First Birdorbs Savings & Loan
 ~~~
 
 Merci de votre confiance. Le fichier source du catalogue vous a été transmis le 12 juin.

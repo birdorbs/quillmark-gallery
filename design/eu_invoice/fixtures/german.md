@@ -1,7 +1,7 @@
 ~~~
 $quill: eu_invoice@0.1
 $kind: main
-number: LP-2026-021
+number: BD-2026-021
 issued: 2026-04-08
 supply:
   value: completed
@@ -17,17 +17,17 @@ discount_rate: 5
 exemption_reference: § 4 Nr. 21 UStG
 language: german
 bill_to:
-  name: Harbor Light Kaffee GmbH
+  name: Birdorbs Paper Company GmbH
   attention: Jörg Weißmüller, Einkauf
   address: |
-    Leuchtturmkai 88
+    Papierkai 88
     20457 Hamburg
 from:
-  name: Lumen & Pine GmbH
+  name: Birdorbs Design Studio GmbH
   address: |
     Hafenweg 3
     20457 Hamburg
-  email: buchhaltung@lumenandpine.example
+  email: buchhaltung@design.birdorbs.example
   phone: +49 40 555 0142
   tax_id: DE 000 000 000
   registration: |
@@ -35,7 +35,7 @@ from:
     Geschäftsführerin: Mara Lindqvist
 payment:
   iban: DE47000000000005550142
-  bank: Elbkai Handelsbank
+  bank: First Birdorbs Savings & Loan
 ~~~
 
 Vielen Dank für die gute Zusammenarbeit. Die Handbücher sind bereits unterwegs.

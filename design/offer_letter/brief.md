@@ -78,6 +78,10 @@ The ledger, the lists, the running head and the signing rules all arrive as Word
 
 `paper`, which sets the page and prints nothing.
 
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
+
 ## Fixtures
 
 `minimal` (one page, three terms); `maximal` (every term, other terms, an inexact pay period, an end date with at-will, three pages); `hourly` (part time, remote, a summer job, so a pay period and no yearly figure); `seasonal` (no end date, so neither figure; a rate with three decimal places; a location that already says remote); `a4` (GBP by the month, a notice period, the paper's dates and comma).

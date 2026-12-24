@@ -18,7 +18,7 @@ schema:
       example: |
         Thank you for the last four years. You gave me the Fenner Street windows before I was sure I was ready for them, and I have been proud of that job since the day the scaffold came down.
 
-        Marguerite and I have started on the handover. Before I go I will finish the repairs list at the meeting house and leave the drawings in good order. If a question turns up later, please call me.
+        Marguerite and I have started on the handover. Before I go I will finish the repairs list at the playhouse and leave the drawings in good order. If a question turns up later, please call me.
     fields:
       position:
         type: text
@@ -109,7 +109,7 @@ schema:
             type: text
             title: Employer
             max: 60
-            example: Calder & Wynn
+            example: Birdorbs Architects
             description: The company or body you work for. The sentence that resigns names it too.
           address:
             type: text

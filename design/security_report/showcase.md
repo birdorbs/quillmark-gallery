@@ -3,15 +3,15 @@ $quill: security_report@0.1
 $kind: main
 title: Hold Console Network
 subtitle: Penetration test before the extension to six transfer points
-organization: Brightwater Systems
-prepared_for: Lakeshore Transit Authority
+organization: Birdorbs Systems
+prepared_for: Birdorbs Transit
 authors:
-  - { name: Wen Castellane, role: Security Engineer, email: wen.castellane@brightwater.example }
+  - { name: Wen Castellane, role: Security Engineer, email: wen@systems.birdorbs.example }
 period_start: 2026-11-30
 period_end: 2026-12-04
 issued: 2026-12-08
 approach: grey_box
-number: BW-SEC-2026-007
+number: SYS-SEC-2026-007
 version: "1.0"
 status: final
 marking: Client confidential
@@ -20,8 +20,8 @@ summary: |
 
   Fix F-02 before the 42 new consoles go in. The rest is planned work.
 scope:
-  - { target: https://console.brightwater.example/v2, detail: "The interface, on the test system" }
-  - { target: https://admin.brightwater.example, detail: "The administration site, with a dispatcher's account" }
+  - { target: https://console.systems.birdorbs.example/v2, detail: "The interface, on the test system" }
+  - { target: https://admin.systems.birdorbs.example, detail: "The administration site, with a dispatcher's account" }
   - { target: 10.20.0.0/24, detail: "The console network at the Mill Road depot" }
   - { target: Hold console 3.4, detail: "Two on the bench, as buses 114 and 207" }
 out_of_scope:
@@ -99,7 +99,7 @@ severity: medium
 status: open
 cvss_vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N
 cwe: CWE-521 Weak Password Requirements
-affected: ["https://admin.brightwater.example/login"]
+affected: ["https://admin.systems.birdorbs.example/login"]
 evidence: |
   | Password tried | Accepted |
   | :-- | :-- |
@@ -135,7 +135,7 @@ severity: low
 status: open
 cvss_vector: CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N
 cwe: CWE-613 Insufficient Session Expiration
-affected: ["https://admin.brightwater.example/logout"]
+affected: ["https://admin.systems.birdorbs.example/logout"]
 remediation: End the session on the server when a person signs out.
 ~~~
 
@@ -146,7 +146,7 @@ $kind: finding
 title: Server version in error pages
 severity: informational
 status: risk_accepted
-affected: ["https://admin.brightwater.example/*"]
+affected: ["https://admin.systems.birdorbs.example/*"]
 ~~~
 
-A page that does not exist names the web server and its version. The authority accepts this, since the servers are patched every week.
+A page that does not exist names the web server and its version. Birdorbs Transit accepts this, since the servers are patched every week.

@@ -14,20 +14,20 @@ items:
     quantity: 4
     rate: 85
 bill_to:
-  name: Harbor Light Coffee Co.
-  attention: Dana Whitfield, Operations
+  name: Birdorbs Paper Company
+  attention: Kerning Malone, Accounting
   address: |
-    88 Lanternhouse Row
-    Boston, MA 02109
+    12 Kestrel Business Park
+    Serifton, PA
 from:
   logo:
     src: images/logo.png
-    alt: Lumen & Pine Studio logo, a pine tree
-  name: Lumen & Pine Studio
+    alt: Birdorbs Design Studio
+  name: Birdorbs Design Studio
   address: |
-    214 Saltgrass Wharf, Suite 3
-    Portland, ME 04101
-  email: accounts@lumenandpine.example
+    214 Baseline Street, Suite 3
+    Serifton, PA
+  email: accounts@design.birdorbs.example
 ~~~
 
 Thank you for the holiday order.

@@ -1,7 +1,7 @@
 ~~~
 $quill: mutual_nda@0.1
 $kind: main
-purpose: Evaluating a multi-year arrangement under which Larkmoor Instruments would design, calibrate and supply dissolved-oxygen, turbidity and conductivity sensors for the freshwater and coastal buoys that Halden Buoy Works builds for harbor authorities, water utilities, research stations and fisheries departments, including the exchange of drawings, firmware interfaces, field data, unit pricing, supplier lists and warranty records needed to decide whether to proceed and on what commercial terms.
+purpose: Evaluating a multi-year arrangement under which Birdorbs Systems would design, calibrate and supply humidity, temperature and dust sensors for the warehouses and showrooms in which Birdorbs Paper Company stores paper for city offices, school districts, research libraries and county records departments, including the exchange of drawings, firmware interfaces, field data, unit pricing, supplier lists and warranty records needed to decide whether to proceed and on what commercial terms.
 effective: 2027-09-30
 mnda_term:
   value: fixed_term
@@ -17,7 +17,7 @@ modifications: |
   Section 2 (Use and Protection of Confidential Information): the Receiving Party may disclose Confidential Information to the contractors listed below, *and to no other contractor*, without further approval:
 
   - Northgate Calibration Services, for bench testing of sensors
-  - Pell Harbor Marine Survey, for mooring design and deployment
+  - Pell Street Survey, for racking design and installation
   - Any replacement contractor that both parties approve by email
 
   Section 5 (Term and Termination): a party ending this MNDA gives the other party **thirty days’ written notice**, and the parties return loaned equipment within that time.
@@ -30,20 +30,20 @@ modifications: |
 party_1:
   name: Dr. Wilhelmina Alexandrovna Featherstonehaugh-Castellanos, P.E.
   title: Executive Vice President for Global Procurement and Supplier Relations
-  company: The Halden Buoy Works and Associated Marine Instrumentation Holding Company of New England, Inc.
+  company: The Birdorbs Paper Company and Associated Stationery Supply Holding Company of New England, Inc.
   notice_address: |
     Office of the General Counsel
     1200 Old Customs House Wharf, Building C
     Fourth Floor, Suite 410
     Rockland, ME 04841
-    legal-notices@haldenbuoy.example
+    legal-notices@birdorbs.example
   signed: 2027-09-28
 party_2:
-  name: Desmond Oluwaseun Oyelaran
-  title: Managing Member and Interim Head of Regulatory Affairs, Water Division
-  company: Larkmoor Instruments LLC, a Vermont limited liability company
+  name: Priya Raman
+  title: Director of Engineering and Interim Head of Regulatory Affairs, Water Division
+  company: Birdorbs Systems LLC, a Washington limited liability company
   notice_address: |
-    410 Tannery Lane, Suite 2
-    Burlington, VT 05401
+    410 Tidemark Street, Floor 6
+    Port Calloway, WA 98013
   signed: 2027-09-30
 ~~~

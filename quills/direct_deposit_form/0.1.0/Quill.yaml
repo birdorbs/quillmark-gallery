@@ -33,7 +33,7 @@ schema:
               title: Bank or credit union
               max: 64
               description: The name of the bank or credit union that holds the account, in Latin letters, as on your statement.
-              example: Thistledown Savings Bank
+              example: First Birdorbs Savings & Loan
             routing:
               type: text
               title: Routing number
@@ -65,13 +65,13 @@ schema:
               description: With amount, the dollars and cents paid to this account each payday, such as 150. With percent, the share of net pay up to 100, to at most two places, such as 25 for 25%. Leave at 0 for the rest.
               example: 150
         example:
-          - bank_name: Kestrel Lake Credit Union
+          - bank_name: First Birdorbs Savings & Loan
             routing: "000000000"
             account_number: "000005550187"
             account_type: savings
             deposit: amount
             figure: 150
-          - bank_name: Thistledown Savings Bank
+          - bank_name: First Birdorbs Savings & Loan
             routing: "000000000"
             account_number: "000005550142"
             account_type: checking
@@ -100,20 +100,20 @@ schema:
             title: Full name
             max: 64
             description: Your full legal name in Latin letters, as on your employment records. It also prints beside your signature.
-            example: Jordan Ellery
+            example: Jim Helvetica
           employee_id:
             type: text
             title: Employee ID
             max: 12
             description: Your employee or payroll number, if you have one. Leave blank if you do not know it.
-            example: TT-0418
+            example: BP-0418
             ui:
               compact: true
           department:
             type: text
             max: 40
             description: The department or team you work in. Leave blank if there is none.
-            example: Upholstery
+            example: Sales
             ui:
               compact: true
 
@@ -126,7 +126,7 @@ schema:
             type: text
             max: 70
             description: The employer's name. It heads the page and is named in the authorization; leave blank to read “my employer”.
-            example: Tern & Thimble Studio
+            example: Birdorbs Paper Company
           logo:
             type: image
             description: A logo, PNG or JPEG, printed at the top left in a box 20 mm wide and 12 mm tall. Leave blank for none.
@@ -136,18 +136,18 @@ schema:
             max: 100
             description: The employer's address, one line each. It prints on one line, joined with commas.
             example: |
-              27 Bobbin Lane
-              Ashford, VT 05601
+              12 Kestrel Business Park
+              Serifton, PA
           email:
             type: text
             max: 60
             description: Where employees send questions about pay. Leave blank for none.
-            example: payroll@ternandthimble.example
+            example: payroll@birdorbs.example
           phone:
             type: text
             max: 30
-            description: A telephone number for payroll questions, such as (802) 555-0164. Leave blank for none.
-            example: (802) 555-0164
+            description: A telephone number for payroll questions, such as (570) 555-0164. Leave blank for none.
+            example: (570) 555-0164
           form_number:
             type: text
             max: 32

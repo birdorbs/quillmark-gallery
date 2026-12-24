@@ -6,43 +6,43 @@ version: 0.1.0
 uses: [money]
 cast:
   from:
-    name: Lumen & Pine Studio
-    legal_name: Lumen & Pine Studio LLC
-    about: A small design studio in Portland, Maine
+    name: Birdorbs Design Studio
+    legal_name: Birdorbs Design Studio LLC
+    about: A small design studio in Serifton, Pennsylvania
     address: |
-      214 Saltgrass Wharf, Suite 3
-      Portland, ME 04101
-    email: accounts@lumenandpine.example
-    phone: (207) 555-0142
-    website: lumenandpine.example
-    tax_id: EIN 01-5550142
+      214 Baseline Street, Suite 3
+      Serifton, PA
+    email: accounts@design.birdorbs.example
+    phone: (570) 555-0142
+    website: design.birdorbs.example
+    tax_id: EIN 00-5550142
     people:
       - Mara Lindqvist, principal
       - Theo Okafor, accounts
   bill_to:
-    name: Harbor Light Coffee Co.
-    about: A coffee roaster with cafés in Boston
-    attention: Dana Whitfield, Operations
+    name: Birdorbs Paper Company
+    about: A paper seller with showrooms, Serifton branch
+    attention: Kerning Malone, Accounting
     address: |
-      88 Lanternhouse Row
-      Boston, MA 02109
-    email: payables@harborlightcoffee.example
+      12 Kestrel Business Park
+      Serifton, PA
+    email: payables@birdorbs.example
   bank: |
-    Lumen & Pine Studio LLC
-    Casco Bay Savings Bank
+    Birdorbs Design Studio LLC
+    First Birdorbs Savings & Loan
     Routing 000 000 000 · Account 0000 5550 142
   job:
-    name: The Harbor Light rebrand
-    reference: PO HL-2291
+    name: The Birdorbs rebrand
+    reference: PO BP-2291
     quoted: 2026-01-19
     invoiced: 2026-02-16
     terms: net_30
     deposit: 5000
     paid_on: 2026-03-02
-    tax: Sales tax, 5.5%
+    tax: Sales tax, 6%
   launch:
     name: The launch, ordered after the rebrand
-    reference: PO HL-2304
+    reference: PO BP-2304
     holds: Launch support by the hour (TS-2026-07) and the printed goods (PS-2026-011)
     invoiced: INV-2026-016 for the hours, INV-2026-019 for the goods
   numbers:
@@ -51,22 +51,22 @@ cast:
     receipt: RCT-2026-031
     credit_note: CN-2026-002
     statement: ST-2026-03
-    purchase_order: PO HL-2291
+    purchase_order: PO BP-2291
     timesheet: TS-2026-07
     packing_slip: PS-2026-011
   services:
     - { description: Brand identity system, detail: "Strategy, naming and visual language", quantity: 1, rate: 8400 }
     - { description: Logo suite, detail: "Primary and secondary marks, favicon set", quantity: 1, rate: 3200 }
-    - { description: Packaging design, detail: "Six roasts, per bag design", quantity: 6, rate: 450 }
+    - { description: Ream wrapper design, detail: "Six paper weights, per wrapper", quantity: 6, rate: 450 }
     - { description: Art direction, detail: "Two photography days, per hour", quantity: 14.5, rate: 160 }
   abroad:
     eu:
-      from: { name: Lumen & Pine GmbH, address: "Hafenweg 3\n20457 Hamburg\nDeutschland", tax_id: USt-IdNr. DE 000 000 000 }
-      bill_to: { name: Harbor Light Coffee B.V., address: "Lantaarnkade 88\n1011 AB Amsterdam\nNederland", tax_id: BTW NL 0000.00.000.B01 }
-      at_home: { name: Harbor Light Kaffee GmbH, address: "Leuchtturmkai 88\n20457 Hamburg" }
+      from: { name: Birdorbs Design Studio GmbH, address: "Hafenweg 3\n20457 Hamburg\nDeutschland", tax_id: USt-IdNr. DE 000 000 000 }
+      bill_to: { name: Birdorbs Paper Company B.V., address: "Papierkade 88\n1011 AB Amsterdam\nNederland", tax_id: BTW NL 0000.00.000.B01 }
+      at_home: { name: Birdorbs Paper Company GmbH, address: "Papierkai 88\n20457 Hamburg" }
     switzerland:
-      from: { name: Lumen & Pine Sàrl, address: "Quai des Pins 14\n1201 Genève\nSchweiz", tax_id: CHE-000.000.000 MWST }
-      bill_to: { name: Harbor Light Kaffee AG, address: "Leuchtturmgasse 88\n8001 Zürich\nSchweiz" }
+      from: { name: Birdorbs Design Studio Sàrl, address: "Quai des Oiseaux 14\n1201 Genève\nSchweiz", tax_id: CHE-000.000.000 MWST }
+      bill_to: { name: Birdorbs Paper Company AG, address: "Papiergasse 88\n8001 Zürich\nSchweiz" }
 members:
   - invoice
   - quote

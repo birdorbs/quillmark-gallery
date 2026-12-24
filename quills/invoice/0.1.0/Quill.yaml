@@ -16,7 +16,7 @@ schema:
     body:
       description: A note to the client, printed beside the totals. Keep it to a few sentences, or leave it blank.
       example: |
-        Thank you for trusting us with the *Harbor Light* rebrand. It was a pleasure to work through it with your team, and we can't wait to see the new bags on the shelf.
+        Thank you for trusting us with the *Birdorbs* rebrand. It was a pleasure to work through it with your team, and we can't wait to see the new wrappers on the shelf.
     fields:
       number:
         type: text
@@ -55,8 +55,8 @@ schema:
       reference:
         type: text
         max: 32
-        example: PO HL-2291
-        description: The client's purchase order number or other reference, as they gave it, such as PO HL-2291. Leave blank if they gave none.
+        example: PO BP-2291
+        description: The client's purchase order number or other reference, as they gave it, such as PO BP-2291. Leave blank if they gave none.
         ui:
           compact: true
 
@@ -103,8 +103,8 @@ schema:
             detail: Primary and secondary marks, favicon set
             quantity: 1
             rate: 3200
-          - description: Packaging design
-            detail: Six roasts, per bag design
+          - description: Ream wrapper design
+            detail: Six paper weights, per wrapper
             quantity: 6
             rate: 450
           - description: Art direction
@@ -145,8 +145,8 @@ schema:
         min: 0
         max: 100
         default: 0
-        example: 5.5
-        description: A percentage added to the subtotal after any discount, such as 5.5. Leave at 0 for no tax line.
+        example: 6
+        description: A percentage added to the subtotal after any discount, such as 6. Leave at 0 for no tax line.
         ui:
           compact: true
 
@@ -180,8 +180,8 @@ schema:
         max: 400
         description: "How to pay, one line each: the account name, the bank and account numbers, or a payment link. Leave blank to print none."
         example: |
-          Lumen & Pine Studio LLC
-          Casco Bay Savings Bank
+          Birdorbs Design Studio LLC
+          First Birdorbs Savings & Loan
           Routing 000 000 000 · Account 0000 5550 142
 
       paper:
@@ -198,12 +198,12 @@ schema:
           name:
             type: text
             max: 80
-            example: Harbor Light Coffee Co.
+            example: Birdorbs Paper Company
             description: The client's business or personal name.
           attention:
             type: text
             max: 80
-            example: Dana Whitfield, Operations
+            example: Kerning Malone, Accounting
             description: The person or department the invoice is for. Leave blank for none.
           address:
             type: text
@@ -211,8 +211,8 @@ schema:
             max: 240
             description: The client's billing address, one line each.
             example: |
-              88 Lanternhouse Row
-              Boston, MA 02109
+              12 Kestrel Business Park
+              Serifton, PA
 
       from:
         type: object
@@ -222,7 +222,7 @@ schema:
           name:
             type: text
             max: 60
-            example: Lumen & Pine Studio
+            example: Birdorbs Design Studio
             description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
           logo:
             type: image
@@ -233,26 +233,26 @@ schema:
             max: 240
             description: Your address, one line each.
             example: |
-              214 Saltgrass Wharf, Suite 3
-              Portland, ME 04101
+              214 Baseline Street, Suite 3
+              Serifton, PA
           email:
             type: text
             max: 80
-            example: accounts@lumenandpine.example
+            example: accounts@design.birdorbs.example
             description: Where the client sends questions about the invoice.
           phone:
             type: text
             max: 40
-            example: (207) 555-0142
+            example: (570) 555-0142
             description: A telephone number for questions. Leave blank for none.
           website:
             type: text
             max: 80
-            example: lumenandpine.example
+            example: design.birdorbs.example
             description: Your website, without https://. Leave blank for none.
           tax_id:
             type: text
             title: Tax ID
             max: 40
-            example: EIN 01-5550142
-            description: Your tax registration with its own label, such as EIN 01-5550142 or VAT GB 123 4567 89. Leave blank if you have none.
+            example: EIN 00-5550142
+            description: Your tax registration with its own label, such as EIN 00-5550142 or VAT GB 123 4567 89. Leave blank if you have none.

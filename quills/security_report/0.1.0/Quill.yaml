@@ -33,13 +33,13 @@ schema:
       organization:
         type: text
         max: 80
-        example: Brightwater Systems
+        example: Birdorbs Systems
         description: The company or team that did the testing, printed as a label above the title. Leave blank for none.
 
       prepared_for:
         type: text
         max: 120
-        example: Lakeshore Transit Authority
+        example: Birdorbs Transit
         description: The client or team the report was written for. Leave blank for none.
 
       authors:
@@ -67,10 +67,10 @@ schema:
               type: text
               max: 80
               default: ""
-              example: wen.castellane@brightwater.example
+              example: wen@systems.birdorbs.example
               description: An address the reader can write to with questions, printed after the role. Leave blank for none.
         example:
-          - { name: Wen Castellane, role: Security Engineer, email: wen.castellane@brightwater.example }
+          - { name: Wen Castellane, role: Security Engineer, email: wen@systems.birdorbs.example }
 
       period_start:
         type: date
@@ -109,8 +109,8 @@ schema:
         type: text
         title: Report number
         max: 32
-        example: BW-SEC-2026-007
-        description: The report's own number in your series, such as BW-SEC-2026-007. Printed on the first page and at the foot of every page. Leave blank for none.
+        example: SYS-SEC-2026-007
+        description: The report's own number in your series, such as SYS-SEC-2026-007. Printed on the first page and at the foot of every page. Leave blank for none.
         ui:
           compact: true
 
@@ -159,7 +159,7 @@ schema:
             target:
               type: text
               max: 200
-              example: https://console.brightwater.example/v2
+              example: https://console.systems.birdorbs.example/v2
               description: The address, network range, application or repository that was tested, exact enough to tell it from one that was not.
             detail:
               type: richtext
@@ -168,7 +168,7 @@ schema:
               example: The interface, on the test system
               description: What it is, and which environment, version or accounts were used. Leave blank for none.
         example:
-          - { target: https://console.brightwater.example/v2, detail: "The interface, on the test system" }
+          - { target: https://console.systems.birdorbs.example/v2, detail: "The interface, on the test system" }
           - { target: Hold console 3.4, detail: "Two on the bench, buses 114 and 207" }
 
       out_of_scope:

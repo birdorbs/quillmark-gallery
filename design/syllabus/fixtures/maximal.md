@@ -11,7 +11,7 @@ meets: |-
   Tuesdays and Thursdays, 6:00–8:50 p.m., Greenhouse Lab G2, Building H, north campus
   Fortnightly Saturday lab, 9:00 a.m.–12:00 p.m., Greenhouse G2
   Weekly online work on the course site, about two hours
-course_site: "https://learn.ferncliff.example/courses/2027-autumn/hort-120-hybrid-sections-02-and-02l/home-page-and-weekly-modules"
+course_site: "https://learn.university.birdorbs.example/courses/2027-autumn/hort-120-hybrid-sections-02-and-02l/home-page-and-weekly-modules"
 first_day: 2027-08-31
 revised: 2027-09-14
 prerequisites: "HORT 101, or two years of practical growing experience agreed with me before the first class. A placement test in basic arithmetic (MATH 090 level) is needed for the budgets unit."
@@ -248,38 +248,38 @@ schedule:
     topic: "Final exam in the classroom, then a last greenhouse shift and a shared harvest supper"
     prepare: "Review sheet on the course site"
     due: "Final exam, in class"
-accessibility: "I want everyone to be able to take full part in this course, in the classroom, the greenhouse, on the field visit and online. If you have a disability, or think you may, and something about how the course is taught or assessed gets in your way, please contact the Accessibility Resource Center (access@ferncliff.example, 555-0147, Building A, Room 120) as early in the term as you can. They will work with you and with me to arrange accommodations, which stay confidential; you can start the request online at access.ferncliff.example/students/request-an-accommodation-letter. The greenhouse has raised benches at two heights and a step-free entrance from the north car park, and every reading on the course site has a text version for a screen reader. If you are pregnant, parenting or recovering from an injury, the same office can arrange changes to labs and deadlines. Stress, worry, low mood or trouble sleeping can get in the way of learning too: the Counseling Center (Building A, Room 140, 555-0148) offers free, confidential appointments, and a counselor answers its line at any hour. Please also tell me early about anything else that would help you learn: many changes are easy to make for everyone, and asking is never a bother."
+accessibility: "I want everyone to be able to take full part in this course, in the classroom, the greenhouse, on the field visit and online. If you have a disability, or think you may, and something about how the course is taught or assessed gets in your way, please contact the Accessibility Resource Center (access@university.birdorbs.example, 555-0147, Building A, Room 120) as early in the term as you can. They will work with you and with me to arrange accommodations, which stay confidential; you can start the request online at access.university.birdorbs.example/students/request-an-accommodation-letter. The greenhouse has raised benches at two heights and a step-free entrance from the north car park, and every reading on the course site has a text version for a screen reader. If you are pregnant, parenting or recovering from an injury, the same office can arrange changes to labs and deadlines. Stress, worry, low mood or trouble sleeping can get in the way of learning too: the Counseling Center (Building A, Room 140, 555-0148) offers free, confidential appointments, and a counselor answers its line at any hour. Please also tell me early about anything else that would help you learn: many changes are easy to make for everyone, and asking is never a bother."
 assistants:
   - name: "Tomasz Ferreira-Lind"
     role: "Lab assistant, Tuesday and Thursday labs"
-    email: "tomasz.ferreira-lind@students.ferncliff.example"
+    email: "tomasz.ferreira-lind@students.university.birdorbs.example"
     office_hours: "Tuesdays 5:15–6:00 p.m., Greenhouse Lab G2\nThursdays 5:15–6:00 p.m., Greenhouse Lab G2"
   - name: "Ngozi Abernathy-Ruiz"
     role: "Teaching assistant, online forum"
-    email: "n.abernathy-ruiz@ferncliff.example"
+    email: "n.abernathy-ruiz@university.birdorbs.example"
     office_hours: "Wednesdays 7:00–8:00 p.m., online by video"
   - name: "Hamish Delacroix-Okonkwo"
     role: "Saturday lab assistant"
-    email: "h.delacroix@ferncliff.example"
+    email: "h.delacroix@university.birdorbs.example"
     office_hours: "Saturdays after the lab, 12:00–12:30 p.m."
   - name: "Sunniva Haraldsen"
-    email: "s.haraldsen@ferncliff.example"
+    email: "s.haraldsen@university.birdorbs.example"
 paper: us_letter
 teacher:
   name: "Priya Halvorsen-Achterberg"
   pronouns: "she/her"
-  email: "priya.halvorsen-achterberg@ferncliff.example"
+  email: "priya.halvorsen-achterberg@university.birdorbs.example"
   phone: "555-0132, extension 4471"
   office: "Building H (Horticulture), Room 104, the greenhouse office beside Lab G2"
   office_hours: "Tuesdays 4:30–5:45 p.m., in my office\nThursdays 12:00–1:00 p.m., online by video (link on the course site)\nOr by appointment: email me two times that suit you"
   reply_time: "Within one working day, Monday to Friday; not at weekends"
 school:
-  name: "Ferncliff Community College, North Campus and Saltmeadow Harbour Centre"
+  name: "University of Birdorbs, North Campus and Saltmeadow Harbour Centre"
   department: "Department of Horticulture, Food Systems and Environmental Technology"
-  website: "www.ferncliff.example/horticulture-and-food-systems"
+  website: "www.university.birdorbs.example/horticulture-and-food-systems"
 ~~~
 
-This course is for anyone who wants to grow some of their own food and has only a balcony, a yard the size of a parking space, a rooftop or a sunny windowsill to do it in. Over sixteen weeks we will plan, plant and tend real containers in the college greenhouse, visit a working rooftop farm in Saltmeadow, and you will grow a crop of your own at home alongside the class, from seed to harvest.
+This course is for anyone who wants to grow some of their own food and has only a balcony, a yard the size of a parking space, a rooftop or a sunny windowsill to do it in. Over sixteen weeks we will plan, plant and tend real containers in the university greenhouse, visit a working rooftop farm in Saltmeadow, and you will grow a crop of your own at home alongside the class, from seed to harvest.
 
 ## Who it is for
 

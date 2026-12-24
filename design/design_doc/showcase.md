@@ -4,18 +4,18 @@ $kind: main
 title: A Budget for Holds
 subtitle: Keeping one held bus from delaying the next
 authors:
-  - { name: Tomás Okafor, role: Staff Engineer, email: tomas.okafor@brightwater.example }
-organization: Brightwater Systems
+  - { name: Tomás Okafor, role: Staff Engineer, email: tomas@systems.birdorbs.example }
+organization: Birdorbs Systems
 status: in_review
 review_by: 2026-12-18
 reviewers:
   - { name: Priya Raman, role: Director of Engineering, state: approved, reviewed: 2026-12-14 }
   - { name: Wen Castellane, role: Security Engineer, state: changes_requested, reviewed: 2026-12-15 }
-  - { name: Amara Nwosu, role: Lakeshore Transit Authority, state: approved, reviewed: 2026-12-15 }
-  - { name: Devon Pryce, role: Lakeshore Transit Authority, state: pending }
+  - { name: Amara Nwosu, role: Birdorbs Transit, state: approved, reviewed: 2026-12-15 }
+  - { name: Devon Pryce, role: Birdorbs Transit, state: pending }
 issued: 2026-12-07
 updated: 2026-12-15
-number: BW-DD-2026-011
+number: SYS-DD-2026-011
 version: "0.3"
 summary: |
   A bus that waits for a late connection becomes late itself, and the next bus waits for it. We propose that every hold draw on a budget of 120 seconds that travels with the delay, so no chain of holds costs any trip more than that.
@@ -59,7 +59,7 @@ rollout:
     done_when: The steering group has reviewed the first 30 days.
 rollback: The setting `hold_policy` goes back to `fixed`, at one transfer point or at all of them. Consoles follow within a minute, and no data has to be changed.
 open_questions:
-  - question: How long do we keep `hold_decision`? The authority deletes location data after 90 days, and a year would let us compare winters.
+  - question: How long do we keep `hold_decision`? Birdorbs Transit deletes location data after 90 days, and a year would let us compare winters.
     owner: Wen Castellane
     due: 2026-12-18
   - question: Should the dispatcher see refused holds as they happen, or only in the monthly report?
@@ -84,7 +84,7 @@ $$c_o' = \max(c_o,\, c_i) + h \le B$$ {#eq:charge}
 
 So $c_o'$ is the total hold along the longest chain that ends at the outbound bus, and capping that one number caps every chain. A bus that makes up time gets its budget back, since its charge is never more than its current delay.
 
-We set $B$ to 120 seconds, the longest hold the authority's service standards allow. @tbl:replay compares it with today's rule and with a tighter budget.
+We set $B$ to 120 seconds, the longest hold Birdorbs Transit's service standards allow. @tbl:replay compares it with today's rule and with a tighter budget.
 
 | Rule | Missed connections | Longest chain | Trips over 2 min late |
 | :--- | ---: | ---: | ---: |
@@ -118,7 +118,7 @@ A grant is a lease. The light goes out when the inbound bus opens its doors or w
 ~~~
 $kind: alternative
 title: Keep the rule as it is
-why_not: Thirty-seven trips a day would run more than two minutes late, most of them in the evening peak. It fails G1, and the authority's standards with it.
+why_not: Thirty-seven trips a day would run more than two minutes late, most of them in the evening peak. It fails G1, and Birdorbs Transit's standards with it.
 ~~~
 
 The fixed limit of 90 seconds is simple, every operator already knows it, and it misses the fewest connections of the rules we could ship by March. Doing nothing also costs nothing.

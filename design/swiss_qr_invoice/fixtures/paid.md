@@ -1,7 +1,7 @@
 ~~~
 $quill: swiss_qr_invoice@0.1
 $kind: main
-number: LP-2026-026
+number: BD-2026-026
 issued: 2026-05-27
 supply:
   value: advance_payment
@@ -17,12 +17,12 @@ bill_to:
   postal_code: "1003"
   town: Lausanne
 from:
-  name: Lumen & Pine Sàrl
-  street: Quai des Pins
+  name: Birdorbs Design Studio Sàrl
+  street: Quai des Oiseaux
   building_number: "14"
   postal_code: "1201"
   town: Genève
-  email: accounts@lumenandpine.example
+  email: accounts@design.birdorbs.example
   tax_id: CHE-000.000.000 TVA
 payment:
   iban: CH4900000000055501420

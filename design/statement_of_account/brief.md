@@ -54,6 +54,10 @@ Everything else, the band, the table with its repeating header, the totals and t
 
 In the example, `paper` (it sets the page).
 
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
+
 ## Fixtures
 
 `minimal` (one entry, no period); `maximal` (49 entries over a year, four pages); `a4` (GBP, all late); `credit` (opens and closes in credit, EUR); `late` (every age, entries typed out of order, an opening balance of unknown age); `carried` (the month after `late`, its opening balance aged by its invoices); `held` (opening invoices that come to more than the opening balance, which warns on purpose); `large` (six ages of seven figures in SEK, on two lines); `unbroken` (long tokens, an undated entry and terms with no days, which both warn on purpose).

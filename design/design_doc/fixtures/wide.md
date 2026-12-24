@@ -5,12 +5,12 @@ title: A Durable Outbox for Rider Alerts
 authors:
   - name: Maximilian Aurelius Featherstonehaugh
     role: Database Engineer
-    email: maximilian.featherstonehaugh@brightwater.example
+    email: maximilian.featherstonehaugh@systems.birdorbs.example
   - name: Tomás Okafor
     role: Staff Engineer
   - name: Hubert Blaine Wolfeschlegelsteinhausenbergerdorff
     email: "hubert.o'wolfeschlegelsteinhausenbergerdorff@informatics.uni.example"
-organization: Brightwater Systems
+organization: Birdorbs Systems
 status: in_review
 issued: 2026-12-07
 reviewers:
@@ -67,7 +67,7 @@ CREATE INDEX alert_outbox_due ON alert_outbox (next_attempt_at) WHERE state = 'p
 
 ```text
 2026-12-04T17:02:11.482Z alert-worker level=warn msg="provider refused" alert=81723 attempt=3 status=429 retry_in=120s
-curl https://alerts.brightwater.example/v1/callback?token=8f14e45fceea167a5a36dedd4bea2543c9f0f895fb98ab9159f51fd0297e236d
+curl https://alerts.systems.birdorbs.example/v1/callback?token=8f14e45fceea167a5a36dedd4bea2543c9f0f895fb98ab9159f51fd0297e236d
 ```
 
 The signature sent with it is `v1_8f14e45fceea167a5a36dedd4bea2543c9f0f895fb98ab9159f51fd0297e236d`.

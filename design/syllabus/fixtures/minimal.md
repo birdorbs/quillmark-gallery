@@ -14,9 +14,9 @@ schedule:
   - topic: Harvesting honey and getting ready for winter
 teacher:
   name: Marcus Oyelaran
-  email: m.oyelaran@ferncliff.example
+  email: m.oyelaran@university.birdorbs.example
 school:
-  name: Ferncliff Community College
+  name: University of Birdorbs
 ~~~
 
 Six Saturday mornings in the college apiary, for anyone thinking of keeping bees. Veils and gloves are provided; wear long sleeves and closed shoes.

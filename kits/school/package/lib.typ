@@ -125,7 +125,7 @@
 
 // Lets a run of characters too long for its line break. A run with `@` or `://` in it, one that
 // opens `www.`, or one with a lower-case dotted host followed by a slash or by nothing but
-// punctuation (`learn.ferncliff.example/hort120`, `saltmeadow-ms.example.`) is an address, and
+// punctuation (`learn.university.birdorbs.example/hort120`, `school.birdorbs.example.`) is an address, and
 // is set as `_atoms` has it even where it fits, so that it never breaks after a mark. Anything
 // else, such as a standard's code, breaks after its punctuation: first after a dot, slash, colon,
 // `@` or the like (`CCSS.` `ELA-LITERACY.` `WHST.` `6-8.1.B`), so a hyphened part such as a grade

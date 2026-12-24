@@ -105,9 +105,9 @@ Chinese, Korean, Arabic, Hebrew, Devanagari and Thai behave as Japanese does. Th
 
 ## Example content
 
-`event` "Two Rivers Watershed Forum 2027", six attendees on one Letter sheet of 4 x 3 in badges, one of each of the six kinds of bar (blue, orange, green, ink, outlined, none): Beatriz Okafor-Lindqvist known as "Bea" (speaker, "Keynote", she/her, Alder Creek Conservancy); Tomás Herrera (staff, he/him, "rooms, directions, Wi-Fi"); Priya Raman (attendee with the outlined bar "First-timer", they/them, Riverbend Community College); Wendell Achterberg (sponsor, Northfork Pumps & Filters); Hana Kobayashi (press, The Valley Ledger); and Marguerite Oyelaran-Whitfield (attendee, Fernwood Water District, "beaver dams"), whose name steps down to 48 pt. Backs `repeat_front`, so the example is two pages.
+`event` "The Birdorbs Forum 2027", six attendees on one Letter sheet of 4 x 3 in badges, one of each of the six kinds of bar (blue, orange, green, ink, outlined, none): Beatriz Okafor-Lindqvist known as "Bea" (speaker, "Keynote", she/her, University of Birdorbs); Tomás Herrera (staff, he/him, "rooms, directions, Wi-Fi"); Priya Raman (attendee with the outlined bar "First-timer", they/them, Birdorbs Systems); Wendell Achterberg (sponsor, Birdorbs & Daughters Freight); Hana Kobayashi (press, Birdorbs Elementary School); and Marguerite Oyelaran-Whitfield (attendee, Birdorbs Paper Company, "paper jams"), whose name steps down to 48 pt. Backs `repeat_front`, so the example is two pages.
 
-No showcase: the example's first page is a full sheet, six people and every kind of bar.
+`showcase.md` is the example with the event's logo, which an example document cannot hold.
 
 ## Fixtures
 

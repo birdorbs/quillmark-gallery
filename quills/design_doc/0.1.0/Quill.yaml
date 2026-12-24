@@ -47,7 +47,7 @@ schema:
 
         So $c_o'$ is the total hold along the longest chain that ends at the outbound bus, and capping that one number caps every chain. A bus that makes up time gets its budget back, since its charge is never more than its current delay.
 
-        We set $B$ to 120 seconds, the longest hold the authority's service standards allow. @tbl:replay compares it with today's rule and with a tighter budget.
+        We set $B$ to 120 seconds, the longest hold Birdorbs Transit's service standards allow. @tbl:replay compares it with today's rule and with a tighter budget.
 
         | Rule | Missed connections | Longest chain | Trips over 2 min late |
         | :--- | ---: | ---: | ---: |
@@ -114,17 +114,17 @@ schema:
               type: text
               max: 80
               default: ""
-              example: tomas.okafor@brightwater.example
+              example: tomas@systems.birdorbs.example
               description: An address reviewers can write to, printed after the role. Leave blank for none.
         example:
           - name: Tomás Okafor
             role: Staff Engineer
-            email: tomas.okafor@brightwater.example
+            email: tomas@systems.birdorbs.example
 
       organization:
         type: text
         max: 80
-        example: Brightwater Systems
+        example: Birdorbs Systems
         description: The company or team that publishes the document, printed as a label above the title. Leave blank for none.
 
       status:
@@ -149,7 +149,7 @@ schema:
       superseded_by:
         type: text
         max: 120
-        description: The number and title of the document that replaced this one, such as "BW-DD-2027-004, Network-Wide Holds". Printed in a notice under the title. Fill it only when the status is superseded.
+        description: The number and title of the document that replaced this one, such as "SYS-DD-2027-004, Network-Wide Holds". Printed in a notice under the title. Fill it only when the status is superseded.
 
       reviewers:
         type: array
@@ -189,8 +189,8 @@ schema:
         example:
           - { name: Priya Raman, role: Director of Engineering, state: approved, reviewed: 2026-12-14 }
           - { name: Wen Castellane, role: Security Engineer, state: changes_requested, reviewed: 2026-12-15, note: "Settle how long `hold_decision` is kept, the first open question." }
-          - { name: Amara Nwosu, role: Lakeshore Transit Authority, state: approved, reviewed: 2026-12-15 }
-          - { name: Devon Pryce, role: Lakeshore Transit Authority, state: pending }
+          - { name: Amara Nwosu, role: Birdorbs Transit, state: approved, reviewed: 2026-12-15 }
+          - { name: Devon Pryce, role: Birdorbs Transit, state: pending }
 
       issued:
         type: date
@@ -212,8 +212,8 @@ schema:
         type: text
         title: Document number
         max: 32
-        example: BW-DD-2026-011
-        description: The document's number in your series, such as BW-DD-2026-011 or RFC 42. Printed on the first page and at the foot of every page. Leave blank for none.
+        example: SYS-DD-2026-011
+        description: The document's number in your series, such as SYS-DD-2026-011 or RFC 42. Printed on the first page and at the foot of every page. Leave blank for none.
         ui:
           compact: true
 
@@ -372,7 +372,7 @@ schema:
               example: 2027-01-08
               description: When an answer is needed by, as YYYY-MM-DD. Leave blank for none.
         example:
-          - question: How long do we keep `hold_decision`? The authority deletes location data after 90 days, and a year would let us compare winters.
+          - question: How long do we keep `hold_decision`? Birdorbs Transit deletes location data after 90 days, and a year would let us compare winters.
             owner: Wen Castellane
             due: 2026-12-18
           - question: Should the dispatcher see refused holds as they happen, or only in the monthly report?

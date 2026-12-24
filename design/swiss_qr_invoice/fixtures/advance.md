@@ -1,7 +1,7 @@
 ~~~
 $quill: swiss_qr_invoice@0.1
 $kind: main
-number: LP-2026-024
+number: BD-2026-024
 issued: 2026-05-11
 supply: advance_payment
 terms: due_on_receipt
@@ -17,8 +17,8 @@ bill_to:
   town: Vaduz
   country: LI
 from:
-  name: Lumen & Pine Sàrl
-  street: Quai des Pins
+  name: Birdorbs Design Studio Sàrl
+  street: Quai des Oiseaux
   building_number: "14"
   postal_code: "1201"
   town: Genève

@@ -5,20 +5,20 @@ package: agreements-kit
 version: 0.1.0
 cast:
   party_1:
-    name: Halden Buoy Works, Inc.
-    about: Builds monitoring buoys for lakes and harbors, in Rockland, Maine
-    signer: Imogen Achterberg, Chief Operating Officer
-    email: legal@haldenbuoy.example
+    name: Birdorbs Paper Company
+    about: Sells paper, from its branch in Serifton, Pennsylvania
+    signer: Mark Downscott, Branch Manager
+    notices: Bird & Orbs LLP, birdorbs@law.birdorbs.example
   party_2:
-    name: Larkmoor Instruments LLC
-    about: Makes water-quality sensors, in Burlington, Vermont
-    signer: Desmond Oyelaran, Managing Member
+    name: Birdorbs Systems
+    about: Makes software and sensors, in Port Calloway, Washington
+    signer: Priya Raman, Director of Engineering
     address: |
-      410 Tannery Lane, Suite 2
-      Burlington, VT 05401
-  matter: Halden is considering Larkmoor's dissolved-oxygen sensor for its next lake buoy
-  governing_law: Maine
-  jurisdiction: courts located in Portland, ME
+      410 Tidemark Street, Floor 6
+      Port Calloway, WA 98013
+  matter: The paper company is considering a Birdorbs Systems humidity sensor for its warehouse
+  governing_law: Pennsylvania
+  jurisdiction: courts located in Philadelphia, PA
 members:
   - mutual_nda
   - services_agreement

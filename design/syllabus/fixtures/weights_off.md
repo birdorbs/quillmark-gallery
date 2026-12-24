@@ -23,5 +23,5 @@ schedule:
 teacher:
   name: Ana Lucía Brennan
 school:
-  name: Ferncliff Community College
+  name: University of Birdorbs
 ~~~

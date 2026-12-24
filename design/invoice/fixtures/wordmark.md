@@ -12,19 +12,19 @@ items:
     quantity: 3
     rate: 380
 bill_to:
-  name: Harbor Light Coffee Co.
+  name: Birdorbs Paper Company
   address: |
-    88 Lanternhouse Row
-    Boston, MA 02109
+    12 Kestrel Business Park
+    Serifton, PA
 from:
   logo:
     src: images/wordmark.png
-    alt: Lumen and Pine wordmark
-  name: Lumen & Pine Studio
+    alt: Birdorbs Design Studio
+  name: Birdorbs Design Studio
   address: |
-    214 Saltgrass Wharf, Suite 3
-    Portland, ME 04101
-  email: accounts@lumenandpine.example
+    214 Baseline Street, Suite 3
+    Serifton, PA
+  email: accounts@design.birdorbs.example
 ~~~
 
 # Terms

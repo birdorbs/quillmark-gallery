@@ -12,17 +12,17 @@ mitigated: 2026-08-29T05:12
 resolved: 2026-08-30T11:05
 services: [Vehicle location history, Prediction service, Hold console, Signs at stops, Rider app, "Dispatchers' screen"]
 authors:
-  - { name: Maximilian Aurelius Featherstonehaugh, role: "Database Engineer, Real-Time Operations", email: m.featherstonehaugh@brightwater.example }
-  - { name: Tomás Okafor, role: Staff Engineer, email: tomas.okafor@brightwater.example }
-  - { name: Wen Castellane, role: Security Engineer, email: wen.castellane@brightwater.example }
-  - { name: Ingrid Halvorsen, role: Program Manager, email: ingrid.halvorsen@brightwater.example }
-  - { name: Priya Raman, role: Director of Engineering, email: priya.raman@brightwater.example }
-  - { name: Amara Nwosu, role: "Bus Operations Superintendent, Lakeshore Transit Authority", email: amara.nwosu@lakeshoretransit.example }
+  - { name: Maximilian Aurelius Featherstonehaugh, role: "Database Engineer, Real-Time Operations", email: m.featherstonehaugh@systems.birdorbs.example }
+  - { name: Tomás Okafor, role: Staff Engineer, email: tomas@systems.birdorbs.example }
+  - { name: Wen Castellane, role: Security Engineer, email: wen@systems.birdorbs.example }
+  - { name: Ingrid Halvorsen, role: Program Manager, email: ingrid@systems.birdorbs.example }
+  - { name: Priya Raman, role: Director of Engineering, email: priya@systems.birdorbs.example }
+  - { name: Amara Nwosu, role: "Bus Operations Superintendent, Birdorbs Transit", email: amara.nwosu@transit.birdorbs.example }
   - { name: Søren Kjærgaard }
   - { name: Ngozi Adeyemi, role: Site Reliability Engineer }
-organization: Brightwater Systems, Real-Time Operations and Vehicle Location Group
+organization: Birdorbs Systems, Real-Time Operations and Vehicle Location Group
 issued: 2026-09-03
-number: BW-IR-2026-002-LOCATION-HISTORY
+number: SYS-IR-2026-002-LOCATION-HISTORY
 version: "Draft 3"
 marking: Client confidential. Not for distribution before the review.
 summary: |
@@ -44,7 +44,7 @@ impact: |
   No location was lost for good: the buses keep a day of their own positions, and these were loaded on Monday. Safety was not affected.
 timeline:
   - at: 2026-09-01T10:00
-    event: "The review is held with the dispatchers, the hosting provider and the authority."
+    event: "The review is held with the dispatchers, the hosting provider and Birdorbs Transit."
   - at: 2026-08-30T11:05
     event: "The standby is in step. The incident is closed."
   - at: 2026-08-30T08:30
@@ -154,7 +154,7 @@ actions:
     owner: "Priya Raman"
     due: 2026-11-27
     state: open
-  - action: "Agree with the authority who tells riders, and how soon."
+  - action: "Agree with Birdorbs Transit who tells riders, and how soon."
     type: process
     owner: "Lorna Beckett"
     due: 2026-10-16

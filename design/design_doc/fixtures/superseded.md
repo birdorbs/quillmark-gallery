@@ -6,9 +6,9 @@ subtitle: Telling a waiting bus that its connection is close
 authors:
   - name: Ingrid Halvorsen
     role: Program Manager
-organization: Brightwater Systems
+organization: Birdorbs Systems
 status: superseded
-superseded_by: BW-DD-2026-004, The Hold Console
+superseded_by: SYS-DD-2026-004, The Hold Console
 issued: 2025-11-03
 version: "1.2"
 summary: |

@@ -7,7 +7,7 @@ status: draft
 started: 2026-11-28T23:30
 mitigated: 2026-12-03T09:12
 issued: 2026-12-04
-organization: Brightwater Systems
+organization: Birdorbs Systems
 impact: Five nightly files of transfer counts were not written. Nobody had asked for them.
 timeline:
   - at: 2026-11-28T18:02

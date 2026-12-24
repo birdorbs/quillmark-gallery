@@ -51,6 +51,10 @@ Everything else, the band, the table with its repeating header, the totals and t
 
 In the example, `discount_rate` (0 prints no line) and `paper` (it sets the page).
 
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
+
 ## Fixtures
 
 `minimal` (a shop sale); `maximal` (35 rows, three pages); `a4` (GBP); `part` (the job's deposit, with its balance); `on_account` (a payment and no items); `overpaid` (a credit balance); `unbroken` (long tokens in every short field).

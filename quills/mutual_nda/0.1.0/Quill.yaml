@@ -18,7 +18,7 @@ schema:
         type: text
         shape: lines
         max: 500
-        example: Evaluating whether Larkmoor Instruments will supply dissolved-oxygen sensors for Halden Buoy Works’ next lake buoy.
+        example: Evaluating whether Birdorbs Systems will supply humidity sensors for Birdorbs Paper Company’s Serifton warehouse.
         description: "How Confidential Information may be used. Each party may use what it learns for this and nothing else, so name the project. Common Paper suggests: Evaluating whether to enter into a business relationship with the other party."
 
       effective:
@@ -63,13 +63,13 @@ schema:
         type: text
         title: Governing Law
         max: 60
-        example: Maine
-        description: The U.S. state whose law governs the agreement. Write its name alone, such as Maine, since Section 9 already says "the laws of the State of" before it.
+        example: Pennsylvania
+        description: The U.S. state whose law governs the agreement. Write its name alone, such as Pennsylvania, since Section 9 already says "the laws of the State of" before it.
 
       jurisdiction:
         type: text
         max: 120
-        example: courts located in Portland, ME
+        example: courts located in Philadelphia, PA
         description: Where a lawsuit must be brought, as a city or county and state, such as "courts located in New Castle, DE".
 
       modifications:
@@ -95,24 +95,26 @@ schema:
             type: text
             title: Print name
             max: 80
-            example: Imogen Achterberg
+            example: Mark Downscott
             description: The full name of the person signing.
           title:
             type: text
             max: 80
-            example: Chief Operating Officer
+            example: Branch Manager
             description: The signer's title at the company. A person signing for themselves writes None, so no blank is left on a signed page.
           company:
             type: text
             max: 100
-            example: Halden Buoy Works, Inc.
-            description: The company's full legal name, such as Halden Buoy Works, Inc. A person signing for themselves writes their own name.
+            example: Birdorbs Paper Company
+            description: The company's full legal name, such as Birdorbs Paper Company A person signing for themselves writes their own name.
           notice_address:
             type: text
             title: Notice Address
             shape: lines
             max: 200
-            example: legal@haldenbuoy.example
+            example: |
+              Bird & Orbs LLP
+              birdorbs@law.birdorbs.example
             description: The email or postal address where this party receives notices under the agreement. Put a postal address on one line per part.
           signed:
             type: date
@@ -128,26 +130,26 @@ schema:
             type: text
             title: Print name
             max: 80
-            example: Desmond Oyelaran
+            example: Priya Raman
             description: The full name of the person signing.
           title:
             type: text
             max: 80
-            example: Managing Member
+            example: Director of Engineering
             description: The signer's title at the company. A person signing for themselves writes None, so no blank is left on a signed page.
           company:
             type: text
             max: 100
-            example: Larkmoor Instruments LLC
-            description: The company's full legal name, such as Larkmoor Instruments LLC. A person signing for themselves writes their own name.
+            example: Birdorbs Systems
+            description: The company's full legal name, such as Birdorbs Systems. A person signing for themselves writes their own name.
           notice_address:
             type: text
             title: Notice Address
             shape: lines
             max: 200
             example: |
-              410 Tannery Lane, Suite 2
-              Burlington, VT 05401
+              410 Tidemark Street, Floor 6
+              Port Calloway, WA 98013
             description: The email or postal address where this party receives notices under the agreement. Put a postal address on one line per part.
           signed:
             type: date

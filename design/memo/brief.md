@@ -59,6 +59,10 @@ The heading block, the running heads, lists, tables and the numbering all arrive
 
 A name or address wider than its column (about 40 characters in two columns, 80 in one) breaks, after its `@` first. A name in Greek prints in Hanken Grotesk, since Newsreader has only Latin; one in Cyrillic draws the engine's missing-glyph warning. Forty recipients with names and titles near their bounds take a page and a third.
 
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
+
 ## Fixtures
 
 `minimal`; `maximal` (eleven recipients in two columns, one of them a long email address, two senders, a wrapped organization and subject, three pages); `distribution` (forty recipients with long titles, so the heading breaks between pages); `a4` (a logo, two senders, British dates).

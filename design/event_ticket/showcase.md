@@ -24,13 +24,13 @@ first_number: 214
 price: 24
 currency: USD
 terms: Latecomers are seated at intermission.
-qr_text: https://harborstreetplayers.example/door/{number}
+qr_text: https://theatre.birdorbs.example/door/{number}
 print_on: print_shop
 venue:
-  name: The Old Net Loft
-  address: 12 Harbor Street
+  name: Fenner Street Playhouse
+  address: 62 Fenner Street
 organizer:
-  name: Harbor Street Players
-  website: harborstreetplayers.example
-  phone: (207) 555-0136
+  name: Birdorbs Theatre
+  website: theatre.birdorbs.example
+  phone: (401) 555-0136
 ~~~

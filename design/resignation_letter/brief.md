@@ -53,7 +53,7 @@ An American "two weeks" given on a Monday often means the Friday of the next wee
 
 ## What the plate words
 
-"I am resigning from my position as Job Captain at Calder & Wynn and giving two weeks' notice. My last working day will be Friday, October 16, 2026." Either part closes up when its field is blank, numbers to ten are words, an employer whose name ends in a full stop does not get a second one, a position prints as typed (its full stop may be an abbreviation's), and the day of the week is computed. The two sentences come first and are plain, so that nothing the writer adds under them can blur them.
+"I am resigning from my position as Job Captain at Birdorbs Architects and giving two weeks' notice. My last working day will be Friday, October 16, 2026." Either part closes up when its field is blank, numbers to ten are words, an employer whose name ends in a full stop does not get a second one, a position prints as typed (its full stop may be an abbreviation's), and the day of the week is computed. The two sentences come first and are plain, so that nothing the writer adds under them can blur them.
 
 ## Design
 

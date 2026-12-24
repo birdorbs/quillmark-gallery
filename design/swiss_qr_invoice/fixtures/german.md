@@ -1,13 +1,13 @@
 ~~~
 $quill: swiss_qr_invoice@0.1
 $kind: main
-number: LP-2026-017
+number: BD-2026-017
 issued: 2026-03-02
 supply: on_invoice_date
 terms:
   value: other
   days: 20
-reference: PO HL-2304
+reference: PO BP-2304
 items:
   - { description: Verpackungsgestaltung, detail: "Sechs Röstungen, je Beutel", quantity: 6, rate: 450, vat_rate: 8.1 }
   - { description: Artdirection, detail: "Zwei Fototage, pro Stunde", quantity: 14.5, rate: 160, vat_rate: 8.1 }
@@ -19,24 +19,24 @@ discount_rate: 5
 amount_paid: 2000
 language: german
 bill_to:
-  name: Harbor Light Kaffee AG
-  attention: Dana Whitfield, Einkauf
-  street: Leuchtturmgasse
+  name: Birdorbs Paper Company AG
+  attention: Kerning Malone, Einkauf
+  street: Papiergasse
   building_number: "88"
   postal_code: "8001"
   town: Zürich
 from:
-  name: Lumen & Pine Sàrl
-  street: Quai des Pins
+  name: Birdorbs Design Studio Sàrl
+  street: Quai des Oiseaux
   building_number: "14"
   postal_code: "1201"
   town: Genève
-  email: accounts@lumenandpine.example
+  email: accounts@design.birdorbs.example
   phone: +41 22 555 01 42
   tax_id: CHE-000.000.000 MWST
 payment:
   iban: CH4900000000055501420
-  message: Auftrag HL-2304 vom 2. Februar
+  message: Auftrag BP-2304 vom 2. Februar
   perforated: true
 ~~~
 

@@ -1,7 +1,7 @@
 ~~~
 $quill: name_badge@0.1
 $kind: main
-event: "Two Rivers Watershed Forum 2027"
+event: "The Birdorbs Forum 2027"
 attendees:
   - name: "Αλέξανδρος Παπαδόπουλος"
     pronouns: "he/him"
@@ -18,7 +18,7 @@ attendees:
     known_as: "Ngọc"
     role: exhibitor
   - name: "Tōru Ōta"
-    organization: "Riverbend Community College"
+    organization: "Birdorbs Systems"
   - name: "Łukasz Żółkiewski"
     pronouns: "he/him"
     role_label: "First-timer"

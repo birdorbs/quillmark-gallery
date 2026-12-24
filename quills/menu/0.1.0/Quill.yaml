@@ -21,8 +21,8 @@ schema:
       title:
         type: text
         max: 60
-        example: Fernhill Supper Room
-        description: The restaurant's name, or the event's, such as Fernhill Supper Room or The Okafor–Lindqvist Wedding. Printed large at the head. The typeface draws Latin, Greek and Cyrillic, but not Japanese, Chinese or Korean, which print as empty boxes.
+        example: The Birdorbs Supper Room
+        description: The restaurant's name, or the event's, such as The Birdorbs Supper Room or The Okafor–Lindqvist Wedding. Printed large at the head. The typeface draws Latin, Greek and Cyrillic, but not Japanese, Chinese or Korean, which print as empty boxes.
 
       subtitle:
         type: text
@@ -258,7 +258,7 @@ schema:
           website:
             type: text
             max: 80
-            example: fernhill.example
+            example: supper-room.birdorbs.example
             description: The website, without https://. Leave blank for none.
           hours:
             type: text

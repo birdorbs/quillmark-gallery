@@ -243,7 +243,7 @@ schema:
           business_name:
             type: text
             title: Business or organization name
-            example: Fennimore Tool Library
+            example: Birdorbs & Daughters Freight
             description: The employer's business or organization name.
           business_address:
             type: text

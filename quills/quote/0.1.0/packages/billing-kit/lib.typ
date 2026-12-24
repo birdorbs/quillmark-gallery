@@ -290,7 +290,7 @@
 }
 
 /// The first letters of the first two words of a name, for the monogram: `LP` for
-/// Lumen & Pine Studio. Particles count as words, so van der Berg gives `VD`.
+/// Birdorbs Design Studio. Particles count as words, so van der Berg gives `VD`.
 #let initials(name) = {
   if name == none { return "" }
   let letters = name.split(regex("\s+")).filter(word => word.find(regex("^[\p{L}\p{N}]")) != none).map(word => upper(word.clusters().first()))

@@ -7,7 +7,7 @@ items:
   - description: Gift tag set
     quantity: 4
 ship_to:
-  name: Dana Whitfield
+  name: Mark Downscott
 from:
-  name: Lumen & Pine Studio
+  name: Birdorbs Design Studio
 ~~~

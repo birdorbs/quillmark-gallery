@@ -17,7 +17,7 @@ schema:
       event:
         type: text
         max: 32
-        example: Two Rivers Watershed Forum 2027
+        example: The Birdorbs Forum 2027
         description: The event's name, printed small in capitals at the top of every badge. Leave blank for none.
 
       attendees:
@@ -51,7 +51,7 @@ schema:
               max: 42
               default: ""
               description: The company, school or group they come from. Leave blank for none.
-              example: Riverbend Community College
+              example: Birdorbs Systems
             role:
               type: enum
               values: [attendee, speaker, staff, volunteer, organizer, sponsor, exhibitor, press, guest]
@@ -69,13 +69,13 @@ schema:
               type: text
               max: 28
               default: ""
-              description: A topic the person is happy to talk about, printed after the words Ask me about, such as beaver dams. Leave blank for none.
-              example: beaver dams
+              description: A topic the person is happy to talk about, printed after the words Ask me about, such as paper jams. Leave blank for none.
+              example: paper jams
         example:
           - name: Beatriz Okafor-Lindqvist
             known_as: Bea
             pronouns: she/her
-            organization: Alder Creek Conservancy
+            organization: University of Birdorbs
             role: speaker
             role_label: Keynote
           - name: Tomás Herrera
@@ -84,17 +84,17 @@ schema:
             ask_me_about: rooms, directions, Wi-Fi
           - name: Priya Raman
             pronouns: they/them
-            organization: Riverbend Community College
+            organization: Birdorbs Systems
             role_label: First-timer
           - name: Wendell Achterberg
-            organization: Northfork Pumps & Filters
+            organization: Birdorbs & Daughters Freight
             role: sponsor
           - name: Hana Kobayashi
-            organization: The Valley Ledger
+            organization: Birdorbs Elementary School
             role: press
           - name: Marguerite Oyelaran-Whitfield
-            organization: Fernwood Water District
-            ask_me_about: beaver dams
+            organization: Birdorbs Paper Company
+            ask_me_about: paper jams
 
       logo:
         type: image

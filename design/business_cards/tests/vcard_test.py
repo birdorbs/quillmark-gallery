@@ -61,7 +61,7 @@ NAMES = [
 ]
 
 ESCAPES = [
-    ("plain", "Fernhollow Joinery", "Fernhollow Joinery"),
+    ("plain", "Birdorbs Paper Company", "Birdorbs Paper Company"),
     ("comma", "Smith, Jones & Co", "Smith\\, Jones & Co"),
     ("semicolon", "Alpha; Beta", "Alpha\\; Beta"),
     ("backslash", "A\\B", "A\\\\B"),
@@ -69,41 +69,41 @@ ESCAPES = [
 ]
 
 URLS = [
-    ("a bare host", "fernhollow.example", "https://fernhollow.example"),
-    ("a path", "fernhollow.example/shop", "https://fernhollow.example/shop"),
-    ("a scheme", "http://fernhollow.example", "http://fernhollow.example"),
-    ("a port is no scheme", "fernhollow.example:8080", "https://fernhollow.example:8080"),
+    ("a bare host", "birdorbs.example", "https://birdorbs.example"),
+    ("a path", "birdorbs.example/shop", "https://birdorbs.example/shop"),
+    ("a scheme", "http://birdorbs.example", "http://birdorbs.example"),
+    ("a port is no scheme", "birdorbs.example:8080", "https://birdorbs.example:8080"),
     ("blank", "", ""),
 ]
 
 FULL = dict(
-    name="Ines Calloway",
-    organization="Fernhollow Joinery",
-    title="Founder and Lead Joiner",
-    phone="(541) 555-0128",
-    email="ines@fernhollow.example",
-    website="fernhollow.example",
-    address=["41 Mill Race Lane", "Hood River, OR 97031"],
+    name="Mark Downscott",
+    organization="Birdorbs Paper Company",
+    title="Branch Manager",
+    phone="(570) 555-0128",
+    email="mark@birdorbs.example",
+    website="birdorbs.example",
+    address=["12 Kestrel Business Park", "Serifton, PA"],
 )
 
 CARDS = [
     ("the example's first card", FULL, card(
-        "N:Calloway;Ines;;;",
-        "FN:Ines Calloway",
-        "ORG:Fernhollow Joinery",
-        "TITLE:Founder and Lead Joiner",
-        "TEL;TYPE=WORK,VOICE:(541) 555-0128",
-        "EMAIL;TYPE=INTERNET:ines@fernhollow.example",
-        "URL:https://fernhollow.example",
-        "ADR;TYPE=WORK:;;41 Mill Race Lane\\nHood River\\, OR 97031;;;;",
+        "N:Downscott;Mark;;;",
+        "FN:Mark Downscott",
+        "ORG:Birdorbs Paper Company",
+        "TITLE:Branch Manager",
+        "TEL;TYPE=WORK,VOICE:(570) 555-0128",
+        "EMAIL;TYPE=INTERNET:mark@birdorbs.example",
+        "URL:https://birdorbs.example",
+        "ADR;TYPE=WORK:;;12 Kestrel Business Park\\nSerifton\\, PA;;;;",
     )),
     ("leaving out the address and the title", dict(FULL, **{"leave-out": ["ADR", "TITLE"]}), card(
-        "N:Calloway;Ines;;;",
-        "FN:Ines Calloway",
-        "ORG:Fernhollow Joinery",
-        "TEL;TYPE=WORK,VOICE:(541) 555-0128",
-        "EMAIL;TYPE=INTERNET:ines@fernhollow.example",
-        "URL:https://fernhollow.example",
+        "N:Downscott;Mark;;;",
+        "FN:Mark Downscott",
+        "ORG:Birdorbs Paper Company",
+        "TEL;TYPE=WORK,VOICE:(570) 555-0128",
+        "EMAIL;TYPE=INTERNET:mark@birdorbs.example",
+        "URL:https://birdorbs.example",
     )),
     ("suffixes and escapes", dict(name="Dana Whitcombe, PE, LEED AP", organization="Whitcombe; Ruiz, Engineers"), card(
         "N:Whitcombe;Dana;;;PE,LEED AP",
@@ -120,42 +120,42 @@ CARDS = [
     ("only a name", dict(name="Teodora"), card("N:Teodora;;;;", "FN:Teodora")),
     ("the organisation's own card", dict(FULL, name="", title="Ignored"), card(
         "N:;;;;",
-        "FN:Fernhollow Joinery",
-        "ORG:Fernhollow Joinery",
-        "TEL;TYPE=WORK,VOICE:(541) 555-0128",
-        "EMAIL;TYPE=INTERNET:ines@fernhollow.example",
-        "URL:https://fernhollow.example",
-        "ADR;TYPE=WORK:;;41 Mill Race Lane\\nHood River\\, OR 97031;;;;",
+        "FN:Birdorbs Paper Company",
+        "ORG:Birdorbs Paper Company",
+        "TEL;TYPE=WORK,VOICE:(570) 555-0128",
+        "EMAIL;TYPE=INTERNET:mark@birdorbs.example",
+        "URL:https://birdorbs.example",
+        "ADR;TYPE=WORK:;;12 Kestrel Business Park\\nSerifton\\, PA;;;;",
         "X-ABShowAs:COMPANY",
     )),
-    ("blank address lines are dropped", dict(name="A B", address=["", "Hood River"]), card(
-        "N:B;A;;;", "FN:A B", "ADR;TYPE=WORK:;;Hood River;;;;",
+    ("blank address lines are dropped", dict(name="A B", address=["", "Serifton"]), card(
+        "N:B;A;;;", "FN:A B", "ADR;TYPE=WORK:;;Serifton;;;;",
     )),
 ]
 
 
-ADDRESS = "ADR;TYPE=WORK:;;41 Mill Race Lane\\nHood River\\, OR 97031;;;;"
+ADDRESS = "ADR;TYPE=WORK:;;12 Kestrel Business Park\\nSerifton\\, PA;;;;"
 
 # The codes of the quill's example, read back whole, back by back.
 EXAMPLE = [
     card(
-        "N:Calloway;Ines;;;",
-        "FN:Ines Calloway",
-        "ORG:Fernhollow Joinery",
-        "TITLE:Founder and Lead Joiner",
-        "TEL;TYPE=WORK,VOICE:(541) 555-0128",
-        "EMAIL;TYPE=INTERNET:ines@fernhollow.example",
-        "URL:https://fernhollow.example",
+        "N:Downscott;Mark;;;",
+        "FN:Mark Downscott",
+        "ORG:Birdorbs Paper Company",
+        "TITLE:Branch Manager",
+        "TEL;TYPE=WORK,VOICE:(570) 555-0128",
+        "EMAIL;TYPE=INTERNET:mark@birdorbs.example",
+        "URL:https://birdorbs.example",
         ADDRESS,
     ),
     card(
-        "N:Ndiaye-Brooks;Rafael;;;",
-        "FN:Rafael Ndiaye-Brooks",
-        "ORG:Fernhollow Joinery",
-        "TITLE:Workshop Manager",
-        "TEL;TYPE=WORK,VOICE:(541) 555-0127",
-        "EMAIL;TYPE=INTERNET:rafael@fernhollow.example",
-        "URL:https://fernhollow.example",
+        "N:Space;Dwight;;;",
+        "FN:Dwight Space",
+        "ORG:Birdorbs Paper Company",
+        "TITLE:Assistant to the Branch Manager",
+        "TEL;TYPE=WORK,VOICE:(570) 555-0118",
+        "EMAIL;TYPE=INTERNET:dwight@birdorbs.example",
+        "URL:https://birdorbs.example",
         ADDRESS,
     ),
 ]

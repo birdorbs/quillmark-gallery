@@ -16,7 +16,7 @@ schema:
     body:
       description: The offer in a few sentences, printed under the project's name and above the prices. Say what the client gets, or leave it blank.
       example: |
-        A new identity for Harbor Light, from the name on the door to the bag on the shelf, with **two rounds of changes** at each stage. We would start the week after you accept.
+        A new identity for the paper company, from the sign on the door to the wrapper on the shelf, with **two rounds of changes** at each stage. We would start the week after you accept.
     fields:
       number:
         type: text
@@ -48,15 +48,15 @@ schema:
       reference:
         type: text
         max: 32
-        example: RFQ HL-118
-        description: The client's own reference for the request, as they gave it, such as RFQ HL-118. Leave blank if they gave none.
+        example: RFQ BP-118
+        description: The client's own reference for the request, as they gave it, such as RFQ BP-118. Leave blank if they gave none.
         ui:
           compact: true
 
       project:
         type: text
         max: 80
-        example: The Harbor Light rebrand
+        example: The Birdorbs rebrand
         description: What the job is called, in a few words. Printed as the heading over the offer. Leave blank for none.
 
       items:
@@ -102,8 +102,8 @@ schema:
             detail: Primary and secondary marks, favicon set
             quantity: 1
             rate: 3200
-          - description: Packaging design
-            detail: Six roasts, per bag design
+          - description: Ream wrapper design
+            detail: Six paper weights, per wrapper
             quantity: 6
             rate: 450
           - description: Art direction
@@ -125,13 +125,13 @@ schema:
               type: text
               max: 120
               description: What could be added, in a few words.
-              example: Menu boards
+              example: Sample boards
             detail:
               type: text
               max: 160
               default: ""
               description: A second, smaller line under the description. Leave blank for none.
-              example: Three cafés, per board
+              example: Three showrooms, per board
             quantity:
               type: number
               default: 1
@@ -146,8 +146,8 @@ schema:
               description: The price of one unit, before tax and with any discount already taken off, in the quote's currency. Leave blank to print On request.
               example: 180
         example:
-          - description: Menu boards
-            detail: Three cafés, per board
+          - description: Sample boards
+            detail: Three showrooms, per board
             quantity: 9
             rate: 180
           - description: Loyalty card
@@ -188,8 +188,8 @@ schema:
         min: 0
         max: 100
         default: 0
-        example: 5.5
-        description: A percentage added to the subtotal after any discount, such as 5.5. Leave at 0 for no tax line.
+        example: 6
+        description: A percentage added to the subtotal after any discount, such as 6. Leave at 0 for no tax line.
         ui:
           compact: true
 
@@ -243,12 +243,12 @@ schema:
           name:
             type: text
             max: 80
-            example: Harbor Light Coffee Co.
+            example: Birdorbs Paper Company
             description: The client's business or personal name.
           attention:
             type: text
             max: 80
-            example: Dana Whitfield, Operations
+            example: Kerning Malone, Accounting
             description: The person or department the quote is for. Leave blank for none.
           address:
             type: text
@@ -256,8 +256,8 @@ schema:
             max: 240
             description: The client's billing address, one line each.
             example: |
-              88 Lanternhouse Row
-              Boston, MA 02109
+              12 Kestrel Business Park
+              Serifton, PA
 
       from:
         type: object
@@ -267,7 +267,7 @@ schema:
           name:
             type: text
             max: 60
-            example: Lumen & Pine Studio
+            example: Birdorbs Design Studio
             description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
           logo:
             type: image
@@ -278,26 +278,26 @@ schema:
             max: 240
             description: Your address, one line each.
             example: |
-              214 Saltgrass Wharf, Suite 3
-              Portland, ME 04101
+              214 Baseline Street, Suite 3
+              Serifton, PA
           email:
             type: text
             max: 80
-            example: accounts@lumenandpine.example
+            example: accounts@design.birdorbs.example
             description: Where the client sends questions and the signed quote.
           phone:
             type: text
             max: 40
-            example: (207) 555-0142
+            example: (570) 555-0142
             description: A telephone number for questions. Leave blank for none.
           website:
             type: text
             max: 80
-            example: lumenandpine.example
+            example: design.birdorbs.example
             description: Your website, without https://. Leave blank for none.
           tax_id:
             type: text
             title: Tax ID
             max: 40
-            example: EIN 01-5550142
-            description: Your tax registration with its own label, such as EIN 01-5550142 or VAT GB 123 4567 89. Leave blank if you have none.
+            example: EIN 00-5550142
+            description: Your tax registration with its own label, such as EIN 00-5550142 or VAT GB 123 4567 89. Leave blank if you have none.

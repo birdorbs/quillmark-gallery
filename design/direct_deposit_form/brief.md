@@ -114,11 +114,15 @@ The combs, tick boxes, panels and the authorization are Word tables, so they sta
 
 The outline reads "1 About you" through "5 Your authorization" (the number and title separated by a space inside the number's box). A ticked box carries a tagged, unprinted figure with the alternative text "Ticked", so a reader hears which choice is made; an empty box is a drawing with no text. The key's drawing, its zeros and symbols, is an artifact, so a reader hears "On a check:" and then the three bracket labels.
 
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
+
 ## Fixtures
 
 `minimal` (one account), `maximal` (a logo, long entries, three accounts: an amount, a percentage, the rest), `a4` (the maximal on A4), `stop` (the stop form), `split` (three percentages making 100, no rest), `logo` (the employer's blank: header, logo and two lines of instructions, no employee), `mistakes` (a failed check digit, a bad prefix, a six-digit check number run on to the account past 17 characters, no type, a zero figure, a duplicate, percentages over 100 and no proof chosen: it renders with ten warnings), `typos` (a letter O in a routing number, a full stop pasted after an account number, an amount past the cent, and an empty third row: four warnings), `capitals` (long names in capitals, as statements and records print them: the full name, the bank, the department and the Print name wrap to two lines at 10 pt, the 43-character employer shrinks the header together; no warnings). `npm run check` prints both sets as notes.
 
-No real bank details: every routing number is `000000000` (prefix 00, check sum 0), account numbers are plainly fake (`000005550142`), and `mistakes` uses `000000001` for the check digit. The example: Tern & Thimble Studio, an invented upholstery workshop, form PR-02. A new hire, Jordan Ellery, starts direct deposit: $150 to savings at the invented Kestrel Lake Credit Union, the rest to checking at the invented Thistledown Savings Bank, a voided check attached. The fixture logo is a T&T ring drawn for the gallery.
+No real bank details: every routing number is `000000000` (prefix 00, check sum 0), account numbers are plainly fake (`000005550142`), and `mistakes` uses `000000001` for the check digit. The example: Birdorbs Paper Company, the invented paper seller, form PR-02. A new hire, Jim Helvetica, starts direct deposit: $150 to savings and the rest to checking, both at the invented First Birdorbs Savings & Loan, a voided check attached. The fixture logo is the paper company’s round mark.
 
 ## Check notes
 

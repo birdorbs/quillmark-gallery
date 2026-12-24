@@ -1,7 +1,7 @@
 ~~~
 $quill: swiss_qr_invoice@0.1
 $kind: main
-number: LP-2026-035
+number: BD-2026-035
 issued: 2026-07-06
 items:
   - { description: Verpackungsentwurf, quantity: 2, rate: 450, vat_rate: 0 }
@@ -14,8 +14,8 @@ bill_to:
   town: Dresden
   country: DE
 from:
-  name: Lumen & Pine Sàrl
-  street: Quai des Pins
+  name: Birdorbs Design Studio Sàrl
+  street: Quai des Oiseaux
   building_number: "14"
   postal_code: "1201"
   town: Genève

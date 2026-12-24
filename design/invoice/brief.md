@@ -15,7 +15,7 @@ There is no governing standard for a general invoice in the United States, so th
 | `number` | text | The invoice's own number. |
 | `issued` | date, default `today` | The due date counts from it. |
 | `terms` | enum, default `net_30`; `other` carries `days` | The terms in real use as a closed set (on receipt, net 7, 10, 14, 15, 30, 45, 60, 90), and `other` with a count of days for the rest (net 21). The plate computes the due date, so there is no `due` field to disagree with it. End-of-month terms and a fixed agreed date are left out: the first needs a calendar rule a count of days cannot say, and the second is a stored due date. |
-| `reference` | text | The buyer's PO number or reference. Many accounts desks reject an invoice without it. Typed with its own label ("PO HL-2291") so it serves a contract or job number equally. |
+| `reference` | text | The buyer's PO number or reference. Many accounts desks reject an invoice without it. Typed with its own label ("PO BP-2291") so it serves a contract or job number equally. |
 | `items` | rows of `description`, `detail`, `quantity`, `rate` | The gallery's shared line-item shape. `description` is `text`, not `richtext`: a product name holding `*` or `_` must print as typed, and the same rows move unchanged to the other billing quills. `quantity` defaults to 1. Rates may be negative, which covers a fixed discount or a credit line without another field. `quantity` and `rate` are bounded at a thousand million either way, so a pasted long number is refused at the field instead of printing nonsense. Capped at 40 rows, about three pages. |
 | `currency` | enum of 19 ISO 4217 codes, default `USD` | The kit holds each currency's symbol and decimal places (JPY has none). A symbol shared by several currencies prints bare, and the code prints once beside the amount due. |
 | `discount_rate` | number 0–100 | A percentage off the subtotal before tax. A fixed amount is a negative line item. |
@@ -81,6 +81,10 @@ Everything else, including the band, the table with its repeating header and the
 ## Fields no click reaches
 
 In the example, `discount_rate` (0 prints no discount line), `status` (`sent` prints no stamp) and `paper` (it sets the page) print nothing to click. Each is reachable in a document where it prints: the discount line, the stamp.
+
+## Showcase
+
+`showcase.md` is the example with its organisation's logo, which an example document cannot hold.
 
 ## Fixtures
 

@@ -38,10 +38,10 @@ schedule:
   - { meets_on: 2027-10-27, topic: Counting earthworms in the field plot, due: Lab 5 report }
 teacher:
   name: Ingrid Mbeki-Larsen
-  email: i.mbeki-larsen@ferncliff.example
+  email: i.mbeki-larsen@university.birdorbs.example
   office_hours: Mondays 11:30 a.m.–12:30 p.m., Room 112
 school:
-  name: Ferncliff Community College
+  name: University of Birdorbs
   department: Horticulture and Food Systems
 ~~~
 

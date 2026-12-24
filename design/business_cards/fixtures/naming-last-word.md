@@ -6,19 +6,19 @@ people:
   - name: Rafael Ndiaye-Brooks
     # N: Ndiaye-Brooks;Rafael;;;
     # FN: Rafael Ndiaye-Brooks
-    job_title: Workshop Manager
-    email: rafael@fernhollow.example
+    job_title: Warehouse Manager
+    email: rafael@birdorbs.example
   # On the page the apostrophe of a name and a street curls, and that of an address to type does not.
   - name: Siobhan O'Brien
     # N: O'Brien;Siobhan;;;
     # FN: Siobhan O'Brien
     job_title: Joiner's Apprentice
-    email: siobhan.o'brien@fernhollow.example
+    email: siobhan.o'brien@birdorbs.example
 back: contact_qr
 organization:
-  name: Fernhollow Joinery
-  phone: (541) 555-0127
+  name: Birdorbs Paper Company
+  phone: (570) 555-0118
   address: |-
     2 King's Row
-    Hood River, OR 97031
+    Serifton, PA
 ~~~

@@ -148,20 +148,20 @@ schema:
               type: text
               max: 80
               default: ""
-              example: tomas.okafor@brightwater.example
+              example: tomas@systems.birdorbs.example
               description: An address readers can write to, printed after the role. Leave blank for none.
         example:
           - name: Tomás Okafor
             role: Staff Engineer
-            email: tomas.okafor@brightwater.example
+            email: tomas@systems.birdorbs.example
           - name: Wen Castellane
             role: Security Engineer
-            email: wen.castellane@brightwater.example
+            email: wen@systems.birdorbs.example
 
       organization:
         type: text
         max: 80
-        example: Brightwater Systems
+        example: Birdorbs Systems
         description: The company or team that publishes the postmortem, printed as a label above the title. Leave blank for none.
 
       issued:
@@ -176,8 +176,8 @@ schema:
         type: text
         title: Incident number
         max: 32
-        example: BW-IR-2026-003
-        description: The incident's number in your tracker or series, such as BW-IR-2026-003 or INC-1042. Printed on the first page and at the foot of every page. Leave blank for none.
+        example: SYS-IR-2026-003
+        description: The incident's number in your tracker or series, such as SYS-IR-2026-003 or INC-1042. Printed on the first page and at the foot of every page. Leave blank for none.
         ui:
           compact: true
 

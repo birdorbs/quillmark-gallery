@@ -6,7 +6,7 @@ held_on: 2026-06-30
 starts_at: "22:30"
 ends_at: "00:50"
 time_zone: CET
-link: https://call.halden.example/room/8841?key=2f7c1d90-aa31-4c5e
+link: https://call.birdorbs.example/room/8841?key=2f7c1d90-aa31-4c5e
 chair: Marguerite Oyelaran
 note_taker: Søren Vestergaard
 paper: a4
@@ -40,7 +40,7 @@ items:
       - { action: Put a fourth name on the rota, owner: Platform team }
 attendees:
   - { name: Marguerite Oyelaran, attendance: remote }
-  - { name: Søren Vestergaard, attendance: remote, role: Payments, email: soren@halden.example }
+  - { name: Søren Vestergaard, attendance: remote, role: Payments, email: soren@birdorbs.example }
   - { name: Þórdís Ævarsdóttir, attendance: absent, role: On-call engineer }
   - { name: Ngũgĩ Wanjirũ, role: Finance }
 next_meeting:

@@ -24,7 +24,7 @@ signature:
   name: Nora Haskell
   title: Office Manager
 from:
-  name: Calder & Wynn
+  name: Birdorbs Architects
   address: |
     118 Tannery Row, Suite 2
     Providence, RI 02903

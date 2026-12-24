@@ -8,7 +8,7 @@ items:
     quantity: 250
     rate: 1.85
 to:
-  name: Lumen & Pine Studio
+  name: Birdorbs Design Studio
 from:
-  name: Harbor Light Coffee Co.
+  name: Birdorbs Paper Company
 ~~~

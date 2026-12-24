@@ -249,29 +249,29 @@ entries:
     amount: 3040
 currency: USD
 payment_details: |
-  Lumen & Pine Studio LLC
-  Casco Bay Savings Bank, 1 Tidemark Square, Portland
+  Birdorbs Design Studio LLC
+  First Birdorbs Savings & Loan, 1 Tidemark Square, Portland
   Routing 000 000 000 · Account 0000 5550 142
   SWIFT CBSBUS00 for payments from outside the United States
-  Or pay by card at **lumenandpine.example/pay**
+  Or pay by card at **design.birdorbs.example/pay**
 bill_to:
-  name: Harbor Light Coffee Company of New England, Inc.
-  attention: Dana Whitfield, Director of Operations and Purchasing
+  name: Birdorbs Paper Company of Northeastern Pennsylvania, Inc.
+  attention: Kerning Malone, Director of Accounting and Purchasing
   address: |
     Accounts Payable, Fourth Floor
-    88 Lanternhouse Row
-    Boston, MA 02109
+    12 Kestrel Business Park
+    Serifton, PA
     United States
 from:
-  name: Lumen & Pine Design Studio Cooperative
+  name: Birdorbs Design Studio Cooperative
   address: |
     The Old Sail Loft, Third Floor
-    214 Saltgrass Wharf, Suite 3
-    Portland, ME 04101
-  email: accounts.receivable@lumenandpine.example
-  phone: (207) 555-0142, weekdays 9 to 5
-  website: www.lumenandpine.example/billing
-  tax_id: EIN 01-5550142 · Maine resale 5550142
+    214 Baseline Street, Suite 3
+    Serifton, PA
+  email: accounts.receivable@design.birdorbs.example
+  phone: (570) 555-0142, weekdays 9 to 5
+  website: www.design.birdorbs.example/billing
+  tax_id: EIN 00-5550142 · Pennsylvania resale 5550142
 ~~~
 
 This statement covers the whole of the year. Payments have cleared your oldest invoices first, so some that you marked for a later invoice have gone to an earlier one.

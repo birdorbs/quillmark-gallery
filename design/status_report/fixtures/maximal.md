@@ -340,31 +340,31 @@ metrics:
 authors:
 - name: Dimitra Papadopoulou-Christodoulou
   role: Deputy Director of Passenger Information and Accessibility Programmes
-  email: dimitra.papadopoulou-christodoulou@brightwater.example
+  email: dimitra.papadopoulou-christodoulou@systems.birdorbs.example
 - name: Priya Raman
   role: Programme Manager
-  email: a0@brightwater.example
+  email: a0@systems.birdorbs.example
 - name: Tomás Okafor
   role: Programme Manager
-  email: a1@brightwater.example
+  email: a1@systems.birdorbs.example
 - name: Ingrid Halvorsen
   role: Programme Manager
-  email: a2@brightwater.example
+  email: a2@systems.birdorbs.example
 - name: Wen Castellane
   role: Programme Manager
-  email: a3@brightwater.example
+  email: a3@systems.birdorbs.example
 - name: Łukasz Żółkiewski
   role: Programme Manager
-  email: a4@brightwater.example
+  email: a4@systems.birdorbs.example
 - name: Þórdís Ævarsdóttir
   role: Programme Manager
-  email: a5@brightwater.example
+  email: a5@systems.birdorbs.example
 - name: José Núñez
   role: Programme Manager
-  email: a6@brightwater.example
-organization: Brightwater Systems, for the Joint Office of the Nine Member Authorities
+  email: a6@systems.birdorbs.example
+organization: Birdorbs Systems, for the Joint Office of the Nine Member Authorities
 prepared_for: The Joint Procurement and Standards Committee of the member authorities
-number: BW-SR-2026-0001-REVISION-12345
+number: SYS-SR-2026-0001-REVISION-12345
 marking: Commercial in confidence, not for circulation outside Board
 ~~~
 

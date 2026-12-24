@@ -13,7 +13,7 @@ items:
 exemption_reference: art. 293 B du CGI
 language: french
 bill_to:
-  name: Atelier Pin & Lumière SARL
+  name: Atelier Birdorbs SARL
   address: |
     14 rue des Embruns
     44000 Nantes

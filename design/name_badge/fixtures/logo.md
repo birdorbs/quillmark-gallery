@@ -1,33 +1,33 @@
 ~~~
 $quill: name_badge@0.1
 $kind: main
-event: "Two Rivers Watershed Forum 2027"
+event: "The Birdorbs Forum 2027"
 logo:
   src: images/logo.png
-  alt: Two Rivers Watershed Forum
+  alt: The Birdorbs Forum
 attendees:
   - name: "Beatriz Okafor-Lindqvist"
     known_as: "Bea"
     pronouns: "she/her"
-    organization: "Alder Creek Conservancy"
+    organization: "University of Birdorbs"
     role: speaker
     role_label: "Keynote"
   - name: "Hana Kobayashi"
-    organization: "The Valley Ledger"
+    organization: "Birdorbs Elementary School"
     role: press
   - name: "Priya Raman"
     pronouns: "they/them"
-    organization: "Riverbend Community College"
+    organization: "Birdorbs Systems"
     role: volunteer
   - name: "Ingrid Solvang"
     pronouns: "she/her"
-    organization: "Two Rivers Watershed Council"
+    organization: "Birdorbs Architects"
     role: organizer
   - name: "Wendell Achterberg"
-    organization: "Northfork Pumps & Filters"
+    organization: "Birdorbs & Daughters Freight"
     role: sponsor
   - name: "Augustin Mbeki-Laurent"
-    organization: "Clearwater Sensors"
+    organization: "Birdorbs Transit"
     role: exhibitor
     ask_me_about: "turbidity loggers"
 back:
