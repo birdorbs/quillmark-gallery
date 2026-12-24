@@ -51,10 +51,10 @@ schema:
 
       makes_unit:
         type: text
-        title: Unit
+        title: Yield unit
         max: 24
         default: servings
-        description: What the number counts. Servings, people or portions print as Serves 10; anything else, such as muffins or loaves, prints as Makes 12 muffins.
+        description: What the number counts. Servings, people, persons or portions print as Serves 10; anything else, such as muffins or loaves, prints as Makes 12 muffins.
         ui:
           compact: true
 
@@ -172,13 +172,13 @@ schema:
       steps:
         type: array
         title: Method
-        description: The method, one step to a row, in order. The card numbers them. Keep a step to two or three sentences.
+        description: The method, one step to a row, in order. The card numbers them, so type no step numbers. Keep a step to two or three sentences.
         max: 16
         items:
           type: richtext
           max: 300
         example:
-          - Heat the oven to 350°F. Oil a 9-inch springform pan and line its base with parchment.
+          - Heat the oven to 350 °F. Oil a 9-inch springform pan and line its base with parchment.
           - Whisk the flour and baking powder together. In a larger bowl, rub the zest into the sugar until it smells of lemon.
           - Whisk in the eggs until pale and thick, about 2 minutes, then pour in the oil and the milk in a thin stream.
           - Fold in the flour in two additions, just until no streaks remain. Scrape into the pan and smooth the top.
@@ -195,7 +195,7 @@ schema:
         type: enum
         values: [card_3x5, card_4x6, card_a6, card_5x7, page]
         default: card_4x6
-        description: "The size to print. A card is landscape and continues on its back: print it two-sided on card stock and flip on the short edge, so the back reads upright when the card turns top over bottom. The 3 x 5 card is small, for the box more than the counter. A page is portrait, on the paper size below."
+        description: "The size to print. A card is landscape and continues on its back: print it two-sided on card stock and flip on the short edge, so the back reads upright when the card turns top over bottom. A front holds about 12 ingredients and 3 steps on 3 x 5, 15 and 4 on 4 x 6, 16 and 5 on A6, and 20 and 6 on 5 x 7. The 3 x 5 card is small, for the box more than the counter. A page is portrait, on the paper size below, and holds the longest recipe on two pages."
 
       paper:
         type: enum

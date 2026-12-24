@@ -25,7 +25,7 @@ ingredients:
   - { item: blueberries, quantity: 1.5, unit: cups, note: fresh or frozen, group: To fold in }
   - { item: turbinado sugar, quantity: 2, unit: tbsp, note: for the tops }
 steps:
-  - Heat the oven to 400°F and line a 12-cup muffin tin with paper cases.
+  - Heat the oven to 400 °F and line a 12-cup muffin tin with paper cases.
   - Whisk the flour, sugar, baking powder, soda and salt in a large bowl.
   - In a jug, whisk the buttermilk, butter, egg, zest and vanilla.
   - Pour the wet into the dry and fold with a spatula until barely combined; the batter should stay lumpy.

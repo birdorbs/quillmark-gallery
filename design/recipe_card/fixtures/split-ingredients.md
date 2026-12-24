@@ -39,7 +39,7 @@ steps:
   - Whisk both sugars into the butter, then the eggs one at a time and the vanilla, until glossy.
   - Whisk the flour, soda, salt and cinnamon in another bowl, then stir them into the butter mixture until just combined.
   - Fold in the oats, chocolate, walnuts and cherries. Cover the bowl and chill for an hour, or up to two days.
-  - Heat the oven to 375°F. Scoop the dough into balls of 2 tablespoons and set them 2 inches apart on lined sheets.
+  - Heat the oven to 375 °F. Scoop the dough into balls of 2 tablespoons and set them 2 inches apart on lined sheets.
   - Bake 11 to 13 minutes, until the edges are set and the middles still soft. Sprinkle with flaky salt as they come out.
   - Cool on the sheets for 5 minutes, then move to a rack.
 ~~~

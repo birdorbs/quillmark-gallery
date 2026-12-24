@@ -45,7 +45,7 @@ ingredients:
   - { item: flaky salt, quantity: 0.5, unit: tsp }
 steps:
   - The night before, mix the salt, pepper, rosemary and garlic, rub it all over the ribs and leave them uncovered on a rack in the fridge overnight, so the surface dries and browns well.
-  - Take the ribs out of the fridge an hour before cooking. Heat the oven to 300°F and set a rack in the lower third, with room above for a large lidded pot.
+  - Take the ribs out of the fridge an hour before cooking. Heat the oven to 300 °F and set a rack in the lower third, with room above for a large lidded pot.
   - Pat the ribs dry. Heat the oil in a wide heavy pot over medium-high heat and brown the ribs in batches, about 4 minutes a side, until deeply coloured. Set them aside on a tray.
   - Pour off all but 2 tablespoons of the fat. Lower the heat to medium, add the onions, carrots and celery with a pinch of salt and cook, stirring, until soft and golden, 10 to 12 minutes.
   - Stir in the tomato paste and cook until it darkens to brick red, about 3 minutes, then sprinkle in the flour and stir for a minute more so it loses its raw taste.
@@ -62,4 +62,4 @@ steps:
   - Serve at once, with a green salad dressed sharply and the rest of the wine.
 ~~~
 
-The ribs are better made a day or two ahead: cool them in their sauce, chill, lift off the fat and reheat gently, covered, at 300°F for 45 minutes. For a fan oven, braise at 275°F. The sauce freezes for three months.
+The ribs are better made a day or two ahead: cool them in their sauce, chill, lift off the fat and reheat gently, covered, at 300 °F for 45 minutes. For a fan oven, braise at 275 °F. The sauce freezes for three months.

@@ -42,7 +42,7 @@ ingredients:
   - item: flaky salt
     note: to taste
 steps:
-  - Heat the oven to 350°F. Oil a 9-inch springform pan and line its base with parchment.
+  - Heat the oven to 350 °F. Oil a 9-inch springform pan and line its base with parchment.
   - Whisk the flour and baking powder together. In a larger bowl, rub the zest into the sugar until it smells of lemon.
   - Whisk in the eggs until pale and thick, about 2 minutes, then pour in the oil and the milk in a thin stream.
   - Fold in the flour in two additions, just until no streaks remain. Scrape into the pan and smooth the top.

@@ -19,7 +19,7 @@ ingredients:
   - { item: butter, quantity: 6, unit: tbsp, note: melted }
   - { item: corn kernels, quantity: 1, unit: cup, note: charred in a dry pan }
 steps:
-  - Set a 10-inch cast-iron skillet in the oven and heat both to 425°F.
+  - Set a 10-inch cast-iron skillet in the oven and heat both to 425 °F.
   - Whisk the cornmeal, flour, sugar, baking powder and salt in a large bowl.
   - Whisk the buttermilk and eggs, then stir in all but a spoonful of the butter.
   - Stir the wet into the dry until just combined; a few lumps are fine. Fold in the charred corn.

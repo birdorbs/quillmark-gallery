@@ -47,10 +47,32 @@
 #let ingredients-share = if is-page { 38% } else { 100% / 3 }
 #let hairline = 0.5pt + palette.hairline
 #let ruling = 0.5pt + palette.ruling
+#let tracking = 0.09em
 #let leading = 0.42em
+#let ingredient-leading = 0.32em
 #let row-gap = 0.4 * s.body
 #let step-gap = 0.75 * s.body
 #let part-gap = 0.9 * s.body
+#let heading-gap = 1.5 * row-gap // a group heading and its first row
+#let label-gap = 3 * row-gap // a column's label and what it labels
+#let amount-gap = 0.4em // an amount and its words
+#let item-indent = 0.8em // an ingredient's second line
+#let numeral-gap = 4pt // a step's numeral and its text
+#let source-gap = 0.3 * s.title // the title and its source
+#let head-gap = 0.9em // the source and the facts strip
+#let fact-gap = 1.6em // facts side by side
+#let fact-rise = 0.45em // a fact's label and its value
+#let fact-leading = 0.8em // rows of a wrapped facts strip
+#let beside-gap = 0.45em // the oven and what prints beside it
+#let word-gap = 0.6em // a heading and the CONTINUED after it
+#let corner-gap = 1em // the title and its category
+#let rule-gap = 0.5em // a blank's label and its rule
+#let kitchen-rule = if is-page { 2.6in } else { 1.8in } // From the kitchen of ___
+// Room a page's first page leaves unfilled, so Word, whose lines break a little earlier, still
+// ends it where the PDF does.
+#let word-slack = if is-page { 2 * s.body } else { 0pt }
+// What it costs the back's balance to split a group between its columns.
+#let mid-group-penalty = 3 * s.body
 
 // Words
 
@@ -76,9 +98,22 @@
   if key.len() > 2 and key.ends-with("s") and key.slice(0, -1) in _metric + _spoons { key.slice(0, -1) } else { key }
 }
 
+// A whole number of 10 000 or more is grouped in threes by a narrow space.
+#let whole-number(n) = {
+  let digits = str(int(n))
+  if n < 10000 { return digits }
+  let grouped = ""
+  for (i, digit) in digits.clusters().enumerate() {
+    if i > 0 and calc.rem(digits.len() - i, 3) == 0 { grouped += thin }
+    grouped += digit
+  }
+  grouped
+}
+
 #let decimal(x, places) = {
   let rounded = calc.round(float(x), digits: places)
-  if rounded == calc.round(rounded) { str(int(rounded)) } else { str(rounded) }
+  let whole = calc.trunc(rounded)
+  if rounded == whole { whole-number(whole) } else { whole-number(whole) + str(rounded).slice(str(int(whole)).len()) }
 }
 
 #let amount(x, unit) = {
@@ -87,9 +122,9 @@
   if key in _metric { return decimal(x, 3) }
   let whole = calc.floor(x)
   let part = x - whole
-  if part < 0.02 and whole > 0 { return str(int(whole)) }
-  if part > 0.98 { return str(int(whole) + 1) }
-  let lead = if whole > 0 { str(int(whole)) } else { "" }
+  if part < 0.02 and whole > 0 { return whole-number(whole) }
+  if part > 0.98 { return whole-number(whole + 1) }
+  let lead = if whole > 0 { whole-number(whole) } else { "" }
   for (value, glyph) in _fractions {
     if calc.abs(part - value) <= 0.02 { return lead + glyph }
   }
@@ -117,13 +152,31 @@
 
 // Times and temperatures
 
+// Two days or more count in days: 4320 minutes is 3 days.
 #let duration(minutes) = {
-  let hours = calc.quo(minutes, 60)
+  let days = if minutes >= 2 * 1440 { calc.quo(minutes, 1440) } else { 0 }
+  let hours = calc.quo(minutes - days * 1440, 60)
   let rest = calc.rem(minutes, 60)
   let parts = ()
+  if days > 0 { parts.push(str(days) + nbsp + "days") }
   if hours > 0 { parts.push(str(hours) + nbsp + "hr") }
   if rest > 0 { parts.push(str(rest) + nbsp + "min") }
   parts.join(" ")
+}
+
+// The conventional table that British and American books share: Celsius, Fahrenheit, gas mark.
+#let _oven-table = (
+  (110, 225, "¼"), (120, 250, "½"), (130, 250, "½"), (140, 275, "1"), (150, 300, "2"), (170, 325, "3"),
+  (180, 350, "4"), (190, 375, "5"), (200, 400, "6"), (220, 425, "7"), (230, 450, "8"), (240, 475, "9"),
+)
+
+// A temperature inside the table takes the row nearest it in its own scale; of two rows as near,
+// the one nearer its exact conversion, so 160 °C reads as 325 °F and Gas 3.
+#let oven-row(value, celsius) = {
+  let own = if celsius { 0 } else { 1 }
+  let exact = if celsius { value * 9 / 5 + 32 } else { (value - 32) * 5 / 9 }
+  if value < _oven-table.first().at(own) or value > _oven-table.last().at(own) { return none }
+  _oven-table.sorted(key: row => (calc.abs(row.at(own) - value), calc.abs(row.at(1 - own) - exact))).first()
 }
 
 #let _gas-marks = ((225, "¼"), (250, "½"), (275, "1"), (300, "2"), (325, "3"), (350, "4"), (375, "5"), (400, "6"), (425, "7"), (450, "8"), (475, "9"))
@@ -136,18 +189,21 @@
 
 #let degrees(value, scale) = decimal(value, 0) + thin + "°" + scale
 
-// What prints beside the oven: the other scale rounded as recipes do, a gas mark, or nothing.
+// What prints beside the oven: the other scale or a gas mark from the table, or nothing.
+// Outside the table, the exact conversion rounded as recipes do.
 #let oven-aside(value, unit, also) = {
+  if also == "neither" { return none }
   let celsius = unit == "celsius"
   let fahrenheit = if celsius { value * 9 / 5 + 32 } else { value }
-  if also == "gas_mark" { return gas-mark(fahrenheit) }
-  if also == "neither" { return none }
+  let row = oven-row(value, celsius)
+  if also == "gas_mark" { return if row != none { "Gas" + nbsp + row.last() } else { gas-mark(fahrenheit) } }
+  if row != none { return if celsius { degrees(row.at(1), "F") } else { degrees(row.at(0), "C") } }
   if celsius { degrees(calc.round(fahrenheit / 25) * 25, "F") } else { degrees(calc.round((value - 32) * 5 / 9 / 10) * 10, "C") }
 }
 
 // Type
 
-#let label(body) = text(font: font.sans, size: s.label, weight: "semibold", tracking: 0.09em, fill: palette.muted, upper(body))
+#let label(body) = text(font: font.sans, size: s.label, weight: "semibold", tracking: tracking, fill: palette.muted, upper(body))
 
 #let aside(body) = text(font: font.text, style: "italic", size: s.aside, fill: palette.muted, body)
 
@@ -162,7 +218,7 @@
 #let title = qm.str(d.title)
 #let blank-title = title == ""
 
-#set document(title: if blank-title { "Recipe card" } else { title }, author: qm.str(d.source))
+#set document(title: if blank-title { "Recipe card" } else { title })
 #set text(font: font.text, size: s.body, fill: palette.ink, lang: "en", hyphenate: false)
 #set par(leading: leading, spacing: leading)
 #set block(spacing: 0pt)
@@ -170,7 +226,7 @@
 
 // The small repeat of the title over a card's back and a page's second page.
 #let running-title = {
-  if not blank-title { text(font: font.title, weight: "semibold", qm.ink(d, "title")) + h(0.6em) }
+  if not blank-title { text(font: font.title, weight: "semibold", qm.ink(d, "title")) + h(word-gap) }
   label[continued]
 }
 
@@ -188,11 +244,12 @@
 
 // The facts strip: tracked labels over values. It wraps between whole facts, never inside one.
 
-#let fact(name, value) = box(stack(spacing: 0.45em, label(name), text(font: font.sans, value)))
+#let fact(name, value) = box(stack(spacing: fact-rise, label(name), text(font: font.sans, value)))
 
-#let yield = if d.makes != none {
+// A yield of 0 means none was meant, and prints nothing.
+#let yield = if d.makes != none and d.makes > 0 {
   let unit = qm.str(d.makes_unit)
-  let serves = lower(unit).trim() in ("servings", "serving", "people", "portions", "portion")
+  let serves = lower(unit).trim() in ("servings", "serving", "serves", "people", "person", "persons", "portions", "portion")
   let count = range-of(d.makes, d.makes_to, unit, "makes", "makes_to")
   fact(
     qm.region("makes_unit", if serves [Serves] else [Makes]),
@@ -211,7 +268,7 @@
   let beside = oven-aside(d.oven, d.temperature_unit, d.also_show)
   qm.region("oven", fact([Oven], {
     text(weight: "semibold", qm.region("oven", decimal(d.oven, 0)) + qm.region("temperature_unit", thin + "°" + scale))
-    if beside != none { h(0.45em) + qm.region("also_show", beside) }
+    if beside != none { h(beside-gap) + qm.region("also_show", beside) }
   }))
 }
 
@@ -222,19 +279,21 @@
   oven,
 ).filter(f => f != none)
 
-#let fact-gap = 1.6em
-
 // One row of facts is a grid, which Word keeps as a table; a strip too wide for one row wraps.
 #let facts-strip = if facts.len() > 0 {
   layout(size => {
     let row = grid(columns: facts.len(), column-gutter: fact-gap, ..facts)
     if measure(row).width <= size.width { row } else {
-      par(leading: 0.8em, facts.join([#sym.zws#h(fact-gap, weak: true)]))
+      par(leading: fact-leading, facts.join([#sym.zws#h(fact-gap, weak: true)]))
     }
   })
 } else if d.ingredients.len() == 0 or d.steps.len() == 0 {
-  let cell(name) = [#label(name)#h(0.5em)#box(width: 1fr, line(length: 100%, stroke: ruling))]
-  grid(columns: (1fr,) * 4, column-gutter: fact-gap, ..([Serves], [Prep], [Cook], [Oven]).map(cell))
+  let cell(name, field) = qm.region(field, [#label(name)#h(rule-gap)#box(width: 1fr, line(length: 100%, stroke: ruling))])
+  grid(
+    columns: (1fr,) * 4,
+    column-gutter: fact-gap,
+    cell([Serves], "makes"), cell([Prep], "prep_minutes"), cell([Cook], "cook_minutes"), cell([Oven], "oven"),
+  )
 }
 
 // Ingredients. A row's group carries on until another is typed. Its heading prints where the
@@ -267,19 +326,23 @@
   let note = qm.ink(row, "note")
   block(breakable: false, grid(
     columns: (width, 1fr),
-    column-gutter: 0.4em,
+    column-gutter: amount-gap,
     align(end, amount-style(amounts.at(i))),
-    par(hanging-indent: 0.8em, text(font: font.sans)[#words#if note != none [, #note]]),
+    par(hanging-indent: item-indent, text(font: font.sans)[#words#if note != none [, #note]]),
   ))
 }
 
-// A heading after another group carries the hairline above it, so the two never part.
-#let group-heading(i, ruled) = block(
+// A heading after another group carries the hairline above it, so the two never part. Repeated
+// at the head of a column the group continues into, it says CONTINUED, so it reads as the same part.
+#let group-heading(i, ruled, continued) = block(
   sticky: true,
   width: 100%,
   inset: if ruled { (top: part-gap) } else { 0pt },
   stroke: if ruled { (top: hairline) } else { none },
-  text(font: font.sans, weight: "semibold", fill: palette.accent, qm.ink(d.ingredients.at(groups.at(i).last()), "group")),
+  {
+    text(font: font.sans, weight: "semibold", fill: palette.accent, qm.ink(d.ingredients.at(groups.at(i).last()), "group"))
+    if continued { h(word-gap) + label[continued] }
+  },
 )
 
 #let hairline-gap = {
@@ -289,12 +352,12 @@
 }
 
 #let ingredient-list(first, last, width) = {
-  set par(leading: 0.32em)
+  set par(leading: ingredient-leading)
   for i in range(first, last) {
     let group = groups.at(i)
     let starts = group != none and (i == first or groups.at(i - 1) != group)
     if starts and i > first { v(part-gap, weak: true) }
-    if starts { group-heading(i, i > first); v(row-gap * 1.5) } else if i > first { v(row-gap) }
+    if starts { group-heading(i, i > first, i > group.last()); v(heading-gap) } else if i > first { v(row-gap) }
     ingredient(i, width)
   }
 }
@@ -308,7 +371,7 @@
   },
   number-align: end + top,
   indent: 0pt,
-  body-indent: 4pt,
+  body-indent: numeral-gap,
   spacing: step-gap,
 )
 
@@ -317,35 +380,39 @@
 }
 
 #let body = d.at("$body", default: "")
-#let note = if qm.str(body).trim() != "" { text(fill: palette.muted, body) }
+#let note = if qm.str(body).trim() != "" {
+  set par(spacing: step-gap)
+  text(fill: palette.muted, body)
+}
 
 // The blank's ruled columns, one rule to a written line. As a grid's row borders, they stay
-// in place in Word.
+// in place in Word. A click on one opens its field.
 
-#let ruled(name, height) = {
+#let ruled(name, height, field) = qm.region(field, {
   label(name)
   let count = calc.floor((height - measure(label(name)).height) / s.ruling)
   grid(columns: 100%, rows: s.ruling, stroke: (bottom: ruling), ..range(count).map(_ => []))
-}
+})
 
-// The head: the title with its category in the corner, the source, the facts.
+// The head: the title with its category in the corner, the source, the facts. A blank title is
+// a labelled rule a full ruling below its label, room for the largest hand on the card.
 
 #let head = {
   let name = if blank-title {
-    box(height: s.title * 0.72, width: 100%, align(bottom, line(length: 100%, stroke: ruling)))
+    qm.region("title", stack(label[Recipe], box(height: s.ruling, width: 100%, align(bottom, line(length: 100%, stroke: ruling)))))
   } else { heading(level: 1, qm.ink(d, "title")) }
   if d.category == "" { name } else {
-    grid(columns: (1fr, auto), column-gutter: 1em, align: (start + bottom, end + top), name, label(qm.ink(d, "category")))
+    grid(columns: (1fr, auto), column-gutter: corner-gap, align: (start + bottom, end + top), name, label(qm.ink(d, "category")))
   }
   if d.source != "" {
-    v(0.3 * s.title)
+    v(source-gap)
     aside[From #qm.ink(d, "source")]
   } else if blank-title {
-    v(0.9em)
-    aside[From the kitchen of] + h(0.4em) + writing-line(if is-page { 2.6in } else { 1.8in })
+    v(head-gap)
+    qm.region("source", aside[From the kitchen of] + h(rule-gap) + writing-line(kitchen-rule))
   }
   if facts-strip != none {
-    v(0.9em)
+    v(head-gap)
     facts-strip
   }
   v(part-gap)
@@ -356,76 +423,105 @@
 #let row-count = d.ingredients.len()
 #let step-count = d.steps.len()
 
-// A page flows its two columns onto a second page under the running title.
+// The front fits whole ingredient rows into the left column, and whole steps, then the note, into
+// the right. A column that does not fit whole gives up room for "Continued on the back" (on a
+// page, "on page 2") at its foot. The rest goes on: a card's full width on its back, a page's two
+// columns on page 2, both columns starting level under the running title.
 
-#let page-format = context {
-  let full = page.width - 2 * margin
-  let left = (full - gutter) * ingredients-share
-  let room = page.height - 2 * margin - measure(block(width: full, head)).height
-  let column(name, filled, body) = if filled { label(name); v(row-gap * 3); body } else { ruled(name, room) }
-  head
-  grid(
-    columns: (left, 1fr),
-    column-gutter: gutter,
-    column([Ingredients], row-count > 0, ingredient-list(0, row-count, amount-width())),
-    column([Method], step-count > 0, {
-      method(0, step-count)
-      if note != none { hairline-gap; note }
-    }),
-  )
-}
-
-// A card fits whole ingredients, then whole steps and the note, into the front's columns, and
-// runs the rest full width on its back.
-
-#let card-format = context {
+#let recipe = context {
   let full = (width: page.width - 2 * margin, height: page.height - 2 * margin)
   let height(body, width) = measure(block(width: width, body)).height
   let room = full.height - height(head, full.width)
-  let marker = aside[Continued on the back]
-  let short = room - measure(marker).height - part-gap
+  let where = if is-page [on page 2] else [on the back]
+  let marker = aside[Continued #where]
+  let foot = measure(marker).height + part-gap
   let left = (full.width - gutter) * ingredients-share
   let right = full.width - gutter - left
   let width = amount-width()
 
+  // A page labels its columns; a card leaves its columns to speak for themselves.
+  let titled(name, body) = if is-page { label(name); v(label-gap); body } else { body }
+  let space = room - word-slack - if is-page { measure(label[Ingredients]).height + label-gap } else { 0pt }
+  let short = space - foot
+
+  // Ingredients: a group heading never stays with fewer than two of its rows, and a part never
+  // leaves a single row to start the continuation alone.
   let rows = row-count
-  if height(ingredient-list(0, rows, width), left) > room {
+  if height(ingredient-list(0, rows, width), left) > space {
     while rows > 0 and height(ingredient-list(0, rows, width), left) > short { rows -= 1 }
     let group = groups.at(rows, default: none)
     if group != none and rows - group.last() < 2 { rows = group.last() }
+    let part = groups.at(rows)
+    let start = if part == none { 0 } else { part.last() }
+    let end = range(rows, row-count).find(k => groups.at(k) != part)
+    if (if end == none { row-count } else { end }) - rows == 1 and rows - start >= 3 { rows -= 1 }
   }
+
+  // The method. A note with no method sits under the ruled method, given its room before the rules.
   let steps = step-count
   let noted = note != none
-  if height({ method(0, steps); if noted { hairline-gap; note } }, right) > room {
+  if step-count == 0 {
+    if noted and room - height(note, right) - part-gap - measure(label[Method]).height < 2 * s.ruling { noted = false }
+  } else if height({ method(0, steps); if noted { hairline-gap; note } }, right) > space {
     noted = false
     while steps > 0 and height(method(0, steps), right) > short { steps -= 1 }
   }
   let left-rest = rows < row-count
   let right-rest = steps < step-count or (note != none and not noted)
-
-  let column(name, filled, shown, rest, body) = {
-    if not filled { return ruled(name, room) }
-    if shown == 0 { return aside[#name on the back] }
-    body
-    if rest {
-      v(part-gap)
-      align(end, marker)
-    }
+  // Each column that continues says so at its foot, unless it already says "on the back". When
+  // both do, the two markers share a row under the columns, so they sit level.
+  let left-marked = left-rest and rows > 0
+  let right-marked = right-rest and (steps > 0 or step-count == 0)
+  let shared = left-marked and right-marked
+  let continues = if not shared {
+    v(part-gap)
+    align(end, marker)
   }
 
-  head
-  grid(
-    columns: (left, right),
-    column-gutter: gutter,
-    column([Ingredients], row-count > 0, rows, left-rest and not right-rest, ingredient-list(0, rows, width)),
-    column([Method], step-count > 0, steps + if noted { 1 } else { 0 }, right-rest, {
+  let ingredients-column = if row-count == 0 { ruled([Ingredients], room, "ingredients") } else {
+    titled([Ingredients], if rows == 0 { aside[Ingredients #where] } else {
+      ingredient-list(0, rows, width)
+      if left-marked { continues }
+    })
+  }
+  let method-column = if step-count == 0 {
+    if noted {
+      ruled([Method], room - height(note, right) - part-gap, "steps")
+      v(part-gap)
+      note
+    } else if note != none {
+      ruled([Method], room - foot, "steps")
+      continues
+    } else { ruled([Method], room, "steps") }
+  } else {
+    titled([Method], if steps == 0 { aside[Method #where] } else {
       method(0, steps)
       if noted { hairline-gap; note }
-    }),
-  )
+      if right-marked { continues }
+    })
+  }
+
+  let markers = if shared { (align(end, marker),) * 2 } else { () }
+  head
+  grid(columns: (left, right), column-gutter: gutter, row-gutter: part-gap, ingredients-column, method-column, ..markers)
 
   if not (left-rest or right-rest) { return }
   pagebreak()
+  let rest-of-note = if note != none and not noted {
+    if steps < step-count { hairline-gap }
+    note
+  }
+
+  if is-page {
+    grid(
+      columns: (left, right),
+      column-gutter: gutter,
+      if left-rest { label[Ingredients, continued]; v(label-gap); ingredient-list(rows, row-count, width) },
+      if right-rest { label[Method, continued]; v(label-gap); method(steps, step-count); rest-of-note },
+    )
+    return
+  }
+
   running-title
   hairline-gap
   if left-rest {
@@ -434,10 +530,10 @@
     let cost(k) = calc.max(
       height(ingredient-list(rows, k, width), half),
       height(ingredient-list(k, row-count, width), half),
-    ) + if mid-group(k) { 2 * s.body } else { 0pt }
+    ) + if mid-group(k) { mid-group-penalty } else { 0pt }
     let split = if row-count - rows < 4 { row-count } else { range(rows + 1, row-count).sorted(key: cost).first() }
     label[Ingredients, continued]
-    v(row-gap * 3)
+    v(label-gap)
     grid(
       columns: (half, half),
       column-gutter: gutter,
@@ -446,13 +542,10 @@
     if right-rest { hairline-gap }
   }
   method(steps, step-count)
-  if note != none and not noted {
-    if steps < step-count { hairline-gap }
-    note
-  }
+  rest-of-note
 }
 
-#if is-page { page-format } else { card-format }
+#recipe
 
 #context if here().page() > 2 {
   if is-page {
