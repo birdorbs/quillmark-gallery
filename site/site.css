@@ -353,7 +353,6 @@ pre {
 	max-width: calc((100% - 2 * clamp(1rem, 3vw, 2rem)) / 3);
 }
 @media (max-width: 40rem) {
-	.steps .copy pre,
 	.body > .copy pre {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
@@ -415,18 +414,6 @@ pre {
 }
 
 /* Commands and other text to copy */
-.steps {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 1.1rem;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-.steps p {
-	margin-bottom: 0.4rem;
-	font-size: 0.9375rem;
-}
 .copy {
 	position: relative;
 }
