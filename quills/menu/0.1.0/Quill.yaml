@@ -22,7 +22,7 @@ schema:
         type: text
         max: 60
         example: Fernhill Supper Room
-        description: The restaurant's name, or the event's, such as Fernhill Supper Room or The Okafor–Lindqvist Wedding. Printed large at the head.
+        description: The restaurant's name, or the event's, such as Fernhill Supper Room or The Okafor–Lindqvist Wedding. Printed large at the head. The typeface draws Latin, Greek and Cyrillic, but not Japanese, Chinese or Korean, which print as empty boxes.
 
       subtitle:
         type: text
@@ -68,7 +68,7 @@ schema:
                   name:
                     type: text
                     max: 60
-                    description: The dish's name, such as Beef tartare.
+                    description: The dish's name, such as Beef tartare, in Latin, Greek or Cyrillic script; the typeface has no Japanese, Chinese or Korean.
                     example: Beef tartare
                   description:
                     type: text
@@ -144,7 +144,7 @@ schema:
                 price: 9
                 marks: {vegan: true, gluten_free: true}
               - name: Charred carrots
-                description: Whipped feta, dukkah and mint
+                description: Whipped feta, hazelnut dukkah and mint
                 price: 9
                 marks: {vegetarian: true, gluten_free: true, contains_tree_nuts: true}
               - name: Grilled bread
@@ -170,6 +170,15 @@ schema:
                 description: Three scoops; ask for today’s flavors
                 price: 9.5
                 marks: {vegan: true, gluten_free: true}
+
+      note:
+        type: richtext
+        shape: lines
+        max: 300
+        example: |
+          A service charge of 18% is added for parties of six or more.
+          The menu changes with the season.
+        description: Small print for the foot of the last side, one line each, such as a service charge, tax, or "The menu changes with the season." Leave blank for none.
 
       format:
         type: enum
@@ -202,6 +211,14 @@ schema:
         ui:
           compact: true
 
+      decimal_mark:
+        type: enum
+        values: [point, comma]
+        default: point
+        description: How a price is written. Point is the English and American way, such as 9.50 and $1,200. Comma is the way of much of continental Europe, such as 9,50 and 1.200, with any symbol after the number, such as 16 €.
+        ui:
+          compact: true
+
       raw_food_advisory:
         type: enum
         values: [us_food_code, none]
@@ -209,15 +226,6 @@ schema:
         description: What the asterisk on a dish marked raw or undercooked points to. US Food Code prints the consumer advisory of the FDA Food Code (§3-603.11), which most US states require on such a menu. None explains the asterisk in plain words only, for a menu outside the US.
         ui:
           compact: true
-
-      note:
-        type: richtext
-        shape: lines
-        max: 300
-        example: |
-          A service charge of 18% is added for parties of six or more.
-          The menu changes with the season.
-        description: Small print for the foot of the last side, one line each, such as a service charge, tax, or "The menu changes with the season." Leave blank for none.
 
       paper:
         type: enum

@@ -9,10 +9,18 @@
 #let caps = "Alegreya SC"
 
 #let formats = (
-  page: (margin: 54pt, title: 32pt, head: 18pt, dish: 13pt, text: 11pt),
-  card_5x7: (margin: 36pt, title: 22pt, head: 15pt, dish: 12pt, text: 10.5pt),
+  page: (margin: 54pt, title: 32pt, head: 18pt, dish: 13pt, text: 11pt, welcome: 324pt),
+  card_5x7: (margin: 36pt, title: 22pt, head: 15pt, dish: 12pt, text: 10.5pt, welcome: 216pt),
+)
+#let papers = (
+  us_letter: (name: "us-letter", width: 8.5in, height: 11in),
+  a4: (name: "a4", width: 595.28pt, height: 841.89pt),
+  card_5x7: (width: 5in, height: 7in),
 )
 #let small = 9pt
+#let note-size = 10pt
+// The masthead's spaces above the subtitle, the date, the welcome and the rule.
+#let masthead-gaps = (subtitle: 12pt, date: 8pt, welcome: 14pt, rule: 18pt)
 #let device-length = 36pt
 #let hairline = 0.5pt + claret
 #let column-gutter = 36pt
@@ -39,14 +47,16 @@
 #let card = d.format.value == "card_5x7"
 #let two-columns = d.format.value == "page" and d.format.layout == "two_columns"
 #let size = formats.at(if card { "card_5x7" } else { "page" })
-#let paper = if d.paper == "a4" { "a4" } else { "us-letter" }
-#let page-height = if card { 7in } else if paper == "a4" { 841.89pt } else { 11in }
-#let measure-width = if card { 5in - 2 * size.margin } else if paper == "a4" { 595.28pt - 2 * size.margin } else { 8.5in - 2 * size.margin }
+// A document may write an enum's blank, "", so each setting falls back to its default.
+#let paper = papers.at(if card { "card_5x7" } else if d.paper == "a4" { "a4" } else { "us_letter" })
+#let page-height = paper.height
+#let measure-width = paper.width - 2 * size.margin
 #let column-width = if two-columns { (measure-width - column-gutter) / 2 } else { calc.min(narrow-measure, measure-width) }
 #let advisory = if d.raw_food_advisory == "none" { "none" } else { "us_food_code" }
 
 #let currency = if d.currency != "" { d.currency } else { "USD" }
-#let price-of(dish) = money-kit.money(dish.price, currency: currency, whole: true, symbol: d.price_style == "with_symbol")
+#let number-style = if d.decimal_mark == "comma" { "continental" } else { "en" }
+#let price-of(dish) = money-kit.money(dish.price, currency: currency, style: number-style, whole: true, symbol: d.price_style == "with_symbol")
 
 #let dishes-of(section) = section.dishes.filter(dish => dish.name != "" or dish.description != "" or dish.price != none)
 #let sections = d.sections.filter(s => s.title != "" or s.note != "" or dishes-of(s).len() > 0)
@@ -124,8 +134,13 @@
   let parts = (
     qm.ink(v, "name"),
     if address.len() > 0 { qm.region("venue.address", address.join(", ")) },
-    qm.ink(v, "phone"),
-    qm.ink(v, "website"),
+    // A number or an address keeps its own hyphens off a line end, where they would read
+    // as hyphenation; the line breaks at the dots between parts instead.
+    if v.phone != "" { box(qm.ink(v, "phone")) },
+    if v.website != "" { context {
+      let site = qm.ink(v, "website")
+      if measure(site).width <= measure-width { box(site) } else { site }
+    } },
     qm.ink(v, "hours"),
   ).filter(part => part != none and part != "")
   if parts.len() > 0 { parts.join[#h(0.45em)·#h(0.45em)] }
@@ -156,7 +171,7 @@
 #show: body => context {
   let room = foot-room()
   set page(
-    ..if card { (width: 5in, height: 7in) } else { (paper: paper) },
+    ..if card { (width: paper.width, height: paper.height) } else { (paper: paper.name) },
     margin: (x: size.margin, top: size.margin, bottom: size.margin + room),
     footer-descent: 0pt,
     footer: context {
@@ -180,13 +195,13 @@
 #let masthead = {
   set align(center)
   if d.title != "" { heading(level: 1, text(font: caps, size: size.title, tracking: 0.03em, qm.ink(d, "title"))) }
-  if d.subtitle != "" { block(above: 12pt, below: 0pt, text(style: "italic", size: size.dish, qm.ink(d, "subtitle"))) }
+  if d.subtitle != "" { block(above: masthead-gaps.subtitle, below: 0pt, text(style: "italic", size: size.dish, qm.ink(d, "subtitle"))) }
   if d.held_on != none {
-    block(above: 8pt, below: 0pt, text(font: caps, tracking: 0.05em, lower(qm.ink(d, "held_on", "[weekday repr:long], [month repr:long] [day padding:none], [year]"))))
+    block(above: masthead-gaps.date, below: 0pt, text(font: caps, tracking: 0.05em, lower(qm.ink(d, "held_on", "[weekday repr:long], [month repr:long] [day padding:none], [year]"))))
   }
   let welcome = d.at("$body", default: "")
-  if welcome != "" { block(above: 14pt, below: 0pt, width: calc.min(narrow-measure, measure-width), balanced(welcome)) }
-  if headed { block(above: 18pt, below: 0pt, device) }
+  if welcome != "" { block(above: masthead-gaps.welcome, below: 0pt, width: calc.min(size.welcome, measure-width), balanced(welcome)) }
+  if headed { block(above: masthead-gaps.rule, below: 0pt, device) }
 }
 
 // A name centred on the column's axis, its asterisk and marks hanging to its right, where
@@ -237,7 +252,7 @@
     block(above: 0pt, below: 0pt, sticky: true, device)
   }
   if section.note != "" {
-    block(above: 9pt, below: 0pt, sticky: true, align(center, text(style: "italic", size: small + 1pt, qm.ink(section, "note"))))
+    block(above: 9pt, below: 0pt, sticky: true, align(center, text(style: "italic", size: note-size, qm.ink(section, "note"))))
   }
   let opening = if section.title != "" or section.note != "" or not top { 12pt } else { 0pt }
   for (i, dish) in dishes.enumerate() {
@@ -301,7 +316,9 @@
 
 #let closing = if colophon != none { block(width: 100%, above: 0pt, below: 0pt, breakable: false, colophon) }
 
-#if card { v(1fr) }
+// A menu that fits on one side sets its courses in the middle of the room between the masthead
+// and the closing note, as a card does; a longer one runs from the head of each side.
+#if card { v(1fr) } else { context if counter(page).final().first() == 1 { v(1fr) } }
 
 #if two-columns {
   context {
@@ -310,6 +327,7 @@
     let after = if closing != none { measure(block(width: measure-width, closing)).height + section-gap } else { 0pt }
     let sides = two-column-sides(first, available, after)
     if sides == none {
+      qm.warn("sections", "A section is taller than a column, so the two columns are not balanced. Split the longest section in two.")
       columns(2, gutter: column-gutter, stacked(sections))
     } else {
       for (i, (start, split, stop)) in sides.enumerate() {
@@ -332,6 +350,8 @@
   v(1fr)
   [#metadata(none)<menu-closing>]
   closing
+} else {
+  v(1fr)
 }
 
 #context {

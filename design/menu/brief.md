@@ -28,11 +28,12 @@ The Code writes its defined terms in capitals (MEATS, RISK); a menu sets them in
 | `held_on` | date, titled Date | An event's day, printed with its weekday: "Saturday, June 12, 2027". Blank for a standing menu. |
 | body | richtext | A welcome, or the allergy prompt ("Please tell us about any allergy before you order."). |
 | `sections` | rows, max 12 | The courses, each with its dishes (below). |
+| `note` | richtext, lines, max 300 | Service charge, tax, "The menu changes with the season". Declared after `sections`, so a writer fills every word before any setting. |
 | `format` | enum `page`, `card_5x7`, default `page` | A page for a restaurant; a flat portrait card for a place setting. `page` carries a variant `layout` (`one_column`, `two_columns`, default `one_column`): chosen, not computed, so one more dish never reshapes the page. |
 | `currency` | enum of the gallery's 19 ISO 4217 codes, default `USD` | AUTHORING's money rule: the decimal places (JPY has none) and, with the symbol, the symbol. The enum, its order and default are the invoice's, as the `money` kit asks. |
 | `price_style` | enum `plain`, `with_symbol`, default `plain` | "14", "9.50", or "$14". |
+| `decimal_mark` | enum `point`, `comma`, default `point` | "9.50" and "$1,200", or "9,50", "1.200" and "16 €" (the money kit's `continental` style). Chosen, not derived from the currency: an Irish menu in euros writes €9.50. Added at the critic's first round, since a Lyon bistro printing "€9.50" reads as a tourist menu. |
 | `raw_food_advisory` | enum `us_food_code`, `none`, default `us_food_code` | The gallery owner's change: a Lyon bistro's tartare is not given the FDA's words. With `none` the key reads "\* served raw or undercooked". |
-| `note` | richtext, lines, max 300 | Service charge, tax, "The menu changes with the season". |
 | `paper` | enum `us_letter`, `a4`, default `us_letter` | Shared vocabulary, declared last of the ungrouped fields; ignored by the card. |
 | `venue` | object: `name`, `address`, `phone`, `website`, `hours` | The shared party shape plus `hours` (text, max 60), printed as one foot line, address lines joined by commas; `name` only for a venue other than the title. |
 
@@ -50,12 +51,12 @@ Left out: a second price ("glass 12 · bottle 48" goes in the description); a pr
 
 - **Marks and key**: each ticked mark in the roster's order, except V when VG is ticked; each side's key names only the marks used on that side, found by querying the dishes laid out there.
 - **The advisory**: on each side with a raw or undercooked dish, under `us_food_code`, the footnote above; under `none`, a plain key entry.
-- **Prices**: through the `money` kit, `money(price, currency:, whole: true, symbol:)`: whole prices without decimals, others with the currency's places.
-- **The date** with its weekday, and **the foot line** from the venue's filled parts, joined by middle dots.
+- **Prices**: through the `money` kit, `money(price, currency:, style:, whole: true, symbol:)`: whole prices without decimals, others with the currency's places; `decimal_mark: comma` passes the kit's `continental` style. An enum written blank (`""`) falls back to its default, as the engine lets a document write it.
+- **The date** with its weekday, and **the foot line** from the venue's filled parts, joined by middle dots. The phone, and the website wherever it fits the measure, are each kept whole in a box, so the line breaks at the dots and never at a hyphen of the number or the address, which a reader would take for hyphenation; no invisible character is inserted.
 - **Columns**: whole sections balanced into two (below).
 - **Balanced lines**: each centred name, description and the welcome is set at the narrowest measure that keeps its line count, so a two-line description never strands one word on its second line.
 
-`qm.warn` fires when a page menu runs past its back, the card past one side, or the note and venue line would stand on a side of their own.
+`qm.warn` fires when a page menu runs past its back, the card past one side, the note and venue line would stand on a side of their own, or a section taller than a column sends two columns to Typst's unbalanced flow.
 
 ## Design
 
@@ -65,11 +66,11 @@ Left out: a second price ("glass 12 · bottle 48" goes in the description); a pr
 
 **Type scale**, page (card): name 32 pt (22); section heads 18 pt (15); dish names and subtitle 13 pt (12); descriptions, prices, marks and the welcome 11 pt (10.5); section notes 10 pt; note, foot line, key and advisory 9 pt on both. Marks are safety information, so they take the description size, in lower case so Alegreya SC draws small caps ("vg"). The page meets the cited minimums; the card's heads fall below 18 pt, since a place card is held close and its heads are a word or two. Name and description stay together; the space between dishes exceeds the leading within one, and the space between sections more again.
 
-**Grid.** Page: three-quarter-inch margins, a 504 pt measure on Letter (487 on A4); one centred column of 324 pt (about 70 characters of the italic) or two of 234 pt with a 36 pt gutter. Card: portrait, half-inch margins, 288 pt. The masthead spans the page. The key, and the advisory where that side carries an asterisk, sit at the foot of every side with marks, so a guest never turns over to read them; the note and the venue line close the last side, just above the key. The card's courses are centred in the room between masthead and foot.
+**Grid.** Page: three-quarter-inch margins, a 504 pt measure on Letter (487 on A4); one centred column of 324 pt (about 70 characters of the italic) or two of 234 pt with a 36 pt gutter. Card: portrait, half-inch margins, 288 pt. The masthead spans the page. The key, and the advisory where that side carries an asterisk, sit at the foot of every side with marks, so a guest never turns over to read them; the note and the venue line close the last side, just above the key. On the card, and on a page menu that fits on one side, the courses are centred in the room between the masthead and the closing note, so a short menu leaves no blank band above its foot; a menu that runs onto the back starts each side at the head. The card's welcome is balanced on a 216 pt measure, within the courses' width; the page's on 324 pt.
 
 **The foot.** The key and the advisory print in the page footer, recomputed for each side. The bottom margin is sized once for the key of every mark the menu uses, so every side keeps the same height and nothing can collide; a side with fewer marks leaves that room blank.
 
-**Two columns.** Typst's `columns` does not balance, so the plate measures each section in `context`. Each side fills its left column, then its right, section by section, until the rest fits on one side above the closing note; that side is split where the taller column is shortest. A side whose rest is a single section prints it as one centred column. A section taller than a column falls back to Typst's own two-column flow.
+**Two columns.** Typst's `columns` does not balance, so the plate measures each section in `context`. Each side fills its left column, then its right, section by section, until the rest fits on one side above the closing note; that side is split where the taller column is shortest. A side whose rest is a single section prints it as one centred column. A section taller than a column falls back to Typst's own two-column flow, which does not balance, and the plate warns on `sections` to split it.
 
 **The budget**, measured on Letter (A4 adds 50 pt of height). A dish with a one-line description is 20 pt and one of two lines 34 pt, with 11 pt between dishes (the card's are about the same); a section head with its rule takes 31 pt, and 21 pt parts sections. The foot takes 41 pt with all seven marks and the advisory, 20 pt for one line of key; the masthead 80 to 145 pt; the note and venue line 25 to 35 pt.
 
@@ -94,11 +95,16 @@ A **document**. Blank, it prints an empty page: the masthead's rule prints only 
 
 Alegreya 2.008 (Regular, Italic, Medium) and Alegreya SC (Regular), SIL OFL 1.1, static TTF instances from the Huerta Tipográfica repository at tag v2.008 (Google Fonts carries only the variable Alegreya). Old-style proportional figures are the face's default. Latin, Greek and Cyrillic, accented dish names (crème brûlée, smørrebrød, œufs) and the common currency symbols; a code the kit has no symbol for prints itself. The date, key and advisory are English in 0.1.
 
+Tested at the critic's first round, with a title, a section head and dish names in each script, in all three voices:
+
+- **Greek**, monotonic and polytonic ("Ταβέρνα Ἀθηνᾶ", "Χωριάτικη σαλάτα"), and **Cyrillic** ("Трактир", "Пельмени сибирские") render well, Alegreya SC included. One flaw: Greek convention drops the tonos in capitals and small capitals, and Typst keeps it, so "Πρῶτα" in the section head keeps its accents. No change for 0.1.
+- **Japanese**, and CJK generally, is not covered. "居酒屋さくら", "前菜" and "鶏の唐揚げ" print as empty boxes, and the engine warns `typst::missing_glyph` ("no loaded font has a glyph for `く` …; the page draws an empty box in its place"). The help of `title` and of a dish's `name` says so. Bundling a CJK face is out of scope for 0.1.
+
 ## What Word cannot hold
 
 - The chilli is drawn, so Word gets it as a picture (`docx::rasterized`).
 - Word has no medium weight for Alegreya and shows dish names in the regular (`docx::font_weight_flattened`).
-- The push that sets the closing note at the foot of the last side has no Word equivalent, so the note follows the last section (`docx::spacing_dropped`).
+- The push that sets the closing note at the foot of the last side has no Word equivalent, so the note follows the last section (`docx::spacing_dropped`). The writer drops the 21 pt gap beside the push as well, so in Word the note sits close under the last dish. Four arrangements of that gap were tried and all lost it (`process/feedback/menu--docx-fixed-gap-beside-fr-dropped.md`). The same holds for the push that centres a one-sided menu: in Word its courses follow the masthead.
 - Word's footer is one for the document: it holds the key of the first side.
 - The balanced line widths become fixed paragraph widths; 2 pt of slack keeps Word's own metrics from wrapping a price onto a line of its own.
 
@@ -106,19 +112,19 @@ Alegreya 2.008 (Regular, Italic, Medium) and Alegreya SC (Regular), SIL OFL 1.1,
 
 `quillmark check --regions` over the example lists these, each for a reason:
 
-- `format`, `format.layout`, `paper`, `currency` and `price_style` shape the whole page and print nothing of their own; a click on a price opens that row's `price`.
+- `format`, `format.layout`, `paper`, `currency`, `price_style` and `decimal_mark` shape the whole page and print nothing of their own; a click on a price opens that row's `price`.
 - An unticked `choose_one`, and the marks of a dish with none ticked, print nothing to click. A ticked mark or the asterisk opens the dish's whole `marks` matrix, so the other boxes are one click away.
 
 ## Settled at build
 
 - **Word**: as above; it reads as the same menu.
 - **Clicks**: the advisory claims `raw_food_advisory`; each price its row's `price`; the "or" its section's `choose_one`; marks and the asterisk their dish's `marks`.
-- **Editor**: the matrix cannot sit in a table row, so dishes open one at a time (above). The editor-form screenshot could not be taken in this workspace; the form was read from `quillmark schema`.
+- **Editor**: the matrix cannot sit in a table row, so dishes open one at a time (above). The editor-form screenshot could not be taken in this workspace; the form was read from `quillmark schema`. The editor humanizes enum ids, and its humanizer capitalises a leading `us`, so `us_food_code` reads "US food code" and `us_letter` "US letter"; `card_5x7` reads "Card 5x7", which the owner's form check should confirm.
 - **Spicy**: a small chilli drawn in Typst at 0.8 em, filled in ink; it reads at 11 pt and in the 9 pt key, where it is named in words.
 
 ## Example
 
-Fernhill Supper Room (41 Mill Pond Road, (518) 555-0137, fernhill.example, "Wed–Sun, 5–10 pm"), two columns on Letter, with a welcome and the allergy prompt. Left: To start (4, one a beef tartare marked raw, so the advisory prints) and Mains (4), most descriptions of two lines: 378 pt. Right: Sides (4, one-line) and Sweet (4, with a note): 326 pt. Plain dollar prices (8, 9.50, 31); the key shows all seven marks. The fixtures add a wedding supper on the card (four untitled courses, no prices, `choose_one` on the main), a Lyon bistro on A4 in one column with euro prices and `raw_food_advisory: none`, a brunch menu in one column with symbol prices, a three-dish minimal menu, and a maximal two-column dinner that runs onto its back.
+Fernhill Supper Room (41 Mill Pond Road, (518) 555-0137, fernhill.example, "Wed–Sun, 5–10 pm"), two columns on Letter, with a welcome and the allergy prompt. Left: To start (4, one a beef tartare marked raw, so the advisory prints) and Mains (4), most descriptions of two lines: 378 pt. Right: Sides (4, one-line) and Sweet (4, with a note): 326 pt. Plain dollar prices (8, 9.50, 31); the key shows all seven marks. The fixtures add a wedding supper on the card (four untitled courses, no prices, `choose_one` on the main), a Lyon bistro on A4 in one column with euro prices written the French way (`decimal_mark: comma`: "9,50 €") and `raw_food_advisory: none`, a brunch menu in one column with symbol prices, a three-dish minimal menu, and a maximal two-column dinner that runs onto its back. The example shows no date and no "or": a restaurant's standing menu has neither, and `choose_one` puts "or" between every dish of a section, which would misstate how an à la carte section is ordered. The card fixture shows both.
 
 ## The owner's answers
 
