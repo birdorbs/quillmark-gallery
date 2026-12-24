@@ -1,0 +1,55 @@
+# Receipt
+
+## The document's job
+
+A receipt proves one payment. The business that was paid writes it; the payer files it, claims it or shows it to an accountant. They look for how much was received, on what day, from whom, for what, and whether anything is still owed. The band answers all but "for what".
+
+## Convention
+
+Tax offices ask much the same of a receipt everywhere: who was paid, the date, the amount, what it was for, and the tax. A business that takes deposits needs two more things, the invoice the money goes toward and the balance left, or a part payment reads as a whole one.
+
+## Fields
+
+Shared with the invoice, key for key: `number`, `items`, `currency`, `discount_rate`, `tax_label`, `tax_rate`, `paper`, `bill_to` (titled "Received from"), `from`.
+
+| Field | Type | Why |
+| --- | --- | --- |
+| `received` | date, default `today` | The day the money arrived. It takes the place of `issued`: a receipt is dated by its payment. |
+| `method` | text | How it was paid. Open text, since the list differs by country and trade. |
+| `payment_reference` | text | The transfer, check or card's last four digits. The help says never to type a full card number. |
+| `invoice_number` | text | The invoice paid. The same key as on the credit note. |
+| `paid_earlier` | number ≥ 0 | What came before this payment. The invoice calls this `amount_paid`; here that name would read as this payment, and a person or a model would put the wrong figure in it. |
+| `amount_received` | number?, blank by default | What this payment came to. Blank means "the rest of it", which is nearly every receipt, and the page computes it. Optional, because a written 0 is an answer. |
+| `received_by` | text | Who took the money, wanted on a cash receipt. |
+
+Left out on purpose: a due date and payment details (nothing is asked for); a list of all payments (that is the statement of account); a tip (a line item); a refund (the credit note).
+
+## What the plate computes
+
+The total through the kit; this payment, where it is not typed; the balance. "Paid earlier", "This payment" and the balance print only when there is an earlier payment or a balance, so a shop's receipt ends at its total. With a payment and no items the page is a receipt on account: the amount and the note, no table.
+
+## Design
+
+The kit's page turned from asking to confirming. The large figure is the amount **received**, not the total, and the green PAID · IN FULL stamp hangs under it whenever nothing is left to pay. The stamp follows from the figures, so no one can stamp a part payment by mistake; a part payment shows its balance instead. The band keeps room for the stamp, so it never touches the table under a short address.
+
+The blank is a **document**: the word and today's date.
+
+## Fonts and scripts
+
+The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints, but in the Noto Sans Math the engine falls back to, so it looks foreign beside Figtree and takes no semibold. Cyrillic and Japanese draw empty boxes, and the render warns with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
+
+## What Word cannot hold
+
+- `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its short accent rule sits close under the line above.
+- `docx::font_weight_flattened`: medium weight becomes regular.
+- `docx::rasterized`: the tilted stamp is carried as a picture.
+
+Everything else, the band, the table with its repeating header, the totals and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
+
+## Fields no click reaches
+
+In the example, `discount_rate` (0 prints no line) and `paper` (it sets the page).
+
+## Fixtures
+
+`minimal` (a shop sale); `maximal` (35 rows, three pages); `a4` (GBP); `part` (a deposit with a balance); `on_account` (a payment and no items); `overpaid` (a credit balance); `unbroken` (long tokens in every short field).
