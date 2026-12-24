@@ -1,0 +1,388 @@
+#import "@local/quillmark-helper:0.2.0" as qm
+
+#let d = qm.data
+
+// Photocopier black: one ink, no greys, since a copier breaks a grey into dots.
+#let ink = black
+// Typst files Archivo Black under the family Archivo, at weight black.
+#let display = (font: "Archivo", weight: "black")
+#let typewriter = "Courier Prime"
+#let cap-of = (display: 0.688, typewriter: 0.5796)
+
+// Home printers leave up to `unprinted` bare at each sheet edge; the guides sit in the band
+// from there to `band`, which no page's words enter.
+#let unprinted = 0.25in
+#let band = 0.4in
+#let guide-size = 6.5pt
+// A guide line's baseline, in from the sheet edge so its descenders stop 1 mm short of `band`.
+#let guide-baseline = band - 1mm - 0.34 * guide-size
+#let guide-cap = cap-of.typewriter * guide-size
+#let hair = 0.5pt
+
+#let sheets = (us_letter: (11in, 8.5in), a4: (297mm, 210mm))
+
+// Margins are named from each page's own reading position: the spine is the edge it is bound or
+// folded on, the fore-edge the one opposite. Every page of a format has the same content box.
+#let formats = (
+  mini: (
+    across: 4,
+    holds: 6,
+    margin: (head: 6mm, foot: 0.3in, spine: 6mm, fore: 0.4in),
+    words: 8.5pt,
+    line: 11.5pt,
+    heading: 13pt,
+    title: (16pt, 28pt),
+    stamp: 5mm,
+    gap: 3.5mm,
+    picture-room: 30mm,
+  ),
+  booklet: (
+    across: 2,
+    holds: 38,
+    margin: (head: 0.4in, foot: 0.5in, spine: 0.5in, fore: 0.4in),
+    words: 10pt,
+    line: 14pt,
+    heading: 18pt,
+    title: (28pt, 44pt),
+    stamp: 6mm,
+    gap: 4.5mm,
+    picture-room: 60mm,
+  ),
+)
+
+#let format = if d.format == "" { "mini" } else { d.format }
+#let f = formats.at(format)
+#let (sheet-width, sheet-height) = sheets.at(if d.paper == "" { "us_letter" } else { d.paper })
+#let page-width = sheet-width / f.across
+#let page-height = if format == "mini" { sheet-height / 2 } else { sheet-height }
+#let box-width = page-width - f.margin.spine - f.margin.fore
+#let box-height = page-height - f.margin.head - f.margin.foot
+#let stamp-band = f.stamp + 2mm
+#let imposed = d.output != "pages"
+#let guided = imposed and d.guides
+
+#let title-words = qm.str(d.title)
+#let author-words = qm.str(d.author)
+
+#set document(
+  title: if title-words != "" { title-words } else { "Zine" },
+  author: if author-words != "" { author-words } else { () },
+)
+#set text(font: typewriter, size: f.words, fill: ink, lang: "en", hyphenate: false, costs: (runt: 400%))
+#set par(linebreaks: "optimized", leading: f.line - cap-of.typewriter * f.words, spacing: 2 * f.line - cap-of.typewriter * f.words)
+#set page(
+  width: if imposed { sheet-width } else { page-width },
+  height: if imposed { sheet-height } else { page-height },
+  margin: 0pt,
+)
+#set image(width: 100%)
+#set heading(numbering: none)
+#show heading: set block(above: 0pt, below: 0pt)
+#show heading: set par(leading: 0.39em)
+#show heading: set text(..display)
+#show heading.where(level: 2): set text(size: f.heading)
+#show strong: set text(weight: "bold")
+
+// The pages that print, in reading order: a card that holds nothing is not a page.
+#let filled(card) = (
+  card.at("$kind") == "page"
+    and (card.heading != "" or card.by != "" or card.picture != none or card.at("$body", default: "") != "")
+)
+#let written = d.at("$cards", default: ()).filter(filled)
+#let inside = written.slice(0, calc.min(written.len(), f.holds))
+#let total = if format == "mini" { 8 } else { calc.max(4, calc.ceil((inside.len() + 2) / 4) * 4) }
+#if written.len() > f.holds {
+  qm.warn(
+    written.at(f.holds).at("$path") + "$body",
+    if format == "mini" {
+      "A mini zine holds six inside pages, so this page and those after it do not print. Choose the booklet format for more, or join pages together."
+    } else {
+      "A booklet holds 38 inside pages, so this page and those after it do not print."
+    },
+  )
+}
+#let page-level = if title-words != "" { 2 } else { 1 }
+
+#let artifact(body) = pdf.artifact(kind: "other", body)
+#let guide-text(body) = text(size: guide-size, top-edge: "cap-height", bottom-edge: "baseline", body)
+
+// The folio stamp: the page number reversed out of a black disc, or a ring on a page left empty.
+#let stamp(number, empty: false) = artifact(circle(
+  radius: f.stamp / 2,
+  inset: 0pt,
+  fill: if empty { none } else { ink },
+  stroke: if empty { hair + ink } else { none },
+  align(center + horizon, text(
+    ..display,
+    size: 8pt,
+    fill: if empty { ink } else { white },
+    top-edge: "cap-height",
+    bottom-edge: "baseline",
+    str(number),
+  )),
+))
+
+// A picture scaled whole into `width` × `height`, centred across.
+#let picture(dict, key, width, height) = {
+  let natural = measure(qm.image(dict, key, width: auto, height: auto))
+  if natural.width == 0pt or height <= 0pt { return none }
+  let scale = calc.min(width / natural.width, height / natural.height)
+  align(center, qm.image(dict, key, width: natural.width * scale))
+}
+
+#let stacked(..parts) = {
+  let present = parts.pos().filter(part => part != none)
+  stack(dir: ttb, spacing: f.gap, ..present)
+}
+
+#let fits(body, height) = measure(block(width: box-width, body)).height <= height + 0.1pt
+
+// A box that holds what fits and cuts off the rest by whole lines: what overruns flows into a
+// second column, outside the box. Its foot reaches far enough down for the descenders of a line
+// set on it. Call it in a context.
+#let descent = 0.35em
+#let framed(height, body) = block(
+  width: box-width,
+  height: height,
+  clip: true,
+  outset: (bottom: descent),
+  if fits(body, height) { body } else {
+    block(width: 2 * box-width + 10mm, height: height, columns(2, gutter: 10mm, body))
+  },
+)
+
+// Front cover: the issue, the title fitted to the measure, the cover line, the picture in the
+// room left over, and the author at the foot.
+#let cover() = context {
+  let issue = if d.number != "" { text(..display, qm.ink(d, "number")) }
+  let line = if d.cover_line != "" { emph(qm.ink(d, "cover_line")) }
+  let maker = if d.author != "" { text(..display, qm.ink(d, "author")) }
+  let foot = if maker != none { measure(block(width: box-width, maker)).height + f.gap } else { 0pt }
+  let has-picture = d.cover_image != none
+  let title-at(size, split: false) = if d.title != "" {
+    heading(level: 1, text(size: size, hyphenate: split, qm.ink(d, "title")))
+  }
+  let lines(count, size) = measure(block(width: box-width, heading(level: 1, text(size: size, (([H],) * count).join(linebreak()))))).height
+  let room-at(size, split: false) = (
+    box-height - foot - f.gap - measure(block(width: box-width, stacked(issue, title-at(size, split: split), line))).height
+  )
+  let widest(size) = calc.max(0pt, ..title-words.split(" ").map(word => measure(text(..display, size: size, word)).width))
+  let sets(size, count) = (
+    widest(size) <= box-width
+      and measure(block(width: box-width, title-at(size))).height <= lines(count, size) + 0.01pt
+  )
+  let roomy(size) = not has-picture or room-at(size) >= f.picture-room
+  let (least, most) = f.title
+  let sizes = range(int(most.pt()), int(least.pt()) - 1, step: -1).map(size => size * 1pt)
+  // The largest size that sets the title in three lines and leaves the picture its room; else
+  // in four lines with that room; else in four. Past that, the least size, breaking a word
+  // where it hyphenates.
+  let chosen = sizes.find(size => sets(size, 3) and roomy(size))
+  if chosen == none { chosen = sizes.find(size => sets(size, 4) and roomy(size)) }
+  if chosen == none { chosen = sizes.find(size => sets(size, 4)) }
+  let split = chosen == none
+  if split and d.title != "" {
+    qm.warn("title", "This title does not fit the cover in four lines without breaking a word. Shorten it, or split its longest word.")
+  }
+  let size = if split { least } else { chosen }
+  let room = room-at(size, split: split)
+  if room < 0pt {
+    qm.warn("cover_line", "The front cover is too full to hold everything. Shorten the title or the cover line.")
+  }
+  block(width: box-width, height: box-height, {
+    place(framed(box-height - foot, stacked(
+      issue,
+      title-at(size, split: split),
+      line,
+      if has-picture and room > 0pt {
+        block(width: box-width, height: room, align(horizon, picture(d, "cover_image", box-width, room)))
+      },
+    )))
+    if maker != none { place(bottom + left, maker) }
+  })
+}
+
+#let licences = (
+  copy_freely: (words: [Copy this and pass it on.], address: none),
+  cc_by_4_0: (words: [CC BY 4.0], address: "creativecommons.org/licenses/by/4.0"),
+  cc_by_sa_4_0: (words: [CC BY-SA 4.0], address: "creativecommons.org/licenses/by-sa/4.0"),
+  cc_by_nc_4_0: (words: [CC BY-NC 4.0], address: "creativecommons.org/licenses/by-nc/4.0"),
+  cc0_1_0: (words: [CC0 1.0. No rights reserved.], address: "creativecommons.org/publicdomain/zero/1.0"),
+)
+
+#let licence-line() = {
+  if d.licence == "" { return none }
+  if d.licence == "all_rights_reserved" {
+    let owner = (author-words, if d.issued != none { str(d.issued.year()) }).filter(part => part not in (none, "")).join(" ")
+    return qm.region("licence", if owner != none [© #owner. All rights reserved.] else [All rights reserved.])
+  }
+  let licence = licences.at(d.licence)
+  qm.region("licence", {
+    licence.words
+    if licence.address != none {
+      linebreak()
+      let address = licence.address.replace("zero/", "zero/" + sym.zws)
+      text(size: guide-size, link("https://" + licence.address, address))
+    }
+  })
+}
+
+// Back cover: the words from the top; the date, the contact and the licence at the foot.
+#let back-cover() = context {
+  let words = if d.back_cover != "" { qm.ink(d, "back_cover") }
+  let facts = (
+    qm.ink(d, "issued", "[month repr:long] [year]"),
+    if d.contact != "" { qm.ink(d, "contact") },
+    licence-line(),
+  ).filter(part => part != none)
+  let foot = if facts.len() > 0 { stack(dir: ttb, spacing: f.line - cap-of.typewriter * f.words, ..facts.map(fact => block(width: box-width, fact))) }
+  let foot-height = if foot != none { measure(block(width: box-width, foot)).height + f.gap } else { 0pt }
+  if words != none and not fits(words, box-height - foot-height) {
+    qm.warn("back_cover", "The back cover's words run into the date, contact and licence at its foot, and the last of them are cut off. Shorten them.")
+  }
+  block(width: box-width, height: box-height, {
+    place(framed(box-height - foot-height, words))
+    if foot != none { place(bottom + left, foot) }
+  })
+}
+
+// An inside page: its heading and credit, then the picture, then the words, set from the top.
+#let inside-page(card) = context {
+  let path = card.at("$path")
+  let body = card.at("$body", default: "")
+  let height = box-height - stamp-band
+  let head = if card.heading != "" or card.by != "" {
+    stack(
+      dir: ttb,
+      spacing: f.line - cap-of.typewriter * f.words,
+      ..(
+        if card.heading != "" { heading(level: page-level, qm.ink(card, "heading")) },
+        if card.by != "" { emph(qm.ink(card, "by")) },
+      ).filter(part => part != none),
+    )
+  }
+  let words = if body != "" {
+    set heading(offset: page-level)
+    show heading: set text(size: f.words)
+    show heading: set block(above: 2 * f.line - cap-of.typewriter * f.words, below: f.line - cap-of.display * f.words)
+    qm.region(path + "$body", body)
+  }
+  let room = height - if head != none { measure(block(width: box-width, head)).height + f.gap } else { 0pt }
+  // The picture takes what the words leave, but never less than a third of the page.
+  let shown = if card.picture != none {
+    let spare = if words != none { room - f.gap - measure(block(width: box-width, words)).height } else { room }
+    picture(card, "picture", box-width, calc.max(room / 3, spare))
+  }
+  let page = stacked(head, shown, words)
+  if not fits(page, height) {
+    qm.warn(path + "$body", "This page's words run past its foot, and the last of them are cut off. Shorten them or move some to another page.")
+  }
+  framed(height, page)
+}
+
+// One zine page at its own size, its content box set in from the spine and fore-edge.
+#let zine-page(number) = {
+  let recto = calc.odd(number)
+  let card = if number > 1 and number < total and number - 2 < inside.len() { inside.at(number - 2) }
+  let empty = (
+    if number == 1 { d.title == "" and d.number == "" and d.cover_line == "" and d.cover_image == none and d.author == "" }
+    else if number == total { d.back_cover == "" and d.issued == none and d.contact == "" and d.licence == "" }
+    else { card == none }
+  )
+  let corner = bottom + if recto { right } else { left }
+  box(width: page-width, height: page-height, place(
+    top + left,
+    dx: if recto { f.margin.spine } else { f.margin.fore },
+    dy: f.margin.head,
+    box(width: box-width, height: box-height, {
+      if empty and guided {
+        place(artifact(rect(width: 100%, height: 100%, stroke: (paint: ink, thickness: 0.3pt, dash: "dotted"))))
+      }
+      if empty and guided and number in (1, total) {
+        let inset = 1.5mm
+        place(corner, dx: if recto { -inset } else { inset }, dy: -inset, artifact(guide-text(if number == 1 [front cover] else [back cover])))
+      }
+      if number == 1 { place(cover()) }
+      else if number == total { place(back-cover()) }
+      else {
+        if card != none { place(inside-page(card)) }
+        place(corner, stamp(number, empty: empty))
+      }
+    }),
+  ))
+}
+
+#let at-cell(column, row, turned, body) = place(
+  top + left,
+  dx: column * page-width,
+  dy: row * page-height,
+  if turned { rotate(180deg, body) } else { body },
+)
+
+#let tick(x, y, dx: 0pt, dy: 0pt) = place(top + left, dx: x, dy: y, line(end: (dx, dy), stroke: hair + ink))
+
+#let fold-ticks-across(x) = {
+  tick(x, unprinted, dy: band - unprinted)
+  tick(x, sheet-height - band, dy: band - unprinted)
+}
+
+// The mini's guides: a tick on each crease at the sheet's edge, the cut through the middle two
+// panels, and how to print, along the edge beside page 6.
+#let mini-guides() = artifact(qm.region("guides", {
+  for column in (1, 2, 3) { fold-ticks-across(column * page-width) }
+  tick(unprinted, page-height, dx: band - unprinted)
+  tick(sheet-width - band, page-height, dx: band - unprinted)
+  let label = guide-text[cut]
+  let label-room = 9mm
+  for (from, to) in ((page-width, 2 * page-width - label-room / 2), (2 * page-width + label-room / 2, 3 * page-width)) {
+    place(top + left, dx: from, dy: page-height, line(length: to - from, stroke: (paint: ink, thickness: hair, dash: (3pt, 2pt))))
+  }
+  place(top + left, dx: 2 * page-width - label-room / 2, dy: page-height - guide-size / 2, box(width: label-room, height: guide-size, align(center + horizon, label)))
+  context {
+    let how = guide-text[Print at 100% (actual size). Fold on the ticks, cut on the dashes.]
+    let middle = page-height + f.margin.head + box-height / 2
+    place(top + left, dx: guide-baseline - guide-cap, dy: middle + measure(how).width / 2, rotate(-90deg, origin: top + left, how))
+  }
+}))
+
+#let booklet-guides(outer-back) = artifact(qm.region("guides", {
+  fold-ticks-across(page-width)
+  if outer-back {
+    place(top + left, dx: 0pt, dy: guide-baseline - guide-cap, box(width: page-width, align(center, guide-text[Print at 100%, two-sided, flip on short edge. Fold and staple.])))
+  }
+}))
+
+#if imposed and format == "mini" {
+  // Page n's column, row and turn: the top row holds 5, 4, 3, 2 upside down, the bottom 6, 7, 8, 1.
+  let cells = (
+    (3, 1, false),
+    (3, 0, true),
+    (2, 0, true),
+    (1, 0, true),
+    (0, 0, true),
+    (0, 1, false),
+    (1, 1, false),
+    (2, 1, false),
+  )
+  if guided { mini-guides() }
+  for number in range(1, 9) {
+    let (column, row, turned) = cells.at(number - 1)
+    at-cell(column, row, turned, zine-page(number))
+  }
+} else if imposed {
+  for k in range(calc.div-euclid(total, 4)) {
+    if k > 0 { pagebreak() }
+    if guided { booklet-guides(false) }
+    at-cell(1, 0, false, zine-page(1 + 2 * k))
+    at-cell(0, 0, false, zine-page(total - 2 * k))
+    pagebreak()
+    if guided { booklet-guides(k == 0) }
+    at-cell(0, 0, false, zine-page(2 + 2 * k))
+    at-cell(1, 0, false, zine-page(total - 1 - 2 * k))
+  }
+} else {
+  for number in range(1, total + 1) {
+    if number > 1 { pagebreak() }
+    zine-page(number)
+  }
+}

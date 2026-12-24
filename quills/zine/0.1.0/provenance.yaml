@@ -1,0 +1,35 @@
+origin: built-from-standard
+blank: paper-form
+source:
+  name: The one-sheet mini zine and saddle-stitched booklet imposition conventions
+  url: https://en.wikibooks.org/wiki/Zine_Making/Putting_pages_together
+  retrieved: 2026-12-23
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+changes: >-
+  The page orders are the common convention, as in the Wikibooks page and pdfimpose's one-page
+  zine schema; nothing of either was copied. The layout, the typography, the guides and the
+  example were made here.
+third_party_files: []
+fonts:
+  - family: Archivo Black
+    files: [assets/fonts/ArchivoBlack-Regular.ttf]
+    licence: OFL-1.1
+    licence_file: assets/fonts/OFL-ArchivoBlack.txt
+    copyright: Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)
+    source: https://github.com/google/fonts/tree/main/ofl/archivoblack
+    version: "1.006"
+    reserved_name: none
+    modified: false
+  - family: Courier Prime
+    files: [assets/fonts/CourierPrime-Regular.ttf, assets/fonts/CourierPrime-Italic.ttf, assets/fonts/CourierPrime-Bold.ttf, assets/fonts/CourierPrime-BoldItalic.ttf]
+    licence: OFL-1.1
+    licence_file: assets/fonts/OFL-CourierPrime.txt
+    copyright: Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime)
+    source: https://github.com/google/fonts/tree/main/ofl/courierprime
+    version: "3.018"
+    reserved_name: none
+    modified: false
+packages: []
+recheck: none

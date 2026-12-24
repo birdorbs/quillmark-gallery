@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: zine
+  version: "0.1.0"
+  backend: typst
+  description: A small self-published zine, typed page by page and printed as a sheet to fold, or as a booklet to staple
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Zine
+    description: >-
+      A zine of a few pages, from the cover in. Fill in the covers here, then add one Page card for
+      each inside page, in reading order. Every word goes on a page or a cover: there is no other
+      place for it. The page prints the sheet already laid out, so it folds into the zine.
+    fields:
+      title:
+        type: text
+        max: 40
+        example: Small Birds of Alder Street
+        description: The zine's name, printed large on the front cover at the largest size that sets it in three lines, or four if it must. Also the PDF's title.
+
+      number:
+        type: text
+        title: Issue
+        max: 16
+        example: No. 2
+        description: "Which issue this is, printed as typed above the title, such as No. 2, Spring or #14. Leave blank for a one-off."
+        ui:
+          compact: true
+
+      format:
+        type: enum
+        values: [mini, booklet]
+        default: mini
+        description: >-
+          Mini is eight small pages on one side of one sheet, folded and cut into a booklet with no
+          staple: the covers and six inside pages. Booklet is sheets printed on both sides, folded in
+          half and stapled on the fold, at half the paper's size, with up to 38 inside pages.
+        ui:
+          compact: true
+
+      author:
+        type: text
+        max: 64
+        example: Ada Finch
+        description: Who made the zine, printed at the foot of the front cover. A name, a pen name or a collective. Leave blank for none.
+
+      cover_line:
+        type: richtext
+        max: 80
+        example: What I saw from the bus stop, March to May
+        description: A line under the title that says what the zine is about. Leave blank for none.
+
+      cover_image:
+        type: image
+        description: >-
+          A picture for the front cover, PNG or JPEG, printed between the cover line and the author.
+          Use high-contrast black line art or a picture turned to pure black and white: greys and
+          photos turn to mud on a copier. Give it a one-line description as its alt text.
+
+      back_cover:
+        type: richtext
+        shape: lines
+        max: 320
+        example: |
+          Thanks to the 14 bus for running late, and to Mrs. Ojo at number 31 for the seed feeder.
+
+          Seen something on Alder Street? Write and tell me, and it may go in No. 3.
+        description: The words on the back cover, such as a note to readers, thanks, or where to find the next issue. Leave blank for none.
+
+      issued:
+        type: date
+        example: 2026-06-06
+        description: When the zine came out. The back cover prints its month and year. Leave blank to print no date, as many zines do.
+        ui:
+          compact: true
+
+      contact:
+        type: text
+        max: 80
+        example: alderbirds@post.example
+        description: Where readers can write to you, for swaps and letters, printed on the back cover. An email, a post-office box or a handle. Leave blank for none.
+
+      licence:
+        type: enum
+        values: [copy_freely, cc_by_4_0, cc_by_sa_4_0, cc_by_nc_4_0, cc0_1_0, all_rights_reserved]
+        example: copy_freely
+        description: >-
+          Whether readers may copy the zine, printed at the foot of the back cover. Copy freely
+          prints "Copy this and pass it on." The Creative Commons choices print the licence and its
+          web address. All rights reserved prints a copyright line with the author and the year
+          issued. Leave blank to print none.
+        ui:
+          blank_title: (no licence line)
+
+      output:
+        type: enum
+        values: [print_sheet, pages]
+        default: print_sheet
+        description: >-
+          Print sheet lays the pages out on the paper, turned and ordered so that the printed sheet
+          folds into the zine. Pages prints one zine page per PDF page in reading order, for reading
+          on a screen, for a copy shop that lays out the sheets itself, and for screen readers.
+        ui:
+          compact: true
+
+      guides:
+        type: boolean
+        default: true
+        description: >-
+          Print fold and cut marks and a line on how to print. They print on the print sheet only,
+          in the sheet's edges, and stay on the folded zine; turn them off for a final run once the
+          fold works.
+        ui:
+          compact: true
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper the zine is printed on. A mini page is an eighth of it, a booklet page a half.
+        ui:
+          compact: true
+
+  page:
+    title: Page
+    description: >-
+      One inside page, in reading order: the first card is page 2. Each page holds what is written
+      for it, and words never run on to the next page. A mini holds six pages and a booklet 38.
+    fields:
+      heading:
+        type: text
+        max: 60
+        example: The house sparrow
+        description: The page's heading, printed at its top. Leave blank for none.
+      by:
+        type: text
+        max: 48
+        description: >-
+          Who made this page, for a zine with many contributors. Printed as typed under the
+          heading, such as "by Lou Marsh" or "drawing: Ines R." Leave blank for none.
+      picture:
+        type: image
+        description: >-
+          A picture, PNG or JPEG, in high-contrast black and white, with a one-line description as
+          its alt text. Alone it fills the page; with words it takes the top half and the words go
+          under it.
+    body:
+      description: >-
+        The page's words. A mini page holds about 500 characters and a booklet page about 2,000; a
+        page that runs past its foot warns, and the excess is cut off. Leave a blank line between
+        paragraphs.
+      example: |
+        **Seen:** most days, all spring, in the hedge behind the bus shelter. Eleven at once on the 3rd of April.
+
+        They argue from first light. The males wear a grey cap and a black bib, and the bigger the bib, the more the others give way.
+
+        They take crumbs from the bench but never from a hand.
