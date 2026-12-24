@@ -4,10 +4,12 @@
 // Usage: node scripts/references.mjs [--update] [<name> ...]
 // Without --update it renders afresh and compares, exiting 1 where a line moved more than 1 pt,
 // a line appeared or vanished, or the page count changed. --update rewrites references/<name>/
-// and previews/<name>.png.
+// and previews/<name>.png. compare.mjs reads a page's own text and not what its form boxes hold,
+// so the boxes of an acroform quill are compared besides.
 
-import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { boxesOf, openForm, paintPage, png } from './acroform.mjs';
 import { ROOT, SKILL_SCRIPTS, TODAY, fixtures, node, quillmark, quills, rel } from './lib.mjs';
 
 const args = process.argv.slice(2);
@@ -57,9 +59,26 @@ for (const quill of quills(only)) {
 			moved += 1;
 			console.error(`fail  ${quill.name}/${render.id} moved from its reference:\n${compare.stdout}${compare.stderr}`);
 		}
+		if (quill.meta.backend === 'acroform') {
+			const [was, is] = await Promise.all([boxesOf(reference), boxesOf(pdf)]);
+			const changed = [
+				...was.filter((box) => !is.includes(box)).map((box) => `- ${box}`),
+				...is.filter((box) => !was.includes(box)).map((box) => `+ ${box}`)
+			];
+			if (changed.length > 0) {
+				failed += 1;
+				moved += 1;
+				console.error(`fail  ${quill.name}/${render.id}: its boxes differ from the reference:\n${changed.join('\n')}`);
+			}
+		}
 	}
 
-	if (update) {
+	if (update && quill.meta.backend === 'acroform') {
+		mkdirSync(join(ROOT, 'previews'), { recursive: true });
+		const { session } = await openForm(quill.dir);
+		writeFileSync(join(ROOT, 'previews', `${quill.name}.png`), png(paintPage(session, 0, PREVIEW_PPI)));
+		console.log(`kept  ${rel(kept)}`);
+	} else if (update) {
 		const stem = join(ROOT, 'previews', quill.name);
 		mkdirSync(join(ROOT, 'previews'), { recursive: true });
 		const report = quillmark(['render', quill.dir, '-o', `${stem}.png`, '--ppi', String(PREVIEW_PPI), '--today', TODAY]);

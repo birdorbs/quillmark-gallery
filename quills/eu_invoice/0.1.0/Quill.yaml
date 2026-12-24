@@ -1,0 +1,352 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: eu_invoice
+  version: "0.1.0"
+  backend: typst
+  description: A printed VAT invoice for a seller in the European Union, in English, German or French, with several VAT rates, a window-envelope address and a SEPA payment QR code. It is a page, not a structured e-invoice (EN 16931, ZUGFeRD, Factur-X), which some member states require between businesses
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: EU invoice
+    description: One VAT invoice from a seller in the European Union, with the details Article 226 of the VAT Directive (2006/112/EC) asks for. Write what was sold, when, and at which VAT rate; the page computes every amount, the VAT of each rate, the total, the due date and the payment code. This is a printed invoice, not a structured e-invoice, so check whether your country requires one of those.
+    body:
+      description: A note to the customer, printed beside the totals. Keep it to a few sentences, or leave it blank.
+      example: |
+        Thank you for trusting us with the *Harbor Light* rebrand. The printed guides are on their way to your roastery.
+    fields:
+      number:
+        type: text
+        title: Invoice number
+        max: 24
+        example: LP-2026-014
+        description: This invoice's own number in your unbroken sequence, such as LP-2026-014. The customer's payment quotes it.
+        ui:
+          compact: true
+
+      issued:
+        type: date
+        title: Invoice date
+        default: today
+        example: 2026-02-16
+        description: The day the invoice is issued, as YYYY-MM-DD, or today. The due date counts from it.
+        ui:
+          compact: true
+
+      supply:
+        type: enum
+        title: Date of supply
+        values: [on_invoice_date, completed, advance_payment]
+        default: on_invoice_date
+        example: completed
+        description: When the goods were delivered or the work was finished. Choose completed to give the day, or advance_payment where the invoice is for money received before the supply.
+        variants:
+          completed:
+            from:
+              type: date
+              title: First day
+              example: 2026-01-19
+              description: The first day, where the work ran over a period. Leave blank for a single day.
+            until:
+              type: date
+              title: Day completed
+              example: 2026-02-13
+              description: The day the goods were delivered or the work was finished, as YYYY-MM-DD.
+          advance_payment:
+            received:
+              type: date
+              title: Payment received
+              example: 2026-02-10
+              description: The day the advance payment arrived, as YYYY-MM-DD. Leave blank if it has not arrived yet.
+
+      terms:
+        type: enum
+        title: Payment terms
+        values: [due_on_receipt, net_7, net_10, net_14, net_15, net_30, net_45, net_60, net_90, other]
+        default: net_30
+        description: How many days the customer has to pay, counted from the invoice date. The page prints the due date. Choose other to type a number of days of your own.
+        ui:
+          compact: true
+        variants:
+          other:
+            days:
+              type: integer?
+              min: 0
+              max: 365
+              example: 21
+              description: The number of days the customer has to pay, such as 21.
+
+      reference:
+        type: text
+        title: Customer's reference
+        max: 32
+        example: PO HL-2291
+        description: The customer's purchase order number or other reference, as they gave it. Leave blank if they gave none.
+        ui:
+          compact: true
+
+      items:
+        type: array
+        title: Line items
+        description: What was supplied, one row each. A row's amount is its quantity times its rate, so type neither amounts nor totals. A rebate is a row with a negative rate, at the VAT rate it belongs to.
+        max: 40
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            description:
+              type: text
+              max: 120
+              description: The goods or the service supplied, in a few words.
+              example: Brand identity system
+            detail:
+              type: text
+              max: 160
+              default: ""
+              description: A second, smaller line under the description, such as the extent, the unit or the material. Leave blank for none.
+              example: Strategy, naming and visual language
+            quantity:
+              type: number
+              default: 1
+              min: -1000000000
+              max: 1000000000
+              description: How many units, hours or days. Decimals are fine, and up to six places print.
+              example: 1
+            rate:
+              type: number
+              title: Unit price
+              min: -1000000000
+              max: 1000000000
+              description: The price of one unit without VAT, in the invoice's currency. In a margin scheme, the price as sold.
+              example: 8400
+            vat_rate:
+              type: number?
+              title: VAT (%)
+              min: 0
+              max: 100
+              description: The VAT rate as a percentage, such as 19. Type 0 for a zero rate. Leave blank only where the VAT treatment is not taxable.
+              example: 19
+            vat_treatment:
+              type: enum
+              title: VAT treatment
+              values: [taxable, reverse_charge, intra_community_supply, exempt, margin_travel_agents, margin_second_hand_goods, margin_works_of_art, margin_collectors_items]
+              default: taxable
+              description: Leave at taxable to charge the VAT rate. Any other choice adds no VAT and prints the wording the VAT Directive prescribes for it. intra_community_supply is goods sent to a business in another member state.
+              example: taxable
+        example:
+          - description: Brand identity system
+            detail: Strategy, naming and visual language
+            quantity: 1
+            rate: 8400
+            vat_rate: 19
+          - description: Packaging design
+            detail: Six roasts, per bag design
+            quantity: 6
+            rate: 450
+            vat_rate: 19
+          - description: Art direction
+            detail: Two photography days, per hour
+            quantity: 14.5
+            rate: 160
+            vat_rate: 19
+          - description: Printed brand guide
+            detail: 48 pages, thread-sewn, per copy
+            quantity: 25
+            rate: 18.4
+            vat_rate: 7
+
+      currency:
+        type: enum
+        values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+        default: EUR
+        description: The ISO 4217 code of the currency every amount is in. The page prints a payment code only in EUR.
+        ui:
+          compact: true
+
+      discount_rate:
+        type: number
+        title: Discount (%)
+        min: 0
+        max: 100
+        default: 0
+        description: A percentage taken off every item before VAT, such as 10. Leave at 0 for no discount line.
+        ui:
+          compact: true
+
+      amount_paid:
+        type: number
+        min: 0
+        default: 0
+        description: What the customer has already paid toward this invoice, VAT included. It is taken off the total. Where you invoiced a deposit with VAT, deduct it as a negative line item at its VAT rate instead. Leave at 0 for none.
+        ui:
+          compact: true
+
+      exemption_reference:
+        type: text
+        title: Exemption provision
+        max: 120
+        description: The provision an exempt item rests on, such as Article 132(1)(i) of Directive 2006/112/EC or the paragraph of your national law. Printed after the words Exempt from VAT. Leave blank if no item is exempt.
+
+      self_billed:
+        type: boolean
+        title: Issued by the customer
+        default: false
+        description: Tick where the customer writes this invoice for the seller. The page prints Self-billing, or its German or French term.
+        ui:
+          compact: true
+
+      cash_accounting:
+        type: boolean
+        default: false
+        description: Tick where your VAT falls due only when the customer pays. The page prints Cash accounting, or its German or French term.
+        ui:
+          compact: true
+
+      language:
+        type: enum
+        values: [english, german, french]
+        default: english
+        description: The language of the page's own words, its dates and its numbers. What you type prints as you typed it.
+
+      bill_to:
+        type: object
+        title: Bill to
+        description: The customer. The name and address print where an envelope's window shows them.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Harbor Light Kaffee GmbH
+            description: The customer's full name.
+          attention:
+            type: text
+            max: 80
+            example: Dana Whitfield, Einkauf
+            description: The person or department the invoice is for. Leave blank for none.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: The customer's full address, one line each, with the country where it is not yours.
+            example: |
+              Leuchtturmkai 88
+              20457 Hamburg
+          tax_id:
+            type: text
+            title: VAT number
+            max: 24
+            description: The customer's VAT number with its country code, such as NL000000000B00. Needed for a reverse charge or an intra-Community supply; otherwise leave it blank.
+
+      from:
+        type: object
+        title: From
+        description: The seller, as it should appear on every invoice.
+        properties:
+          name:
+            type: text
+            max: 70
+            example: Lumen & Pine GmbH
+            description: The seller's full name. Its initials draw the monogram, and it prints at the foot of every page.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 200 pixels tall, printed in place of the monogram. A square mark sits beside the name; a wide wordmark replaces it at the head of the page. Leave blank to keep the monogram.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: The seller's full address, one line each. It also prints small above the customer's, as the return address.
+            example: |
+              Hafenweg 3
+              20457 Hamburg
+          email:
+            type: text
+            max: 80
+            example: accounts@lumenandpine.example
+            description: Where the customer sends questions about the invoice.
+          phone:
+            type: text
+            max: 40
+            example: +49 40 555 0142
+            description: A telephone number for questions. Leave blank for none.
+          website:
+            type: text
+            max: 80
+            example: lumenandpine.example
+            description: Your website, without https://. Leave blank for none.
+          tax_id:
+            type: text
+            title: VAT number
+            max: 24
+            example: DE 000 000 000
+            description: The VAT number you supply under, with its country code, such as DE 000 000 000. The page prints what it is called.
+          registration:
+            type: text
+            shape: lines
+            max: 160
+            example: Amtsgericht Hamburg, HRB 000000
+            description: Company details your country asks for on business letters, such as the register and its number. Leave blank for none.
+
+      payment:
+        type: object
+        title: Payment
+        description: The account to pay into. With an IBAN in a SEPA country and an amount in EUR, the page prints a QR code that fills in the transfer in a banking app.
+        properties:
+          iban:
+            type: text
+            title: IBAN
+            max: 42
+            example: DE47 0000 0000 0005 5501 42
+            description: The account's IBAN, with or without spaces. Its check digits are verified, and a mistyped one is warned about here and prints no code.
+          bic:
+            type: text
+            title: BIC
+            max: 11
+            description: The bank's BIC, 8 or 11 characters. Needed only for an account outside the European Economic Area, such as in Switzerland or the United Kingdom.
+          bank:
+            type: text
+            max: 60
+            example: Elbkai Handelsbank
+            description: The bank's name. Leave blank to print none.
+          account_holder:
+            type: text
+            max: 70
+            description: The name the account is held in. Leave blank where it is the seller's name.
+
+      tax_representative:
+        type: object
+        title: Tax representative
+        description: Only where a tax representative owes the VAT for the seller. Leave blank otherwise.
+        properties:
+          name:
+            type: text
+            max: 80
+            description: The representative's full name.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: The representative's full address, one line each.
+          tax_id:
+            type: text
+            title: VAT number
+            max: 24
+            description: The representative's VAT number with its country code.
+
+      national_vat:
+        type: object
+        title: VAT in national currency
+        description: Only where the invoice is not in the currency of the member state the VAT is owed to, which must then see the VAT in its own. Leave blank otherwise.
+        properties:
+          currency:
+            type: enum
+            values: [EUR, CZK, DKK, HUF, PLN, RON, SEK]
+            description: That member state's currency. The page prints the total VAT in it.
+          exchange_rate:
+            type: number?
+            min: 0
+            max: 1000000
+            description: How many units of that currency one unit of the invoice's currency is worth, such as 11.25.

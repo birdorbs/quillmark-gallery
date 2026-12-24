@@ -12,7 +12,7 @@ quill:
 schema:
   main:
     title: Agenda
-    description: The meeting, when and where it is, and who comes. Give each item its minutes. The page works out when each one starts and when the meeting ends, so type no times on the items.
+    description: The meeting, when and where it is, and who comes. Give each item its length. The page works out when each one starts and when the meeting ends, so type no times on the items.
     fields:
       title:
         type: richtext
@@ -29,12 +29,20 @@ schema:
         ui:
           compact: true
 
+      time_zone:
+        type: text
+        max: 40
+        example: Pacific Time
+        description: The time zone, for a meeting joined from more than one, such as Pacific Time or CET. Leave blank for none.
+        ui:
+          compact: true
+
       starts_at:
         type: text
         title: Starts
         max: 12
         example: 11:00 AM
-        description: When it starts, such as 9:30 AM or 14:30. The times of the items count from it and print in the same style, with AM and PM or on the 24-hour clock.
+        description: When it starts, such as 9:30 AM, 14:30 or noon. Write AM or PM, or use the 24-hour clock. The times of the items count from it and print in the same style.
         ui:
           compact: true
 
@@ -43,15 +51,7 @@ schema:
         title: Ends
         max: 12
         example: 12:30 PM
-        description: When it has to end, such as 11:00 AM or 16:00. A time before the start is read as the next day. The form warns if the items run past it. Leave blank to end when the items do.
-        ui:
-          compact: true
-
-      time_zone:
-        type: text
-        max: 40
-        example: Pacific Time
-        description: The time zone, for a meeting joined from more than one, such as Pacific Time or CET. Leave blank for none.
+        description: When it has to end, such as 11:00 AM or 16:00. A time before the start is read as the next day. The page says so where the items run past it. Leave blank to end when the items do.
         ui:
           compact: true
 
@@ -96,7 +96,7 @@ schema:
         type: array
         title: Agenda items
         max: 40
-        description: The items of the agenda, in the order they are taken. The page numbers them and works out each one's clock time from the minutes. Make a break an item too, so that the times after it are right.
+        description: The items of the agenda, in the order they are taken. The page numbers them and works out each one's clock time from the lengths. Make a break an item too, so that the times after it are right.
         items:
           type: object
           properties:
@@ -110,50 +110,51 @@ schema:
               max: 80
               default: ""
               description: Who leads it. Leave blank for none.
-            minutes:
+            duration_minutes:
               type: integer?
+              title: Length in minutes
               min: 0
               max: 1440
-              description: How many minutes it gets. The items after it start that much later.
+              description: How many minutes it gets. The items after it start that much later. No clock time prints after an item left blank.
             purpose:
               type: enum
-              values: [inform, discuss, decide]
-              description: What is asked of the people in the room. inform is to listen, discuss is to give views, decide is to reach a decision before moving on. Leave blank for a welcome or a break.
+              values: [inform, discuss, decide, break]
+              description: What is asked of the people in the room. inform is to listen, discuss is to give views, decide is to reach a decision before moving on, and break is a pause, which takes no number. Leave blank for a welcome or a close.
               ui:
                 blank_title: "(none)"
-            notes:
+            background:
               type: richtext
               shape: blocks
               max: 4000
               default: ""
-              description: What people need for the item, as Markdown, such as the question to answer or the options. What is said in the meeting belongs in the minutes. Leave blank where the title says enough.
+              description: What people need for the item, as Markdown, such as the question to answer or the options. What is said in the meeting does not belong here. Leave blank where the title says enough.
         example:
           - title: Results of the pilot
             presenter: Priya Raman
-            minutes: 20
+            duration_minutes: 20
             purpose: inform
-            notes: Missed connections fell from 14.3% to 6.0%. The time is for questions.
+            background: Missed connections fell from 14.3% to 6.0%. The time is for questions.
           - title: What operators told us
             presenter: Amara Nwosu
-            minutes: 10
+            duration_minutes: 10
             purpose: inform
           - title: Make the 90-second hold permanent
             presenter: Devon Pryce
-            minutes: 15
+            duration_minutes: 15
             purpose: decide
-            notes: Whether Routes 4, 11 and 27 keep the hold now that the pilot is over.
+            background: Whether Routes 4, 11 and 27 keep the hold now that the pilot is over.
           - title: Where the hold goes next
             presenter: Ingrid Halvorsen
-            minutes: 25
+            duration_minutes: 25
             purpose: discuss
-            notes: Six more transfer points have room for two buses. Can all of them open by March 14, and if not, which come first?
+            background: Six more transfer points have room for two buses. Can all of them open by March 14, and if not, which come first?
           - title: Ask Brightwater for a priced proposal
             presenter: Lorna Beckett
-            minutes: 10
+            duration_minutes: 10
             purpose: decide
           - title: Actions and next meeting
             presenter: Lorna Beckett
-            minutes: 5
+            duration_minutes: 5
 
       attendees:
         type: array

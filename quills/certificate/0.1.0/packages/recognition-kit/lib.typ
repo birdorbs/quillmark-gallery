@@ -54,6 +54,17 @@
 
 #let _blank(value) = value == none or value == "" or value == [] or value == ()
 
+// Refuses a line break after whatever `marks` matches. Hidden text is in neither the PDF's text
+// nor Word's, so the words copy out as typed; a box would change their hyphens in Word.
+#let _bound(marks, body) = {
+  show regex(marks): it => it + hide(text(tracking: 0pt, sym.wj))
+  body
+}
+
+/// A few words that stay on one line, such as a telephone number or a street address, and copy
+/// out as typed.
+#let unbroken(body) = _bound("[\\s/?–—-]", body)
+
 /// A tracked small-cap label.
 #let label(body, fill: muted) = text(
   font: sans,
@@ -105,10 +116,10 @@
   }
 }
 
-/// A line of display type, at `size` where it fits `width` and smaller where it does not. With
-/// `lines: 2`, text that would print under the share `fold` of `size` on one line is set on two
-/// of about one length, no larger than that share, where that is larger. `least` is the size below which it warns the schema
-/// field `field` with `warning`, and still fits. `align` is `left`, `center` or `right`.
+/// Display type on one line, at `size` or smaller where it is too long for `width`. With
+/// `lines: 2`, text that would fall under the share `fold` of `size` goes on two lines of about
+/// one length instead, at that share or smaller. Under the size `least` it warns the schema field
+/// `field` with `warning`, and still fits. `align` is `left`, `center` or `right`.
 #let fit(
   body,
   size: size.name,
@@ -123,8 +134,8 @@
   layout(room => {
     set par(leading: 0.36em, justify: false)
     // Two lines break between words, and inside a double-barrelled name only where they would
-    // otherwise fall under half of `size`. A box takes the apostrophe in it as typed, and it is
-    // set as a quotation mark here.
+    // otherwise fall under 0.45 of `size`. A box holds such a name together while it is measured.
+    // It takes the apostrophe in it as typed, which is set as a quotation mark here.
     let line = body
     let whole = {
       show regex("\\S+-\\S+"): it => box({
@@ -137,8 +148,8 @@
     let fitted = _fitted(body, size, width, 1)
     if lines > 1 and fitted.size < fold * size {
       let folded = _fitted(whole, fold * size, width, 2)
-      if folded.size > fitted.size { (fitted, line) = (folded, whole) }
-      if fitted.size < 0.5 * size {
+      if folded.size > fitted.size { (fitted, line) = (folded, _bound("-", body)) }
+      if fitted.size < 0.45 * size {
         let split = _fitted(body, fold * size, width, 2, word: "[^\\s-]+-?")
         if split.size > fitted.size { (fitted, line) = (split, body) }
       }
@@ -153,9 +164,9 @@
 }
 
 /// The document's title in the accent's ink, as its level-1 heading, on one line. `bookmarked`
-/// is the heading's own: whether the PDF lists it among its bookmarks.
-#let title(body, accent: "indigo", align: left, bookmarked: true) = if not _blank(body) {
-  show heading: it => fit(text(fill: pair(accent).first, it.body), size: size.title, align: align)
+/// is the heading's own: whether the PDF lists it among its bookmarks. The rest is `fit`'s.
+#let title(body, accent: "indigo", align: left, bookmarked: true, ..rest) = if not _blank(body) {
+  show heading: it => fit(text(fill: pair(accent).first, it.body), size: size.title, align: align, ..rest)
   heading(level: 1, bookmarked: bookmarked, body)
 }
 
@@ -170,6 +181,27 @@
 /// or a string, as `money` returns, and `fit` says the rest.
 #let figure-line(body, size: 48pt, accent: "indigo", ..rest) = if not _blank(body) {
   fit(text(fill: pair(accent).first, number-type: "lining", body), size: size, ..rest)
+}
+
+/// A few lines of text of about one length, in as many lines as they take at `width`: a citation
+/// or a message, whose last line would otherwise hold a word or two.
+#let balanced(body, width: 100%, align: center) = if not _blank(body) {
+  layout(room => {
+    let width = if type(width) == ratio { width * room.width } else { width }
+    let tall(at) = measure(body, width: at).height
+    // A measured width hides what runs past it, so the longest word bounds it from below.
+    let words = measure({
+      show regex("\\S+"): it => it + linebreak()
+      body
+    }).width
+    let (low, high) = (calc.min(width, calc.max(width / 3, words + 0.5pt)), width)
+    let most = tall(width) + 0.5pt
+    for _ in range(9) {
+      let middle = (low + high) / 2
+      if tall(middle) > most { low = middle } else { high = middle }
+    }
+    block(above: 0pt, below: 0pt, width: width, std.align(align, block(width: high, std.align(align, body))))
+  })
 }
 
 /// A number or a code to copy from the page, letter for letter as it was typed, with a stroke
@@ -397,7 +429,8 @@
 /// A page in three parts: `head` at its top, `foot` at its bottom, and `body` a `gap` under the
 /// head. `clear` is the least space over the foot, which leaves room to sign above its rules. A
 /// body too tall for the space between is scaled down to it, and warns the schema field `field`
-/// with `warning`.
+/// with `warning`. A `body` that is a function takes the height left over, `0pt` or more, and
+/// spends it between its lines.
 #let parts(
   head: none,
   foot: none,
@@ -409,7 +442,9 @@
 ) = layout(area => {
   let tall(part) = measure(part, width: area.width).height
   let room = area.height - tall(head) - gap - clear - tall(foot)
-  let height = tall(body)
+  let flexible = type(body) == function
+  let height = tall(if flexible { body(0pt) } else { body })
+  let body = if flexible { body(calc.max(0pt, room - height)) } else { body }
   block(above: 0pt, below: gap, head)
   if height <= room { body } else {
     if field != none { qm.warn(field, warning) }
@@ -483,11 +518,13 @@
 /// The issuing organisation: `mark`, a picture as the function `bounded` takes, or the `name`
 /// in display type. A mark that is not a wordmark, less than two and a half times as wide as
 /// it is tall, stands beside the name. With neither, a rule to write on over `caption`. `align`
-/// is where it stands across what holds it.
-#let issuer(name: none, mark: none, caption: [Issued by], width: 300pt, height: 40pt, align: left) = std.align(align, context {
+/// is where it stands across what holds it. With `fitted`, a long name stays on one line, smaller.
+#let issuer(name: none, mark: none, caption: [Issued by], width: 300pt, height: 40pt, align: left, fitted: false) = std.align(align, context {
   let picture = if mark != none { bounded(mark, width: width, height: height) }
   let extent = measure(picture)
-  let words = if not _blank(name) {
+  let words = if _blank(name) { none } else if fitted {
+    fit(name, size: 21pt, width: width - if extent.width > 0pt { extent.width + 12pt } else { 0pt }, align: align)
+  } else {
     set par(leading: 0.42em)
     display(name, size: 21pt)
   }
@@ -511,14 +548,15 @@
 }).join()
 
 /// What a verification address prints as and links to for one row: `(words, link)`. Every
-/// `{number}` in `address` becomes the row's `number`. `none` where there is no address, or
-/// where it asks for a number the row has not got.
-#let verification(address, number: none) = {
+/// `{number}` in `address` becomes the row's `number`, or every `{code}` where `key` is
+/// `"code"`. `none` where there is no address, or where it asks for a number the row has not got.
+#let verification(address, number: none, key: "number") = {
   if _blank(address) { return }
   let address = qm.str(address).trim()
-  if address.contains("{number}") {
+  let slot = "{" + key + "}"
+  if address.contains(slot) {
     if _blank(number) { return }
-    address = address.replace("{number}", _escaped(qm.str(number).trim()))
+    address = address.replace(slot, _escaped(qm.str(number).trim()))
   }
   let bare = address.replace(regex("^[a-zA-Z][a-zA-Z0-9+.-]*://"), "")
   (words: bare, link: if bare == address { "https://" + address } else { address })
@@ -529,9 +567,9 @@
 /// not tell from one of the address's own. `lead` stands before it. Where it would take more
 /// than `lines` lines it prints smaller, down to 6 pt.
 #let address(check, lead: none, lines: 3) = if check != none {
-  show regex("[/?&=]"): it => it + sym.zws
-  show "-": it => it + sym.wj
-  let words = [#lead #link(check.link, check.words)]
+  // An empty box offers a break and adds no character to what a reader copies.
+  show regex("[/?&=]"): it => it + box()
+  let words = [#lead #link(check.link, _bound("-", check.words))]
   layout(room => {
     let fits(size) = measure(small(words, size: size), width: room.width).height <= lines * 1.35 * size
     let fitted = (size.small, 7pt).find(fits)

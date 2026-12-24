@@ -1,0 +1,239 @@
+# yaml-language-server: $schema=https://quillmark.dev/schemas/quill.schema.json
+quill:
+  name: statement_of_account
+  version: "0.1.0"
+  backend: typst
+  description: A statement of account with a running balance, and what is owed sorted by how late it is
+  author: Quillmark Gallery
+  license: Apache-2.0
+  homepage: https://github.com/birdorbs/quillmark-gallery
+  requires: ">=0.154"
+
+schema:
+  main:
+    title: Statement of account
+    description: One statement of a client's account over a period. Write the balance it opened with and every invoice, payment and credit since; the page puts them in date order and computes the running balance, what is owed and how late it is.
+    body:
+      description: A note to the client, printed beside the totals. Keep it to a few sentences, or leave it blank.
+      example: |
+        Your credit note of March 10 has gone toward the February invoice for launch support. The rest of that invoice fell due on March 25, so please include it with your next payment.
+    fields:
+      number:
+        type: text
+        title: Statement number
+        max: 24
+        example: ST-2026-03
+        description: Your own number for this statement, such as ST-2026-03. Printed under the title and at the foot of every page.
+        ui:
+          compact: true
+
+      issued:
+        type: date
+        title: Statement date
+        default: today
+        example: 2026-03-31
+        description: The day the statement is drawn up, as YYYY-MM-DD, or today. How late an amount is counts to this day.
+        ui:
+          compact: true
+
+      period_start:
+        type: date
+        title: Period from
+        example: 2026-01-01
+        description: The first day the statement covers, as YYYY-MM-DD.
+        ui:
+          compact: true
+
+      period_end:
+        type: date
+        title: Period to
+        example: 2026-03-31
+        description: The last day the statement covers, as YYYY-MM-DD.
+        ui:
+          compact: true
+
+      terms:
+        type: enum
+        title: Payment terms
+        values: [due_on_receipt, net_7, net_10, net_14, net_15, net_30, net_45, net_60, net_90, other]
+        default: net_30
+        description: How many days the client has to pay an invoice, counted from its date. The page sorts what is owed by how late it is from this. Charges and refunds fall due on the same terms. Choose other to type a number of days of your own.
+        ui:
+          compact: true
+        variants:
+          other:
+            days:
+              type: integer?
+              min: 0
+              max: 365
+              example: 21
+              description: The number of days the client has to pay, such as 21. Printed as Net 21.
+
+      opening_balance:
+        type: number
+        min: -1000000000
+        max: 1000000000
+        default: 0
+        example: 1240
+        description: What the client owed when the period began, which is the closing balance of the last statement. Negative if they were in credit. Leave at 0 for a new account. Until a payment clears it, the page shows it as brought forward, since a balance alone does not say how late it is.
+        ui:
+          compact: true
+
+      opening_invoices:
+        type: array
+        title: Unpaid from before
+        description: The unpaid invoices that make up the opening balance, one row each, so the page can say how late each one is. They are already in the opening balance and are not added to it. Leave empty if there are none, or if the client has paid them since.
+        max: 40
+        example: []
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            date:
+              type: date
+              description: The date on the invoice, as YYYY-MM-DD.
+              example: 2025-12-08
+            amount:
+              type: number
+              min: 0
+              max: 1000000000
+              description: What was still owed on it when the period began.
+              example: 1240
+
+      entries:
+        type: array
+        title: Entries
+        description: Everything that changed the account in the period, one row each, in any order. Type every amount as a positive number; the kind of entry says whether it adds to what is owed or takes away. Type no balances.
+        max: 120
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            date:
+              type: date
+              description: The date on the document, or the day the money moved, as YYYY-MM-DD.
+              example: 2026-02-16
+            kind:
+              type: enum
+              values: [invoice, charge, refund, payment, credit_note]
+              default: invoice
+              description: An invoice, a charge such as a late fee, and a refund you paid out add to what the client owes. A payment and a credit note take away.
+              example: invoice
+            number:
+              type: text
+              max: 24
+              description: The document's own number, such as INV-2026-014. Leave blank if it has none.
+              example: INV-2026-014
+            detail:
+              type: text
+              max: 160
+              default: ""
+              description: A second, smaller line, such as what was billed or how it was paid. Leave blank for none.
+              example: The Harbor Light rebrand
+            amount:
+              type: number
+              min: 0
+              max: 1000000000
+              description: The document's full amount, tax included, as a positive number.
+              example: 17534.1
+        example:
+          - { date: 2026-01-08, kind: payment, number: RCT-2026-003, detail: "Bank transfer, for INV-2025-118", amount: 1240 }
+          - { date: 2026-01-26, kind: payment, number: RCT-2026-015, detail: Deposit on the rebrand, amount: 5000 }
+          - { date: 2026-02-16, kind: invoice, number: INV-2026-014, detail: The Harbor Light rebrand, amount: 17534.1 }
+          - { date: 2026-02-23, kind: invoice, number: INV-2026-016, detail: "Launch support, week of February 9", amount: 6161.2 }
+          - { date: 2026-03-02, kind: payment, number: RCT-2026-031, detail: "Bank transfer, for INV-2026-014", amount: 12534.1 }
+          - { date: 2026-03-10, kind: credit_note, number: CN-2026-002, detail: Two bag designs and part of a photography day, amount: 1371.5 }
+          - { date: 2026-03-16, kind: invoice, number: INV-2026-019, detail: "Menu boards, cards and window vinyl", amount: 3692.5 }
+
+      currency:
+        type: enum
+        values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+        default: USD
+        description: The ISO 4217 code of the currency every amount is in. The page prints its symbol, and its code beside the balance.
+        ui:
+          compact: true
+
+      payment_details:
+        type: richtext
+        shape: lines
+        max: 400
+        description: "How to pay, one line each: the account name, the bank and account numbers, or a payment link. Leave blank to print none."
+        example: |
+          Lumen & Pine Studio LLC
+          Casco Bay Savings Bank
+          Routing 000 000 000 · Account 0000 5550 142
+
+      paper:
+        type: enum
+        values: [us_letter, a4]
+        default: us_letter
+        description: The paper size the statement is printed on.
+
+      bill_to:
+        type: object
+        title: Account of
+        description: The client whose account this is.
+        properties:
+          name:
+            type: text
+            max: 80
+            example: Harbor Light Coffee Co.
+            description: The client's business or personal name.
+          attention:
+            type: text
+            max: 80
+            example: Dana Whitfield, Operations
+            description: The person or department the statement is for. Leave blank for none.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: The client's billing address, one line each.
+            example: |
+              88 Lanternhouse Row
+              Boston, MA 02109
+
+      from:
+        type: object
+        title: From
+        description: Your business, as it should appear on every statement.
+        properties:
+          name:
+            type: text
+            max: 60
+            example: Lumen & Pine Studio
+            description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 200 pixels tall, printed in place of the monogram. A square mark sits beside your name; a wide wordmark replaces the name at the head of the page. Leave blank to keep the monogram.
+          address:
+            type: text
+            shape: lines
+            max: 240
+            description: Your address, one line each.
+            example: |
+              214 Saltgrass Wharf, Suite 3
+              Portland, ME 04101
+          email:
+            type: text
+            max: 80
+            example: accounts@lumenandpine.example
+            description: Where the client sends questions about the account.
+          phone:
+            type: text
+            max: 40
+            example: (207) 555-0142
+            description: A telephone number for questions. Leave blank for none.
+          website:
+            type: text
+            max: 80
+            example: lumenandpine.example
+            description: Your website, without https://. Leave blank for none.
+          tax_id:
+            type: text
+            title: Tax ID
+            max: 40
+            example: EIN 01-5550142
+            description: Your tax registration with its own label, such as EIN 01-5550142 or VAT GB 123 4567 89. Leave blank if you have none.
