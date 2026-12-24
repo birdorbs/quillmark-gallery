@@ -4,7 +4,7 @@
 #let d = qm.data
 
 // Kept under the amount, so the stamp clears the table where the band is short.
-#let stamp-room = 5 * kit.unit
+#let stamp-room = 6 * kit.unit
 
 #let currency = if d.currency != "" { d.currency } else { "USD" }
 #let money = kit.money.with(currency: currency)
@@ -22,6 +22,9 @@
 }
 #if earlier > 0 and not itemised {
   qm.warn("paid_earlier", "An earlier payment counts against the line items, and there are none.")
+}
+#if earlier > 0 and d.amount_received == none and received == 0 {
+  qm.warn("paid_earlier", "What was paid before covers the whole total, so nothing is left for this payment. Do not count this payment here.")
 }
 #let settled = itemised and balance <= 0 and received > 0
 
@@ -59,7 +62,9 @@
       kit.headline(
         [Amount received · #qm.region("currency", currency)],
         qm.region("amount_received", money(received)),
-        note: if itemised and balance > 0 { qm.region("items")[#money(balance) still owed] },
+        note: if itemised and balance != 0 {
+          qm.region("items")[#money(calc.abs(balance)) #if balance > 0 [left to pay] else [in credit]]
+        },
       )
       if settled { v(stamp-room) }
     },
