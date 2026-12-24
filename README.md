@@ -132,6 +132,7 @@ Plans and papers for a class or a club.
 | Preview | Quill | What it is |
 | --- | --- | --- |
 | <img src="previews/lesson_plan.png" width="140" alt="The first page of the example Lesson plan"> | [Lesson plan](https://quillmark.dev/gallery/lesson_plan/)<br>[`lesson_plan`](quills/lesson_plan/0.1.0) | A one-lesson plan with objectives, timed phases and a period ruler, its clock times and total computed |
+| <img src="previews/newsletter.png" width="140" alt="The first page of the example Newsletter"> | [Newsletter](https://quillmark.dev/gallery/newsletter/)<br>[`newsletter`](quills/newsletter/0.1.0) | A school or club newsletter in two columns, with a nameplate, a sorted calendar of dates, articles, notices and a contact box |
 
 ### Home and hobby
 
@@ -140,6 +141,7 @@ Pages for the kitchen, the wall and the game table.
 | Preview | Quill | What it is |
 | --- | --- | --- |
 | <img src="previews/year_calendar.png" width="140" alt="The first page of the example Year calendar"> | [Year calendar](https://quillmark.dev/gallery/year_calendar/)<br>[`year_calendar`](quills/year_calendar/0.1.0) | A whole year on one sheet, twelve months with the household's holidays, birthdays and events marked in red and in shape |
+| <img src="previews/recipe_card.png" width="140" alt="The first page of the example Recipe card"> | [Recipe card](https://quillmark.dev/gallery/recipe_card/)<br>[`recipe_card`](quills/recipe_card/0.1.0) | A recipe on an index card or a page, with fractions, times, oven conversions and a card that continues on its back |
 | <img src="previews/zine.png" width="140" alt="The first page of the example Zine"> | [Zine](https://quillmark.dev/gallery/zine/)<br>[`zine`](quills/zine/0.1.0) | A small self-published zine, typed page by page and printed as a sheet to fold, or as a booklet to staple |
 
 ### Official forms
