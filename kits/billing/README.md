@@ -23,6 +23,11 @@ What the kit does not supply, and a sibling writes itself: its schema; its own c
 
 ## The cast
 
+<p>
+<img src="https://raw.githubusercontent.com/birdorbs/quillmark/main/crates/fixtures/resources/birdorbs/design-studio.svg" height="64" alt="Birdorbs Design Studio">
+<img src="https://raw.githubusercontent.com/birdorbs/quillmark/main/crates/fixtures/resources/birdorbs/paper-company.svg" height="64" alt="Birdorbs Paper Company">
+</p>
+
 Every example in the kit is the paperwork of one business, held in full in `kit.yaml` under `cast`. Use its values as they are.
 
 | Part | Value |
