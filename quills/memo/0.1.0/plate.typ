@@ -58,8 +58,8 @@
   context {
     let drawn = measure(logo)
     if name != none and drawn.width <= 2 * drawn.height {
-      // The points beyond the logo are room for Word, which clips a picture as wide as its cell.
-      grid(columns: (1fr, drawn.width + 3pt), column-gutter: 5pt, align: right + horizon, name, logo)
+      // One line of text and not a grid, whose cell Word clips the logo to.
+      par([#name#h(7pt)#box(baseline: drawn.height / 2 - 0.5 * kit.cap.serif * kit.size.body, logo)])
     } else {
       block(above: 0pt, below: 0pt, logo)
       if name != none { block(above: 8pt, below: 0pt, kit.small(fill: kit.ink, name)) }
