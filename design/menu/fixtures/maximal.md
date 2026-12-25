@@ -24,14 +24,17 @@ sections:
 - title: Small plates for the table to share
   note: Each dish in this section is made to order; allow twenty minutes
   choose_one: false
+  sizes: [For the counter, For the table, For half the room, For the whole room]
   dishes:
   - name: Slow-roasted heirloom carrots with spiced honey and feta
     description: Brined and roasted over oak, with toasted walnuts, whipped feta, honey, bitter leaves and a salad of soft herbs
     price: 1250.5
+    other_prices: [2400.5, 3600.5, 4800.5]
     marks: {vegetarian: true, gluten_free: true, contains_tree_nuts: true, spicy: true}
   - name: Hand-rolled tagliatelle, a ragù of pork, veal and porcini
     description: Simmered overnight with red wine, tomato and chilli, then finished with aged cheese, toasted walnuts and torn basil
     price: 49
+    other_prices: [null, 140, 180]
     marks: {contains_tree_nuts: true, spicy: true}
   - name: Dry-aged rib of beef for two, carved at the table to share
     description: Served rare, with a relish of pickled chilli and crushed peanuts, charred spring onions and a sauce of bone marrow

@@ -63,10 +63,24 @@
 
 #let currency = if d.currency != "" { d.currency } else { "USD" }
 #let number-style = if d.decimal_mark == "comma" { "continental" } else { "en" }
-#let price-of(dish) = money-kit.money(dish.price, currency: currency, style: number-style, whole: true, symbol: d.price_style == "with_symbol")
+#let price-text(price) = money-kit.money(price, currency: currency, style: number-style, whole: true, symbol: d.price_style == "with_symbol")
 
-#let dishes-of(section) = section.dishes.filter(dish => dish.name != "" or dish.description != "" or dish.price != none)
+// A dish's prices in the order of its section's sizes, `none` where it does not come in one.
+#let prices-of(dish) = {
+  let prices = (dish.price, ..dish.other_prices)
+  while prices.len() > 0 and prices.last() == none { let _ = prices.pop() }
+  prices
+}
+#let sizes-of(section) = section.sizes.filter(size => size != "")
+#let dishes-of(section) = section.dishes.filter(dish => dish.name != "" or dish.description != "" or prices-of(dish).len() > 0)
 #let sections = d.sections.filter(s => s.title != "" or s.note != "" or dishes-of(s).len() > 0)
+
+#for section in sections {
+  let most = calc.max(0, ..dishes-of(section).map(dish => prices-of(dish).len()))
+  if most > calc.max(1, sizes-of(section).len()) {
+    qm.warn(section.at("$path") + "sizes", "A dish here has more prices than the section has sizes, so a guest cannot tell what each is for. Name a size for each price.")
+  }
+}
 
 // The marks a dish prints, in the roster's order: VG stands for V, and the asterisk is apart.
 #let marks-of(dish) = {
@@ -307,7 +321,7 @@
 #let dish-block(dish, sticky: false) = {
   let path = dish.at("$path")
   let marks = marks-of(dish)
-  let price = price-of(dish)
+  let prices = prices-of(dish)
   let name = text(size: size.dish, weight: "medium", qm.ink(dish, "name"))
   let tail = {
     if raw-of(dish) { qm.region(path + "marks", text(size: size.dish)[\*]) }
@@ -316,7 +330,15 @@
       qm.region(path + "marks", text(size: size.mark, marks.map(mark-glyph).join(h(0.3em))))
     }
   }
-  let priced = if price != none { [#hide(sym.wj)#h(0.5em)#hide(sym.wj)#qm.region(path + "price", text(weight: "medium", price))] }
+  let priced = if prices.len() > 0 {
+    let glue(gap) = [#hide(sym.wj)#h(gap)#hide(sym.wj)]
+    let set-price(i, price) = qm.region(
+      path + if i == 0 { "price" } else { "other_prices" },
+      text(weight: "medium", if price != none { price-text(price) } else [–]),
+    )
+    glue(0.5em)
+    prices.enumerate().map(((i, price)) => set-price(i, price)).join([#glue(0.35em)\u{B7}#glue(0.35em)])
+  }
   [#metadata((marks: marks, raw: raw-of(dish)))<menu-dish>]
   block(breakable: false, sticky: sticky, width: 100%, above: 0pt, below: 0pt, {
     if dish.description != "" {
@@ -349,7 +371,14 @@
   if section.note != "" {
     block(above: 9pt, below: 0pt, sticky: true, balanced(text(style: "italic", size: note-size, qm.ink(section, "note"))))
   }
-  let opening = if section.title != "" or section.note != "" or not top { 13pt } else { 0pt }
+  let sizes = sizes-of(section)
+  if sizes.len() > 0 {
+    block(above: 9pt, below: 0pt, sticky: true, qm.region(section.at("$path") + "sizes", {
+      set text(size: note-size, weight: "medium", fill: claret)
+      dot-lines(sizes.map(qm.str))
+    }))
+  }
+  let opening = if section.title != "" or section.note != "" or sizes.len() > 0 or not top { 13pt } else { 0pt }
   for (i, dish) in dishes.enumerate() {
     if i == 0 { v(opening) } else if section.choose_one { or-line(section, air) } else { v(dish-gap * air) }
     // An "or" never opens a side.

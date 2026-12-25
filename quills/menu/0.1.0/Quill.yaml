@@ -54,6 +54,13 @@ schema:
               default: ""
               description: A short line under the heading, such as its set price, "Two courses 32 · three 40", or "All served with grilled bread." Leave blank for none.
               example: Ask for the dessert wines
+            sizes:
+              type: array
+              max: 4
+              description: What each price of a dish is for, where the section's dishes come in sizes, such as Glass and Bottle, or Small, Medium and Large. They print once, under the heading. Leave empty where a dish has one price.
+              items:
+                type: text
+                max: 20
             choose_one:
               type: boolean
               default: false
@@ -74,14 +81,22 @@ schema:
                     type: text
                     max: 120
                     default: ""
-                    description: What is in it, in a few words, such as Hand-cut sirloin, cured egg yolk, capers and rye crisps. Two lines read best. Write market price, or glass 12 · bottle 48, here too. Leave blank for none.
+                    description: What is in it, in a few words, such as Hand-cut sirloin, cured egg yolk, capers and rye crisps. Two lines read best. Write market price here too. Leave blank for none.
                     example: Hand-cut sirloin, cured egg yolk, capers, shallot and rye crisps
                   price:
                     type: number?
                     min: 0
                     max: 100000
-                    description: The price in the menu's currency, such as 14 or 9.5. Leave blank for a set menu or market price.
+                    description: The price in the menu's currency, such as 14 or 9.5. In a section with sizes, the price of the first size. Leave blank for a set menu, a market price or a size this dish does not come in.
                     example: 17
+                  other_prices:
+                    type: array
+                    max: 3
+                    description: The prices of the section's second size and on, in the order of its sizes, such as 48 for a bottle after 12 for a glass. Leave a price blank for a size this dish does not come in, and the list empty for a dish with one price.
+                    items:
+                      type: number?
+                      min: 0
+                      max: 100000
                   marks:
                     type: matrix
                     members:

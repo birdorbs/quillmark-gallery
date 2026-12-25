@@ -36,7 +36,7 @@ leads:
   newsletter: News, dates and notices for a school or club.
   year_calendar: A whole year on one sheet, with your holidays and birthdays marked.
   recipe_card: A recipe on an index card or a full page.
-  menu: A menu with prices, and diet and allergy marks.
+  menu: A menu with prices, sizes such as glass and bottle, and diet and allergy marks.
   character_sheet: Type your scores. It works out modifiers, saves, skills and spells.
   zine: Type it page by page, then print it to fold or staple.
   w9: The official IRS form that gives a payer your taxpayer number.
@@ -83,14 +83,18 @@ categories:
     title: Events and cards
     description: Certificates, tickets and badges, one page or one card for each name on a list.
     quills: [certificate, gift_certificate, event_ticket, name_badge, business_cards]
+  - id: food
+    title: Food and drink
+    description: For a restaurant, a cafe or a home kitchen.
+    quills: [menu, recipe_card]
   - id: school
     title: School
     description: Plans and papers for a class or a club.
     quills: [lesson_plan, syllabus, newsletter]
   - id: home
     title: Home
-    description: Pages for the kitchen, the wall and the game table.
-    quills: [year_calendar, recipe_card, menu, character_sheet, zine]
+    description: Pages for the wall, the game table and the copier.
+    quills: [year_calendar, character_sheet, zine]
   - id: official_forms
     title: US forms
     description: US government PDF forms, each on its issuer's own page, filled from typed fields to print and sign.
