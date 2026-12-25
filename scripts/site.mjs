@@ -191,10 +191,11 @@ for (const block of document.querySelectorAll('.copy')) {
 }
 </script>`;
 
-/** Fetches `files` into the browser's cache once the page itself has loaded. Safari has no `<link rel="prefetch">`. */
+/** Fetches `files` into the browser's cache once the page itself has loaded, unless the reader asked for less data. Safari has no `<link rel="prefetch">`. */
 const loadAhead = (files) => `<script type="module">
 if (document.readyState !== 'complete') await new Promise((loaded) => addEventListener('load', loaded));
-for (const file of ${JSON.stringify(files)}) fetch(file, { priority: 'low' }).then((response) => response.arrayBuffer()).catch(() => {});
+const files = navigator.connection?.saveData ? [] : ${JSON.stringify(files)};
+for (const file of files) fetch(file, { priority: 'low' }).then((response) => response.arrayBuffer()).catch(() => {});
 </script>`;
 
 /** One page of the site. `up` is the way from the page to dist/: '' or '../'. */

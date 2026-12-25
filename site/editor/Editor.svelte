@@ -28,7 +28,10 @@
 	let unmade = $state('');
 	/** The reader's own document is on screen, and not the example. */
 	let own = $state(false);
-	let kept = $state(true);
+	/** Whether the browser took the document, and every picture added to it. */
+	let documentKept = $state(true);
+	let picturesKept = $state(true);
+	const kept = $derived(documentKept && picturesKept);
 	/** The document "Start over" took away, until the next edit. */
 	let aside = $state.raw(null);
 	/** A narrow screen shows one pane. The page leads, since it is what a visitor came to see. */
@@ -37,7 +40,7 @@
 
 	// One mount opens one quill, so its props are read once.
 	// svelte-ignore state_referenced_locally
-	const attachments = pictures(name, images, () => (kept = false));
+	const attachments = pictures(name, images, () => (picturesKept = false));
 	const engine = loadSuite().then((fonts) => new WorkerEngine({ fonts }));
 	let core;
 	let quill;
@@ -135,20 +138,20 @@
 		if (!saving) return;
 		clearTimeout(saving);
 		saving = undefined;
-		kept = keepDocument(name, ws.doc.toStored());
+		documentKept = keepDocument(name, ws.doc.toStored());
 	}
 
 	function startOver() {
 		save();
 		aside = ws.doc.toStored();
-		kept = keepDocument(name, null);
+		documentKept = keepDocument(name, null);
 		return reopen(null);
 	}
 
 	function putBack() {
 		const stored = aside;
 		aside = null;
-		kept = keepDocument(name, stored);
+		documentKept = keepDocument(name, stored);
 		return reopen(stored);
 	}
 

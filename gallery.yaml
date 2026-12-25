@@ -57,7 +57,7 @@ leads:
   w4: The official 2027 IRS form that sets your paycheck withholding.
   i9: The official USCIS form that verifies a new hire may work in the US.
 
-# What a reader must know before they use a quill, in a line of small type under the button. The
+# What a reader must know before they use a quill, in a line of small type over its editor. The
 # full description stays on the page under "Licence and source".
 notes:
   eu_invoice: Latin alphabet only. Not a structured e-invoice such as ZUGFeRD or Factur-X.
