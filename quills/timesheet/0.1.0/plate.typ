@@ -77,20 +77,22 @@
 #let week-of = answer("Week of", qm.ink(d, "week_starting", kit.dates.short))
 #let reference = answer("Reference", qm.region("reference", qm.ink(d, "reference")))
 
-#kit.masthead(
-  "Timesheet",
-  number: qm.ink(d, "number"),
-  name: qm.ink(d, "from.name"),
-  mark: qm.image.with(d.from, "logo", decorative: true),
-  details: qm.ink(d, "from.address"),
-)
-#if by-hand {
-  // Each answer has half the line to be written on, the right half over the approver's.
-  kit.facts(worker, client)
-  kit.facts(week-of, reference)
-} else {
-  kit.facts(kit.stacked(worker, week-of), kit.stacked(client, reference))
-}
+#kit.head({
+  kit.masthead(
+    "Timesheet",
+    number: qm.ink(d, "number"),
+    name: qm.ink(d, "from.name"),
+    mark: qm.image.with(d.from, "logo", decorative: true),
+    details: qm.ink(d, "from.address"),
+  )
+  if by-hand {
+    // Each answer has half the line to be written on, the right half over the approver's.
+    kit.facts(worker, client)
+    kit.facts(week-of, reference)
+  } else {
+    kit.facts(kit.stacked(worker, week-of), kit.stacked(client, reference))
+  }
+})
 
 #let day-heading(i) = {
   let name = names.at(days.at(i))

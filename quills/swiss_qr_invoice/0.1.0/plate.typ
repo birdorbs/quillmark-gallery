@@ -191,45 +191,47 @@
 #let contact = run(..contacts.map(key => qm.ink(d.from, key)))
 #let moved = left-window or letters(seated + contacts) > band-room
 
-#kit.window-head(
-  kit.masthead(
-    word,
-    number: qm.ink(d, "number"),
-    status: if itemised and owed.paid > 0 and owed.balance == 0 { qm.region("amount_paid", words.settled) },
-    name: qm.ink(d, "from.name"),
-    mark: qm.image.with(d.from, "logo", decorative: true),
-    details: kit.lines(
-      run(road(d.from), place-name(d.from), if place-name(d.from) != none { country(d.from) }),
-      qm.ink(d, "from.tax_id"),
-      if not moved { kit.lines(qm.ink(d, "from.email"), run(qm.ink(d, "from.phone"), qm.ink(d, "from.website"))) },
+#kit.head({
+  kit.window-head(
+    kit.masthead(
+      word,
+      number: qm.ink(d, "number"),
+      status: if itemised and owed.paid > 0 and owed.balance == 0 { qm.region("amount_paid", words.settled) },
+      name: qm.ink(d, "from.name"),
+      mark: qm.image.with(d.from, "logo", decorative: true),
+      details: kit.lines(
+        run(road(d.from), place-name(d.from), if place-name(d.from) != none { country(d.from) }),
+        qm.ink(d, "from.tax_id"),
+        if not moved { kit.lines(qm.ink(d, "from.email"), run(qm.ink(d, "from.phone"), qm.ink(d, "from.website"))) },
+      ),
     ),
-  ),
-  kit.lines(
-    if d.bill_to.name != "" { text(weight: "semibold", qm.ink(d, "bill_to.name")) },
-    qm.ink(d, "bill_to.attention"),
-    road(d.bill_to),
-    place-name(d.bill_to),
-    if place-name(d.bill_to) != none and abroad { upper(country(d.bill_to)) },
-  ),
-  return-line: if d.bill_to.name != "" {
-    let place = run(if not long(seated) { road(d.from) }, place-name(d.from), if place-name(d.from) != none { country(d.from) })
-    if two-lined { kit.lines(qm.ink(d, "from.name"), place) } else { run(qm.ink(d, "from.name"), place) }
-  },
-  window: window + (lead: if two-lined { 11mm } else { 8mm }, left: address-at.at(d.window, default: address-at.right) - window.inset),
-  field: "bill_to.name",
-  beside: pad(left: clear, kit.stacked(
-    kit.particulars(
-      kit.particular(if appeal { words.date-label } else { words.issued }, qm.ink(d, "issued", words.date)),
-      supplied,
-      kit.particular(words.reference, qm.ink(d, "reference")),
-      if itemised and owed.balance > 0 {
-        kit.particular(words.due, qm.region("terms.value", if due == d.issued { words.receipt } else { day(due) }))
-      },
-      if itemised { kit.amount-due(owed.balance, money, currency: currency, labels: (due: words.amount-due, credit: words.credit)) },
+    kit.lines(
+      if d.bill_to.name != "" { text(weight: "semibold", qm.ink(d, "bill_to.name")) },
+      qm.ink(d, "bill_to.attention"),
+      road(d.bill_to),
+      place-name(d.bill_to),
+      if place-name(d.bill_to) != none and abroad { upper(country(d.bill_to)) },
     ),
-    if moved { kit.fact(words.questions, contact) },
-  )),
-)
+    return-line: if d.bill_to.name != "" {
+      let place = run(if not long(seated) { road(d.from) }, place-name(d.from), if place-name(d.from) != none { country(d.from) })
+      if two-lined { kit.lines(qm.ink(d, "from.name"), place) } else { run(qm.ink(d, "from.name"), place) }
+    },
+    window: window + (lead: if two-lined { 11mm } else { 8mm }, left: address-at.at(d.window, default: address-at.right) - window.inset),
+    field: "bill_to.name",
+    beside: pad(left: clear, kit.stacked(
+      kit.particulars(
+        kit.particular(if appeal { words.date-label } else { words.issued }, qm.ink(d, "issued", words.date)),
+        supplied,
+        kit.particular(words.reference, qm.ink(d, "reference")),
+        if itemised and owed.balance > 0 {
+          kit.particular(words.due, qm.region("terms.value", if due == d.issued { words.receipt } else { day(due) }))
+        },
+        if itemised { kit.amount-due(owed.balance, money, currency: currency, labels: (due: words.amount-due, credit: words.credit)) },
+      ),
+      if moved { kit.fact(words.questions, contact) },
+    )),
+  )
+})
 
 // The VAT column lends the price's heading some room.
 #let shift = if taxed { 0.04in } else { 0in }

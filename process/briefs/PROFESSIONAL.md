@@ -23,7 +23,7 @@ Would a partner at a good law firm, a program manager at a transit agency, an ac
 - Pills, badges, tinted callout boxes, coloured numerals, stat tiles. A status is a word in a table cell; a colour may confirm it, in a small mark or the word itself, never a filled slab.
 - An accent colour on headings, labels, links and rules at once. Default to black and one grey. One dark restrained colour (navy, deep green, oxblood) in at most one or two jobs. No purple, orange, teal or magenta in business papers. Colour that carries meaning on a chart may stay, muted.
 - Text under 8 pt that a reader needs, or more than about four sizes on a page. Body is 10 to 11.5 pt.
-- Large tinted bands behind a header: they cost ink and say nothing.
+- A saturated band behind a header: it costs ink and says nothing. The billing kit's pale one is the owner's choice, and it groups the sender, the client and the amount due.
 
 ## White space
 

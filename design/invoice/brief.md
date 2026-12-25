@@ -40,19 +40,20 @@ A rate and a quantity print to as many decimal places as they have, up to six, s
 
 ## Design
 
-An invoice from an engineer or a lawyer is a letter with a table in it: a letterhead, whom it is for, a short list of facts ending in the amount, the work, the sums, how to pay. The page is that, near-black, and lives in the billing kit. The example's sender is a design studio, so the page is also a piece of its work: the character comes from type and the grid, not from colour or ornament.
+An invoice from an engineer or a lawyer is a letter with a table in it: a letterhead, whom it is for, a short list of facts ending in the amount, the work, the sums, how to pay. The page is that, near-black, and lives in the billing kit. The example's sender is a design studio, so the page is also a piece of its work: the character comes from the studio's own cream and green, used once each, and from the grid. All the type is one family at ordinary sizes.
 
-What it takes from real ones: an [engineering firm's sample invoice](https://www.epa.gov/system/files/documents/2026-05/anytown-engineering-invoice-watermarked-1.pdf) published by the EPA puts date, project, number and the invoice total in one list at the head, opposite the client; Stripe's invoices ([docs.stripe.com](https://docs.stripe.com/invoicing/customize)) carry a small logo, up to four label-and-value facts in the head, and the memo and legal lines after the sums; a [guide to a law firm's bill](https://www.mycase.com/blog/law-firm-financial-management/sample-billing-statement/) runs firm and client, date, itemised work, sums, due date, ways to pay. All were read as text, not seen as pages. The two typefaces are those of the Birdorbs Design Studio sign, Instrument Serif over Figtree.
+What it takes from real ones: an [engineering firm's sample invoice](https://www.epa.gov/system/files/documents/2026-05/anytown-engineering-invoice-watermarked-1.pdf) published by the EPA puts date, project, number and the invoice total in one list at the head, opposite the client; Stripe's invoices ([docs.stripe.com](https://docs.stripe.com/invoicing/customize)) carry a small logo, up to four label-and-value facts in the head, and the memo and legal lines after the sums; a [guide to a law firm's bill](https://www.mycase.com/blog/law-firm-financial-management/sample-billing-statement/) runs firm and client, date, itemised work, sums, due date, ways to pay. All were read as text, not seen as pages. Seen as pages: designers' own invoices, among them [Matias Gallipoli's](https://www.canva.com/learn/invoice-design-with-samples/), whose head stands on a pale tint with the total in it and whose work stands on white. That division is this page's.
 
 The grid. Margins are 1 in at both sides. Letterhead, table and rules run the full 6.5 in. One line stands 2.75 in from the right margin, the width of the three number columns: the facts, the totals and the foot's second cell start on it, and every amount ends on the right margin.
 
-- The letterhead holds the logo at 36 pt, the sender in 20 pt Instrument Serif and the address in 9 pt; opposite, on the facts' line, "Invoice" in the same face at 38 pt and evergreen, over the number. Space closes it, with no rule. Without a logo the name stands on the margin.
-- The facts are a list, label left and value right: date, reference, terms, due date, and last the amount due with its currency, 26 pt Instrument Serif under a hairline. It is the largest figure on the page, and smaller than the document's word.
+- The letterhead, the client and the facts stand on a band of the studio's cream that runs to the paper's edges, so who, how much and by when read as one part. The work and the sums stand on white.
+- The letterhead holds the logo at 36 pt, the sender in 13 pt semibold and the address in 9 pt; opposite, on the facts' line, "Invoice" in 20 pt semibold and evergreen, over the number. Space closes it, with no rule. Without a logo the name stands on the margin.
+- The facts are a list, label left and value right: date, reference, terms, due date, and last the amount due with its currency, 15 pt semibold under a hairline. It is the largest figure on the page, and smaller than the document's word.
 - Status is a word under the invoice's number, "Paid Mar 2, 2026" or "Draft". Beside an address of two lines it takes no height. It and the document's word are the only evergreen on the page.
 - The balance due closes the totals under the strong rule, and the total it comes from stands above it under a hairline. Where nothing has been paid, or nothing is left, the total takes that place.
 - Payment details and contacts follow the totals, 24 pt under them, so a client who has read the balance reads next where to send it. What room is left stands at the bottom of the page. Only the one-line running foot is pinned.
 - Quantities align on the decimal mark, so 6 stands over the 4 of 14.5 and not over its .5.
-- Two text sizes, 9 (labels, headings of the table, second lines, the running foot) and 10 (text), and three display sizes, 20, 26 and 38, each named in the kit. Labels are in sentence case.
+- Two text sizes, 9 (labels, headings of the table, second lines, the running foot) and 10 (text), and three semibold sizes, 13, 15 and 20, each named in the kit. Labels are in sentence case.
 - Capacity: with the example's furniture (address, tax ID, attention line, reference, note, tax, deposit, three payment lines) one US Letter page holds ten rows with detail lines; `fixtures/full-page.md` is that page. Marking such a full invoice paid can add a row to its totals and move them to a second page.
 - A logo wider than twice its height is a wordmark, which already says the name, so the name is not printed beside it; it still prints in the footer, the running head and the PDF's title.
 - A heading typed in the note prints as a semibold line of text. Only the word "Invoice" is drawn as a title.
@@ -64,7 +65,7 @@ The grid. Margins are 1 in at both sides. Letterhead, table and rules run the fu
 
 The blank is a **document**: with nothing typed, the page prints the word "Invoice" and the facts its defaults determine (date, terms and due date) in their place on the right, and no table, total or foot. The kit's `particular` prints no label over a blank value, a claimed one included, so "Due date" and "Terms" go while `terms` is `other` with no `days`, which warns at `terms.days`, and the rule holds without a guard in the plate.
 
-Print. Nothing is tinted, and the greys are 5:1 or better on white, so an office laser loses nothing.
+Print. The band is a tint of about 5 per cent, and the greys are 5:1 or better on it and on white, so an office laser loses the tint and nothing else.
 
 ## Fonts and scripts
 

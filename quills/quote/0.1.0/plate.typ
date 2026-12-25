@@ -31,33 +31,35 @@
   running-title: if d.number != "" [Quote #qm.ink(d, "number")] else [Quote],
 )
 
-// The project's name in the display face, or a smaller heading in the text's.
+// The project's name, or a smaller heading.
 #let section(body, lead: false) = {
-  show heading: set text(..if lead { (font: kit.display-font, weight: "regular", size: kit.size.lead) } else { (size: 12pt) })
+  show heading: set text(size: if lead { kit.size.lead } else { 11pt })
   show heading: set block(above: 0pt, below: if lead { 1.75 * kit.unit } else { 1.25 * kit.unit })
   show heading: set par(leading: 0.3em)
   if lead { kit.breaking(heading(level: 2, body)) } else { heading(level: 2, body) }
 }
 
-#kit.masthead(
-  "Quote",
-  number: qm.ink(d, "number"),
-  name: qm.ink(d, "from.name"),
-  mark: qm.image.with(d.from, "logo", decorative: true),
-  details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
-)
-#kit.facts(
-  kit.fact[Prepared for][#kit.party(d.bill_to)],
-  kit.particulars(
-    kit.particular[Quote date][#qm.ink(d, "issued", kit.dates.short)],
-    kit.particular[Valid until][#qm.region("valid_for", if until != none { until.display(kit.dates.short) })],
-    kit.particular[Reference][#qm.region("reference", qm.ink(d, "reference"))],
-    kit.particular[Terms][#qm.region("terms", kit.terms-words(d.terms))],
-    if itemised {
-      kit.particular(figure: true)[Total (#qm.region("currency", currency))][#qm.region("items", money(sums.total))]
-    },
-  ),
-)
+#kit.head({
+  kit.masthead(
+    "Quote",
+    number: qm.ink(d, "number"),
+    name: qm.ink(d, "from.name"),
+    mark: qm.image.with(d.from, "logo", decorative: true),
+    details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
+  )
+  kit.facts(
+    kit.fact[Prepared for][#kit.party(d.bill_to)],
+    kit.particulars(
+      kit.particular[Quote date][#qm.ink(d, "issued", kit.dates.short)],
+      kit.particular[Valid until][#qm.region("valid_for", if until != none { until.display(kit.dates.short) })],
+      kit.particular[Reference][#qm.region("reference", qm.ink(d, "reference"))],
+      kit.particular[Terms][#qm.region("terms", kit.terms-words(d.terms))],
+      if itemised {
+        kit.particular(figure: true)[Total (#qm.region("currency", currency))][#qm.region("items", money(sums.total))]
+      },
+    ),
+  )
+})
 
 #let offer = d.at("$body", default: "")
 #if d.project != "" or offer != "" {

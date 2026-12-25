@@ -38,24 +38,26 @@
   [Paid#if day != none [ #day.display(kit.dates.short)]]
 } else if d.status.value == "draft" [Draft] else if itemised and owed.paid != 0 and owed.balance == 0 [Paid in full]
 
-#kit.masthead(
-  "Invoice",
-  number: qm.ink(d, "number"),
-  status: if status != none { qm.region("status", status) },
-  name: qm.ink(d, "from.name"),
-  mark: qm.image.with(d.from, "logo", decorative: true),
-  details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
-)
-#kit.facts(
-  kit.fact[Bill to][#kit.party(d.bill_to)],
-  kit.particulars(
-    kit.particular[Invoice date][#qm.ink(d, "issued", kit.dates.short)],
-    kit.particular[Reference][#qm.ink(d, "reference")],
-    kit.particular[Terms][#qm.region("terms", kit.terms-words(d.terms))],
-    kit.particular[Due date][#qm.region("terms", if due != none { due.display(kit.dates.short) })],
-    if itemised { kit.amount-due(owed.balance, money, currency: currency) },
-  ),
-)
+#kit.head({
+  kit.masthead(
+    "Invoice",
+    number: qm.ink(d, "number"),
+    status: if status != none { qm.region("status", status) },
+    name: qm.ink(d, "from.name"),
+    mark: qm.image.with(d.from, "logo", decorative: true),
+    details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
+  )
+  kit.facts(
+    kit.fact[Bill to][#kit.party(d.bill_to)],
+    kit.particulars(
+      kit.particular[Invoice date][#qm.ink(d, "issued", kit.dates.short)],
+      kit.particular[Reference][#qm.ink(d, "reference")],
+      kit.particular[Terms][#qm.region("terms", kit.terms-words(d.terms))],
+      kit.particular[Due date][#qm.region("terms", if due != none { due.display(kit.dates.short) })],
+      if itemised { kit.amount-due(owed.balance, money, currency: currency) },
+    ),
+  )
+})
 
 #let contact = kit.lines(qm.ink(d, "from.email"), qm.ink(d, "from.phone"), qm.ink(d, "from.website"))
 

@@ -46,26 +46,28 @@
   running-title: if d.number != "" [Receipt #qm.ink(d, "number")] else [Receipt],
 )
 
-#kit.masthead(
-  "Receipt",
-  number: qm.ink(d, "number"),
-  status: if settled { qm.region("amount_received", if balance == 0 [Paid in full] else [Paid]) },
-  name: qm.ink(d, "from.name"),
-  mark: qm.image.with(d.from, "logo", decorative: true),
-  details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
-)
-#kit.facts(
-  kit.fact[Received from][#kit.party(d.bill_to)],
-  kit.particulars(
-    kit.particular[Payment date][#qm.ink(d, "received", kit.dates.short)],
-    kit.particular[Method][#qm.region("method", qm.ink(d, "method"))],
-    kit.particular[Payment reference][#qm.region("payment_reference", qm.ink(d, "payment_reference"))],
-    kit.particular[For invoice][#qm.region("invoice_number", qm.ink(d, "invoice_number"))],
-    if received != none {
-      kit.particular(figure: true)[Amount received (#qm.region("currency", currency))][#qm.region("amount_received", money(received))]
-    },
-  ),
-)
+#kit.head({
+  kit.masthead(
+    "Receipt",
+    number: qm.ink(d, "number"),
+    status: if settled { qm.region("amount_received", if balance == 0 [Paid in full] else [Paid]) },
+    name: qm.ink(d, "from.name"),
+    mark: qm.image.with(d.from, "logo", decorative: true),
+    details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
+  )
+  kit.facts(
+    kit.fact[Received from][#kit.party(d.bill_to)],
+    kit.particulars(
+      kit.particular[Payment date][#qm.ink(d, "received", kit.dates.short)],
+      kit.particular[Method][#qm.region("method", qm.ink(d, "method"))],
+      kit.particular[Payment reference][#qm.region("payment_reference", qm.ink(d, "payment_reference"))],
+      kit.particular[For invoice][#qm.region("invoice_number", qm.ink(d, "invoice_number"))],
+      if received != none {
+        kit.particular(figure: true)[Amount received (#qm.region("currency", currency))][#qm.region("amount_received", money(received))]
+      },
+    ),
+  )
+})
 
 #let totals = kit.totals(
   ..kit.sum-rows(sums, money, labels: (tax: if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" })),
