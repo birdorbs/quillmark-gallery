@@ -26,7 +26,7 @@ leads:
   meeting_minutes: Minutes with every decision and action on the first page.
   meeting_agenda: Give each item its minutes. It works out the clock times.
   project_proposal: A priced proposal your client accepts by signing.
-  statement_of_work: Scope, acceptance and milestone payments, checked against the fee. Not legal advice.
+  statement_of_work: Scope, acceptance and milestone payments, checked against the fee.
   letter: A business letter, with the address placed for a window envelope.
   memo: An office memo, from a few lines to several pages.
   offer_letter: A job offer with its terms in one table and a place to sign.
@@ -36,8 +36,8 @@ leads:
   security_report: A security assessment that sorts and numbers its findings by severity.
   incident_postmortem: A blameless postmortem that draws the incident as a timeline.
   design_doc: A software design document, from goals to rollout.
-  mutual_nda: Common Paper's standard mutual NDA, with its cover page as a form.
-  services_agreement: Common Paper's standard services terms, behind a cover page you fill in.
+  mutual_nda: Common Paper's standard mutual NDA, behind a short cover page.
+  services_agreement: Common Paper's standard services terms, behind a cover page you write.
   contributor_agreement: A license agreement for people who contribute to your open-source project.
   certificate: One certificate for each person on your list.
   award_certificate: Awards for one winner or a whole list.
@@ -57,44 +57,56 @@ leads:
   w4: The official 2027 IRS form that sets your paycheck withholding.
   i9: The official USCIS form that verifies a new hire may work in the US.
 
+# What a reader must know before they use a quill, in a line of small type over its editor. The
+# full description stays on the page under "Licence and source".
+notes:
+  eu_invoice: Latin alphabet only. Not a structured e-invoice such as ZUGFeRD or Factur-X.
+  contributor_agreement: Covers every project the steward runs, not one alone.
+  w9: Not affiliated with the IRS. PDF only.
+  w4: Not affiliated with the IRS. PDF only.
+  i9: Not affiliated with USCIS or DHS. PDF only.
+
+# The row the home page opens with: one each of four unlike documents, which also stand under their own headings.
+featured: [invoice, resume, menu, certificate]
+
 categories:
   - id: billing
     title: Billing
     description: One business's paperwork from quote to receipt, over one set of line-item fields.
     quills: [invoice, quote, receipt, purchase_order, packing_slip, timesheet, statement_of_account, credit_note, eu_invoice, swiss_qr_invoice]
   - id: job_search
-    title: Job search
+    title: Resumes
     description: A resume in two looks and the letter that goes with it, on JSON Resume's field names.
     quills: [resume, resume_two_column, cover_letter]
   - id: reports
-    title: Meetings and reports
+    title: Reports
     description: Long and short reports with a Markdown body, and the papers a meeting needs.
     quills: [report, status_report, meeting_minutes, meeting_agenda, project_proposal, statement_of_work]
   - id: letters
-    title: Letters and office
+    title: Letters
     description: Correspondence that fits a window envelope, and the office forms around it.
     quills: [letter, memo, offer_letter, resignation_letter, press_release, direct_deposit_form]
   - id: engineering
     title: Engineering
-    description: The documents engineers are asked to write, as typed forms an agent can fill.
+    description: The documents engineers are asked to write, as typed fields an agent can fill.
     quills: [security_report, incident_postmortem, design_doc]
   - id: agreements
     title: Agreements
-    description: Open standard agreements, their wording unchanged or every change listed, with the cover page as a form.
+    description: Open standard agreements, their wording unchanged or every change listed, with the cover page as typed fields.
     quills: [mutual_nda, services_agreement, contributor_agreement]
   - id: recognition
-    title: Recognition and events
+    title: Events and cards
     description: Certificates, tickets and badges, one page or one card for each name on a list.
     quills: [certificate, award_certificate, gift_certificate, event_ticket, name_badge, business_cards]
   - id: school
-    title: School and community
+    title: School
     description: Plans and papers for a class or a club.
     quills: [lesson_plan, syllabus, newsletter]
   - id: home
-    title: Home and hobby
+    title: Home
     description: Pages for the kitchen, the wall and the game table.
     quills: [year_calendar, recipe_card, menu, character_sheet, zine]
   - id: official_forms
-    title: Official forms
+    title: US forms
     description: US government PDF forms, each on its issuer's own page, filled from typed fields to print and sign.
     quills: [w9, w4, i9]

@@ -68,7 +68,7 @@ Job-search quills take their keys from [JSON Resume](https://jsonresume.org/sche
 
 ## Showcase
 
-An example document holds at most one card of each kind and no picture, so a quill built of cards or made for pictures looks sparse in it. `design/<name>/showcase.md` is an ordinary document of the quill that leads in the example's place: the gallery's pictures, thumbnail and "Example document" come from it, and "Open in the live editor" opens it.
+An example document holds at most one card of each kind and no picture, so a quill built of cards or made for pictures looks sparse in it. `design/<name>/showcase.md` is an ordinary document of the quill that leads in the example's place: the gallery's pictures, thumbnail and "Example document" come from it, and the editor on its page opens on it.
 
 - **Write one only where the example undersells the quill.** A document with a place for a logo gets one, since its example cannot hold the logo. A form or a page that is already finished has none.
 - **Make it the document a real writer would be proud of**, not a stress test: one believable subject, every part the quill is known for, its pages full and its last page not a stub. The first page is the thumbnail, so it carries the design.
