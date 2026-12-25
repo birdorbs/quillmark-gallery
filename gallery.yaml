@@ -18,7 +18,8 @@ leads:
   credit_note: Credit an invoice, and say why.
   eu_invoice: A VAT invoice for sellers in the EU, with a SEPA payment QR code.
   swiss_qr_invoice: An invoice for Swiss and Liechtenstein sellers, with the QR-bill at its foot.
-  resume: A classic one-column resume that applicant tracking systems can read.
+  resume: A one-column resume that applicant tracking systems can read.
+  classic_resume: A dense one-page resume, built section by section under your own headings.
   resume_two_column: A resume with your work in one column and your skills beside it.
   cover_letter: A one-page letter that matches your resume.
   report: A long report with numbered sections, figures, tables and citations.
@@ -64,8 +65,8 @@ categories:
     quills: [invoice, quote, receipt, purchase_order, packing_slip, timesheet, statement_of_account, credit_note, eu_invoice, swiss_qr_invoice]
   - id: job_search
     title: Job search
-    description: A resume in two looks and the letter that goes with it, on JSON Resume's field names.
-    quills: [resume, resume_two_column, cover_letter]
+    description: A choice of resumes, and the letter that goes with one.
+    quills: [resume, classic_resume, resume_two_column, cover_letter]
   - id: reports
     title: Meetings and reports
     description: Long and short reports with a Markdown body, and the papers a meeting needs.

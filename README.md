@@ -44,7 +44,7 @@ const quill = await quiver.getQuill('invoice');
 [Invoice](https://gallery.quillmark.dev/invoice/) · [Quote](https://gallery.quillmark.dev/quote/) · [Receipt](https://gallery.quillmark.dev/receipt/) · [Purchase order](https://gallery.quillmark.dev/purchase_order/) · [Packing slip](https://gallery.quillmark.dev/packing_slip/) · [Timesheet](https://gallery.quillmark.dev/timesheet/) · [Statement of account](https://gallery.quillmark.dev/statement_of_account/) · [Credit note](https://gallery.quillmark.dev/credit_note/) · [EU invoice](https://gallery.quillmark.dev/eu_invoice/) · [Swiss QR invoice](https://gallery.quillmark.dev/swiss_qr_invoice/)
 
 **Job search**<br>
-[Resume](https://gallery.quillmark.dev/resume/) · [Two-column resume](https://gallery.quillmark.dev/resume_two_column/) · [Cover letter](https://gallery.quillmark.dev/cover_letter/)
+[Resume](https://gallery.quillmark.dev/resume/) · [Classic resume](https://gallery.quillmark.dev/classic_resume/) · [Two-column resume](https://gallery.quillmark.dev/resume_two_column/) · [Cover letter](https://gallery.quillmark.dev/cover_letter/)
 
 **Meetings and reports**<br>
 [Report](https://gallery.quillmark.dev/report/) · [Status report](https://gallery.quillmark.dev/status_report/) · [Minutes](https://gallery.quillmark.dev/meeting_minutes/) · [Agenda](https://gallery.quillmark.dev/meeting_agenda/) · [Project proposal](https://gallery.quillmark.dev/project_proposal/) · [Statement of work](https://gallery.quillmark.dev/statement_of_work/)
