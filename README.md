@@ -41,7 +41,7 @@ const quill = await quiver.getQuill('invoice');
 
 <!-- catalogue:start -->
 **Billing**<br>
-[Invoice](https://gallery.quillmark.dev/invoice/) · [Quote](https://gallery.quillmark.dev/quote/) · [Purchase order](https://gallery.quillmark.dev/purchase_order/) · [Timesheet](https://gallery.quillmark.dev/timesheet/) · [EU invoice](https://gallery.quillmark.dev/eu_invoice/) · [Swiss QR invoice](https://gallery.quillmark.dev/swiss_qr_invoice/)
+[Invoice](https://gallery.quillmark.dev/invoice/) · [Quote](https://gallery.quillmark.dev/quote/) · [Purchase order](https://gallery.quillmark.dev/purchase_order/) · [Timesheet](https://gallery.quillmark.dev/timesheet/)
 
 **Resumes**<br>
 [Resume](https://gallery.quillmark.dev/resume/) · [Classic resume](https://gallery.quillmark.dev/classic_resume/) · [Cover letter](https://gallery.quillmark.dev/cover_letter/)
