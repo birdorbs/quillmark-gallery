@@ -3,7 +3,7 @@ quill:
   name: invoice
   version: "0.1.0"
   backend: typst
-  description: An invoice, open or paid, that computes its amounts, tax, total, due date and balance from typed line items
+  description: An invoice, open or paid, that computes its amounts, tax, total, due date and balance from typed line items, with optional tax details such as a rate for each line
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
@@ -93,6 +93,12 @@ schema:
               max: 1000000000
               description: The price of one unit, before tax, in the invoice's currency. Negative for a credit, 0 for a line at no charge. Up to six decimal places print.
               example: 8400
+            tax_rate:
+              type: number?
+              title: Tax (%)
+              min: 0
+              max: 100
+              description: The tax rate of this line alone, such as 7, where the lines are not all taxed alike. Type 0 for a line with no tax. Leave blank to use the invoice's tax rate.
         example:
           - description: Brand identity system
             detail: Strategy, naming and visual language
@@ -145,7 +151,7 @@ schema:
         max: 100
         default: 0
         example: 6
-        description: A percentage added to the subtotal after any discount, such as 6. Leave at 0 for no tax line.
+        description: A percentage added to the subtotal after any discount, such as 6. A line with a rate of its own does not use it. Leave at 0 for no tax.
         ui:
           compact: true
 
@@ -212,6 +218,11 @@ schema:
             example: |
               12 Kestrel Business Park
               Serifton, PA
+          tax_id:
+            type: text
+            title: Tax ID
+            max: 40
+            description: The client's tax registration with its own label, such as VAT NL 000000000B00. Some sales between businesses need it. Leave blank for none.
 
       from:
         type: object
@@ -255,3 +266,18 @@ schema:
             max: 40
             example: EIN 00-5550142
             description: Your tax registration with its own label, such as EIN 00-5550142 or VAT GB 123 4567 89. Leave blank if you have none.
+
+      tax_details:
+        type: object
+        title: Tax details
+        description: Only where your tax rules ask for more than a rate, as VAT often does. Leave blank otherwise, and nothing prints.
+        properties:
+          supplied:
+            type: date
+            title: Supply date
+            description: The day the goods were delivered or the work was finished, as YYYY-MM-DD, where it has to be stated. Leave blank to print none.
+          note:
+            type: text
+            title: Tax note
+            max: 240
+            description: Why the tax is what it is, in the words your rules ask for, such as "Reverse charge" or the law a sale is exempt under. Printed beside the totals.

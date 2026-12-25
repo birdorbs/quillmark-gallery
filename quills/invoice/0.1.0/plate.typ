@@ -8,14 +8,16 @@
 #let paid = d.status.value == "paid"
 
 #let amounts = kit.line-amounts(d.items, currency: currency)
-#let owed = kit.sums(
-  amounts,
-  currency: currency,
-  discount-rate: d.discount_rate,
-  tax-rate: d.tax_rate,
-  paid: d.amount_paid,
-  settled: paid,
-)
+
+// A line with no rate of its own takes the invoice's. Lines that all come to one rate read as a
+// plain invoice; unlike ones get a column for the rate and a sum for each.
+#let rates = d.items.map(row => float(if row.tax_rate != none { row.tax_rate } else { d.tax_rate }))
+#let mixed = rates.dedup().len() > 1
+#let figured = (currency: currency, discount-rate: d.discount_rate, paid: d.amount_paid, settled: paid)
+#let owed = if mixed { kit.sums-by-rate(amounts, rates, ..figured) } else {
+  kit.sums(amounts, tax-rate: rates.at(0, default: 0), ..figured)
+}
+#let tax = if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" }
 #let credited = owed.balance < 0
 #let due = if not credited { kit.due-date(d.issued, d.terms) }
 #if d.terms.value == "other" and d.terms.days == none {
@@ -51,6 +53,7 @@
     kit.fact[Bill to][#kit.party(d.bill_to)],
     kit.particulars(
       kit.particular[Invoice date][#qm.ink(d, "issued", kit.dates.short)],
+      kit.particular[Supply date][#qm.ink(d, "tax_details.supplied", kit.dates.short)],
       kit.particular[Reference][#qm.ink(d, "reference")],
       kit.particular[Terms][#qm.region("terms", kit.terms-words(d.terms))],
       kit.particular[Due date][#qm.region("terms", if due != none { due.display(kit.dates.short) })],
@@ -66,14 +69,20 @@
   kit.description-column(),
   kit.quantity-column(),
   kit.money-column("Rate", "rate", money, exact: true),
+  ..if mixed {
+    (kit.column(tax, width: kit.widths.quantity, align: right, (row, i) => {
+      kit.claim(row, "tax_rate", kit.percent(rates.at(i)))
+    }),)
+  },
   kit.amount-column(amounts, money),
   closing: kit.closing(
+    remark: kit.fact(tax, qm.ink(d, "tax_details.note")),
     note: d.at("$body", default: ""),
     totals: if itemised {
-      kit.totals(..kit.sum-rows(owed, money, labels: (
-        tax: if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" },
-        settled: if paid [Paid #qm.ink(d, "status.paid_on", kit.dates.short)] else [Paid],
-      )))
+      let labels = (tax: tax, settled: if paid [Paid #qm.ink(d, "status.paid_on", kit.dates.short)] else [Paid])
+      if mixed {
+        kit.taxed-totals(owed, money, headings: (rate: [#tax rate], tax: tax, sum: "All rates"), labels: labels)
+      } else { kit.totals(..kit.sum-rows(owed, money, labels: labels)) }
     },
   ),
   foot: kit.foot(

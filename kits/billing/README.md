@@ -19,7 +19,7 @@ Import it under a name, never with `*`. A name that opens with an underscore is 
 4. Write the plate from the worked example at the end of this page, replacing parts, and keep to the rules under [Blank forms](#blank-forms) and [Clicks](#clicks).
 5. `npm run kits`, then `npm run check -- <name>`.
 
-What the kit does not supply, and a sibling writes itself: its schema; its own computed figures (a timesheet's hours); tax by line or by rate (`eu_invoice`); the contents of a payment slip (`swiss_qr_invoice` draws the QR code and the receipt inside `slip`); and any wording in a language other than English, which every component takes as an argument.
+What the kit does not supply, and a sibling writes itself: its schema; its own computed figures (a timesheet's hours); which line is taxed at which rate (the invoice's `tax_rate` in a row); and any wording in a language other than English, which every component takes as an argument.
 
 ## The cast
 
@@ -39,7 +39,7 @@ Every example in the kit is the paperwork of one business, held in full in `kit.
 | Services | Brand identity system, 1 × $8,400; Logo suite, 1 × $3,200; Ream wrapper design, 6 × $450; Art direction, 14.5 h × $160; sales tax 6% |
 | Numbers | `QUO-2026-009`, `INV-2026-014`, `TS-2026-07`, the client's `PO BP-2291` |
 
-The streets, the bank and the people are invented. Addresses in other countries (the EU and Swiss members) are in `kit.yaml` too.
+The streets, the bank and the people are invented. Addresses in Germany and the Netherlands are in `kit.yaml` too.
 
 ## The page's grid
 
@@ -48,7 +48,7 @@ The streets, the bank and the people are invented. Addresses in other countries 
 | `palette` | `text`, `accent`, `muted`, `hairline`, `band`, `plain-band`. `band` is the studio's cream, behind the head and nowhere else; `plain-band` is the grey that stands in for it where the sender is not the studio. `accent` has two uses, the document's word and the word under its number that says it is paid or a draft; every other heading, amount and link is `text`, and `muted` is for labels and second lines |
 | `font` | Figtree |
 | `display(size, body)` | Sets a few words larger, in semibold, such as `kit.display(kit.size.lead)[..]`. Three things on a page at most take it: the document's word, the sender or a project's name, and one amount |
-| `size` | The type scale: `small` 9 pt and `body` 10; `lead` 13 (the sender, a project's name), `figure` 15 (the amount due) and `title` 20 (the document's word) in semibold. Only the return line in an envelope's window is smaller, at 7.5, or as little as 6 where it is long |
+| `size` | The type scale: `small` 9 pt and `body` 10; `lead` 13 (the sender, a project's name), `figure` 15 (the amount due) and `title` 20 (the document's word) in semibold. |
 | `unit` | 6 pt, of which vertical spaces are multiples; two of them stand between columns |
 | `rule` | `strong`, `light` and `signature`, the three strokes |
 | `widths` | Where a column starts: `date` 0.9 in, `quantity` 0.6 in, `rate` 1 in, `amount` 1.15 in |
@@ -76,14 +76,14 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
 
 ## Page
 
-**`sheet(paper: "us_letter", title: none, author: none, lang: "en", sender: none, running-title: none, page-label: (n, total) => [Page #n of #total], footer: true, margin: (:), flipped: false, body)`** sets the page, the text and the PDF's title. Use it as `#show: kit.sheet.with(..)`. `sender` and `running-title` print in every page's footer and, from the second page, in a header; each is scaled down when long, to 8 pt, and wraps where that is not enough. The page count prints only when there is a second page, worded by `page-label`; on a page that ends in a `slip`, and so has no footer, it stands in the header. `footer: false` prints no footer. The margins are 1 in at the sides and 0.8 in at the top and bottom, and `margin` overrides any of them; `flipped: true` turns the paper sideways; keep the two sides equal. Keep `top` at 0.7 in or more, since it holds the running head clear of the edge an office printer leaves blank. A heading in a `richtext` body prints as a semibold line of body text; only `masthead` draws the title.
+**`sheet(paper: "us_letter", title: none, author: none, lang: "en", sender: none, running-title: none, page-label: (n, total) => [Page #n of #total], footer: true, margin: (:), flipped: false, body)`** sets the page, the text and the PDF's title. Use it as `#show: kit.sheet.with(..)`. `sender` and `running-title` print in every page's footer and, from the second page, in a header; each is scaled down when long, to 8 pt, and wraps where that is not enough. The page count prints only when there is a second page, worded by `page-label`. `footer: false` prints no footer. The margins are 1 in at the sides and 0.8 in at the top and bottom, and `margin` overrides any of them; `flipped: true` turns the paper sideways; keep the two sides equal. Keep `top` at 0.7 in or more, since it holds the running head clear of the edge an office printer leaves blank. A heading in a `richtext` body prints as a semibold line of body text; only `masthead` draws the title.
 
 ```typst
 #show: kit.sheet.with(paper: "a4", margin: (left: 25mm, right: 25mm), lang: "de",
   title: "Rechnung 2026-031", page-label: (n, total) => [Seite #n von #total])
 ```
 
-**`head(body, fill: palette.band)`** is the pale band: it opens the page, holds the `masthead` with the `facts` under it, or a `window-head`, and runs its colour to the paper's edges. What follows it starts on white. Every quill of the kit that goes to a client or a supplier opens with one, and `purchase_order` passes `palette.plain-band`. `timesheet`, a record kept inside the business, has its own head and none of the kit's colour.
+**`head(body, fill: palette.band)`** is the pale band: it opens the page, holds the `masthead` with the `facts` under it, and runs its colour to the paper's edges. What follows it starts on white. Every quill of the kit that goes to a client or a supplier opens with one, and `purchase_order` passes `palette.plain-band`. `timesheet`, a record kept inside the business, has its own head and none of the kit's colour.
 
 ```typst
 #kit.head({
@@ -98,27 +98,6 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
 #kit.masthead("Receipt", number: qm.ink(d, "number"), name: qm.ink(d, "from.name"),
   mark: qm.image.with(d.from, "logo", decorative: true),
   details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")))
-```
-
-**`window-head(head, address, return-line: none, beside: none, window: (:), field: "bill_to.address")`** is the head of a page that travels in a window envelope. `head`, a `masthead`, stands above the window; the address sits where the window shows it under `return-line`; `beside`, a `particulars`, is as wide as `aside` and stands across from the window, never nearer than a column's gap. `window` overrides any measure of the window of DIN 5008 form B (`top` 45 mm, `left` 20 mm, `width` 85 mm, `height` 45 mm, `inset` 5 mm, `lead` 17.7 mm), each taken from the paper's edges. An address too tall for the window is set smaller, down to seven tenths of its size; one that is still too tall prints whole, pushes the page down and warns at `field`. Keep the masthead to the name and at most one or two lines of `details`, and print the sender's address in the `foot`, since the space above a DIN window is 45 mm deep.
-
-```typst
-#kit.window-head(
-  kit.masthead("Rechnung", number: qm.ink(d, "number"), name: qm.ink(d, "from.name")),
-  kit.party(d.bill_to),
-  return-line: [Birdorbs Design Studio GmbH · Hafenweg 3 · 20457 Hamburg],
-  beside: kit.particulars(
-    kit.particular[Datum][#qm.ink(d, "issued", kit.dates.numeric)],
-    kit.particular[Fällig][#due.display(kit.dates.numeric)],
-    kit.amount-due(sums.balance, money, labels: (due: "Betrag")),
-  ),
-)
-```
-
-**`slip(height, body)`** is a block at the bottom of the last page, `height` tall from the paper's bottom edge and as wide as the paper, for a payment slip. `body` is laid out in that box from its top left corner. The page it lands on prints no footer, and no other page loses any room. Float it, and it stands on the last page where there is room and else on one of its own.
-
-```typst
-#place(bottom, float: true, clearance: 9mm, kit.slip(105mm, payment-part))
 ```
 
 ## Labels and facts
@@ -170,17 +149,11 @@ Bind the document's currency and style once: `#let money = kit.money.with(curren
 
 **`sums(amounts, currency: "USD", discount-rate: 0, tax-rate: 0, paid: 0, settled: false)`** computes what a document comes to and returns a dictionary: `subtotal`, `discount-rate`, `discount`, `tax-rate`, `tax`, `total`, `paid`, `settlement`, `balance`. The discount is taken off the subtotal, the tax is on what remains, and each figure is rounded as it prints, so the block adds up. `settled: true` says the rest was paid: `settlement` is that final payment and `balance` is zero. `balance` is below zero where more was paid than charged.
 
-**`sums-by-rate(amounts, rates, currency: "USD", discount-rate: 0, paid: 0)`** is `sums` for a document whose lines are taxed at several rates. `rates` names each line's rate in the order of `amounts`: a percentage, or a string of the plate's own, such as `"exempt"`, for a supply no tax is added to. The discount comes off each rate's amounts, and each rate's tax is computed once, on that rate's sum, and rounded. It returns `groups`, one record for each rate, the percentages from the highest down and then the strings in the order they first occur (`rate`, `gross`, `discount`, `base`, `tax`), with `subtotal`, `discount-rate`, `discount`, `base`, `tax`, `total`, `paid` and `balance` for the whole document. Print it with [`taxed-totals`](#totals-and-the-closing).
+**`sums-by-rate(amounts, rates, currency: "USD", discount-rate: 0, paid: 0, settled: false)`** is `sums` for a document whose lines are taxed at several rates. `rates` names each line's rate in the order of `amounts`: a percentage, or a string of the plate's own, such as `"exempt"`, for a supply no tax is added to. The discount comes off each rate's amounts, and each rate's tax is computed once, on that rate's sum, and rounded. It returns `groups`, one record for each rate, the percentages from the highest down and then the strings in the order they first occur (`rate`, `gross`, `discount`, `base`, `tax`), with `subtotal`, `discount-rate`, `discount`, `base`, `tax`, `total`, `paid`, `settlement` and `balance` for the whole document. Print it with [`taxed-totals`](#totals-and-the-closing).
 
 ### Signs
 
 The writer types what the document is about as positive figures, and the document's word says which way the money goes. A minus sign means "less" within one document, on every member alike: a discount, a payment already made, a row that takes something back. On an invoice a balance below zero prints unsigned as "Credit balance".
-
-## Account numbers
-
-**`iban(value)`** reads an IBAN from a string (`kit.iban(qm.str(d.payment.iban))`), typed with or without spaces: `text` without them, `printed` in groups of four, `country`, and `valid`, whether its shape and check digits are right. It is `none` where nothing was typed. It knows no country's length; a plate that takes a few countries checks that itself.
-
-**`mod-97(value)`** is the remainder behind that check, for a string of digits and capital letters, and `none` where the string holds anything else. An ISO 11649 creditor reference is right where `kit.mod-97(ref.slice(4) + ref.slice(0, 4)) == 1`.
 
 ## Terms and the due date
 
@@ -243,7 +216,7 @@ kit.column("Charge", align: right, width: kit.widths.rate,
 #kit.taxed-totals(owed, money, headings: (rate: "VAT rate", tax: "VAT"))
 ```
 
-**`closing(note: none, totals: none, note-title: "Notes")`** is what follows the last row: a note on the left under its label, the totals on the right. Pass it to `items-table` as `closing`. A blank note prints no label. A note longer than a page runs on to the next.
+**`closing(note: none, totals: none, note-title: "Notes", remark: none)`** is what follows the last row: a note on the left under its label, the totals on the right. `remark` is a `fact` of the plate's own that stands over the note, such as the reason a sale carries no tax. Pass it to `items-table` as `closing`. A blank note prints no label. A note longer than a page runs on to the next.
 
 **`foot(..cells, columns: auto)`** is the row under the totals: how to pay, whom to ask, a line to sign. Blank cells are left out, each with its column, and with no cell there is no foot. Two cells sit on the grid, the second on the `aside` line. Three share the width; where the third is a QR code, pass `columns: (1fr, 1fr, auto)` to set it on the right margin.
 
@@ -471,7 +444,7 @@ recheck: none
 
 ## Word
 
-Word keeps the whole page as it stands, the table with its repeating header, the totals, the foot under them and the page count, and shows medium weight as regular. The two rules of a `signature` meet in one line. A `slip` and a `window-head` are placed by measure and belong to the PDF.
+Word keeps the whole page as it stands, the table with its repeating header, the totals, the foot under them and the page count, and shows medium weight as regular. The two rules of a `signature` meet in one line.
 
 ## Fonts
 

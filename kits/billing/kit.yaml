@@ -60,13 +60,8 @@ cast:
       from: { name: Birdorbs Design Studio GmbH, address: "Hafenweg 3\n20457 Hamburg\nDeutschland", tax_id: USt-IdNr. DE 000 000 000 }
       bill_to: { name: Birdorbs Paper Company B.V., address: "Papierkade 88\n1011 AB Amsterdam\nNederland", tax_id: BTW NL 0000.00.000.B01 }
       at_home: { name: Birdorbs Paper Company GmbH, address: "Papierkai 88\n20457 Hamburg" }
-    switzerland:
-      from: { name: Birdorbs Design Studio Sàrl, address: "Quai des Oiseaux 14\n1201 Genève\nSchweiz", tax_id: CHE-000.000.000 MWST }
-      bill_to: { name: Birdorbs Paper Company AG, address: "Papiergasse 88\n8001 Zürich\nSchweiz" }
 members:
   - invoice
   - quote
   - purchase_order
   - timesheet
-  - eu_invoice
-  - swiss_qr_invoice

@@ -1,7 +1,0 @@
-[package]
-name = "billing-kit"
-version = "0.1.0"
-entrypoint = "lib.typ"
-authors = ["Quillmark Gallery"]
-license = "Apache-2.0"
-description = "The shared design of the Quillmark Gallery's billing quills: page, masthead, facts, line items, totals and money formatting."
