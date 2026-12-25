@@ -55,7 +55,6 @@ schema:
         type: array
         title: Line items
         description: What you are ordering, one row each, in the order the lines should be numbered. A row's amount is its quantity times its rate, so type neither line numbers nor amounts nor totals. Shipping you pay for is a row of its own.
-        max: 40
         ui:
           layout: table
         items:
