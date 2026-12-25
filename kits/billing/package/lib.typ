@@ -1,4 +1,4 @@
-// The billing kit: one design for a business's paperwork, from quote to receipt.
+// The billing kit: one design for a business's paperwork, from quote to paid invoice.
 // A plate sets the page with `sheet`, then builds it from the parts below, top to bottom:
 // `masthead`, `facts`, then `items-table` with its `closing` and `foot`.
 // A name that opens with an underscore is the kit's own, and no plate calls it.
@@ -13,20 +13,19 @@
   accent: rgb("#2c5845"),
   muted: rgb("#565b59"),
   hairline: rgb("#c9cccb"),
+  band: rgb("#f3efe6"),
+  plain-band: rgb("#f1f2f1"),
 )
 
-// Typefaces and the type scale
+// Typeface and the type scale
 
 #let font = "Figtree"
 
-/// The display face, for the few words set large: the document's kind, the sender's name and the one
-/// amount a reader looks for. A letter it lacks prints in the text's face.
-#let display-font = ("Instrument Serif", font)
+#let size = (small: 9pt, body: 10pt, lead: 13pt, figure: 15pt, title: 20pt)
 
-#let size = (small: 9pt, body: 10pt, lead: 20pt, figure: 26pt, title: 38pt)
-
-/// Sets `body` in the display face at `size`, as `kit.display(size.lead)[..]`.
-#let display(size, body) = text(font: display-font, weight: "regular", size: size, number-width: "proportional", body)
+/// Sets the few words larger than the text, in semibold, as `kit.display(size.lead)[..]`: the
+/// document's kind, the sender's name and the one amount a reader looks for.
+#let display(size, body) = text(weight: "semibold", size: size, number-width: "proportional", body)
 
 // Measures. Space between parts is a multiple of `unit`.
 
@@ -309,7 +308,7 @@
         columns: (auto, 1fr),
         column-gutter: _gutter,
         align: (left + bottom, right + bottom),
-        row.name, _fit(display(size.figure, text(tracking: 0.01em, row.value))),
+        row.name, _fit(display(size.figure, row.value)),
       )
     }
   })
@@ -338,7 +337,8 @@
 /// `sender` and `running-title` print in the footer of every page, and in a header from the
 /// second page on. `page-label` words the page count, which prints once there is a second page: in the
 /// footer, or in the header of a page whose `slip` leaves it no footer.
-/// `footer: false` prints no footer. `margin` overrides any side of the kit's margins.
+/// `footer: false` prints no footer. `margin` overrides any side of the kit's margins. `flipped: true` turns
+/// the paper sideways.
 #let sheet(
   paper: "us_letter",
   title: none,
@@ -349,6 +349,7 @@
   page-label: (n, total) => [Page #n of #total],
   footer: true,
   margin: (:),
+  flipped: false,
   body,
 ) = {
   let slipped() = query(<billing-kit-slip>).any(mark => mark.location().page() == here().page())
@@ -356,6 +357,7 @@
   set document(title: title, author: if author == none or author == "" { () } else { author })
   set page(
     paper: _papers.at(paper, default: _papers.us_letter),
+    flipped: flipped,
     margin: _margins + margin,
     header-ascent: 2 * unit,
     footer-descent: 3 * unit,
@@ -425,7 +427,7 @@
   }
   let title = if word == none [] else {
     let natural = measure(display(size.title, word)).width
-    show heading: set text(font: display-font, weight: "regular", size: size.title * calc.min(1, aside / natural), top-edge: "cap-height", bottom-edge: "baseline", fill: tone)
+    show heading: set text(weight: "semibold", size: size.title * calc.min(1, aside / natural), top-edge: "cap-height", bottom-edge: "baseline", fill: tone)
     show heading: set block(above: 0pt, below: 0pt)
     heading(level: 1, word)
   }
@@ -455,6 +457,17 @@
     badge, sender, right,
   ))
 }
+
+/// The head of the first page on a pale band that runs to the paper's edges: `body` is the `masthead`
+/// with the `facts` under it, or a `window-head`. It opens the page, and `fill` is a colour of `palette`.
+#let head(body, fill: palette.band) = context block(
+  width: 100%,
+  above: 0pt,
+  below: 6 * unit,
+  fill: fill,
+  outset: (left: page.margin.left, right: page.margin.right, top: page.margin.top, bottom: 3 * unit),
+  body,
+)
 
 /// A row of cells, each a `fact`, a `stacked` or a `particulars`. Two cells sit on the page's grid,
 /// the second on the `aside` line, and keep their places where one is blank. Of any other count the

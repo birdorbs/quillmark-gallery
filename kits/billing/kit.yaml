@@ -1,6 +1,6 @@
 name: billing
 title: Billing
-description: One business's paperwork from quote to receipt, over one design and one set of line-item fields.
+description: One business's paperwork from quote to paid invoice, over one design and one set of line-item fields.
 package: billing-kit
 version: 0.1.0
 uses: [money]
@@ -48,7 +48,6 @@ cast:
   numbers:
     quote: QUO-2026-009
     invoice: INV-2026-014
-    receipt: RCT-2026-031
     purchase_order: PO BP-2291
     timesheet: TS-2026-07
   services:
@@ -67,7 +66,6 @@ cast:
 members:
   - invoice
   - quote
-  - receipt
   - purchase_order
   - timesheet
   - eu_invoice

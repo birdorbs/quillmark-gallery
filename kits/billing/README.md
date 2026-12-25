@@ -1,6 +1,6 @@
 # The billing kit
 
-One design for a business's paperwork, from quote to receipt: near-black Figtree on white, with the document's word, the sender's name and the amount due set large in Instrument Serif, the word in evergreen, facts and totals in a column down the right, and thin rules in the table. The quills in `kit.yaml` share it, so their pages read as one business's documents.
+One design for a business's paperwork, from quote to paid invoice: near-black Figtree on white, with the sender, the client and the amount due on a pale cream band across the head of the page, the document's word in evergreen, facts and totals in a column down the right, and thin rules in the table. The quills in `kit.yaml` share it, so their pages read as one business's documents.
 
 The kit is a Typst package, `billing-kit`, under `package/`. `npm run kits` copies it into each member quill at `packages/billing-kit/`; a quill joins by writing `kit: billing` in its `provenance.yaml`. Edit the kit here, never the copy. The fonts travel inside the package (`package/fonts/`), so a member quill carries no `assets/fonts/` of its own. It uses the [money kit](../money/README.md) for every number and hands on that kit's four functions, so a plate imports this kit alone; `npm run kits` brings both.
 
@@ -37,7 +37,7 @@ Every example in the kit is the paperwork of one business, held in full in `kit.
 | Buyer, `bill_to` | Birdorbs Paper Company, attention Kerning Malone, Accounting, 12 Kestrel Business Park, Serifton, PA |
 | The job | The Birdorbs rebrand: purchase order PO BP-2291, quoted in January 2026, invoiced as INV-2026-014 on 16 February 2026 for $17,617.20, a $5,000.00 deposit paid, the balance of $12,617.20 due 18 March |
 | Services | Brand identity system, 1 × $8,400; Logo suite, 1 × $3,200; Ream wrapper design, 6 × $450; Art direction, 14.5 h × $160; sales tax 6% |
-| Numbers | `QUO-2026-009`, `INV-2026-014`, `RCT-2026-031`, `TS-2026-07`, the client's `PO BP-2291` |
+| Numbers | `QUO-2026-009`, `INV-2026-014`, `TS-2026-07`, the client's `PO BP-2291` |
 
 The streets, the bank and the people are invented. Addresses in other countries (the EU and Swiss members) are in `kit.yaml` too.
 
@@ -45,10 +45,10 @@ The streets, the bank and the people are invented. Addresses in other countries 
 
 | Name | Holds |
 | --- | --- |
-| `palette` | `text`, `accent`, `muted`, `hairline`. `accent` has two uses, the document's word and the word under its number that says it is paid or a draft; every other heading, amount and link is `text`, and `muted` is for labels and second lines |
-| `font`, `display-font` | Figtree for text; Instrument Serif, falling back to Figtree, for what is set large |
-| `display(size, body)` | Sets a few words in the display face, such as `kit.display(kit.size.lead)[..]`. Three things on a page at most take it: the document's word, the sender or a project's name, and one amount |
-| `size` | The type scale: `small` 9 pt and `body` 10 in the text face; `lead` 20 (the sender, a project's name), `figure` 26 (the amount due) and `title` 38 (the document's word) in the display face. Only the return line in an envelope's window is smaller, at 7.5, or as little as 6 where it is long |
+| `palette` | `text`, `accent`, `muted`, `hairline`, `band`, `plain-band`. `band` is the studio's cream, behind the head and nowhere else; `plain-band` is the grey that stands in for it where the sender is not the studio. `accent` has two uses, the document's word and the word under its number that says it is paid or a draft; every other heading, amount and link is `text`, and `muted` is for labels and second lines |
+| `font` | Figtree |
+| `display(size, body)` | Sets a few words larger, in semibold, such as `kit.display(kit.size.lead)[..]`. Three things on a page at most take it: the document's word, the sender or a project's name, and one amount |
+| `size` | The type scale: `small` 9 pt and `body` 10; `lead` 13 (the sender, a project's name), `figure` 15 (the amount due) and `title` 20 (the document's word) in semibold. Only the return line in an envelope's window is smaller, at 7.5, or as little as 6 where it is long |
 | `unit` | 6 pt, of which vertical spaces are multiples; two of them stand between columns |
 | `rule` | `strong`, `light` and `signature`, the three strokes |
 | `widths` | Where a column starts: `date` 0.9 in, `quantity` 0.6 in, `rate` 1 in, `amount` 1.15 in |
@@ -76,11 +76,20 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
 
 ## Page
 
-**`sheet(paper: "us_letter", title: none, author: none, lang: "en", sender: none, running-title: none, page-label: (n, total) => [Page #n of #total], footer: true, margin: (:), body)`** sets the page, the text and the PDF's title. Use it as `#show: kit.sheet.with(..)`. `sender` and `running-title` print in every page's footer and, from the second page, in a header; each is scaled down when long, to 8 pt, and wraps where that is not enough. The page count prints only when there is a second page, worded by `page-label`; on a page that ends in a `slip`, and so has no footer, it stands in the header. `footer: false` prints no footer. The margins are 1 in at the sides and 0.8 in at the top and bottom, and `margin` overrides any of them; keep the two sides equal. Keep `top` at 0.7 in or more, since it holds the running head clear of the edge an office printer leaves blank. A heading in a `richtext` body prints as a semibold line of body text; only `masthead` draws the title.
+**`sheet(paper: "us_letter", title: none, author: none, lang: "en", sender: none, running-title: none, page-label: (n, total) => [Page #n of #total], footer: true, margin: (:), flipped: false, body)`** sets the page, the text and the PDF's title. Use it as `#show: kit.sheet.with(..)`. `sender` and `running-title` print in every page's footer and, from the second page, in a header; each is scaled down when long, to 8 pt, and wraps where that is not enough. The page count prints only when there is a second page, worded by `page-label`; on a page that ends in a `slip`, and so has no footer, it stands in the header. `footer: false` prints no footer. The margins are 1 in at the sides and 0.8 in at the top and bottom, and `margin` overrides any of them; `flipped: true` turns the paper sideways; keep the two sides equal. Keep `top` at 0.7 in or more, since it holds the running head clear of the edge an office printer leaves blank. A heading in a `richtext` body prints as a semibold line of body text; only `masthead` draws the title.
 
 ```typst
 #show: kit.sheet.with(paper: "a4", margin: (left: 25mm, right: 25mm), lang: "de",
   title: "Rechnung 2026-031", page-label: (n, total) => [Seite #n von #total])
+```
+
+**`head(body, fill: palette.band)`** is the pale band: it opens the page, holds the `masthead` with the `facts` under it, or a `window-head`, and runs its colour to the paper's edges. What follows it starts on white. Every quill of the kit that goes to a client or a supplier opens with one, and `purchase_order` passes `palette.plain-band`. `timesheet`, a record kept inside the business, has its own head and none of the kit's colour.
+
+```typst
+#kit.head({
+  kit.masthead("Receipt", number: qm.ink(d, "number"), name: qm.ink(d, "from.name"))
+  kit.facts(kit.fact[Received from][#kit.party(d.bill_to)], kit.particulars(..))
+})
 ```
 
 **`masthead(word, number: none, status: none, name: none, mark: none, details: none, tone: palette.accent)`** is the letterhead, on the page's grid: the sender's name and `details` on the left, and on the `aside` line the document's word (the page's one level-1 heading) in `tone`, its number and its `status`. `purchase_order` passes `palette.text` for `tone`, since its sender is not the studio. A word wider than `aside` prints smaller. `status` is a word in `tone`, "Draft" or "Paid Mar 2, 2026"; beside a sender's address of two lines it adds no height. `mark` draws a logo to the left of the name: pass a function that takes `image`'s size arguments, and the masthead holds the logo inside 36 pt by 150 pt. A logo wider than twice its height is a wordmark, which already says the name, so it stands over the details and the name is not printed. Without a logo the name stands on the margin; the kit draws no substitute for one. A page that is not a document of any such kind passes `none` for `word`, and prints no heading. A name prints on one line, as small as seven tenths of `size.lead` where that keeps it there, and on several otherwise; one with a word too long for its place goes down to `size.body`, and breaks where even that is too wide; `details` breaks a long run in the same way. Neither reaches the document's word.
@@ -265,7 +274,7 @@ Print a field with `qm.ink` and it opens on a click. The kit's columns, `party`,
 
 ## A complete sibling
 
-A receipt, whole: the schema takes its shared fields from the invoice, and the plate is forty-odd lines. It passes `quillmark check --strict`, its blank prints no orphan label, and every filled field opens on a click.
+A receipt, whole. The gallery ships none, since its invoice can be marked paid. The schema takes its shared fields from the invoice, and the plate is forty-odd lines. It passes `quillmark check --strict`, its blank prints no orphan label, and every filled field opens on a click.
 
 `Quill.yaml`:
 
@@ -413,20 +422,22 @@ schema:
   running-title: if d.number != "" [Receipt #qm.ink(d, "number")] else [Receipt],
 )
 
-#kit.masthead(
-  "Receipt",
-  number: qm.ink(d, "number"),
-  name: qm.ink(d, "from.name"),
-  details: qm.ink(d, "from.address"),
-)
-#kit.facts(
-  kit.fact[Received from][#kit.party(d.bill_to)],
-  kit.particulars(
-    kit.particular[Received][#qm.ink(d, "received", kit.dates.short)],
-    kit.particular[Paid by][#qm.ink(d, "method")],
-    if itemised { kit.amount-due(sums.total, money, currency: currency, labels: (due: "Amount paid")) },
-  ),
-)
+#kit.head({
+  kit.masthead(
+    "Receipt",
+    number: qm.ink(d, "number"),
+    name: qm.ink(d, "from.name"),
+    details: qm.ink(d, "from.address"),
+  )
+  kit.facts(
+    kit.fact[Received from][#kit.party(d.bill_to)],
+    kit.particulars(
+      kit.particular[Received][#qm.ink(d, "received", kit.dates.short)],
+      kit.particular[Paid by][#qm.ink(d, "method")],
+      if itemised { kit.amount-due(sums.total, money, currency: currency, labels: (due: "Amount paid")) },
+    ),
+  )
+})
 
 #kit.items-table(
   d.items,
@@ -467,6 +478,5 @@ Word keeps the whole page as it stands, the table with its repeating header, the
 | Family | Files | Licence |
 | --- | --- | --- |
 | Figtree 2.001 | Regular, Italic, Medium, SemiBold, Bold | OFL 1.1, `package/fonts/OFL-Figtree.txt` |
-| Instrument Serif 1.000 | Regular | OFL 1.1, `package/fonts/OFL-InstrumentSerif.txt` |
 
 Figtree carries `$`, `€`, `£` and `¥`, and the Latin of western, central and northern Europe (German, French, Polish, Czech and the Nordic languages render whole). It has no Greek, Cyrillic or CJK. Cyrillic and CJK draw empty boxes. Greek prints from the engine's fallback face, Noto Sans Math, which looks foreign beside Figtree and has no semibold, except that a word opening with an accented letter (Άννα, Έλλη) draws empty boxes. The engine warns of every empty box with `typst::missing_glyph`, naming the characters; Greek that prints in the fallback face raises no warning, so look at the page.

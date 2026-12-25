@@ -4,7 +4,6 @@ $kind: main
 week_starting: 2026-03-29
 jobs:
   - description: Roasting
-    detail: Early shift
     sun: 8
     mon: 8
     wed: 8

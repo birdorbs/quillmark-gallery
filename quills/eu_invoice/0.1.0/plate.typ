@@ -161,37 +161,39 @@
   page-label: words.page,
 )
 
-#kit.window-head(
-  kit.masthead(
-    words.invoice,
-    number: kit.lines(qm.ink(d, "number"), if d.self_billed { qm.region("self_billed", words.self-billing) }),
-    status: if itemised and owed.paid > 0 and owed.balance == 0 { qm.region("amount_paid", words.settled) },
-    name: qm.ink(d, "from.name"),
-    mark: qm.image.with(d.from, "logo", decorative: true),
-    details: if d.from.tax_id != "" [#words.vat-number #qm.ink(d, "from.tax_id")],
-  ),
-  kit.party(d.bill_to, keys: ("attention", "address")),
-  window: window,
-  return-line: if d.bill_to.name != "" {
-    let street = qm.str(d.from.address).split("\n").map(line => line.trim()).filter(line => line != "").join(" · ")
-    qm.ink(d, "from.name")
-    if street != none {
-      if (seller + street).clusters().len() > return-room { linebreak() } else [ · ]
-      qm.region("from.address", street)
-    }
-  },
-  beside: kit.particulars(
-    kit.particular(words.issued, qm.ink(d, "issued", words.date)),
-    supplied,
-    kit.particular(words.reference, qm.ink(d, "reference")),
-    kit.particular(words.buyer-vat, qm.ink(d, "bill_to.tax_id")),
-    if itemised and owed.balance > 0 {
-      kit.particular(words.terms, qm.region("terms.value", kit.terms-words(d.terms, receipt: words.receipt, net: words.net)))
+#kit.head({
+  kit.window-head(
+    kit.masthead(
+      words.invoice,
+      number: kit.lines(qm.ink(d, "number"), if d.self_billed { qm.region("self_billed", words.self-billing) }),
+      status: if itemised and owed.paid > 0 and owed.balance == 0 { qm.region("amount_paid", words.settled) },
+      name: qm.ink(d, "from.name"),
+      mark: qm.image.with(d.from, "logo", decorative: true),
+      details: if d.from.tax_id != "" [#words.vat-number #qm.ink(d, "from.tax_id")],
+    ),
+    kit.party(d.bill_to, keys: ("attention", "address")),
+    window: window,
+    return-line: if d.bill_to.name != "" {
+      let street = qm.str(d.from.address).split("\n").map(line => line.trim()).filter(line => line != "").join(" · ")
+      qm.ink(d, "from.name")
+      if street != none {
+        if (seller + street).clusters().len() > return-room { linebreak() } else [ · ]
+        qm.region("from.address", street)
+      }
     },
-    if itemised and owed.balance > 0 { kit.particular(words.due, qm.region("terms.value", day(due))) },
-    if itemised { kit.amount-due(owed.balance, money, currency: currency, labels: (due: words.amount-due, credit: words.credit)) },
-  ),
-)
+    beside: kit.particulars(
+      kit.particular(words.issued, qm.ink(d, "issued", words.date)),
+      supplied,
+      kit.particular(words.reference, qm.ink(d, "reference")),
+      kit.particular(words.buyer-vat, qm.ink(d, "bill_to.tax_id")),
+      if itemised and owed.balance > 0 {
+        kit.particular(words.terms, qm.region("terms.value", kit.terms-words(d.terms, receipt: words.receipt, net: words.net)))
+      },
+      if itemised and owed.balance > 0 { kit.particular(words.due, qm.region("terms.value", day(due))) },
+      if itemised { kit.amount-due(owed.balance, money, currency: currency, labels: (due: words.amount-due, credit: words.credit)) },
+    ),
+  )
+})
 
 #for (y, length) in (..folds.map(y => (y, 4mm)), (punch, 6mm)) {
   place(top + left, dx: 5mm - margin.left, dy: y - 0.8in, pdf.artifact(line(length: length, stroke: kit.rule.light)))

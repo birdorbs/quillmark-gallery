@@ -12,7 +12,7 @@ quill:
 schema:
   main:
     title: Timesheet
-    description: One person's hours for one week, by job and day. Write the hours; the page dates the columns and adds up each day, each job and the week, and prices the week where there is an hourly rate. Rendered empty, it prints a form to fill in by hand.
+    description: One person's hours for one week, by job and day. Write the hours; the page dates the columns and adds up each day, each job and the week, and prices the week where there is an hourly rate. The page is sideways. Rendered empty, it prints a form to fill in by hand.
     body:
       description: A note on the week, printed under the hours, such as what held a job up. Leave blank for none.
       example: |
@@ -45,7 +45,7 @@ schema:
       jobs:
         type: array
         title: Hours by job
-        description: One row for each job or task, with the hours spent on it each day. Two decimals are enough, such as 0.33 for twenty minutes. Type no totals. With no hours at all the page is a form to fill in by hand, with any jobs you name already on it; about seventeen short ones fit on one page.
+        description: One row for each job or task, with the hours spent on it each day. Two decimals are enough, such as 0.33 for twenty minutes. Type no totals. With no hours at all the page is a form to fill in by hand, with any jobs you name already on it; about fourteen short ones fit on one page.
         max: 30
         ui:
           layout: table
@@ -55,14 +55,8 @@ schema:
             description:
               type: text
               max: 80
-              description: The job or task, in a few words.
+              description: The job or task, in a few words. Anything that needs explaining goes in the note under the hours.
               example: Showroom signage
-            detail:
-              type: text
-              max: 160
-              default: ""
-              description: A second, smaller line under the job, such as what was done. Leave blank for none.
-              example: Site surveys at three showrooms
             mon:
               type: number?
               title: Mon
@@ -108,11 +102,11 @@ schema:
               max: 24
               description: Hours on Sunday, with parts of an hour as decimals, such as 1.5. Leave blank for none.
         example:
-          - { description: Showroom signage, detail: Site surveys at three showrooms, mon: 6, tue: 4.5 }
-          - { description: Sample boards, detail: Layouts and printed proofs, tue: 3, wed: 7 }
-          - { description: Press checks, detail: On site at the printer, thu: 6.5 }
-          - { description: Launch posts, detail: Templates for twelve posts, wed: 1, thu: 1.5, fri: 5 }
-          - { description: Client calls, detail: Planning and review with Mark, mon: 1, fri: 1 }
+          - { description: Showroom signage, mon: 6, tue: 4.5 }
+          - { description: Sample boards, tue: 3, wed: 7 }
+          - { description: Press checks, thu: 6.5 }
+          - { description: Launch posts, wed: 1, thu: 1.5, fri: 5 }
+          - { description: Client calls, mon: 1, fri: 1 }
 
       rate:
         type: number?
@@ -180,19 +174,6 @@ schema:
             max: 80
             example: Birdorbs Paper Company
             description: The client's business or personal name.
-          attention:
-            type: text
-            max: 80
-            example: Kerning Malone, Accounting
-            description: The person or department the timesheet is for. Leave blank for none.
-          address:
-            type: text
-            shape: lines
-            max: 240
-            description: The client's billing address, one line each.
-            example: |
-              12 Kestrel Business Park
-              Serifton, PA
 
       from:
         type: object
@@ -206,12 +187,4 @@ schema:
             description: Your business or personal name. Printed at the head of the page and at the foot of every page.
           logo:
             type: image
-            description: A logo, PNG or JPEG, at least 200 pixels tall. A square mark sits beside your name; a wide wordmark replaces the name at the head of the page. Leave blank for none.
-          address:
-            type: text
-            shape: lines
-            max: 240
-            description: Your address, one line each.
-            example: |
-              214 Baseline Street, Suite 3
-              Serifton, PA
+            description: A logo, PNG or JPEG, at least 200 pixels tall. It stands small beside your name; a wide wordmark replaces the name at the head of the page. Leave blank for none.

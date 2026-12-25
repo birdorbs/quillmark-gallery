@@ -3,13 +3,16 @@
 
 #let d = qm.data
 
-#let day-column = 0.5in
-#let hours-column = 0.65in
-#let blank-rows = 10
+#let margin = (left: 0.75in, right: 0.75in, top: 0.7in, bottom: 0.7in)
+#let day-column = 0.72in
+#let hours-column = 0.8in
+#let row-height = 0.42in
+#let tallest-row = 0.5in
+#let least-row = 0.27in
+#let blank-rows = 8
 #let spare-rows = 2
-#let blank-row = 0.42in
-#let least-row = 0.25in
-#let blank-line = 0.5pt + kit.palette.muted
+#let grid-line = 0.5pt + kit.palette.muted
+#let weekend = kit.palette.plain-band
 
 #let week = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 #let names = (mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun")
@@ -54,52 +57,93 @@
 
 #show: kit.sheet.with(
   paper: d.paper,
+  flipped: true,
+  margin: margin,
   title: if d.number != "" { "Timesheet " + qm.str(d.number) } else { "Timesheet" },
   author: sender,
   sender: qm.ink(d, "from.name"),
   running-title: whose,
 )
 
+#let small = text.with(size: kit.size.small, fill: kit.palette.muted)
+
+// The head: what the page is, whose business it belongs to, and one line that says who, when and for whom.
+
+#let business = context {
+  let tall = 4 * kit.unit
+  let mark = qm.image(d.from, "logo", decorative: true, height: tall)
+  let wordmark = mark != none and measure(mark).width > 2 * tall
+  let named = if d.from.name != "" and not wordmark { text(weight: "semibold", qm.ink(d, "from.name")) }
+  let parts = (mark, named).filter(part => part != none)
+  if parts.len() > 0 { grid(columns: parts.len(), column-gutter: 1.25 * kit.unit, align: horizon, ..parts) }
+}
+#block(above: 0pt, below: 3 * kit.unit, width: 100%, grid(
+  columns: (1fr, auto),
+  column-gutter: 4 * kit.unit,
+  align: (left + horizon, right + horizon),
+  {
+    show heading: set text(size: kit.size.title, weight: "semibold")
+    show heading: set block(above: 0pt, below: 0pt)
+    grid(
+      columns: 2,
+      column-gutter: 2 * kit.unit,
+      align: bottom,
+      heading(level: 1)[Timesheet],
+      if d.number != "" { small(qm.ink(d, "number")) },
+    )
+  },
+  business,
+))
+
+// The seven days, the month and the year named once where the week keeps to one.
+#let week-shown = if start != none {
+  let end = start + duration(days: 6)
+  let opening = if start.year() != end.year() { kit.dates.short } else { kit.dates.ledger }
+  let closing = if start.month() == end.month() { "[day padding:none], [year]" } else { kit.dates.short }
+  [#qm.ink(d, "week_starting", opening) – #end.display(closing)]
+}
 #let rule = block(above: 0pt, below: 0pt, height: 2.5 * kit.unit, width: 100%, stroke: (bottom: kit.rule.signature))
 // A typed answer on the form is let down to the height of its neighbors' rules.
 #let answer(name, body) = {
   let printed = kit.fact(name, body)
   if not by-hand { printed } else if printed == none { kit.fact(name, rule) } else { kit.fact(name, pad(top: kit.unit, body)) }
 }
+#let person = {
+  let name = if d.worker.name != "" { strong(qm.ink(d, "worker.name")) }
+  let title = if d.worker.title != "" { text(fill: kit.palette.muted, qm.ink(d, "worker.title")) }
+  if name != none and title != none [#name, #title] else { name }
+}
 #let worker = if by-hand and d.worker.name == "" and d.worker.title != "" {
-  kit.fact("Worked by", {
-    rule
-    v(kit.unit)
-    qm.ink(d, "worker.title")
-  })
-} else { answer("Worked by", kit.party(d.worker, keys: ("title",))) }
-#let client = answer("Client", kit.party(d.bill_to))
-#let week-of = answer("Week of", qm.ink(d, "week_starting", kit.dates.short))
-#let reference = answer("Reference", qm.region("reference", qm.ink(d, "reference")))
+  kit.fact("Worked by", { rule; v(kit.unit); small(qm.ink(d, "worker.title")) })
+} else { answer("Worked by", person) }
+#block(above: 0pt, below: 3 * kit.unit, width: 100%, kit.facts(
+  columns: (1.35fr, 1fr, 1.35fr, 1fr),
+  worker,
+  answer("Week", week-shown),
+  answer("Client", if d.bill_to.name != "" { qm.ink(d, "bill_to.name") }),
+  answer("Reference", if d.reference != "" { qm.ink(d, "reference") }),
+))
 
-#kit.masthead(
-  "Timesheet",
-  number: qm.ink(d, "number"),
-  name: qm.ink(d, "from.name"),
-  mark: qm.image.with(d.from, "logo", decorative: true),
-  details: qm.ink(d, "from.address"),
-)
-#if by-hand {
-  // Each answer has half the line to be written on, the right half over the approver's.
-  kit.facts(worker, client)
-  kit.facts(week-of, reference)
-} else {
-  kit.facts(kit.stacked(worker, week-of), kit.stacked(client, reference))
+// The hours all print to as many decimal places as the longest of them has, at least one.
+
+#let typed = d.jobs.map(row => days.map(key => row.at(key))).flatten()
+#let figures = (typed + days.map(worked) + d.jobs.map(hours) + (total,)).filter(value => value != none)
+#let places(value) = { let parts = kit.quantity(value).replace(",", "").split("."); if parts.len() > 1 { parts.last().len() } else { 0 } }
+#let most = calc.max(1, ..figures.map(places))
+#let shown(value) = if value != none {
+  let printed = kit.quantity(value)
+  printed + (if places(value) == 0 { "." }) + "0" * (most - places(value))
 }
 
 #let day-heading(i) = {
   let name = names.at(days.at(i))
-  if start == none { name } else [#name #block(above: kit.unit / 2, str((start + duration(days: i)).day()))]
+  if start == none { name } else [#name #block(above: kit.unit / 2, text(weight: "regular", fill: kit.palette.muted, str((start + duration(days: i)).day())))]
 }
 
-#let small = text.with(size: kit.size.small, fill: kit.palette.muted)
+// What follows the grid: the note beside the price, then the two lines to sign.
+
 // A line to sign. A title typed without a name follows the caption.
-#let signed(name, key) = {
+#let signed(name, key, caption: "Name and signature") = {
   let named = d.at(key).name != ""
   let title = if d.at(key).title != "" { qm.ink(d, key + ".title") }
   kit.signature(
@@ -107,64 +151,102 @@
     name: if named { qm.ink(d, key + ".name") },
     title: if named { title },
     open: true,
-    labels: (name: [Name and signature#if title != none [ · #title]]),
+    labels: (name: [#caption#if title != none [ · #title]]),
   )
 }
-// `apart` says the signatures stand on a page away from the head.
-#let signatures(apart: false) = kit.foot(
-  // On the form the head has the line for the worker's name and title.
-  if by-hand and d.worker.name == "" { kit.signature("Worked by", open: true, labels: (name: if apart { "Name and signature" } else { "Signature" })) } else {
-    signed("Worked by", "worker")
-  },
-  if by-hand and d.approval.name == "" {
-    kit.signature("Approved by", name: {
-      set text(weight: "regular")
-      small[Signature]
-      block(above: 0pt, below: kit.unit, height: 4 * kit.unit, width: 100%, stroke: (bottom: kit.rule.signature))
-      small[Printed name#if d.approval.title != "" [ · #qm.ink(d, "approval.title")]]
-    })
-  } else { signed("Approved by", "approval") },
-)
 #let note = d.at("$body", default: "")
+#let price = if d.rate != none and not by-hand {
+  text(fill: kit.palette.muted)[
+    #qm.region("jobs", kit.quantity(total)) hours at #qm.region("rate", money(d.rate, exact: true)):
+    #qm.region("rate", money(total * d.rate)) #qm.region("currency", currency)
+  ]
+}
+#let after(ruled) = {
+  let blanks = for _ in range(ruled) {
+    block(above: 0pt, below: 0pt, height: 3 * kit.unit, width: 100%, stroke: (bottom: grid-line))
+  }
+  let written = if note != "" or ruled > 0 { kit.fact("Notes", { note; blanks }) }
+  if written != none or price != none {
+    block(above: 0pt, below: 3 * kit.unit, width: 100%, grid(
+      columns: if price == none { (1fr,) } else { (1fr, auto) },
+      column-gutter: 4 * kit.unit,
+      written, ..if price != none { (price,) },
+    ))
+  }
+  grid(
+    columns: (1fr, 1fr),
+    column-gutter: 6 * kit.unit,
+    signed("Worked by", "worker"),
+    signed("Approved by", "approval"),
+  )
+  // Room for Word, which sets a line a little taller, so the signatures stay on the page.
+  if by-hand { v(kit.unit) }
+}
 
-#if by-hand {
-  // What follows the grid. A typed note keeps lines to write on under it, where there is room.
-  let after(ruled, apart: false) = {
-    let written = if note != "" { note }
-    let blanks = for _ in range(ruled) {
-      block(above: 0pt, below: 0pt, height: 3 * kit.unit, width: 100%, stroke: (bottom: blank-line))
-    }
-    if written != none or ruled > 0 { block(above: 0pt, below: 4 * kit.unit, kit.fact("Notes", { written; blanks })) }
-    signatures(apart: apart)
-    // Room for Word, which sets a line a little taller, so the signatures stay on the page.
-    v(2 * kit.unit)
+// The grid
+
+#let named(row) = kit.breaking({
+  set par(leading: 0.4em)
+  text(weight: "medium", qm.ink(row, "description"))
+})
+
+#context {
+  let (width, height) = (calc.max(page.width, page.height), calc.min(page.width, page.height))
+  let line = width - margin.left - margin.right
+  let figure(value) = text(number-width: "tabular", shown(value))
+  let widest = calc.max(0pt, ..figures.map(value => measure(figure(value)).width))
+  // The figures stand in the middle of their cells, on one right edge.
+  let edge = calc.max(0.6 * kit.unit, (day-column - calc.min(widest, 0.36in)) / 2)
+  let day-width = calc.max(day-column, widest + 2 * edge)
+  let hours-width = calc.max(hours-column, widest + 2 * edge)
+  let job-width = line - 7 * day-width - hours-width
+  let job-in(i) = if i < d.jobs.len() { block(width: job-width - 2 * kit.unit, named(d.jobs.at(i))) }
+  let needs(lines, least) = range(lines).map(i => {
+    if i < d.jobs.len() { calc.max(least, measure(job-in(i)).height + 1.75 * kit.unit) } else { least }
+  })
+  let cell(value, field, weight: "regular") = if value != none {
+    align(right + horizon, pad(right: edge, text(weight: weight, qm.region(field, figure(value)))))
   }
-  // A named job, its detail after it, in type of one size.
-  let named(row, size) = {
-    set text(size: size)
-    set par(leading: 0.4em)
-    text(weight: "medium", qm.ink(row, "description"))
-    if row.detail != "" { text(fill: kit.palette.muted)[#if row.description != "" [ ·~]#qm.ink(row, "detail")] }
-  }
-  let heading(body) = table.cell(inset: (x: 0pt, top: 0pt, bottom: 1.5 * kit.unit), text(size: kit.size.small, weight: "semibold", body))
-  let headings = table.header(heading("Job"), ..range(7).map(i => heading(day-heading(i))), heading("Hours"))
-  // The rows from one line to another, each of its own height, with the total under the last where
-  // `total` gives that row's height.
-  let grid-of(heights, from, job, headed: true, total: none) = {
+  let heading-cell(body) = text(size: kit.size.small, weight: "semibold", body)
+  let headings = table.header(
+    align(left + bottom, pad(x: kit.unit, heading-cell[Job])),
+    ..range(7).map(i => heading-cell(day-heading(i))),
+    heading-cell[Total],
+  )
+  // The rows from one job on, each of its own height, with the week's totals under the last where
+  // `total-row` gives that row's height.
+  let grid-of(heights, from, job, headed: true, total-row: none) = {
     let first = if headed { 1 } else { 0 }
     let last = first + heights.len() - 1
+    let closing(y) = total-row != none and y == last + 1
     table(
-      columns: (1fr,) + (day-column,) * 7 + (hours-column,),
-      rows: if headed { (auto,) } + heights + if total != none { (total,) },
-      align: (x, y) => (if x == 0 { left } else { center }) + (if y < first { top } else { horizon }),
-      inset: 0pt,
+      columns: (1fr,) + (day-width,) * 7 + (hours-width,),
+      rows: if headed { (auto,) } + heights + if total-row != none { (total-row,) },
+      align: (x, y) => (if x == 0 { left } else { center }) + horizon,
+      inset: (x, y) => if y < first { (x: 0pt, y: 0.9 * kit.unit) } else { 0pt },
+      fill: (x, y) => if x in range(1, 8) and days.at(x - 1) in ("sat", "sun") { weekend },
       stroke: (x, y) => (
-        left: if x > 0 and y >= first { blank-line },
-        bottom: if y < first or (total != none and y == last) { kit.rule.strong } else { blank-line },
+        left: grid-line,
+        right: grid-line,
+        top: if y == 0 and headed { grid-line },
+        bottom: if y < first or (total-row != none and y == last) { kit.rule.strong } else { grid-line },
       ),
       ..if headed { (headings,) },
-      ..range(heights.len()).map(i => (job(from + i),) + ([],) * 8).flatten(),
-      ..if total != none { (text(weight: "semibold")[Total], ..([],) * 8) },
+      ..range(heights.len()).map(i => {
+        let row = d.jobs.at(from + i, default: none)
+        (
+          pad(x: kit.unit, job(from + i)),
+          ..days.map(key => if row != none { cell(row.at(key), row.at("$path") + key) }),
+          if row != none { cell(hours(row), row.at("$path") + "description", weight: "medium") },
+        )
+      }).flatten(),
+      ..if total-row != none {
+        (
+          pad(x: kit.unit, strong[Total]),
+          ..days.map(key => cell(worked(key), "jobs", weight: "semibold")),
+          if not by-hand { cell(total, "jobs", weight: "bold") },
+        )
+      },
     )
   }
   // The height that lets rows of the heights in `needs` fill `room`: a row that needs more keeps
@@ -172,81 +254,48 @@
   let level(needs, room) = {
     let (rest, count) = (room, needs.len())
     for need in needs.sorted().rev() {
-      if need <= rest / count { return calc.min(blank-row, rest / count) }
+      if need <= rest / count { return calc.min(tallest-row, rest / count) }
       rest -= need
       count -= 1
     }
   }
   let raised(needs, row) = needs.map(need => if row == none { need } else { calc.max(need, row) })
+  let gap = 3 * kit.unit
+  let left = height - margin.bottom - here().position().y
+  let head-height = measure(grid(heading-cell(day-heading(0)))).height + 2 * kit.unit
+  let below(ruled) = measure(width: line, after(ruled)).height + gap + 2pt
 
-  context {
-    let width = page.width - (page.margin.left + page.margin.right).length
-    let job-width = width - 7 * day-column - hours-column - kit.unit
-    let left = page.height - page.margin.bottom.length - here().position().y
-    let job-in(size) = i => if i < d.jobs.len() { block(width: job-width, named(d.jobs.at(i), size)) }
-    let needs(lines, size) = range(lines).map(i => {
-      if i < d.jobs.len() { calc.max(least-row, measure(job-in(size)(i)).height + kit.unit) } else { least-row }
-    })
-    let lines-with(spare) = calc.max(blank-rows, d.jobs.len() + spare)
-
-    // On one page the lines for notes give way first, then the type, then the rows left empty.
-    let plans = range(spare-rows + 1).rev().map(spare => (kit.size.body, kit.size.small).map(size => {
-      (if note != "" { (2, 1, 0) } else { (3, 2, 1, 0) }).map(ruled => (needs: needs(lines-with(spare), size) + (least-row,), size: size, ruled: ruled))
-    })).flatten()
-    let plan = plans.find(plan => level(plan.needs, left - measure(width: width, after(plan.ruled)).height - 11 * kit.unit) != none)
+  // On one page the lines for notes give way first, then the rows left empty.
+  let lines-with(spare) = if by-hand { calc.max(blank-rows, d.jobs.len() + spare) } else { d.jobs.len() }
+  let plans = (if by-hand { range(spare-rows + 1).rev() } else { (0,) }).map(spare => {
+    (if by-hand and note == "" { (2, 1, 0) } else { (0,) }).map(ruled => (
+      needs: needs(lines-with(spare), least-row) + (least-row,), ruled: ruled,
+    ))
+  }).flatten()
+  let plan = plans.find(plan => level(plan.needs, left - head-height - below(plan.ruled)) != none)
+  if by-hand or d.jobs.len() > 0 {
     if plan != none {
-      block(height: 1fr, above: 0pt, below: 3 * kit.unit, layout(room => {
-        let heights = raised(plan.needs, level(plan.needs, room.height - 5 * kit.unit))
-        grid-of(heights.slice(0, -1), 0, job-in(plan.size), total: heights.last())
-      }))
+      let heights = raised(plan.needs, level(plan.needs, left - head-height - below(plan.ruled)))
+      block(above: 0pt, below: gap, grid-of(heights.slice(0, -1), 0, job-in, total-row: heights.last()))
       after(plan.ruled)
     } else {
       // Too much for one page: the last rows and the total go over with the signatures, so whoever
       // signs sees hours above the line.
-      let job = job-in(kit.size.small)
-      let needs = needs(lines-with(spare-rows), kit.size.small)
-      let over = needs.len() - 2 - spare-rows
-      let row = level(needs.slice(0, over), left - 6 * kit.unit)
-      let heights = raised(needs, row)
-      block(above: 0pt, below: 0pt, grid-of(heights.slice(0, over), 0, i => {
-        job(i)
+      let count = lines-with(if by-hand { spare-rows } else { 0 })
+      let all = needs(count, row-height)
+      let over = calc.max(1, count - 2 - if by-hand { spare-rows } else { 0 })
+      block(above: 0pt, below: 0pt, grid-of(all.slice(0, over), 0, i => {
+        job-in(i)
         if i == over - 1 [#metadata(none) <timesheet-over>]
       }))
       block(above: 0pt, below: 0pt, width: 100%, breakable: false, {
         context {
           let follows = query(selector(<timesheet-over>).before(here())).last().location().page() == here().page()
-          grid-of(heights.slice(over), over, job, headed: not follows, total: if row == none { least-row } else { row })
+          grid-of(all.slice(over), over, job-in, headed: not follows, total-row: row-height)
         }
-        v(4 * kit.unit)
-        after(if note != "" { 2 } else { 3 }, apart: true)
+        v(gap)
+        after(if by-hand and note == "" { 2 } else { 0 })
       })
     }
   }
-} else {
-  // One width for all seven days, enough for 11.75. A longer number widens its own day alone.
-  let widest = calc.max(0, ..(d.jobs.map(row => days.map(key => row.at(key))).flatten() + days.map(worked)).map(value => {
-    if value == none { 0 } else { kit.quantity(value).len() }
-  }).filter(length => length <= 5))
-  let day-width = calc.max(day-column, widest * 0.57 * kit.size.body + 3 * kit.unit)
-  kit.items-table(
-    d.jobs,
-    kit.description-column(heading: "Job"),
-    ..days.enumerate().map(((i, key)) => kit.column(day-heading(i), width: day-width, align: right, figure: (row, j) => row.at(key), (row, j) => {
-      kit.claim(row, key, kit.quantity(row.at(key)))
-    })),
-    kit.column("Hours", width: hours-column, align: right, figure: (row, i) => hours(row), (row, i) => {
-      text(weight: "medium", kit.claim(row, "description", kit.quantity(hours(row))))
-    }),
-    summary: ([Total], ..days.map(key => kit.quantity(worked(key))), kit.quantity(total)),
-    closing: kit.closing(
-      note: note,
-      totals: if d.rate != none {
-        kit.totals(
-          kit.total-row([#qm.region("jobs", kit.quantity(total)) hours at #qm.region("rate", money(d.rate, exact: true))], none),
-          kit.total-row(kind: "total", [Total (#qm.region("currency", currency))], qm.region("rate", money(total * d.rate))),
-        )
-      },
-    ),
-    foot: signatures(),
-  )
 }

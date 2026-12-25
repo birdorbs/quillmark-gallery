@@ -21,25 +21,27 @@
   running-title: if d.number != "" [Purchase order #qm.ink(d, "number")] else [Purchase order],
 )
 
-#kit.masthead(
-  "Purchase order",
-  tone: kit.palette.text,
-  number: qm.ink(d, "number"),
-  name: qm.ink(d, "from.name"),
-  mark: qm.image.with(d.from, "logo", decorative: true),
-  details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
-)
-#kit.facts(
-  kit.fact[Supplier][#kit.party(d.to)],
-  kit.fact[Deliver to][#kit.party(d.ship_to)],
-)
-#kit.strip(
-  kit.fact[Order date][#qm.ink(d, "issued", kit.dates.short)],
-  kit.fact[Deliver by][#qm.ink(d, "deliver_by", kit.dates.short)],
-  kit.fact[Payment terms][#qm.region("terms", kit.terms-words(d.terms))],
-  kit.fact[Your quote][#qm.region("quote_number", qm.ink(d, "quote_number"))],
-  kit.fact[Currency][#if itemised { qm.region("currency", currency) }],
-)
+#kit.head(fill: kit.palette.plain-band, {
+  kit.masthead(
+    "Purchase order",
+    tone: kit.palette.text,
+    number: qm.ink(d, "number"),
+    name: qm.ink(d, "from.name"),
+    mark: qm.image.with(d.from, "logo", decorative: true),
+    details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
+  )
+  kit.facts(
+    kit.fact[Supplier][#kit.party(d.to)],
+    kit.fact[Deliver to][#kit.party(d.ship_to)],
+  )
+  kit.strip(
+    kit.fact[Order date][#qm.ink(d, "issued", kit.dates.short)],
+    kit.fact[Deliver by][#qm.ink(d, "deliver_by", kit.dates.short)],
+    kit.fact[Payment terms][#qm.region("terms", kit.terms-words(d.terms))],
+    kit.fact[Your quote][#qm.region("quote_number", qm.ink(d, "quote_number"))],
+    kit.fact[Currency][#if itemised { qm.region("currency", currency) }],
+  )
+})
 
 #if d.terms.value == "other" and d.terms.days == none {
   qm.warn("terms.days", "Type the number of days, or the page prints no terms.")
