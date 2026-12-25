@@ -1,6 +1,6 @@
 # Quillmark Gallery
 
-Everyday documents you fill in like a form, and download as PDF or Word.
+Document templates to edit in your browser and download as PDF or Word.
 
 **[Browse the gallery](https://gallery.quillmark.dev/)**
 
@@ -13,7 +13,7 @@ Everyday documents you fill in like a form, and download as PDF or Word.
 
 ## Use a quill
 
-A quill is a document template. Open any of them in the [gallery](https://gallery.quillmark.dev/) and fill it in there. To make one your own, with Node.js 22 or later:
+A quill is a document template. Open any of them in the [gallery](https://gallery.quillmark.dev/) and edit it there. To make one your own, with Node.js 22 or later:
 
 <!-- use:start -->
 ```sh
@@ -43,13 +43,13 @@ const quill = await quiver.getQuill('invoice');
 **Billing**<br>
 [Invoice](https://gallery.quillmark.dev/invoice/) · [Quote](https://gallery.quillmark.dev/quote/) · [Receipt](https://gallery.quillmark.dev/receipt/) · [Purchase order](https://gallery.quillmark.dev/purchase_order/) · [Timesheet](https://gallery.quillmark.dev/timesheet/) · [EU invoice](https://gallery.quillmark.dev/eu_invoice/) · [Swiss QR invoice](https://gallery.quillmark.dev/swiss_qr_invoice/)
 
-**Job search**<br>
+**Resumes**<br>
 [Resume](https://gallery.quillmark.dev/resume/) · [Classic resume](https://gallery.quillmark.dev/classic_resume/) · [Cover letter](https://gallery.quillmark.dev/cover_letter/)
 
-**Meetings and reports**<br>
+**Reports**<br>
 [Report](https://gallery.quillmark.dev/report/) · [Status report](https://gallery.quillmark.dev/status_report/) · [Minutes](https://gallery.quillmark.dev/meeting_minutes/) · [Agenda](https://gallery.quillmark.dev/meeting_agenda/) · [Project proposal](https://gallery.quillmark.dev/project_proposal/)
 
-**Letters and office**<br>
+**Letters**<br>
 [Letter](https://gallery.quillmark.dev/letter/) · [Memo](https://gallery.quillmark.dev/memo/) · [Offer letter](https://gallery.quillmark.dev/offer_letter/) · [Press release](https://gallery.quillmark.dev/press_release/) · [Direct deposit form](https://gallery.quillmark.dev/direct_deposit_form/)
 
 **Engineering**<br>
@@ -58,22 +58,22 @@ const quill = await quiver.getQuill('invoice');
 **Agreements**<br>
 [Mutual NDA](https://gallery.quillmark.dev/mutual_nda/) · [Services Agreement](https://gallery.quillmark.dev/services_agreement/)
 
-**Recognition and events**<br>
+**Events and cards**<br>
 [Certificate](https://gallery.quillmark.dev/certificate/) · [Gift certificates](https://gallery.quillmark.dev/gift_certificate/) · [Event ticket](https://gallery.quillmark.dev/event_ticket/) · [Name badges](https://gallery.quillmark.dev/name_badge/) · [Business cards](https://gallery.quillmark.dev/business_cards/)
 
-**School and community**<br>
+**School**<br>
 [Lesson plan](https://gallery.quillmark.dev/lesson_plan/) · [Syllabus](https://gallery.quillmark.dev/syllabus/) · [Newsletter](https://gallery.quillmark.dev/newsletter/)
 
-**Home and hobby**<br>
+**Home**<br>
 [Year calendar](https://gallery.quillmark.dev/year_calendar/) · [Recipe card](https://gallery.quillmark.dev/recipe_card/) · [Menu](https://gallery.quillmark.dev/menu/) · [Character sheet](https://gallery.quillmark.dev/character_sheet/) · [Zine](https://gallery.quillmark.dev/zine/)
 
-**Official forms**<br>
+**US forms**<br>
 [Form W-9](https://gallery.quillmark.dev/w9/) · [Form W-4](https://gallery.quillmark.dev/w4/) · [Form I-9](https://gallery.quillmark.dev/i9/)
 <!-- catalogue:end -->
 
 ## Contribute
 
-[AUTHORING.md](AUTHORING.md) is the standard every quill here meets: its schema, example content, plate, design, fonts and provenance, and what proves it done. A new quill adds its directory, its brief and fixtures, its reference renders, and its name and opening line in `gallery.yaml`.
+[AUTHORING.md](AUTHORING.md) is the standard every quill here meets: its schema, example content, plate, design, fonts and provenance, and what proves it done. A new quill adds its directory, its brief and fixtures, its reference renders, and its name and opening line in `gallery.yaml`, with a note there for anything a reader must know first.
 
 ## Licence
 

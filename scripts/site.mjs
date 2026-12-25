@@ -1,8 +1,8 @@
 // The gallery's site, written into dist/: an index of the catalogue, a page per quill with its
-// pages as pictures, its fields and its commands, each quill's .quill file and JSON Schema,
+// live editor, its fields and its commands, each quill's .quill file and JSON Schema,
 // Quillmark App over every quill at app/, and llms.txt, sitemap.xml and robots.txt.
 //
-// A quill with a showcase (AUTHORING.md) is pictured by it, and its editor link opens it.
+// A quill with a showcase (AUTHORING.md) is pictured by it, and its editor opens on it.
 //
 // Usage: node scripts/site.mjs [--strict]
 // SITE names where dist/ is published, for canonical links, the sitemap and llms.txt; every
@@ -10,14 +10,15 @@
 // print its schema is left out and named at the end; --strict then exits 1.
 
 import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { build } from 'vite';
 import { stringify } from 'yaml';
 import { openForm, paintPage } from './acroform.mjs';
 import { exampleMarkdown, picturesOf } from './example.mjs';
-import { BIN, REPO, ROOT, SITE, TODAY, catalogue, leads, ownCommands, quillmark, quills, readYaml, showcase, titleOf, version } from './lib.mjs';
+import { BIN, REPO, ROOT, SITE, TODAY, catalogue, featured, leads, notes, ownCommands, quillmark, quills, readYaml, showcase, titleOf, version } from './lib.mjs';
 import { readPng, shrink, smallPng } from './picture.mjs';
 
 const strict = process.argv.includes('--strict');
@@ -28,33 +29,22 @@ const QUILLMARK_REPO = 'https://github.com/birdorbs/quillmark';
 const PAGE_PPI = 144;
 /** The index draws a page about 200 CSS pixels wide, so a third of a page's picture is sharp at twice that. */
 const THUMB_SHRINK = 3;
-/** CSS pixels per point of paper: a US Letter page is 34rem wide alone, 26rem among others. */
-const ALONE = 544 / 612;
-const AMONG = 416 / 612;
-/** Where Quillmark App keeps a picture: `client/images.ts` of quillmark-js. `npm run site:check` opens one. */
-const IMAGE_DATABASE = 'quillmark-images:';
-const IMAGE_STORE = 'images';
-const RESERVED = ['app', 'quills'];
-const ORIGIN = {
-	original: 'Original to this gallery',
-	'built-from-standard': 'Built from a published standard',
-	'ported-wording': 'Carries the wording of its source',
-	'official-form': 'An official form, filled in place',
-	derived: 'Derived from another work'
-};
+/** The first browsers with `light-dark()`: a lower target rewrites it, and the editor loses its borders. */
+const CSS_TARGET = ['chrome123', 'edge123', 'firefox128', 'safari18'];
+const RESERVED = ['app', 'editor', 'quills'];
 
 const escape = (value) =>
 	String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 /** Escaped text, with `backticked` words as code. */
 const prose = (value) => escape(value).replace(/`([^`]+)`/g, '<code>$1</code>');
 const sentence = (text) => (/[.!?]$/.test(text) ? text : `${text}.`);
-/** The first sentence of a description, and the caveats after it. */
-const parted = (text) => {
+/** The first sentence of a description. */
+const opening = (text) => {
 	const open = (part) => part.split('(').length > part.split(')').length;
 	const parts = text.split(/(?<=[a-z\d)][.!?])\s+(?=[A-Z\d])/);
 	let first = parts.shift();
 	while (open(first) && parts.length > 0) first += ` ${parts.shift()}`;
-	return { first, rest: parts.join(' ') };
+	return first;
 };
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -75,31 +65,31 @@ function run(args) {
 }
 
 /**
- * Pictures the document that leads the quill, as `page-<n>.png` in `dir`, with its first page
- * small as `thumb.png`. The acroform backend writes PDF alone, so the engine paints its pages.
+ * Pictures the first page of the document that leads the quill, as `page.png` in `dir` and small as
+ * `thumb.png`. The acroform backend writes PDF alone, so the engine paints its page.
  */
 async function pictures(quill, dir, shown) {
-	let rasters;
+	let raster;
 	if (quill.meta.backend === 'acroform') {
 		const { session } = await openForm(quill.dir, shown && readFileSync(shown, 'utf8'));
-		rasters = Array.from({ length: session.pageCount }, (_, i) => paintPage(session, i, PAGE_PPI));
+		raster = paintPage(session, 0, PAGE_PPI);
 	} else {
 		const scratch = join(WORK, 'render', quill.name);
 		rmSync(scratch, { recursive: true, force: true });
 		mkdirSync(scratch, { recursive: true });
 		await run(['render', quill.dir, ...(shown ? [shown] : []), '-o', join(scratch, 'p.png'), '--ppi', String(PAGE_PPI), '--today', TODAY]);
 		const pageOf = (file) => Number(file.match(/-(\d+)\.png$/)?.[1] ?? 1);
-		const files = readdirSync(scratch).sort((a, b) => pageOf(a) - pageOf(b));
-		rasters = files.map((file) => readPng(readFileSync(join(scratch, file))));
+		const [first] = readdirSync(scratch).sort((a, b) => pageOf(a) - pageOf(b));
+		if (!first) throw new Error('render wrote no page');
+		raster = readPng(readFileSync(join(scratch, first)));
 	}
-	if (rasters.length === 0) throw new Error('render wrote no page');
 	const keep = (file, image) => {
 		writeFileSync(join(dir, file), smallPng(image));
 		return { file, width: image.width, height: image.height };
 	};
 	return {
-		pages: rasters.map((image, i) => keep(`page-${i + 1}.png`, image)),
-		thumb: keep('thumb.png', shrink(rasters[0], THUMB_SHRINK))
+		first: keep('page.png', raster),
+		thumb: keep('thumb.png', shrink(raster, THUMB_SHRINK))
 	};
 }
 
@@ -201,54 +191,15 @@ for (const block of document.querySelectorAll('.copy')) {
 }
 </script>`;
 
-/**
- * The page that opens a showcase in the app with its pictures. A link carries a document's words
- * and not its pictures, which the app reads from this browser's storage alone, so the page keeps
- * them there first. Where the browser will not, the app opens the document without them.
- */
-function openingPage({ quill, title, link, carried }) {
-	const pictures = Object.fromEntries(carried.map(({ path, key }) => [key, `../example/${path}`]));
-	return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Opening ${escape(title)}</title>
-<link rel="icon" href="../../logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../site.css">
-</head>
-<body>
-<main class="wrap intro">
-<p class="lede">Opening the example ${escape(title)} in <a href="../${escape(link)}">the live editor</a>.</p>
-</main>
-<script type="module">
-const pictures = ${JSON.stringify(pictures)};
-const app = new URL('../${link}', location.href);
-const keep = async () => {
-	const files = await Promise.all(Object.entries(pictures).map(async ([key, path]) => [key, new Uint8Array(await (await fetch(path)).arrayBuffer())]));
-	await new Promise((resolve, reject) => {
-		const opening = indexedDB.open('${IMAGE_DATABASE}' + app.pathname, 1);
-		opening.onupgradeneeded = () => opening.result.createObjectStore('${IMAGE_STORE}');
-		opening.onblocked = opening.onerror = reject;
-		opening.onsuccess = () => {
-			const writing = opening.result.transaction('${IMAGE_STORE}', 'readwrite');
-			for (const [key, bytes] of files) writing.objectStore('${IMAGE_STORE}').put(bytes, key);
-			writing.oncomplete = resolve;
-			writing.onerror = writing.onabort = reject;
-		};
-	});
-};
-await Promise.race([keep().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 5000))]);
-location.replace(app);
-</script>
-</body>
-</html>
-`;
-}
+/** Fetches `files` into the browser's cache once the page itself has loaded, unless the reader asked for less data. Safari has no `<link rel="prefetch">`. */
+const loadAhead = (files) => `<script type="module">
+if (document.readyState !== 'complete') await new Promise((loaded) => addEventListener('load', loaded));
+const files = navigator.connection?.saveData ? [] : ${JSON.stringify(files)};
+for (const file of files) fetch(file, { priority: 'low' }).then((response) => response.arrayBuffer()).catch(() => {});
+</script>`;
 
 /** One page of the site. `up` is the way from the page to dist/: '' or '../'. */
-function page({ up, path, title, description, image, main }) {
+function page({ up, path, title, description, image, head = '', main }) {
 	const canonical = `${SITE}${path}`;
 	return `<!doctype html>
 <html lang="en">
@@ -273,7 +224,7 @@ function page({ up, path, title, description, image, main }) {
 			: ''
 	}
 <link rel="icon" href="${up}logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${up}site.css">
+<link rel="stylesheet" href="${up}site.css">${head}
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -288,8 +239,8 @@ function page({ up, path, title, description, image, main }) {
 ${main}
 </main>
 <footer class="wrap foot">
-<p>Made with <a href="${QUILLMARK}">Quillmark</a>, which turns a document into a form people fill in. <a href="${QUILLMARK_REPO}">Its source is on GitHub.</a></p>
-<p><a href="${REPO}#use-these-in-your-app">Use these in your app</a> · <a href="${REPO}">The gallery's source</a> · <a href="${up}llms.txt">llms.txt</a></p>
+<p>Made with <a href="${QUILLMARK}">Quillmark</a>, <a href="${QUILLMARK_REPO}">open source on GitHub</a>.</p>
+<p><a href="${REPO}#use-these-in-your-app">Use these in your app</a> · <a href="${up}llms.txt">llms.txt</a></p>
 </footer>
 ${COPY_SCRIPT}
 </body>
@@ -303,7 +254,6 @@ function provenanceList(quill) {
 	const link = (url, text = url) => `<a href="${escape(url)}">${escape(text)}</a>`;
 	if (provenance) {
 		const licence = provenance.licence ?? {};
-		rows.push(['Origin', escape(ORIGIN[provenance.origin] ?? provenance.origin ?? 'Not recorded')]);
 		if (provenance.source?.name) {
 			const { name, url, version: edition, retrieved } = provenance.source;
 			const detail = [edition && `version ${edition}`, retrieved && `retrieved ${retrieved}`].filter(Boolean).join(', ');
@@ -321,36 +271,33 @@ function provenanceList(quill) {
 				.filter(Boolean)
 				.join(', ') || 'Not recorded'
 		]);
-		if (provenance.kit) rows.push(['Kit', `${escape(provenance.kit)}, the design and fields it shares with its family`]);
 		if ((provenance.fonts ?? []).length > 0) {
 			rows.push(['Typefaces', provenance.fonts.map((font) => `${escape(font.family)} (${escape(font.licence)})`).join(', ')]);
 		}
 	} else {
 		rows.push(['Licence', escape(meta.license ?? 'Not recorded')]);
-		rows.push(['Origin', 'Not recorded: this quill carries no <code>provenance.yaml</code> yet']);
 	}
-	if (meta.author && meta.author !== 'Unknown') rows.push(['Author', escape(meta.author)]);
-	rows.push(['Version', `${escape(quill.version)}, for the ${escape(meta.backend ?? 'typst')} backend${meta.requires ? `, on Quillmark ${escape(meta.requires)}` : ''}`]);
+	if (meta.author && !['Unknown', 'Quillmark Gallery'].includes(meta.author)) rows.push(['Author', escape(meta.author)]);
+	rows.push(['Version', `${escape(quill.version)}${meta.requires ? `, on Quillmark ${escape(meta.requires)}` : ''}`]);
 	const source = `${REPO}/tree/HEAD/quills/${quill.name}/${quill.version}`;
 	rows.push(['Template file', link(`../quills/${quill.name}-${quill.version}.quill`, `${quill.name}-${quill.version}.quill`)]);
 	rows.push(['Source files', link(source, `quills/${quill.name}/${quill.version}`)]);
 	return `<dl>\n${rows.map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join('\n')}\n</dl>`;
 }
 
-function quillPage(entry) {
-	const { quill, title, description, pages, markdown, category, shown, carried, link } = entry;
-	const scale = pages.length === 1 ? ALONE : AMONG;
-	const sheets = pages
-		.map((image, i) => {
-			const width = Math.max(Math.round((image.width / PAGE_PPI) * 72 * scale), 256);
-			const alt = `${pages.length === 1 ? '' : `Page ${i + 1} of ${pages.length} of `}${pages.length === 1 ? 'The' : 'the'} example ${title}: ${sentence(description)}`;
-			return `<li class="sheet" style="width:${width}px"><a href="${image.file}"><img src="${image.file}" width="${image.width}" height="${image.height}" alt="${escape(alt)}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}></a></li>`;
-		})
-		.join('\n');
+function quillPage(entry, editor) {
+	const { quill, title, description, first, markdown, category, carried } = entry;
+	const shown = { src: first.file, width: first.width, height: first.height, alt: `The first page of the example ${title}: ${sentence(description)}` };
+	const editing = {
+		quill: `../quills/${quill.name}-${quill.version}.quill`,
+		markdown,
+		name: quill.name,
+		images: Object.fromEntries(carried.map((path) => [path, `example/${path}`])),
+		page: shown
+	};
 	const kinds = Object.entries(quill.schema).filter(([kind]) => kind !== 'main');
-	const editor = carried.length > 0 ? 'open/' : link;
-	const { first, rest } = parted(description);
-	const caveat = [rest && sentence(rest), quill.meta.backend === 'acroform' && 'Downloads as PDF.'].filter(Boolean).join(' ');
+	const lead = sentence(leads()[quill.name] ?? opening(description));
+	const note = notes()[quill.name];
 	const count = fieldRows(quill.schema.main?.fields).filter((row) => row.prefix === '').length;
 	const fold = (id, title, body) => `<details id="${id}">
 <summary><h2>${title}</h2></summary>
@@ -363,18 +310,18 @@ ${body}
 		? fold(
 				'example',
 				'Example document',
-				`<p>The document pictured above, as the Markdown file Quillmark reads.${
+				`<p>The Markdown behind the example above.${
 					carried.length > 0
-						? ` It reads its pictures from the folder it is in: ${carried.map(({ path }) => `<a href="example/${escape(path)}" download><code>${escape(path)}</code></a>`).join(', ')}.`
+						? ` Its pictures: ${carried.map((path) => `<a href="example/${escape(path)}" download><code>${escape(path)}</code></a>`).join(', ')}.`
 						: ''
-				}${shown ? ' The example inside the <code>.quill</code> file is a shorter one.' : ''}</p>
+				}</p>
 ${copyBlock(markdown)}`
 			)
 		: '';
 	const fields = fold(
 		'fields',
 		count > 1 ? `All ${count} fields` : 'Fields',
-		`<p>${prose(quill.schema.main?.description ?? `What a ${title} holds.`)} A program or a model reads the same fields as <a href="schema.json">a JSON Schema</a>.</p>
+		`<p>Also as <a href="schema.json">a JSON Schema</a>.</p>
 ${fieldTable(quill.schema.main ?? {}, `The fields of ${title}`)}
 ${kinds
 	.map(
@@ -388,17 +335,19 @@ ${fieldTable(card, `The fields of a ${kind} card`)}`
 	const main = `<div class="wrap intro">
 <p class="crumb"><a href="../">Gallery</a>${category ? ` / <a href="../#${category.id}">${escape(category.title)}</a>` : ''}</p>
 <h1>${escape(title)}</h1>
-<p class="lede">${prose(sentence(leads()[quill.name] ?? first))}</p>
-<p class="actions">
-<a class="button primary" href="${editor}">Open in the live editor</a>
-<a href="#make-it-your-own">Make it your own</a>
-</p>${caveat ? `\n<p class="caveat">${prose(caveat)}</p>` : ''}
+<p class="lede">${prose(lead)} <a href="#make-it-your-own">Make it your own</a></p>
+${note ? `<p class="caveat">${prose(note)}</p>` : ''}
 </div>
-<div class="desk">
-<ul class="wrap sheets${pages.length > 4 ? ' many' : ''}" aria-label="The example document, page by page">
-${sheets}
-</ul>
+<div class="wrap">
+<div class="editor" id="editor">
+<div class="editor-bar"></div>
+<div class="editor-panes paged">
+<div class="editor-way"><div class="editor-wait" role="status" aria-label="Loading the editor"><span></span></div></div>
+<div class="editor-page"><img src="${shown.src}" width="${shown.width}" height="${shown.height}" alt="${escape(shown.alt)}" fetchpriority="high"></div>
 </div>
+</div>
+</div>
+<script type="application/json" id="opening">${JSON.stringify(editing).replaceAll('<', '\\u003c')}</script>
 <div class="wrap parts">
 <section class="part" aria-labelledby="make-it-your-own">
 <h2 id="make-it-your-own">Make it your own</h2>
@@ -419,20 +368,19 @@ ${fold('about', 'Licence and source', provenanceList(quill))}
 	return page({
 		up: '../',
 		path: `${quill.name}/`,
-		title: `${title}: a Quillmark quill`,
-		description: sentence(description),
-		image: { path: `${quill.name}/${pages[0].file}`, ...pages[0], alt: `The first page of the example ${title}.` },
+		title: `${title} | Quillmark Gallery`,
+		description: lead,
+		image: { path: `${quill.name}/${first.file}`, ...first, alt: `The first page of the example ${title}.` },
+		head: `\n<link rel="stylesheet" href="../${editor.style}">\n<script type="module" src="../${editor.script}"></script>`,
 		main
 	});
 }
 
-function indexPage(categories) {
-	const sections = categories
-		.map(
-			(category) => `<section class="category" id="${category.id}" aria-labelledby="${category.id}-title">
-<h2 id="${category.id}-title">${escape(category.title)}</h2>
+function indexPage(categories, editor) {
+	const section = (id, title, entries) => `<section class="category" id="${id}" aria-labelledby="${id}-title">
+<h2 id="${id}-title">${escape(title)}</h2>
 <ul class="cards">
-${category.entries
+${entries
 	.map(
 		({ quill, title, thumb }) => `<li class="card">
 <h3><a href="${quill.name}/">${escape(title)}</a></h3>
@@ -441,15 +389,18 @@ ${category.entries
 	)
 	.join('\n')}
 </ul>
-</section>`
-		)
-		.join('\n');
+</section>`;
+	const all = categories.flatMap((category) => category.entries);
+	const start = featured().flatMap((name) => all.find((entry) => entry.quill.name === name) ?? []);
+	const sections = [
+		...(start.length > 0 ? [section('start', 'Start from one of these', start)] : []),
+		...categories.map((category) => section(category.id, category.title, category.entries))
+	].join('\n');
 	const first = categories[0]?.entries[0];
-	const description = 'Documents you fill in like a form, then download as PDF or Word.';
+	const description = 'Document templates to edit in your browser and download as PDF or Word.';
 
-	const main = `<div class="wrap intro">
-<h1>Quillmark Gallery</h1>
-<p class="lede">${escape(description)}</p>
+	const main = `<h1 class="unseen">Quillmark Gallery</h1>
+<div class="wrap">
 <nav aria-label="Categories">
 <ul class="contents">
 ${categories.map((category) => `<li><a href="#${category.id}">${escape(category.title)}</a></li>`).join('\n')}
@@ -458,14 +409,15 @@ ${categories.map((category) => `<li><a href="#${category.id}">${escape(category.
 </div>
 <div class="wrap">
 ${sections}
-</div>`;
+</div>
+${loadAhead(editor.files)}`;
 
 	return page({
 		up: '',
 		path: '',
-		title: 'Quillmark Gallery: everyday documents as typed forms',
+		title: 'Quillmark Gallery: document templates for PDF and Word',
 		description,
-		image: first && { path: `${first.quill.name}/${first.pages[0].file}`, ...first.pages[0], alt: `The first page of the example ${first.title}.` },
+		image: first && { path: `${first.quill.name}/${first.first.file}`, ...first.first, alt: `The first page of the example ${first.title}.` },
 		main
 	});
 }
@@ -475,7 +427,7 @@ function llmsTxt(categories) {
 	const lines = [
 		'# Quillmark Gallery',
 		'',
-		'> Everyday documents as Quillmark quills. A quill is a document template: a typed form over a designed page. A document is a Markdown file whose YAML block fills the form, and Quillmark renders it to PDF, Word, PNG or SVG.',
+		'> Everyday documents as Quillmark quills. A quill is a document template: typed fields over a designed page. A document is a Markdown file whose YAML block fills the fields, and Quillmark renders it to PDF, Word, PNG or SVG.',
 		'',
 		`Each quill below has a page with pictures of its example, a JSON Schema of its fields, and a \`.quill\` file, a zip of its source. To write a document for a quill, read its schema and write Markdown that opens with a \`~~~\` block naming \`$quill: <name>\` and the fields. Quillmark itself is documented at ${QUILLMARK} and its source is at ${QUILLMARK_REPO}.`,
 		'',
@@ -491,7 +443,7 @@ function llmsTxt(categories) {
 		'',
 		`Load every quill in a browser app: \`Quiver.fromBuiltUrl('${SITE}app/quiver/')\` from \`@quillmark/quiver\`.`,
 		'',
-		`Fill a quill in the browser: ${SITE}app/?quill=<name>.`,
+		`Edit a quill's document in the browser, on its own page: ${SITE}<name>/.`,
 		''
 	];
 	for (const category of categories) {
@@ -507,7 +459,7 @@ function llmsTxt(categories) {
 }
 
 function sitemap(entries) {
-	const urls = [SITE, ...entries.map((entry) => `${SITE}${entry.quill.name}/`), `${SITE}app/`];
+	const urls = [SITE, ...entries.map((entry) => `${SITE}${entry.quill.name}/`)];
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((url) => `<url><loc>${escape(url)}</loc></url>`).join('\n')}
@@ -515,15 +467,13 @@ ${urls.map((url) => `<url><loc>${escape(url)}</loc></url>`).join('\n')}
 `;
 }
 
-/** Copies a showcase's pictures beside it, and names each as the app names one a reader adds. */
+/** Copies a showcase's pictures beside its page. */
 function carry(paths, from, to) {
-	return paths.map((path) => {
-		const bytes = readFileSync(join(from, path));
+	for (const path of paths) {
 		mkdirSync(dirname(join(to, path)), { recursive: true });
-		writeFileSync(join(to, path), bytes);
-		const name = createHash('sha256').update(bytes).digest('hex').slice(0, 32);
-		return { path, key: `images/${name}.${bytes[0] === 0x89 ? 'png' : 'jpg'}` };
-	});
+		copyFileSync(join(from, path), join(to, path));
+	}
+	return paths;
 }
 
 /** Everything one quill puts in dist/, or a throw naming what failed. */
@@ -539,7 +489,7 @@ async function lay(quill) {
 		run(['pack', quill.dir, '-o', join(DIST, 'quills', `${quill.name}-${quill.version}.quill`)])
 	]);
 	for (const { reason } of work) if (reason) throw reason;
-	const [{ pages, thumb }, schema] = work.map(({ value }) => value);
+	const [{ first, thumb }, schema] = work.map(({ value }) => value);
 	JSON.parse(schema);
 	writeFileSync(join(out, 'schema.json'), schema);
 
@@ -552,7 +502,7 @@ async function lay(quill) {
 	const markdown = shown ? readFileSync(shown, 'utf8') : await exampleMarkdown(quill.name, stage);
 	const carried = shown ? carry(await picturesOf(quill.name, markdown, stage), dirname(shown), join(out, 'example')) : [];
 
-	return { quill, shown, carried, link: `../app/?quill=${quill.name}`, title: titleOf(quill), description: quill.meta.description ?? titleOf(quill), pages, thumb, markdown };
+	return { quill, carried, title: titleOf(quill), description: quill.meta.description ?? titleOf(quill), first, thumb, markdown };
 }
 
 /**
@@ -573,46 +523,39 @@ function buildApp(entries) {
 	if (!report.ok) throw new Error(`quillmark build: ${(report.diagnostics ?? []).map((d) => d.message).join('; ')}`);
 	const served = readYaml(join(DIST, 'app', 'quiver', 'quiver.json')).quills.map((quill) => quill.name);
 	for (const { quill } of entries) {
-		if (!served.includes(quill.name)) throw new Error(`the app does not serve ${quill.name}, which its page links to`);
+		if (!served.includes(quill.name)) throw new Error(`the app does not serve ${quill.name}`);
 	}
 }
 
 /**
- * The link that opens each showcase in the app, written by the app's own API (`POST /api/link`),
- * so its format is always the one the app built beside it reads.
+ * The live editor the quills' pages share, at dist/editor/: its script, its stylesheet and every file
+ * it loads to open a document, as paths under dist/. It compiles with the `@quillmark/wasm` that `quillmark` brings, which packed the quills.
  */
-async function linkShowcases(entries) {
-	const shown = entries.filter((entry) => entry.shown);
-	if (shown.length === 0) return;
-	const server = spawn(process.execPath, [BIN, 'serve', join(DIST, 'app', 'quiver'), '--port', '0'], { cwd: WORK, stdio: ['ignore', 'pipe', 'pipe'] });
-	try {
-		const base = await new Promise((resolve, reject) => {
-			let said = '';
-			const hear = (data) => {
-				said += data;
-				const at = said.match(/http:\/\/\S+/);
-				if (at) resolve(at[0]);
-			};
-			server.stdout.on('data', hear);
-			server.stderr.on('data', hear);
-			server.on('error', reject);
-			server.on('close', () => reject(new Error(`quillmark serve: ${said.trim()}`)));
-		});
-		for (const entry of shown) {
-			let document = entry.markdown;
-			for (const { path, key } of entry.carried) document = document.replaceAll(path, key);
-			const response = await fetch(new URL('api/link', base), {
-				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ document, name: 'Example' })
-			});
-			const answer = await response.json();
-			if (!answer.ok) throw new Error(`the link to the showcase of ${entry.quill.name}: ${answer.error.message}`);
-			entry.link = `../app/${new URL(answer.url).hash}`;
+async function buildEditor() {
+	const { output } = await build({
+		configFile: false,
+		root: join(ROOT, 'site', 'editor'),
+		base: './',
+		logLevel: 'warn',
+		plugins: [svelte({ configFile: false })],
+		build: {
+			outDir: join(DIST, 'editor'),
+			emptyOutDir: true,
+			assetsDir: '',
+			cssCodeSplit: false,
+			cssTarget: CSS_TARGET,
+			chunkSizeWarningLimit: 4096,
+			rolldownOptions: { input: join(ROOT, 'site', 'editor', 'main.js') }
 		}
-	} finally {
-		server.kill();
-	}
+	});
+	const script = output.find((file) => file.type === 'chunk' && file.isEntry);
+	const style = output.find((file) => file.type === 'asset' && file.fileName.endsWith('.css'));
+	const loads = output.filter(({ fileName }) => /^worker|\.wasm$|\.[ot]tf$/.test(fileName) && !fileName.startsWith('KaTeX'));
+	return {
+		script: `editor/${script.fileName}`,
+		style: `editor/${style.fileName}`,
+		files: [script, style, ...loads].map((file) => `editor/${file.fileName}`)
+	};
 }
 
 console.log(`${version()}\n${SITE}\n`);
@@ -645,15 +588,9 @@ const categories = catalogue([...laid.values()].map((entry) => entry.quill)).map
 const entries = categories.flatMap((category) => category.entries);
 
 buildApp(entries);
-await linkShowcases(entries);
-for (const entry of entries) {
-	const dir = join(DIST, entry.quill.name);
-	writeFileSync(join(dir, 'index.html'), quillPage(entry));
-	if (entry.carried.length === 0) continue;
-	mkdirSync(join(dir, 'open'));
-	writeFileSync(join(dir, 'open', 'index.html'), openingPage(entry));
-}
-writeFileSync(join(DIST, 'index.html'), indexPage(categories));
+const editor = await buildEditor();
+for (const entry of entries) writeFileSync(join(DIST, entry.quill.name, 'index.html'), quillPage(entry, editor));
+writeFileSync(join(DIST, 'index.html'), indexPage(categories, editor));
 writeFileSync(join(DIST, 'llms.txt'), llmsTxt(categories));
 writeFileSync(join(DIST, 'sitemap.xml'), sitemap(entries));
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
