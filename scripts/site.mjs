@@ -354,8 +354,7 @@ ${note ? `<p class="caveat">${prose(note)}</p>` : ''}
 <div class="body">
 <p>Copy this template to your computer, with Node.js 22 or later:</p>
 ${copyBlock(ownCommands(quill)[0])}
-<p>Run the command it prints to open your copy in the browser. Edit the files, or ask your coding agent to, and the page redraws on every save.</p>
-<p>Then <a href="${QUILLMARK}integration/">use it in your app</a>.</p>
+<p>Run the command it prints to write your documents in Quillmark App. To change the design, edit the files.</p>
 </div>
 </section>
 <div class="folds">
