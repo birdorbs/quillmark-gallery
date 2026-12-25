@@ -80,13 +80,13 @@ options:
     rate: 950
 price_note: The price is fixed and includes travel and delivery. No sales tax applies to public transit.
 conditions: |-
-  - **Payment.** We invoice as five milestones are met, the first when you sign the statement of work and the last when you accept the report. Each invoice is due in 30 days.
+  - **Payment.** We invoice at five milestones, the last when you accept the report, each due in 30 days.
 
-  - **Consoles.** We order them the day you accept. The supplier needs eight weeks, so to be ready by March 14 this offer closes on December 18.
+  - **Consoles.** They take eight weeks to arrive, so we need your answer by December 18.
 
   - **Changes.** Work beyond this proposal starts once we have both agreed its price in writing.
 
-  - **Agreement.** The work falls under our Master Services Agreement of August 14, 2026. A statement of work follows in January.
+  - **Agreement.** The work falls under our Master Services Agreement of August 14, 2026.
 issued: "2026-12-11"
 valid_until: "2026-12-18"
 number: SYS-PR-2026-022

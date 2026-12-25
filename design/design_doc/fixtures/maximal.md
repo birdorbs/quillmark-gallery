@@ -74,7 +74,7 @@ reviewers:
     state: "pending"
 issued: 2026-09-30
 updated: 2026-12-21
-number: SYS-DD-2026-012-REGIONAL-FAILOVER
+number: SYS-DD-2026-012-REGION-FAILOVER
 version: "Draft 14, rev. B"
 marking: Client confidential. Not for distribution before the vote.
 summary: |

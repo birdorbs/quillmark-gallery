@@ -50,20 +50,23 @@ The order of sections; each date and date range; "Present"; the contact line (li
 
 ## Design
 
-Kept from `ttq-classic-resume`: EB Garamond; the name large at the left over one contact line; section headings over a full-width rule; a bold title over an italic role, with dates flush right on the first line and an italic place under them; a compact page. Its code is not carried: the package takes Typst content rather than data, names a `Courier New` it does not ship, and sets 12 pt in 0.5 in margins, so the layout is written afresh in the resume kit.
+The model is the plain resume that university career offices hand out, from general knowledge: the name centered over its contacts, plain section headings over rules, everything black, dates at the right.
+
+Kept from `ttq-classic-resume`: EB Garamond; section headings over a full-width rule; a bold title over an italic role, with dates flush right on the first line and an italic place under them; a compact page. Its code is not carried: the package takes Typst content rather than data, names a `Courier New` it does not ship, and sets 12 pt in 0.5 in margins, so the layout is written afresh in the resume kit.
 
 Refined:
 
-- **One idea**: a Garamond page in black with a single brick accent, used only for the section headings and the dots of the contact line. The source's diamonds gave way to dots: the face's diamond hangs below the middle of the letters, and raising it breaks extraction.
-- **Type scale**: name 32 pt regular, headline 13.5 pt italic grey beside it, section headings 12.5 pt letterspaced small capitals, body 10.5 pt, contact line 9.5 pt. Margins 0.8 in. A name too long for one line shrinks to 26 pt before it wraps.
-- **One left edge**: bullets hang in the margin, so the name, headings, employers, roles and every line of every bullet start on the same edge. The page's own margin is narrower by the hang and the text is padded back, because Word sets no bullet left of its margin.
-- **Rhythm**: space grows with rank. Lines 5.9 pt apart, bullets 7.5, a second role 12, entries 14, sections 19 above their heading and 10 below its hairline, over entries and term lists alike. The example's bullets are one line each, which pays for the space.
+- **Black only.** Small capitals and hairlines do the work of an accent.
+- **A centered header**, shared with `cover_letter`: the name, the headline in upright type under it, then the contact line. Contact items that need two lines are shared evenly between them.
+- **Type scale**: name 24 pt regular, section headings 12.5 pt letterspaced small capitals and the headline in the same size, body 10.5 pt, contact line 10 pt. Margins 0.8 in at both sides.
+- **Two edges**: headings, employers, rules and bullets start on the left margin, and dates end on the right one. Nothing hangs outside them.
+- **Rhythm**: space grows with rank. Lines 5.9 pt apart, bullets 7.5, a second role 12, entries 14, sections 17 above their heading and 10 below its hairline, over entries and term lists alike. The example's bullets are one line each, which pays for the space.
 - **Lining figures.** EB Garamond's old-style 1 reads as a small capital I, and a resume is full of numbers ("X12", "14 minutes").
 - **Dates stay on the first line** of every entry, flush right, so the eye runs down one column. They are in the regular weight: the employer's name is the only bold thing on its line, and so is found first. They never move for what else was typed. The place, or a project's address, takes the end of the second line in italic; where there is no role to share that line it starts it.
 - **Successive roles** at one employer print the employer once, over the first. Each further role is its own first line, the role with its own dates.
 - **One-line sections**, such as certifications without summaries, close up into a list.
 - **Breaks**: a section heading stays with its first entry, an entry's title and role lines never split and stay with the first bullet or line under them. A role that opens after a page break prints its employer over it again, "(continued)". From two pages on, a footer carries the name and "Page 2 of 3".
-- **Long values**: a headline too long to sit beside the name drops under it; contact items wrap whole, and one longer than the line breaks after its punctuation. A date or place wider than half the line wraps within that half.
+- **Long values**: a long name wraps; contact items wrap whole, and one longer than the line breaks after its punctuation. A date or place wider than half the line wraps within that half.
 
 The blank is a **document**: with nothing typed the page is empty, and a label appears only over something printed. A row or bullet added and left blank prints nothing, and a section of such rows prints no heading.
 
@@ -92,7 +95,7 @@ EB Garamond (OFL, no reserved name) in four static styles, carried in the kit. I
 
 ## What Word cannot hold
 
-`quillmark render -f docx` raises no warning. In LibreOffice the example is the same page, on one sheet. Small-cap headings, the hairlines, the hanging bullets, links and the footer's page field are Word's own. Two things follow the PDF's page breaks and not Word's: a "(continued)" line stays where the PDF needed it, and an entry that opens a page in the PDF has no space above it if Word sets it lower down.
+`quillmark render -f docx` raises no warning. In LibreOffice the example is the same page, on one sheet. Small-cap headings, the hairlines, the bullets, links and the footer's page field are Word's own. Two things follow the PDF's page breaks and not Word's: a "(continued)" line stays where the PDF needed it, and an entry that opens a page in the PDF has no space above it if Word sets it lower down.
 
 ## Fields no click reaches
 

@@ -77,7 +77,6 @@
   paper: paper,
   title: heading-string,
   author: qm.str(d.teacher.name),
-  body-size: kit.size.reading,
   running: kit.joined(qm.ink(d, "code"), if d.title != "" { qm.ink(d, "title") } else [Syllabus]),
 )
 
@@ -101,48 +100,47 @@
   }
 }
 
-#kit.school-line(qm.ink(d, "school.name"), qm.ink(d, "school.department"), kit.website(d.school, "website"))
-#kit.title(if d.title != "" { qm.ink(d, "title") } else [Syllabus], code: qm.ink(d, "code"))
+#kit.title(
+  if d.title != "" { if d.code != "" [#qm.ink(d, "code"): #qm.ink(d, "title")] else { qm.ink(d, "title") } } else if d.code != "" [#qm.ink(d, "code") Syllabus] else [Syllabus],
+  logo: if d.school.logo != none { (..size) => qm.image(d.school, "logo", decorative: d.school.name != "", ..size) },
+  qm.ink(d, "school.name"),
+  qm.ink(d, "school.department"),
+  kit.website(d.school, "website"),
+)
 
-// The contact panel stands on the page's grid: the course's facts in the rail, then who teaches
-// it and where it meets.
 #let credits = if d.credits != none {
-  qm.region("credits", if d.credits == 0 [No credit] else if d.credits == 1 [1 credit] else [#num(d.credits) credits])
+  qm.region("credits", if d.credits == 0 [None] else if d.credits == 1 [1] else [#num(d.credits)])
 }
 #let format = if d.format != "" { qm.region("format", formats.at(d.format)) }
 #let who = if d.teacher.name != "" {
   qm.ink(d, "teacher.name")
   if d.teacher.pronouns != "" [ (#qm.ink(d, "teacher.pronouns"))]
 }
-// The assistants take the two columns by turns, the first under where the course meets, whose
-// facts are fewer.
-#let assistants(even: true) = d.assistants.enumerate().filter(((i, _)) => calc.even(i) == even).map(((_, row)) => kit.fact(
+#let assistants = d.assistants.map(row => (
   if row.role != "" { qm.ink(row, "role") } else [Assistant],
-  kit.lines(qm.ink(row, "name"), kit.email(row, "email"), kit.lines(qm.ink(row, "office_hours"))),
+  kit.lines(qm.ink(row, "name"), kit.email(row, "email"), qm.ink(row, "office_hours")),
 ))
-#let course = kit.stacked(
-  kit.fact(
-    if d.term != "" [Term] else if d.section != "" [Section] else [Dates],
-    kit.lines(qm.ink(d, "term"), qm.ink(d, "section"), if term-span != none { qm.region("first_day", term-span) }),
+#kit.facts(
+  widths: (1.4fr, 1fr),
+  (
+    ([Instructor], kit.lines(who, kit.email(d.teacher, "email"), qm.ink(d, "teacher.phone"))),
+    ([Office hours], kit.lines(qm.ink(d, "teacher.office_hours"))),
+    ([Office], qm.ink(d, "teacher.office")),
+    ([Reply time], qm.ink(d, "teacher.reply_time")),
+    ([Course site], kit.website(d, "course_site")),
+    ..assistants,
   ),
-  kit.fact(if format != none [Format] else [Credits], kit.lines(format, credits)),
-  kit.fact[Revised][#qm.ink(d, "revised", days.short)],
+  (
+    (
+      if d.term != "" [Term] else if d.section != "" [Section] else [Dates],
+      kit.lines(qm.ink(d, "term"), qm.ink(d, "section"), if term-span != none { qm.region("first_day", term-span) }),
+    ),
+    ([Meets], kit.lines(qm.ink(d, "meets"))),
+    ([Format], format),
+    ([Credits], credits),
+    ([Revised], qm.ink(d, "revised", days.short)),
+  ),
 )
-#let teacher = kit.stacked(
-  kit.fact[Instructor][#kit.lines(who, kit.email(d.teacher, "email"), qm.ink(d, "teacher.phone"))],
-  kit.fact[Office hours][#kit.lines(qm.ink(d, "teacher.office_hours"))],
-  kit.fact[Office][#qm.ink(d, "teacher.office")],
-  kit.fact[Reply time][#qm.ink(d, "teacher.reply_time")],
-  ..assistants(even: false),
-)
-#let place = kit.stacked(
-  kit.fact[Meets][#kit.lines(qm.ink(d, "meets"))],
-  kit.fact[Course site][#kit.website(d, "course_site")],
-  ..assistants(even: true),
-)
-#let beside = (teacher, place).filter(column => column != none)
-#let railed = if course != none and beside.len() > 0 { (kit.rail.measure,) } else { () }
-#kit.facts(columns: railed + (1fr,) * calc.max(beside.len(), 1), ..(course, ..beside).filter(column => column != none))
 
 #kit.section("About", kit.written(d.at("$body", default: ""), under: 2))
 #kit.section("Prerequisites", qm.ink(d, "prerequisites"))
@@ -151,7 +149,7 @@
 // An item's title shares its line with the need, set on the title's first baseline; the detail
 // runs the full width under both.
 #let need(row) = if row.need != "" {
-  context text(top-edge: measure(text(size: kit.size.body)[H]).height, qm.region(row.at("$path") + "need", kit.caps(needs.at(row.need))))
+  context text(top-edge: measure(text(size: kit.size.small)[H]).height, qm.region(row.at("$path") + "need", kit.label(needs.at(row.need))))
 }
 #kit.section("Materials", kit.rows-table(
   d.materials.map(row => (
@@ -161,10 +159,10 @@
     },
   )),
   columns: (1fr,),
-  size: kit.size.body,
+  size: kit.size.small,
 ))
 
-#kit.section("Grading", if d.grading.len() > 0 {
+#kit.section("Grading", keep: 90 * kit.unit, if d.grading.len() > 0 {
   kit.rows-table(
     d.grading.map(row => (
       kit.lines(qm.ink(row, "component"), muted(qm.ink(row, "detail"))),
@@ -173,13 +171,9 @@
     header: ("Component", "Weight"),
     columns: (1fr, auto),
     align: (left, right),
-    size: kit.size.body,
+    size: kit.size.small,
     foot: if weights.len() > 0 { ([Total], qm.region("grading", if whole [100%] else [#percent(total)])) },
   )
-  block(above: 3 * kit.unit, below: 0pt, kit.bar(
-    d.grading.filter(row => row.weight != none).map(row => (amount: row.weight, label: percent(row.weight))),
-    mark: if not whole { 100 },
-  ))
 })
 
 // The grade scale in up to three columns, read down, as many as fit their widest grade and words.
@@ -198,7 +192,7 @@
 #kit.section("Grade scale", if scale-count > 0 {
   layout(region => {
     let gutter = 6 * kit.unit
-    let wide(body) = measure(text(size: kit.size.body, body)).width
+    let wide(body) = measure(text(size: kit.size.small, body)).width
     // A point to spare, so the widest grade is not measured a hair wider in its cell and broken.
     let grade-width = calc.max(..range(scale-count).map(i => wide(grade(d.grade_scale.at(i))))) + 3 * kit.unit + 1pt
     let words-width = calc.max(..range(scale-count).map(i => wide(threshold(i))))
@@ -210,7 +204,7 @@
       column-gutter: gutter,
       ..range(columns).map(c => {
         let rows = range(c * depth, calc.min(scale-count, (c + 1) * depth))
-        kit.rows-table(rows.map(i => (grade(d.grade_scale.at(i)), threshold(i))), columns: (grade-width, 1fr), size: kit.size.body)
+        kit.rows-table(rows.map(i => (grade(d.grade_scale.at(i)), threshold(i))), columns: (grade-width, 1fr), size: kit.size.small)
       }),
     )
   })
@@ -228,7 +222,7 @@
     let topmost = above != none and above.location().page() != here().page()
     let number = if entry.number != none { entry.number } else if topmost { entry.week }
     kit.lines(
-      qm.region(path + "no_class", if entry.row.no_class { text(fill: kit.palette.muted, weight: "semibold")[No class] } else if (
+      qm.region(path + "no_class", if entry.row.no_class { text(weight: "semibold")[No class] } else if (
         number != none
       ) { text(weight: "semibold")[Week #number] }),
       if entry.on != none { qm.region(path + "meets_on", muted(entry.on.display(days.day))) },
@@ -237,7 +231,7 @@
 }
 #if schedule.len() > 0 {
   kit.section-head("Schedule")
-  block(above: 3 * kit.unit, below: 0pt, kit.rows-table(
+  block(above: 2 * kit.unit, below: 0pt, kit.rows-table(
     schedule.enumerate().map(((i, entry)) => (
       rail-cell(i, entry),
       if entry.row.no_class and entry.row.topic != "" { muted(emph(qm.ink(entry.row, "topic"))) } else { qm.ink(entry.row, "topic") },
@@ -246,7 +240,7 @@
     )),
     header: ("Week", "Topic") + if prepared { ("Prepare",) } else { () } + if dues { ("Due",) } else { () },
     columns: (kit.rail.width, 1fr) + if prepared { (1fr,) } else { () } + if dues { (0.7fr,) } else { () },
-    size: kit.size.body,
+    size: kit.size.small,
   ))
 }
 

@@ -203,10 +203,10 @@ schema:
             type: text
             max: 60
             example: Birdorbs Design Studio
-            description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
+            description: Your business or personal name. Printed at the head of the page and at the foot of every page.
           logo:
             type: image
-            description: A logo, PNG or JPEG, at least 200 pixels tall, printed in place of the monogram. A square mark sits beside your name; a wide wordmark replaces the name at the head of the page. Leave blank to keep the monogram.
+            description: A logo, PNG or JPEG, at least 200 pixels tall. A square mark sits beside your name; a wide wordmark replaces the name at the head of the page. Leave blank for none.
           address:
             type: text
             shape: lines

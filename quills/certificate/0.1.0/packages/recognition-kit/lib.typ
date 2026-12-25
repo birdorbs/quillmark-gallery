@@ -5,17 +5,17 @@
 #import "@local/quillmark-helper:0.2.0" as qm
 #import "@local/cards-kit:0.1.0" as _cards
 #import _cards: card-grid, cell-path, each-card, each-page, qr, qr-modules
-#import "weave.typ": _around, _circle, _cut-corners, _looped, _picture, _turn, _walk, _weave
+#import "weave.typ": _around, _circle, _looped, _picture, _turn, _weave
 
-// Palette. Each accent is a pair of inks: the first for the ornament and the display lines,
-// the second for the one thread that runs through the ornament.
+// Palette. Each accent is one ink in two strengths: `first` for the ornament and the display
+// lines, `second` for the pale thread that runs through the ornament.
 
 #let inks = (
-  indigo: (first: rgb("#2a3170"), second: rgb("#b4553a")),
-  forest: (first: rgb("#1d4d3c"), second: rgb("#a8762c")),
-  oxblood: (first: rgb("#6e1f30"), second: rgb("#4b6b80")),
-  graphite: (first: rgb("#2b2b30"), second: rgb("#8a8780")),
-  bronze: (first: rgb("#7b5518"), second: rgb("#24506b")),
+  indigo: (first: rgb("#1f2f5c"), second: rgb("#8e98b5")),
+  forest: (first: rgb("#1d4d3c"), second: rgb("#8dA89c")),
+  oxblood: (first: rgb("#6e1f30"), second: rgb("#b88f98")),
+  graphite: (first: rgb("#2b2b30"), second: rgb("#96969b")),
+  bronze: (first: rgb("#6b4a16"), second: rgb("#b5a27f")),
 )
 #let black = rgb("#1b1a20")
 #let muted = rgb("#5c5a63")
@@ -33,7 +33,7 @@
 #let serif = "Fraunces 9pt"
 #let sans = "Archivo"
 
-#let size = (label: 6.5pt, small: 8pt, body: 11.5pt, lead: 25pt, title: 30pt, name: 60pt)
+#let size = (small: 8pt, body: 11.5pt, lead: 25pt, title: 30pt, name: 60pt)
 
 // Paper
 
@@ -65,16 +65,8 @@
 /// out as typed.
 #let unbroken(body) = _bound("[\\s/?–—-]", body)
 
-/// A tracked small-cap label.
-#let label(body, fill: muted) = text(
-  font: sans,
-  stretch: 125%,
-  size: size.label,
-  weight: "medium",
-  tracking: 0.12em,
-  fill: fill,
-  upper(body),
-)
+/// A label: a word or two that name what stands beside or over them.
+#let label(body, fill: muted, size: size.small) = text(font: sans, stretch: 125%, size: size, fill: fill, body)
 
 /// Small type in the label face.
 #let small(body, fill: muted, size: size.small) = text(font: sans, stretch: 125%, size: size, fill: fill, body)
@@ -343,60 +335,15 @@
   })
 }
 
-#let _medal-open = 0.52
-
-/// A border with cut corners, `width` by `height` to the middle of its band, whose line runs in
-/// under a medallion at the middle of its head. The medallion, a `rosette` of the radius
-/// `medal`, stands as far above the line as below it. `body`, a function of the radius that is
-/// clear, is set in it, and `open` and `petals` are the rosette's.
-#let medal-border(width, height, medal: 58pt, accent: "indigo", open: _medal-open, petals: 24, body: none, band: 6pt, corner: 42pt) = {
-  let (w, h, b) = (_pt(width), _pt(height), _pt(band))
-  let route = _cut-corners(w, h, _pt(corner))
-  // One and a half links from the medallion's middle to its edge, so that the line goes in
-  // under it where it is widest.
-  let beads = int(calc.round(route.length / _pt(medal) * 1.5))
-  let tones = pair(accent)
-  // The band swells and closes, so that it reads as a chain of links and not as a cord.
-  let swell(share) = b * (0.71 - 0.29 * calc.cos(_turn * beads * share))
-  let bleed = b + 1
-  box(width: width, height: height, {
-    place(top + left, dx: -bleed * 1pt, dy: -bleed * 1pt, _picture(w, h, bleed, {
-      _weave(route, 2 * beads, 4, swell, 0.35, tones.first)
-      _weave(route, beads, 2, share => 0.45 * swell(share), 0.5, tones.second, detail: 8)
-    }))
-    place(top + center, dy: 0.5pt - medal, pdf.artifact(circle(radius: medal - 0.5pt, fill: white, stroke: none)))
-    place(top + center, dy: -medal, rosette(2 * medal, accent: accent, open: open, petals: petals, body: body))
-  })
-}
-
-/// A straight run of that border's chain, `length` long, drawn to a point at both ends, to stand
-/// beside a word. `band` is its reach to either side of its middle.
-#let chain(length, accent: "indigo", band: 5pt) = {
-  let (l, b) = (_pt(length), _pt(band))
-  let beads = calc.max(1, int(calc.round(l / 36)))
-  let tones = pair(accent)
-  let swell(share) = b * calc.min(1, 3 * beads * calc.min(share, 1 - share)) * (0.71 - 0.29 * calc.cos(_turn * beads * share))
-  let route = _walk(0, b, 0, (length: l))
-  box(width: length, height: 2 * band, place(top + left, dx: -1pt, dy: -1pt, _picture(l, 2 * b, 1, {
-    _weave(route, 2 * beads, 4, swell, 0.35, tones.first)
-    _weave(route, beads, 2, share => 0.45 * swell(share), 0.5, tones.second, detail: 8)
-  })))
-}
-
 // Page
 
-#let _frame = state("recognition-kit-frame", none)
-
-// The page's border: its distance from the edge of the paper, on every side but the head of one
-// with a medallion, which stands higher.
+// The page's border: its distance from the edge of the paper.
 #let _inset = 34pt
 
 /// Sets the page, the text and the document's title. Use it as `#show: kit.sheet.with(..)`.
-/// `accent` is a key of `inks`. `frame` is drawn on every page: `"seal"` is the woven border
-/// with the loop at its lower right, `"plain"` the same without, `"medal"` the border with cut
-/// corners and a medallion at its head, and `none` no border. A frame of the plate's own is a
-/// function of the paper's width and height, drawn from the paper's corner. `ring` is the
-/// radius of the loop or of the medallion. `margin` holds `x`, `top` and `bottom`.
+/// `accent` is a key of `inks`. `frame` is drawn on every page: `"cord"` is the woven
+/// border, `none` no border, and a function of the paper's width and height a frame of the
+/// plate's own, drawn from the paper's corner. `margin` holds `x`, `top` and `bottom`.
 #let sheet(
   paper: "us_letter",
   landscape: false,
@@ -405,33 +352,17 @@
   lang: "en",
   accent: "indigo",
   frame: none,
-  ring: 58pt,
   margin: (x: 84pt, top: 82pt, bottom: 70pt),
   body,
 ) = {
   let (width, height) = _paper(paper)
   if landscape { (width, height) = (height, width) }
   let across = width - 2 * _inset
-  let head = if frame == "medal" { _inset - _band + ring } else { _inset }
-  let drawn = if type(frame) == function { frame(width, height) } else if frame == "medal" {
-    place(top + left, dx: _inset, dy: head, medal-border(across, height - head - _inset, medal: ring, accent: accent))
-  } else if frame != none {
-    place(top + left, dx: _inset, dy: _inset, border(
-      across,
-      height - 2 * _inset,
-      accent: accent,
-      seal: if frame == "seal" { ring },
-    ))
+  let drawn = if type(frame) == function { frame(width, height) } else if frame != none {
+    place(top + left, dx: _inset, dy: _inset, border(across, height - 2 * _inset, accent: accent))
   }
   set document(title: title, author: if _blank(author) { () } else { author })
   set page(width: width, height: height, margin: margin, background: drawn)
-  // Where the ring lies, from the corner of the page inside its margins, for `in-seal`.
-  _frame.update(if frame == "seal" {
-    let inset = _inset + _ring-inset(ring, _band)
-    (x: width - inset - margin.x, y: height - inset - margin.top, room: ring - _band)
-  } else if frame == "medal" {
-    (x: width / 2 - margin.x, y: head - margin.top, room: _medal-open * ring)
-  })
   set text(
     font: serif,
     weight: "light",
@@ -448,13 +379,6 @@
   // Neither face has the ʻokina, which is drawn as a left single quotation mark.
   show "ʻ": "‘"
   body
-}
-
-/// Places `body`, a function of the radius that is clear, in the middle of the page's loop or
-/// medallion. It goes straight inside what `each-page` draws, whose block fills the margins.
-#let in-seal(body) = context {
-  let seal = _frame.get()
-  if seal != none { place(top + left, dx: seal.x, dy: seal.y, _centred(body(seal.room))) }
 }
 
 /// A page in three parts: `head` at its top, `foot` at its bottom, and `body` a `gap` under the
@@ -512,8 +436,8 @@
 /// own: `value` over the rule, and under it `name` in the text face, or else `caption` as a
 /// label, then `note` in small type. `under` is the least room below the rules, so that a row of
 /// one line stands level with a row of two. The room to sign above them is the page's: `parts`
-/// keeps it clear.
-#let sign-row(..entries, columns: auto, gutter: 20pt, under: 31pt, align: left) = {
+/// keeps it clear. `name-size` and `note-size` are the sizes of the lines under the rules.
+#let sign-row(..entries, columns: auto, gutter: 20pt, under: 31pt, align: left, name-size: 10pt, note-size: size.small) = {
   let entries = entries.pos()
   let tracks = if columns == auto { (1fr,) * entries.len() } else { columns }
   let part(entry, key) = {
@@ -530,8 +454,8 @@
     ..spaced(entries.map(entry => grid.cell(inset: (top: 7pt), {
       let (name, caption, note) = ("name", "caption", "note").map(key => part(entry, key))
       let lines(body) = balanced(body, align: align)
-      if name != none { lines(text(size: 10pt, name)) } else if caption != none { std.align(align, label(caption)) }
-      if note != none { block(above: 6pt, below: 0pt, width: 100%, lines(small(note))) }
+      if name != none { lines(text(size: name-size, name)) } else if caption != none { std.align(align, label(caption, size: note-size)) }
+      if note != none { block(above: 6pt, below: 0pt, width: 100%, lines(small(note, size: note-size))) }
     }))),
     block(height: under),
   ))
@@ -546,7 +470,11 @@
   let picture = if mark != none { bounded(mark, width: width, height: height) }
   let extent = measure(picture)
   let words = if _blank(name) { none } else if fitted {
-    fit(name, size: 21pt, lines: lines, fold: 90%, width: width - if extent.width > 0pt { extent.width + 12pt } else { 0pt }, align: align)
+    // Beside a mark the name takes its own width, so that the two stand together.
+    let beside = extent.width > 0pt
+    let room = width - if beside { extent.width + 12pt } else { 0pt }
+    let natural = measure(display(name, size: 21pt)).width + 1pt
+    fit(name, size: 21pt, lines: lines, fold: 90%, width: if beside { calc.min(room, natural) } else { room }, align: align)
   } else {
     set par(leading: 0.42em)
     display(name, size: 21pt)
@@ -597,14 +525,14 @@
 /// The address `check`, as `verification` returns it, in small type and as a link. It breaks
 /// after a slash or between the parts of a query and never at a hyphen, which a reader could
 /// not tell from one of the address's own. `lead` stands before it. Where it would take more
-/// than `lines` lines it prints smaller, down to 6 pt.
-#let address(check, lead: none, lines: 3) = if check != none {
+/// than `lines` lines at `size` it prints smaller, down to 6 pt.
+#let address(check, lead: none, lines: 3, size: size.small) = if check != none {
   // An empty box offers a break and adds no character to what a reader copies.
   show regex("[/?&=]"): it => it + box()
   let words = [#lead #link(check.link, _bound("-", check.words))]
   layout(room => {
-    let fits(size) = measure(small(words, size: size), width: room.width).height <= lines * 1.35 * size
-    let fitted = (size.small, 7pt).find(fits)
+    let fits(at) = measure(small(words, size: at), width: room.width).height <= lines * 1.35 * at
+    let fitted = (size, ..(8pt, 7pt).filter(at => at < size)).find(fits)
     small(words, size: if fitted == none { 6pt } else { fitted })
   })
 }

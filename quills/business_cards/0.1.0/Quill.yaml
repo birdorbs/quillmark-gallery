@@ -78,17 +78,8 @@ schema:
         type: enum
         values: [blank, logo, contact_qr]
         default: blank
-        description: What the back of each card prints. Blank prints no backs, for one-sided cards. Logo centres the organization's logo, or its initials where it has none. Contact QR prints a code that a phone scans to save the person's name, title, phone, email, website and address to its contacts, with the person's name beside it.
+        description: What the back of each card prints. Blank prints no backs, for one-sided cards. Logo centres the organization's logo, or its name where it has no logo. Contact QR prints a code that a phone scans to save the person's name, title, phone, email, website and address to its contacts, with the person's name under it.
         example: contact_qr
-        ui:
-          compact: true
-
-      accent:
-        type: enum
-        values: [teal, indigo, forest, oxblood, graphite]
-        default: teal
-        example: graphite
-        description: The ink of the short rule above the contact lines, and of the same rule under the initials on a logo back. Everything else prints in black. Choose graphite for a black and white printer.
         ui:
           compact: true
 
@@ -107,11 +98,11 @@ schema:
           name:
             type: text
             max: 40
-            description: The organization's name, printed in capitals at the top of every person's card, beside a square logo. A wordmark logo prints in its place. Its typeface prints Latin letters, not Cyrillic, Greek, Chinese or Japanese. Leave blank where the logo already says it.
+            description: The organization's name, printed at the top of every person's card, beside a square logo. A wordmark logo prints in its place. Its typeface prints Latin letters, not Cyrillic, Greek, Chinese or Japanese. Leave blank where the logo already says it.
             example: Birdorbs Paper Company
           logo:
             type: image
-            description: A logo, PNG or JPEG, at least 300 pixels tall, on a white or transparent ground. A square or upright mark prints at the top right of each card, at most 8 mm tall; a wordmark, more than two and a half times as wide as it is tall, prints at the top left in place of the organization's name. A contact QR back repeats it at the top right, and a logo back prints it large.
+            description: A logo, PNG or JPEG, at least 300 pixels tall, on a white or transparent ground. A square or upright mark prints at the top right of each card, at most 8 mm tall; a wordmark, more than two and a half times as wide as it is tall, prints at the top left in place of the organization's name. A logo back prints it large.
           address:
             type: text
             shape: lines

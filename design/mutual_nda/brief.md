@@ -2,9 +2,9 @@
 
 ## The document's job
 
-Two parties want to talk before they have a deal, and each needs the other to keep what it hears to itself. A founder, a salesperson or a developer fills in a cover page of seven choices; a counterparty, and often their lawyer, reads it; both sign it. The lawyer wants to know three things quickly: is this the standard text, what did you choose, and what did you change. The page answers all three without a comparison: the fixed wording is in one voice, everything the parties chose is in another.
+Two parties want to talk before they have a deal, and each needs the other to keep what it hears to itself. A founder, a salesperson or a developer fills in a cover page of seven choices; a counterparty, and often their lawyer, reads it; both sign it. The lawyer wants to know three things quickly: is this the standard text, what did you choose, and what did you change. The cover page answers the last two in one table, and the terms behind it print exactly as published.
 
-It founds the agreements kit, which `services_agreement` and `contributor_agreement` build on.
+It founds the agreements kit, which `services_agreement` builds on.
 
 ## The source
 
@@ -20,7 +20,7 @@ Both files end with the licence line too, and the quill prints it in both places
 
 **Fidelity.** `assets/standard-terms.md` is the published file byte for byte, and the kit lays it out. `node design/mutual_nda/verify.mjs` checks the file against its recorded sha256, then compares the source with the rendered PDF character for character, quotation marks included and only whitespace aside: the standard terms on every fixture, and the cover page's fixed text on the blank form. It reports 5,897 and 1,268 characters with 0 differences. On the cover page the "1" of "[1 year(s)]" is a rule to write on and is left out of the comparison, and so are the table's borders and which boxes the source pre-ticks.
 
-**The kit's wider check.** The same script runs the published terms of the kit's next two members through the kit: the Common Paper Professional Services Agreement (22,726 characters, 0 differences) and the Apache ICLA V2.2 (4,756, 0 differences). The texts are fetched when it runs and never kept; `siblings/sources.yaml` records each URL, commit, checksum and licence. It also checks that every value typed in a fixture copies out of the PDF as typed, that no page holds an invisible character, that long values reach Word unchanged, and that seventeen kinds of markup the kit cannot read stop the render.
+**The kit's wider check.** The same script runs the published terms of the kit's other member through the kit: the Common Paper Professional Services Agreement (22,726 characters, 0 differences). The text is fetched when it runs and never kept; `siblings/sources.yaml` records its URL, commit, checksum and licence. It also checks that every value typed in a fixture copies out of the PDF as typed, that no page holds an invisible character, that long values reach Word unchanged, and that seventeen kinds of markup the kit cannot read stop the render.
 
 ## Fields
 
@@ -53,16 +53,17 @@ The blank is a **paper form**: the cover page with rules and empty boxes, the so
 
 ## Design
 
-- **The idea: two voices.** The agreement speaks in Literata, near-black. The parties speak in Schibsted Grotesk, medium, in the dark blue of a pen, `#0a1a6b`. A reader sees what was agreed without reading what was printed. In the terms, a word such as Purpose or MNDA Term is in the same blue, because the cover page fills it; in the PDF it links there. In greyscale the blue is a shade darker than the printed ink (luma 30 against 32) and the medium weight a step heavier, so on a black-and-white printer the parties' words stand at least as strong as the agreement's, and the typeface tells them apart.
-- **One grid.** Names stand in a 124 pt column on the left and wording in the wide column on the right, on the cover page, in the signature table and through the terms. The eleven clause names form an index down the left margin of pages 2 and 3, their numbers hanging.
-- **Type.** Literata was drawn for reading books on screens: sturdy, open, with a real semibold for defined terms. The terms are 9.7 pt on 13 pt, in lines of about 70 characters. Its 36 pt cut sets the two titles. Schibsted Grotesk tells I, l and 1 apart, which matters in an address and a company name.
-- **Title, then parties.** The title runs nearly the width of the page, and the two companies stand under it in their own voice, so the first glance answers what this is and between whom. The names are the fields' own and stand in the header of every later page too; the blank form prints none, and no word is added to the agreement.
-- **Rules by job.** A dark rule opens the cover page's table and hairlines part its rows, broken at the gutter so the two columns read as columns. In the signature table a rule still to be written on is grey and heavier; once a value stands on it, it is a hairline. What is left to sign and date shows by itself.
-- **Three pages** on US Letter and A4: the cover page and two pages of terms, no smaller than the cover. A clause of ordinary length stays on one page. The signature table never splits, and the sentence the parties sign under stays with it.
+**Looked at.** Common Paper's own page for the agreement (commonpaper.com/standards/mutual-nda), whose cover page is a plain two-column table of terms over a signature block; Stanford's mutual NDA (web.stanford.edu/group/OTL/documents/mutualNDA.pdf), black book type on one-inch margins, numbered paragraphs at full measure, the blanks underlined in the text and the signatures in two columns. Taken from them: one face in black, a modest title, the table of terms, full-measure clauses with run-in names, and underlined answers.
+
+- **What the parties filled in is told by its place.** It stands alone in the right column of the table, and inside a sentence it is underlined, as a blank completed at a desk is. Nothing depends on a colour or on a second typeface, so a photocopy says as much as the PDF.
+- **Type.** Literata, a book face with a real semibold for defined terms: 10 pt text, 18 pt title, 13 pt for the title of the standard terms, 8.5 pt notes, page numbers and the licence line. No capitals but the source's own, and no letterspacing.
+- **Cover page.** Names in a 126 pt column with their notes under them, wording in the wide column on the right, a rule over the table and hairlines between its rows. The two companies stand on one line under the title, joined by "and", so the first glance says between whom. The names are the fields' own and stand in the header of every later page, unless they need more than two lines there; the blank form prints none.
+- **Standard terms.** Numbered paragraphs the full width of the page, each opening with its name in semibold, every number hanging at the left margin. In the PDF a word such as Purpose or MNDA Term links to its row on the cover page and prints as the words around it do.
+- **Signatures.** Two columns, one for each party, with a rule under each line; a rule still to be written on is black, and once a value stands on it, a hairline. What is left to sign and date shows by itself.
+- **Three pages** on US Letter and A4: the cover page and two pages of terms. A clause of ordinary length stays on one page. The signature table never splits, and the sentence the parties sign under stays with it.
 
 ## What Word cannot hold
 
-- `docx::font_weight_flattened`: the medium weight of the parties' words becomes regular. The typeface and the blue remain.
 - Word joins the cover page's hairlines across the gutter, since a Word table has no gutter. The signature table holds an empty column between the parties instead, so each signer has a line of their own.
 - On the blank form's Word file, seen in LibreOffice, the drawn rules sit a few points off their place under MNDA Modifications and overrun the margin slightly under Governing Law & Jurisdiction. Print the blank from the PDF.
 
@@ -74,4 +75,4 @@ In the example, `paper`, which sets the page, and `party_1.signed` and `party_2.
 
 ## Scripts
 
-Literata and Schibsted Grotesk cover Latin with its accents. A value in Greek or Cyrillic prints in Literata, which has both scripts and Schibsted Grotesk neither: the blue remains, the change of typeface does not, and nothing warns. A company name in Chinese, Japanese or Korean draws the engine's `typst::missing_glyph` warning.
+Literata covers Latin with its accents, Greek and Cyrillic. A company name in Chinese, Japanese or Korean draws the engine's `typst::missing_glyph` warning.

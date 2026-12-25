@@ -41,7 +41,7 @@ A **paper form**: a sheet of three cards with rules for the business, the value,
 
 ## Design
 
-**One idea: the line that ends in a loop,** the kit's cord drawn at the size of a banknote's border, with the way to spend the card inside the loop.
+**One idea: the line that ends in a loop,** the kit's cord, in one ink at two strengths, drawn at the size of a banknote's border, with the way to spend the card inside the loop.
 
 - **Two readers, two sides.** On the left, for the person who opens it: who it is from, what it is, a message, the names. Down the right, for the counter: the title, the code, the dates, the QR code.
 - **Three rows, each with the whole width.** What the card is worth, what the giver says, who it is for and from. The message is one italic line over the names, at 12.5 pt or smaller where it is long, and never beside the amount: there the two fought for one width, and an ordinary card of an amount, a service and a message came out small with a third of it blank.
@@ -52,7 +52,7 @@ A **paper form**: a sheet of three cards with rules for the business, the value,
 - Ink stays 5 mm clear of every cut, but for hairline ticks of 10 pt on the cuts themselves, at the edge of the block of cards. A4 leaves 3.4 mm beside the cards and an office printer cannot reach the outer 4 mm of either sheet, so ticks in the margin alone would be missing or too short.
 - The message is light italic, which has no bold in the kit: what is stressed in it stands upright, and what is bold is upright and semibold.
 - A contact line breaks between its parts and never ends in the point that parts them.
-- Scale: 62 value, 30 service, 21 business, 20 title, 14 names and a service beside an amount, 12.5 message, 8 terms, 7.5 contact, 6.5 labels.
+- Scale: 62 value, 30 service, 21 business, 20 title, 14 names and a service beside an amount, 12.5 message, 8 terms, contact line and labels, the labels in sentence case.
 
 QR codes in the example and the maximal fixture were decoded from 300 ppi renders with jsQR. None has been scanned from paper. At the caps a module prints at 0.4 mm.
 

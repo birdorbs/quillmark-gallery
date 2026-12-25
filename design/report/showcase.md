@@ -11,6 +11,9 @@ authors:
     role: Staff Engineer
     email: tomas@systems.birdorbs.example
 organization: Birdorbs Systems
+logo:
+  src: images/logo.png
+  alt: Birdorbs Systems
 prepared_for: Birdorbs Transit
 issued: 2026-11-20
 number: SYS-TR-2026-014

@@ -6,7 +6,7 @@ A memorandum carries a decision, an instruction or a record to people inside one
 
 ## Convention
 
-There is no standard for a general office memo; armed forces and agencies have their own. What every one carries is the word "Memorandum" and a heading of labelled lines, To, From, Cc, Date and Subject, set off from the text by a rule. The quill keeps those five in that order. The sender approves a printed memo by initialling it beside From, and that line has clear paper to its right for it.
+There is no standard for a general office memo; armed forces and agencies have their own. What every one carries is the word "Memorandum" and a heading of labelled lines, To, From, Cc, Date and Subject, set off from the text by a rule. The quill keeps those five in that order. The City of Dallas's council memoranda were read for their order: "Memorandum" first, then labelled lines, with the date and the subject repeated beside the page number on every later page, as here. The sender approves a printed memo by initialling it beside From, and that line has clear paper to its right for it.
 
 ## Fields
 
@@ -16,7 +16,7 @@ There is no standard for a general office memo; armed forces and agencies have t
 | `from` | rows of `name`, `title`, max 6 | Partners and committees write together. |
 | `cc` | rows of `name`, `title`, max 40 | The same shape as the two lists above it, so a colleague moves from To to Cc as one row. The letter's `cc` is an array of text; one shape within the form counts for more than one across the two quills. |
 | `date` | date, default `today` | The letter's field. The paper picks how it prints. |
-| `subject` | text, max 120 | The heading's last line, a level-1 heading, the PDF's title and the running head. |
+| `subject` | text, max 120 | The heading's last line, in bold, a level-1 heading, the PDF's title and the running head. |
 | `attachments` | array of text, max 12 | Numbered by the page, so the text can cite one. |
 | `marking` | text, max 60, titled Classification | The report kit's key for the same thing. Free words, since every organization has its own ladder. |
 | `organization`, `logo` | text, image | A memo needs little identity, so there is no letterhead group. |
@@ -31,14 +31,13 @@ Two columns for a list of seven or more names, read across, so that rank and alp
 
 ## Design
 
-- **One idea: the letter's narrow column moves to the left.** It becomes the column the labels hang in, and the names, the date, the subject, the text and the attachments all start on one edge beside it. Down a page of several headings that edge holds everything together, and it tells the memo from the practice's letters before a word is read.
-- **The heading block is a ledger**: a tracked small-cap label and a value on one baseline in each row. Who it is between and when is one group with no rules inside it. The subject stands alone between two full-width hairlines at 17 pt in the display face, since it is what a reader decides on. The attachments close the memo in the same device.
-- "Memorandum" takes the letterhead's place and size, since what it is matters more inside the house than whose it is; the organization stands opposite in the same display face at 13 pt, on the same baseline. The classification takes the tagline's place, in the accent.
-- The classification prints again, in ink, at the head of every later page. A marking that only the first page carries is lost when pages part.
-- A list of seven or more names may break between two pages, always between two rows of names. Every other row of the heading stays whole.
-- Names in two columns stand a little further apart than the lines of one name, so that long titles do not run together.
-- The text keeps the kit's 354 pt measure on both papers.
-- Attachments never open a page alone: the last lines of the text go with them.
+- **A plain office memo.** "Memorandum" at 20 pt at the top left; the organization opposite, beside its logo, or under a wide one; five labelled lines; one black rule; the text. A reader who has worked in any office knows where to look.
+- **One width.** The heading, the rule, the text and its tables share the letter's two edges, 1 in at both sides. The labels stand in bold in a 64 pt column with the values beside them.
+- The subject is bold and in the size of the text. It is the last line over the rule, which is where the eye lands, and needs no display size.
+- The classification stands in bold at 10 pt under the title and prints again at the head of every later page. A marking that only the first page carries is lost when pages part.
+- A list of seven or more names may break between two pages, always between two rows of names. Every other row of the heading stays whole. Names in two columns stand a little further apart than the lines of one name, so that long titles do not run together.
+- Black and one grey; the logo is the only colour.
+- The attachments are a numbered list at 10 pt under the text, set as a letter's enclosures are, and never open a page alone.
 
 The blank is a **document**: it prints the word "Memorandum" and the date its default determines.
 
@@ -49,7 +48,7 @@ The heading block, the running heads, lists, tables and the numbering all arrive
 - `docx::font_weight_flattened`: Hanken Grotesk's regular and medium become one weight.
 - An auto-width table column can wrap its longest entry.
 - The exporter reads a ragged paragraph whose lines happen to end level as justified. The example's paragraphs are written to end unevenly; a writer's may not.
-- The rule under the running head and the ledger's top edge land up to 5 pt from where the PDF has them.
+- A table is a little narrower than the text.
 
 ## Fields no click reaches
 
@@ -57,7 +56,7 @@ The heading block, the running heads, lists, tables and the numbering all arrive
 
 ## Limits
 
-A name or address wider than its column (about 40 characters in two columns, 80 in one) breaks, after its `@` first. A name in Greek prints in Hanken Grotesk, since Newsreader has only Latin; one in Cyrillic draws the engine's missing-glyph warning. Forty recipients with names and titles near their bounds take a page and a third.
+A name or address wider than its column (about 40 characters in two columns, 80 in one) breaks, after its `@` first. A name in Greek prints in Hanken Grotesk, since Newsreader has only Latin; one in Cyrillic draws the engine's missing-glyph warning. Forty recipients with names and titles near their bounds take most of two pages.
 
 ## Showcase
 

@@ -8,23 +8,19 @@
 #let paid = d.status.value == "paid"
 
 #let amounts = kit.line-amounts(d.items, currency: currency)
-#let sums(settled) = kit.sums(
+#let owed = kit.sums(
   amounts,
   currency: currency,
   discount-rate: d.discount_rate,
   tax-rate: d.tax_rate,
   paid: d.amount_paid,
-  settled: settled,
+  settled: paid,
 )
-#let owed = sums(paid)
 #let credited = owed.balance < 0
 #let due = if not credited { kit.due-date(d.issued, d.terms) }
 #if d.terms.value == "other" and d.terms.days == none {
   qm.warn("terms.days", "Type the number of days, or the page prints no due date.")
 }
-
-// Kept under the amount at every status, so a stamp clears the table and moves nothing.
-#let stamp-room = 2 * kit.unit
 
 #let sender = qm.str(d.from.name)
 #let itemised = d.items.len() > 0
@@ -37,45 +33,29 @@
   running-title: if d.number != "" [Invoice #qm.ink(d, "number")] else [Invoice],
 )
 
-#let mark = if paid {
-  kit.stamp("Paid", detail: if d.status.paid_on != none { d.status.paid_on.display(kit.dates.short) })
-} else if d.status.value == "draft" {
-  kit.stamp("Draft", tone: kit.palette.muted)
-}
+#let status = if paid {
+  let day = d.status.paid_on
+  [Paid#if day != none [ #day.display(kit.dates.short)]]
+} else if d.status.value == "draft" [Draft] else if itemised and owed.paid != 0 and owed.balance == 0 [Paid in full]
 
-#kit.band({
-  kit.masthead(
-    "Invoice",
-    number: qm.ink(d, "number"),
-    name: qm.ink(d, "from.name"),
-    initials: kit.initials(sender),
-    mark: qm.image.with(d.from, "logo", decorative: true),
-    details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
-  )
-  kit.facts(
-    columns: (kit.tracks.party, kit.tracks.fact, kit.tracks.fact),
-    kit.fact[Billed to][#kit.party(d.bill_to)],
-    kit.stacked(
-      kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)],
-      kit.fact[Reference][#qm.ink(d, "reference")],
-    ),
-    kit.stacked(
-      kit.fact[Due][#qm.region("terms", if due != none { due.display(kit.dates.short) })],
-      kit.fact[Terms][#qm.region("terms", kit.terms-words(d.terms))],
-    ),
-    figure: if itemised {
-      let settled = owed.paid != 0 and mark == none
-      kit.amount-due(owed.balance, money, currency: currency, settled: settled)
-      if not settled or owed.balance != 0 { v(stamp-room) }
-    },
-    stamp: if mark != none { move(dy: -stamp-room - kit.unit / 2, qm.region("status", mark)) },
-  )
-})
-
-#let totals(sums) = kit.totals(..kit.sum-rows(sums, money, labels: (
-  tax: if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" },
-  settled: if paid [Paid #qm.ink(d, "status.paid_on", kit.dates.short)] else [Paid],
-)))
+#kit.masthead(
+  "Invoice",
+  number: qm.ink(d, "number"),
+  status: if status != none { qm.region("status", status) },
+  name: qm.ink(d, "from.name"),
+  mark: qm.image.with(d.from, "logo", decorative: true),
+  details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
+)
+#kit.facts(
+  kit.fact[Bill to][#kit.party(d.bill_to)],
+  kit.particulars(
+    kit.particular[Invoice date][#qm.ink(d, "issued", kit.dates.short)],
+    kit.particular[Reference][#qm.ink(d, "reference")],
+    kit.particular[Terms][#qm.region("terms", kit.terms-words(d.terms))],
+    kit.particular[Due date][#qm.region("terms", if due != none { due.display(kit.dates.short) })],
+    if itemised { kit.amount-due(owed.balance, money, currency: currency) },
+  ),
+)
 
 #let contact = kit.lines(qm.ink(d, "from.email"), qm.ink(d, "from.phone"), qm.ink(d, "from.website"))
 
@@ -87,8 +67,12 @@
   kit.amount-column(amounts, money),
   closing: kit.closing(
     note: d.at("$body", default: ""),
-    totals: if itemised { totals(owed) },
-    room: if itemised { totals(sums(true)) },
+    totals: if itemised {
+      kit.totals(..kit.sum-rows(owed, money, labels: (
+        tax: if d.tax_label != "" { qm.ink(d, "tax_label") } else { "Tax" },
+        settled: if paid [Paid #qm.ink(d, "status.paid_on", kit.dates.short)] else [Paid],
+      )))
+    },
   ),
   foot: kit.foot(
     kit.fact[Payment details][#qm.ink(d, "payment_details")],

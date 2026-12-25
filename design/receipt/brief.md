@@ -2,7 +2,7 @@
 
 ## The document's job
 
-A receipt proves one payment. The business that was paid writes it; the payer files it, claims it or shows it to an accountant. They look for how much was received, on what day, from whom, for what, and whether anything is still owed. The band answers all but "for what".
+A receipt proves one payment. The business that was paid writes it; the payer files it, claims it or shows it to an accountant. They look for how much was received, on what day, from whom, for what, and whether anything is still owed. The list at the top answers all but "for what".
 
 ## Convention
 
@@ -17,12 +17,12 @@ Shared with the invoice, key for key: `number`, `items`, `currency`, `discount_r
 | `received` | date, default `today` | The day the money arrived. It takes the place of `issued`: a receipt is dated by its payment. |
 | `method` | text | How it was paid. Open text, since the list differs by country and trade. |
 | `payment_reference` | text | The transfer, check or card's last four digits. The help says never to type a full card number. |
-| `invoice_number` | text | The invoice paid. The same key as on the credit note. |
+| `invoice_number` | text | The invoice paid. |
 | `paid_earlier` | number ≥ 0 | What came before this payment. The invoice calls this `amount_paid`; here that name would read as this payment, and a person or a model would put the wrong figure in it. |
 | `amount_received` | number?, blank by default | What this payment came to. It stands third in the form, beside the day, because it is the figure the receipt exists to state. Blank means "all that was owed", which is most receipts, and the page computes it; the help says to type it for a deposit or a part payment. With neither an amount nor items, the field warns once the payer is named. |
 | `received_by` | text | Who took the money, wanted on a cash receipt. |
 
-Left out on purpose: a due date and payment details (nothing is asked for); a list of all payments (that is the statement of account); a tip (a line item); a refund (the credit note); a line to sign (most receipts are sent, not handed over; the name is enough to ask).
+Left out on purpose: a due date and payment details (nothing is asked for); a list of all payments (one receipt proves one); a tip (a line item); a refund; a line to sign (most receipts are sent, not handed over; the name is enough to ask).
 
 ## What the plate computes
 
@@ -30,22 +30,20 @@ The total through the kit; this payment, where it is not typed; the balance. "Pa
 
 ## Design
 
-The kit's page turned from asking to confirming. The large figure is the amount **received**, not the total, and the green PAID · IN FULL stamp hangs under it whenever nothing is left to pay. The stamp follows from the figures and is never a choice of its own. A part payment has no stamp and says what is "left to pay" under the amount; an overpayment says what is "in credit", and its stamp says PAID alone. The one way to a false stamp is to leave the amount of a part payment blank, which the field's help warns of and the plate cannot detect. The band keeps room for the stamp, so it never touches the table under a short address.
+The kit's page turned from asking to confirming. The amount that closes the list at the top is the amount **received**, not the total, with the payment's date, method and reference above it, where a payer looks to match it against a bank statement. "Paid in full" stands under the receipt's number whenever nothing is left to pay, in the kit's green: a word, as a status is on any clerk's screen, and no stamp. It follows from the figures and is never a choice of its own. A part payment has no such word, and its totals end in "Balance left"; an overpayment says "Paid" alone and ends in "Credit balance". The one way to a false one is to leave the amount of a part payment blank, which the field's help warns of and the plate cannot detect.
 
 The blank is a **document**: the word and today's date.
 
 ## Fonts and scripts
 
-The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and Japanese draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
+The kit's Figtree covers the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and Japanese draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
 
 ## What Word cannot hold
 
-- `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its rule sits close under the line above.
 - `docx::font_weight_flattened`: medium weight becomes regular.
 - Rows. The PDF never splits a row; through LibreOffice a long document can split one between its first line and its detail.
-- `docx::rasterized`: the tilted stamp is carried as a picture. Through LibreOffice it sits higher than on the page and touches the "in credit" note of an overpayment.
 
-Everything else, the band, the table with its repeating header, the totals and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
+Everything else, the letterhead, the table with its repeating header, the totals, the foot under them and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
 
 ## Fields no click reaches
 

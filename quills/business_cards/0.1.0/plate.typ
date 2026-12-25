@@ -6,16 +6,7 @@
 #let d = qm.data
 #let org = d.organization
 
-// Palette: black for every word and mark, one accent for the short rule alone.
 #let black = rgb("#1b1b1d")
-#let inks = (
-  teal: rgb("#1d5c63"),
-  indigo: rgb("#2a3170"),
-  forest: rgb("#1d4d3c"),
-  oxblood: rgb("#6e1f30"),
-  graphite: rgb("#2b2b30"),
-)
-#let accent = inks.at(d.accent, default: inks.teal)
 
 // Typefaces and the type scale. Lines have no height of their own: every distance below is
 // from one baseline to the next.
@@ -29,21 +20,18 @@
 #let name-step = 14.4pt
 #let name-shrunk = 12pt
 #let name-floor = 9.5pt
-#let spaced = 0.09em
+#let organization-size = 9pt
 #let dot-gap = 0.2em
-#let monogram-size = 28pt
-#let monogram-spaced = 0.04em
 #let okina-close = 0.14em
 
-// Space, baseline to baseline: the organisation to the name, the name to the title, the rule
-// to the first contact line, and the least air between the title and the rule.
+// Space, baseline to baseline: the organisation to the name, the name to the title, the line the
+// name block keeps clear of to the first contact line, and the least air between the two.
 #let after-organization = 24pt
 #let after-name = 12pt
 #let after-organization-large = 28pt
 #let after-name-large = 13.5pt
-#let after-rule = 10.8pt
+#let above-contacts = 10.8pt
 #let least-air = 7.2pt
-#let after-monogram = 12pt
 
 // The card and its parts
 #let sizes = (
@@ -63,10 +51,8 @@
 #let wordmark-ratio = 2.5
 #let back-logo-height = 18mm
 #let back-logo-width = 50mm
-#let rule-length = 12mm
-#let rule-weight = 1pt
 #let code-side = 96pt
-#let code-gap = 4mm
+#let code-to-name = 15pt
 #let least-module = 0.34mm
 #let papers = (print_shop: none, letter_sheet: "us_letter", a4_sheet: "a4")
 #let paper = papers.at(d.print_on, default: none)
@@ -140,9 +126,7 @@
 
 // Both faces draw the ʻokina (U+02BB) with wide side bearings, so "Kaʻaihue" read as
 // "Ka ʻ aihue". Closing them by `okina-close` on each side sets it as a letter of its word.
-// Only spacing is added, no character, so the text still copies out as typed. Not in the
-// tracked capitals of the organisation's line: a rule that splits a tracked run there makes it
-// copy out of pypdf with a space before the ʻokina, so it keeps the face's own spacing.
+// Only spacing is added, no character, so the text still copies out as typed.
 #let okina-closed(body) = {
   show "ʻ": it => h(-okina-close) + it + h(-okina-close)
   body
@@ -246,14 +230,14 @@
   let wordmark = is-wordmark()
   let mark = if wordmark { logo(height: wordmark-height, width: wordmark-width) } else { logo() }
   let mark-width = if mark != none and not wordmark { measure(mark).width + logo-gap } else { 0pt }
-  let org-cap = measure(text(weight: "semibold", top-edge: "cap-height", "H")).height
+  let org-cap = measure(text(weight: "semibold", size: organization-size, top-edge: "cap-height", "H")).height
   let name-ascent = measure(text(font: serif, weight: "medium", size: name-size, top-edge: "ascender", "Hl")).height
   let name-cap(size) = measure(text(font: serif, weight: "medium", size: size, top-edge: "cap-height", "H")).height
 
-  // The organisation, in tracked capitals beside the logo. A wordmark takes its place, and on
+  // The organisation, beside the logo. A wordmark takes its place, and on
   // the organisation's own card its name takes the person's.
   let heading-line = if person and org.name != "" and not wordmark {
-    text(weight: "semibold", tracking: spaced, upper(qm.ink(d, "organization.name")))
+    text(weight: "semibold", size: organization-size, okina-closed(qm.ink(d, "organization.name")))
   }
   let heading-width = measure-width - mark-width
   let heading-lines = if heading-line != none { line-count(heading-line, heading-width) } else { 1 }
@@ -303,15 +287,15 @@
     lines.slice(0, -1) + (lines.at(-1) + ", " + line,)
   } else { lines + (line,) })
   let contacts-with(address) = (base + address.map(line => qm.region("organization.address", line))).map(okina-closed)
-  // The rule rides over the contact lines; with none, where it would stand over three.
-  let rule-over(contacts) = {
+  // The foot of the air over the contact lines; with none, where it would stand over three.
+  let contacts-over(contacts) = {
     let lines = contacts.map(line => line-count(line, measure-width)).sum(default: 0)
-    room - ((if lines > 0 { lines } else { 3 }) - 1) * step - after-rule
+    room - ((if lines > 0 { lines } else { 3 }) - 1) * step - above-contacts
   }
 
-  // The name and the title, set the first way that leaves air above the rule. With no line of
+  // The name and the title, set the first way that leaves air above the contacts. With no line of
   // the organisation above it (on the organisation's own card, or with no name and no wordmark)
-  // the name takes the top line, beside the logo as the organisation's capitals would.
+  // the name takes the top line, beside the logo as the organisation's name would.
   let on-top = heading-line == none and not wordmark
   let name-width = if on-top { heading-width } else { measure-width }
   let name-at = org-cap + (heading-lines - 1) * step + after-organization
@@ -341,22 +325,22 @@
     let (size, lines) = setting
     name-at + (lines - 1) * name-step + if title-lines > 0 { after-name + (title-lines - 1) * step } else { 0pt }
   }
-  let fits-under(rule-at) = settings.find(setting => ends(setting) + least-air <= rule-at)
+  let fits-under(contacts-top) = settings.find(setting => ends(setting) + least-air <= contacts-top)
   let contacts = contacts-with(typed)
-  let rule-at = rule-over(contacts)
-  let setting = fits-under(rule-at)
+  let contacts-top = contacts-over(contacts)
+  let setting = fits-under(contacts-top)
   if probe { return name == none or setting != none }
   if setting == none and packed.len() < typed.len() {
     contacts = contacts-with(packed)
-    rule-at = rule-over(contacts)
-    setting = fits-under(rule-at)
+    contacts-top = contacts-over(contacts)
+    setting = fits-under(contacts-top)
   }
   if name != none and setting == none {
     if settings.len() == 0 {
       setting = (name-floor, 2)
       qm.warn(name-field, "This name is too long for the card, even on two lines. Shorten it.")
     } else {
-      // The way that ends highest, so the rule crosses as little as it can.
+      // The way that ends highest, so it runs into the contact lines as little as it can.
       setting = settings.sorted(key: setting => ends(setting)).first()
       qm.warn(name-field, "This card holds more than fits: shorten the name, the job title or the organization's address.")
     }
@@ -381,9 +365,6 @@
       place(top + left, dy: below, block(width: width, titles.join(linebreak())))
     }
   }
-  if name != none or contacts.len() > 0 {
-    place(top + left, dy: rule-at, qm.region("accent", line(length: rule-length, stroke: rule-weight + accent)))
-  }
   if contacts.len() > 0 {
     place(bottom + left, block(width: measure-width, contacts.join(linebreak())))
   }
@@ -398,28 +379,16 @@
 
 // The back
 
-// The monogram: the first letter of each word of the organisation's name, but the small words
-// and a closing word that says what kind of firm it is ("Saltmarsh & Reed Architects" is SR);
-// at most three. The kind goes only while a word that is not small is left, so "The Studio" is
-// S; a name of small words alone gives the first letter of each.
-#let initials(name) = {
-  let small-words = ("and", "of", "the", "for", "&", "+")
-  let kinds = (
-    "architects", "associates", "co", "co.", "company", "corp", "corp.", "engineers", "gmbh", "group",
-    "inc", "inc.", "llc", "llp", "ltd", "ltd.", "limited", "partners", "plc", "studio", "studios",
-  )
-  let small(word) = lower(word) in small-words
-  let parts = words-of(words(name))
-  while (
-    parts.len() > 1 and lower(parts.last().trim(",")) in kinds and parts.slice(0, -1).any(word => not small(word))
-  ) { parts = parts.slice(0, -1) }
-  // A word's first letter or figure, past any quote or bracket before it, and past an ʻokina or
-  // other modifier letter, so "ʻIolani" gives I.
-  let first(word) = word.clusters().find(cluster => cluster.match(regex("^[\\p{L}\\p{N}--\\p{Lm}]")) != none)
-  let pieces = parts.join(" ", default: "").split(regex("[\\s-]+")).filter(word => word != "")
-  let letters = pieces.filter(word => not small(word)).map(first).filter(letter => letter != none)
-  if letters.len() == 0 { letters = pieces.map(first).filter(letter => letter != none) }
-  letters.slice(0, calc.min(letters.len(), 3)).map(upper).join(default: "")
+// The organisation's name as a back of its own: as large as the largest name on a front, less where
+// a word is wider than the card's measure.
+#let name-back = context {
+  let name = cards.curled(words(org.name))
+  let set-at(size) = line => text(font: serif, weight: "medium", size: size, okina-closed(line))
+  let widest = widest-word(name, set-at(name-large))
+  let size = if widest > measure-width { name-large * (measure-width / widest) } else { name-large }
+  let lines = lines-at-spaces(name, set-at(size), measure-width)
+  set par(leading: 1.2 * size)
+  qm.region("organization.name", align(center, set-lines(lines, set-at(size), measure-width)))
 }
 
 // What a contact code holds for `row` (the organisation's for `none`), as the arguments of
@@ -478,55 +447,44 @@
   (code: notes + code, quiet: 4 * code-side / across)
 }
 
-// A logo back centres the logo, or the monogram over the rule. A contact back keeps the front's
-// idea: the code stands on the foot at the left edge (its quiet white falls in the clear zone),
-// and beside it the rule rides over whose contact it is, on the same foot. A logo keeps its corner.
+// Every back is centred: the logo, or the organisation's name, or the code over the name of the person whose
+// contact it is.
 #let back(row) = context qm.region("back", if d.back == "logo" {
   let mark = logo(height: back-logo-height, width: back-logo-width)
-  align(center + horizon, if mark != none { mark } else if initials(org.name) != "" {
-    let letters = text(font: serif, weight: "medium", size: monogram-size, tracking: monogram-spaced, top-edge: "cap-height", initials(org.name))
-    stack(
-      spacing: after-monogram,
-      qm.region("organization.name", letters),
-      qm.region("accent", line(length: rule-length, stroke: rule-weight + accent)),
-    )
-  })
+  align(center + horizon, if mark != none { mark } else { name-back })
 } else if d.back == "contact_qr" {
   let made = contact-code(row)
   if made != none and made.quiet == none { made.code } else if made != none {
     let (code, quiet) = made
     let side = code-side - 2 * quiet
-    place(top + left, dx: -quiet, dy: room - side - quiet, code)
-    let mark = logo()
-    if mark != none { place(top + right, mark) }
     let name = cards.curled(if row != none { words(row.name) } else { words(org.name) })
     let name-field = if row != none { cards.cell-path(row, "name") } else { "organization.name" }
-    if name != "" {
-      let column = side + code-gap
-      let width = measure-width - column
-      // In the sans, condensed to keep a long name to two lines; Cyrillic, which the sans lacks,
-      // falls to the serif that prints it on the front. A word too wide for the column is set
-      // smaller to fit, as a long email is on the front.
+    // The sans has no Cyrillic, which falls to the serif that prints it on the front.
+    let caption = if name != "" {
+      let set-at(size) = line => text(font: (sans, serif), weight: "medium", size: size, okina-closed(line))
       let size = small
-      let widest = widest-word(name, word => text(font: (sans, serif), weight: "medium", okina-closed(word)))
-      if widest > width {
-        size = small * (width / widest)
-        qm.warn(name-field, "A word of this name is too long for its line beside the contact code, so it prints there smaller than the 8 pt a print shop asks for. Shorten it if you can.")
+      let widest = widest-word(name, set-at(small))
+      if widest > measure-width {
+        size = small * (measure-width / widest)
+        qm.warn(name-field, "A word of this name is too long for one line under the contact code, so it prints there smaller than the 8 pt a print shop asks for. Shorten it if you can.")
       }
-      let setting = line => text(font: (sans, serif), weight: "medium", size: size, okina-closed(line))
-      let lines = lines-at-spaces(name, setting, width)
-      place(top + left, dx: column, dy: room - (lines.len() - 1) * step - after-rule, qm.region("accent", line(length: rule-length, stroke: rule-weight + accent)))
-      place(bottom + left, dx: column, qm.region(name-field, set-lines(lines, setting, width)))
+      let lines = lines-at-spaces(name, set-at(size), measure-width)
+      let drop = code-to-name + (lines.len() - 1) * step
+      (body: qm.region(name-field, align(center, set-lines(lines, set-at(size), measure-width))), drop: drop)
     }
+    let tall = side + if caption != none { caption.drop } else { 0pt }
+    let top-edge = (room - tall) / 2
+    place(top + center, dy: top-edge - quiet, code)
+    if caption != none { place(top + center, dy: top-edge + side + code-to-name, caption.body) }
   }
 })
 
 // A back with nothing to print is no back: the cards print one-sided, and the form says why.
-#let has-back = if d.back == "logo" { org.logo != none or initials(org.name) != "" } else if d.back == "contact_qr" {
+#let has-back = if d.back == "logo" { org.logo != none or words(org.name) != "" } else if d.back == "contact_qr" {
   (if d.people.len() > 0 { d.people } else { (none,) }).any(says-anything)
 } else { false }
 #if d.back == "logo" and not has-back {
-  qm.warn("back", "There is no logo, and no letter in the organization's name to make initials of, to print on the backs, so the cards print one-sided. Add a logo or the organization's name, or choose Blank.")
+  qm.warn("back", "There is no logo or organization's name to print on the backs, so the cards print one-sided. Add a logo or the organization's name, or choose Blank.")
 } else if d.back == "contact_qr" and not has-back {
   qm.warn("back", "There is nothing to put in a contact code, so the cards print one-sided. Write a name or the organization's details, or choose Blank.")
 }

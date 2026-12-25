@@ -7,7 +7,6 @@ people:
     email: mark@birdorbs.example
     phone: (570) 555-0128
 back: logo
-accent: graphite
 organization:
   logo:
     src: images/wordmark.png

@@ -164,13 +164,16 @@ schema:
 
       organizer:
         type: object
-        description: Who puts on the event. The name prints above the event's; the website and phone close the small print.
+        description: Who puts on the event. The name prints above the event's and the logo beside it; the website and phone close the small print.
         properties:
           name:
             type: text
             max: 40
             example: Birdorbs Theatre
             description: The club, school, church or company presenting the event.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 300 pixels tall, printed small at the right of the event's name on each ticket. A square mark reads best, since the organizer's name prints above it. Leave blank to print the name alone.
           website:
             type: text
             max: 32

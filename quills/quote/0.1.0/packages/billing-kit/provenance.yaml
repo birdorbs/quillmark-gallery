@@ -13,7 +13,7 @@ fonts:
     reserved_name: none
     modified: false
   - family: Instrument Serif
-    files: [fonts/InstrumentSerif-Regular.ttf, fonts/InstrumentSerif-Italic.ttf]
+    files: [fonts/InstrumentSerif-Regular.ttf]
     licence: OFL-1.1
     licence_file: fonts/OFL-InstrumentSerif.txt
     copyright: Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)

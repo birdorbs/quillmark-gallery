@@ -164,7 +164,7 @@ schema:
         type: enum
         values: [draft, sent, paid]
         default: sent
-        description: Where the invoice stands. A draft prints a DRAFT stamp, and a paid invoice prints a PAID stamp and a zero balance.
+        description: Where the invoice stands. A draft says Draft under its number, and a paid invoice says Paid and prints a zero balance.
         ui:
           compact: true
         variants:
@@ -172,7 +172,7 @@ schema:
             paid_on:
               type: date
               example: 2026-03-02
-              description: The day the final payment arrived, as YYYY-MM-DD. Printed on the stamp. Leave blank to print none.
+              description: The day the final payment arrived, as YYYY-MM-DD. Printed after the word Paid. Leave blank to print none.
 
       payment_details:
         type: richtext
@@ -223,10 +223,10 @@ schema:
             type: text
             max: 60
             example: Birdorbs Design Studio
-            description: Your business or personal name. Its initials draw the monogram, and it prints at the foot of every page.
+            description: Your business or personal name. Printed at the head of the page and at the foot of every page.
           logo:
             type: image
-            description: A logo, PNG or JPEG, at least 200 pixels tall, printed in place of the monogram. A square mark sits beside your name; a wide wordmark replaces the name at the head of the page. Leave blank to keep the monogram.
+            description: A logo, PNG or JPEG, at least 200 pixels tall. A square mark sits beside your name; a wide wordmark replaces the name at the head of the page. Leave blank for none.
           address:
             type: text
             shape: lines

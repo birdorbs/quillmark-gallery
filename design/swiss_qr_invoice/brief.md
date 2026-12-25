@@ -38,7 +38,7 @@ The network refused the sites of the federal administration and the Swiss Post, 
   | KOMA-Script's `SN.lco` and `SNleft.lco`, as the critic read them | 112 to 202 mm across, 45 to 90 mm down | 20 to 120 mm across, 35.5 to 80.5 mm down |
   | The formatting guide of ePost, a Swiss Post company, as the critic read it | 52 and 84 mm among its vertical figures, unlabelled | the same |
 
-  The address starts 118 or 22 mm across and 53 mm down, 56 under a return line of two lines, and is set smaller where it would pass 84 mm. Six lines end above 80.5 mm. With a left window the amount due and the facts start at 122 mm, out of a window that reaches 120, and the seller's e-mail address and telephone number leave the band, whose lower edge such a window shows, for the facts. Nobody has put the page in an envelope.
+  The address starts 118 or 22 mm across and 53 mm down, 56 under a return line of two lines, and is set smaller where it would pass 84 mm. Six lines end above 80.5 mm. With a left window the amount due and the facts start at 122 mm, out of a window that reaches 120, and the seller's e-mail address and telephone number leave the letterhead, whose lower edge such a window shows, for the facts. Nobody has put the page in an envelope.
 
 ## Fields
 
@@ -90,7 +90,7 @@ A word processor's quotation marks, dashes and ellipsis are outside the code's c
 
 **Where it stands.** At the foot of the invoice's last page where there is room, else at the foot of a page of its own, whose number stands in the running head since the slip leaves no room for a footer. Tried with 1 to 40 rows in five shapes, 200 documents: the last baseline of the invoice stands at least 9 mm above the slip.
 
-**Capacity.** With the slip on the same page: eight one-line items at one rate, five with a detail line, four with a detail line at two rates, two with three rates, a discount, a deposit and a long note. From a left window, seven one-line items.
+**Capacity.** With the slip on the same page: nine one-line items at one rate, six with a detail line, four with a detail line at two rates, two with three rates, a discount, a deposit and a long note. From a left window, eight one-line items.
 
 The plate floats the slip with `place` and does not pass it to `items-table` as the kit's README shows. That argument keeps a slip on one page with the totals and the last row, which would move them to a second page together; floating, the invoice stays whole and only the slip moves.
 
@@ -104,7 +104,7 @@ Not done: the code was not put through SIX's online validation portal, and none 
 
 ## Design
 
-The payment part's text begins 118 mm from the paper's left edge. So does the address in a Swiss right-hand window. The right margin is chosen so that the kit's totals start there as well, and one line runs down the whole page: address, totals, payee. The facts stand beside the address, which leaves the table enough room that a small invoice and its slip share one sheet.
+The payment part's text begins 118 mm from the paper's left edge. So does the address in a Swiss right-hand window. The kit's totals are 2.75 in wide, so between equal margins of 22 mm they start there as well, and one line runs down the whole page: address, totals, payee. The facts, ending in the amount due, stand beside the address under the letterhead's rule, which leaves the table enough room that a small invoice and its slip share one sheet.
 
 Amounts print without their currency, which stands beside the amount due and the total. An address prints its country only where the letter crosses a border, in the return line as well, which is the one the post reads.
 

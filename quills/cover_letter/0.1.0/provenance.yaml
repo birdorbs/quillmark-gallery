@@ -1,5 +1,5 @@
 origin: original
-kits: [letter, resume, columns]
+kits: [letter, resume]
 blank: document
 licence:
   layout: Apache-2.0
@@ -9,5 +9,4 @@ fonts: []
 packages:
   - { name: letter-kit, version: 0.1.0, licence: Apache-2.0, source: kits/letter/package }
   - { name: resume-kit, version: 0.1.0, licence: Apache-2.0, source: kits/resume/package }
-  - { name: columns-kit, version: 0.1.0, licence: Apache-2.0, source: kits/columns/package }
 recheck: none

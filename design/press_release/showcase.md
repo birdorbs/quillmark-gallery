@@ -23,7 +23,7 @@ from:
   website: architects.birdorbs.example
 ~~~
 
-The Fenner Street Playhouse reopened Tuesday with all 12 of its original windows repaired and back in their frames. The 1880s glass in its east gallery never left the wall.
+The Fenner Street Playhouse reopened Tuesday with all 12 of its original windows repaired and back in their frames. The 1880s glass in its east gallery stayed in place.
 
 Joseph Dunmore’s carpenters took down the sash four at a time over three months, cut out the wood that had failed and spliced in new. In the east gallery they boarded over the old glass and rebuilt the frames around it. No pane was broken.
 
@@ -33,4 +33,4 @@ New storm panels sit inside the frames, where they cannot be seen from the stree
 
 “My grandmother met my grandfather in that gallery,” said Ines Marchetti, the theatre’s executive director. “She would know the light.”
 
-The playhouse, at 62 Fenner Street, will be open to the public on Saturday, June 27, from 10 a.m. to 3 p.m. Admission is free, and the carpenters will be there to show how the repairs were made.
+The playhouse, at 62 Fenner Street, will be open to the public on Saturday, June 27, from 10 a.m. to 3 p.m. Admission is free, and the carpenters will be there to show how the repairs were made.

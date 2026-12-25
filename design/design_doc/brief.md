@@ -6,7 +6,7 @@ A design document asks a few busy engineers for a decision before the code exist
 
 ## Convention
 
-No standard governs it. The parts follow what engineering teams' public RFC and design-document processes have in common: a header with authors, status, dates and reviewers; summary; context; goals and non-goals; the design; alternatives considered; risks; rollout; open questions. No organisation's template was used.
+No standard governs it. The parts follow what engineering teams' public RFC and design-document processes have in common, as the Fuchsia project's published RFC template and *The Pragmatic Engineer*'s collection of companies' RFC and design-document templates show them. The template is one small table of facts over a single column of headed text, with no decoration. Taken from it: the status, the reviewers and the dates in a table at the head, and nothing on the page but headings, text and tables. The parts are: a header with authors, status, dates and reviewers; summary; context; goals and non-goals; the design; alternatives considered; risks; rollout; open questions. No organisation's template was used.
 
 The order on the page is fixed by the plate, and the plate writes and numbers the section headings. So every document from one team has its alternatives in the same place, a model cannot forget what a section is called, and a reviewer can cite "section 3.2".
 
@@ -52,11 +52,13 @@ It warns when a document is accepted while a reviewer has not approved, when a s
 
 ## Design
 
-The decision stands at the head and the argument under it. The first page answers the reviewer's questions in reading order: status, how many have approved and by when to answer; the summary, which says what is being decided; who said what. The strip already carries the tally, so the table of names loses nothing by standing after the summary, and twelve names no longer push the summary off the page. More than three authors are named on a line under the title and listed with their roles and addresses at the end, for the same reason.
+The kit's sans face throughout, as an engineering team's own documents are set, in black, with navy for links and references alone.
 
-A short table keeps to one page, and the way back stays with the stages it undoes. The recurring device is the numbered mark in the margin, G1 to G4 and N1, N2, in the accent. The reason against each alternative stands beside a rule in the same colour, so a reader who skims finds the reasons without reading the cases. The accent is a deep teal, which keeps clear of the four status colours. The document's own status is the one pill on full colour, since it says whether the page is a proposal, a decision or history. Everything else is the report kit's.
+The decision stands at the head and the argument under it. The first page answers the reviewer's questions in reading order: a table of status, dates, how many have approved and by when to answer; the summary, which says what is being decided; who said what. The facts already carry the tally, so the table of names loses nothing by standing after the summary, and twelve names do not push the summary off the page. More than three authors are named on a line under the title and listed with their roles and addresses at the end, for the same reason.
 
-Every state is a word in its pill, so the page reads the same in black and white.
+Goals and non-goals are lists numbered G1 to G4 and N1, N2 in bold. The reason against each alternative opens with **Why not.** in bold, and the way back with **To roll back.**, so a reader who skims finds both. A short table keeps to one page, and the way back stays with the stages it undoes. A superseded document says so in a sentence between the facts and the summary.
+
+Status, review and severity are words. "Changes requested" is bold and a dark brown and a high risk bold and a dark red, since those are what the author must act on; the rest are in the ink.
 
 The blank is a **document**: the words "Design document" and today's date.
 
@@ -64,7 +66,7 @@ The blank is a **document**: the words "Design document" and today's date.
 
 A design for the project the kit's cast is working on: ten transfer points make chains of holds possible, which the pilot could not show, and a budget limits them. It is in review with one reviewer asking for changes, since that is the state in which most people read a design document. It holds a diagram drawn in text, an equation, a table, a listing and the references to them. The diagram is text because an example cannot carry an image. An example holds one card of each kind, so it shows one alternative; `showcase.md` shows three and `maximal` five.
 
-`showcase.md` is the same design as its author would send it out, with a drawn figure in the context: one late bus, and what it does to the next three with the budget and without. The figure stands on the first page because it makes the whole argument. `images/chain.png` was drawn for the gallery in the kit's faces and the quill's accent, and its 214 seconds are the longest chain of the replay in the design's own table.
+`showcase.md` is the same design as its author would send it out, with the publisher's logo and a drawn figure in the context: one late bus, and what it does to the next three with the budget and without. The figure stands on the first page because it makes the whole argument. `images/chain.png` was drawn for the gallery in the kit's sans, its navy and a grey, at the width of the text, and its 214 seconds are the longest chain of the replay in the design's own table.
 
 ## Fixtures
 
@@ -80,7 +82,7 @@ A design for the project the kit's cast is working on: ten transfer points make 
 
 ## What Word cannot hold
 
-Checked through LibreOffice. A drawing wider than the text block wraps, as Word holds it to the margins. The lists keep their G and N numbers, and the tables are Word tables. Semibold becomes bold. A pill's tint is drawn a little wider than its word. Equations are in the file as Word's own; LibreOffice without its Math component leaves them out.
+Checked through LibreOffice. A drawing wider than the text block wraps, as Word holds it to the margins. The lists keep their G and N numbers, and the tables are Word tables. Semibold becomes bold. Equations are in the file as Word's own; LibreOffice without its Math component leaves them out.
 
 ## Fields no click reaches
 

@@ -1,10 +1,6 @@
 # The catalogue: which quills the gallery shows, under which heading and in what order.
 # A name with no quill under quills/ yet is planned and is left out of the site.
 
-# The name shown for a quill where its document's own title would not tell it from another.
-titles:
-  resume_two_column: Two-column resume
-
 # What a quill's page opens with, in one short line. A quill without one opens with the first
 # sentence of its own description.
 leads:
@@ -12,26 +8,20 @@ leads:
   quote: Price the work, offer optional extras, and leave a line to accept it on.
   receipt: Show what was paid, how it was paid and what is still owed.
   purchase_order: Order goods by numbered line, with a delivery date and a signature.
-  packing_slip: List what is in the box and what is still to follow.
   timesheet: Type a week of hours by job. It adds them up.
-  statement_of_account: Show a client every charge and payment, and what is overdue.
-  credit_note: Credit an invoice, and say why.
   eu_invoice: A VAT invoice for sellers in the EU, with a SEPA payment QR code.
   swiss_qr_invoice: An invoice for Swiss and Liechtenstein sellers, with the QR-bill at its foot.
   resume: A one-column resume that applicant tracking systems can read.
   classic_resume: A dense one-page resume, built section by section under your own headings.
-  resume_two_column: A resume with your work in one column and your skills beside it.
   cover_letter: A one-page letter that matches your resume.
   report: A long report with numbered sections, figures, tables and citations.
   status_report: Where a project stands, and the decisions it needs.
   meeting_minutes: Minutes with every decision and action on the first page.
   meeting_agenda: Give each item its minutes. It works out the clock times.
   project_proposal: A priced proposal your client accepts by signing.
-  statement_of_work: Scope, acceptance and milestone payments, checked against the fee. Not legal advice.
   letter: A business letter, with the address placed for a window envelope.
   memo: An office memo, from a few lines to several pages.
   offer_letter: A job offer with its terms in one table and a place to sign.
-  resignation_letter: Give your notice. It works out your last working day.
   press_release: A news release, for now or under an embargo.
   direct_deposit_form: A US form that splits pay across up to three bank accounts.
   security_report: A security assessment that sorts and numbers its findings by severity.
@@ -39,9 +29,7 @@ leads:
   design_doc: A software design document, from goals to rollout.
   mutual_nda: Common Paper's standard mutual NDA, with its cover page as a form.
   services_agreement: Common Paper's standard services terms, behind a cover page you fill in.
-  contributor_agreement: A license agreement for people who contribute to your open-source project.
   certificate: One certificate for each person on your list.
-  award_certificate: Awards for one winner or a whole list.
   gift_certificate: Gift certificates for an amount or a service, three to a sheet.
   event_ticket: Numbered tickets with a tear-off stub.
   name_badge: One badge for each person on your list.
@@ -62,19 +50,19 @@ categories:
   - id: billing
     title: Billing
     description: One business's paperwork from quote to receipt, over one set of line-item fields.
-    quills: [invoice, quote, receipt, purchase_order, packing_slip, timesheet, statement_of_account, credit_note, eu_invoice, swiss_qr_invoice]
+    quills: [invoice, quote, receipt, purchase_order, timesheet, eu_invoice, swiss_qr_invoice]
   - id: job_search
     title: Job search
-    description: A choice of resumes, and the letter that goes with one.
-    quills: [resume, classic_resume, resume_two_column, cover_letter]
+    description: Two resumes, and a letter that goes with the first.
+    quills: [resume, classic_resume, cover_letter]
   - id: reports
     title: Meetings and reports
     description: Long and short reports with a Markdown body, and the papers a meeting needs.
-    quills: [report, status_report, meeting_minutes, meeting_agenda, project_proposal, statement_of_work]
+    quills: [report, status_report, meeting_minutes, meeting_agenda, project_proposal]
   - id: letters
     title: Letters and office
     description: Correspondence that fits a window envelope, and the office forms around it.
-    quills: [letter, memo, offer_letter, resignation_letter, press_release, direct_deposit_form]
+    quills: [letter, memo, offer_letter, press_release, direct_deposit_form]
   - id: engineering
     title: Engineering
     description: The documents engineers are asked to write, as typed forms an agent can fill.
@@ -82,11 +70,11 @@ categories:
   - id: agreements
     title: Agreements
     description: Open standard agreements, their wording unchanged or every change listed, with the cover page as a form.
-    quills: [mutual_nda, services_agreement, contributor_agreement]
+    quills: [mutual_nda, services_agreement]
   - id: recognition
     title: Recognition and events
     description: Certificates, tickets and badges, one page or one card for each name on a list.
-    quills: [certificate, award_certificate, gift_certificate, event_ticket, name_badge, business_cards]
+    quills: [certificate, gift_certificate, event_ticket, name_badge, business_cards]
   - id: school
     title: School and community
     description: Plans and papers for a class or a club.

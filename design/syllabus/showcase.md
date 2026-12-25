@@ -110,6 +110,9 @@ teacher:
   reply_time: Within one working day
 school:
   name: University of Birdorbs
+  logo:
+    src: images/logo.png
+    alt: University of Birdorbs
   department: Horticulture and Food Systems
   website: university.birdorbs.example
 ~~~

@@ -1,43 +1,31 @@
 // The school kit: one design for a teacher's paperwork, the lesson plan and the syllabus.
-// A plate sets the page with `sheet`, opens it with `school-line`, `title` and a row or two of
-// `facts`, then sets each part as a `section`: its heading in the rail on the left, its text in
-// the column beside it. A name that opens with an underscore is the kit's own.
+// A plate sets the page with `sheet`, opens it with `title` and `facts`, then sets each part as a
+// `section`: its heading over its text, both the full width of the page. A name that opens with
+// an underscore is the kit's own.
 
 #import "@local/quillmark-helper:0.2.0" as qm
 
-// Palette. `tint` is the accent at 40% on white, `wash` at 12%: ink reads on both at over 7:1,
-// and white reads on the accent at 7.9:1.
-
-#let _accent = rgb("#1f5b4e")
-#let palette = (
-  ink: rgb("#1b2220"),
-  accent: _accent,
-  tint: color.mix((_accent, 40%), (white, 60%), space: rgb),
-  wash: color.mix((_accent, 12%), (white, 88%), space: rgb),
-  muted: rgb("#56605c"),
-  hairline: rgb("#c9d1ce"),
-)
+#let palette = (ink: black, muted: rgb("#555555"), hairline: rgb("#b8b8b8"))
 
 // Typefaces and the type scale
 
 #let font = (serif: "Vollkorn", sans: "Fira Sans")
 
-#let size = (label: 8.5pt, small: 10pt, body: 11pt, reading: 12pt, card: 14pt, title: 28pt)
+#let size = (small: 9.5pt, body: 10.5pt, heading: 12pt, title: 19pt)
 
 // The height of Fira Sans's capitals. Typst measures leading from a line's baseline to the
 // next line's capitals, so a line `height` apart, baseline to baseline, takes this leading.
 #let _cap = 0.689
 #let _leading(size, height) = height - _cap * size
 
-// Measures. Every vertical space is a multiple of `unit`. The rail is the left-hand column that
-// carries the headings; its text keeps `rail.gap` clear of the column beside it.
+// Measures. Every vertical space is a multiple of `unit`. `rail` is the first column of a run of
+// `rail-row`s, such as the times of a lesson; its text keeps `rail.gap` clear of the second.
 
 #let unit = 4pt
-#let rail = (width: 1.4in, gap: 3 * unit, measure: 1.4in - 3 * unit)
-#let rule = (strong: 0.75pt + palette.ink, light: 0.5pt + palette.hairline, accent: 0.75pt + palette.accent)
+#let rail = (width: 1.2in, gap: 3 * unit, measure: 1.2in - 3 * unit)
+#let rule = (strong: 0.75pt + palette.ink, light: 0.5pt + palette.hairline)
 #let _papers = (us_letter: "us-letter", a4: "a4")
-#let _margin = 0.75in
-#let _body-size = state("school-kit-body-size", size.body)
+#let _margin = (x: 1in, top: 0.85in, bottom: 0.75in)
 
 // Dates
 
@@ -160,33 +148,8 @@
   body
 }
 
-// Greek in capitals drops its accents but keeps its diaeresis and its iota subscript, as ICU's
-// Greek upper-casing and a browser's `text-transform: uppercase` do. An accent on a vowel before
-// ι or υ, where the pair would otherwise read as one sound (αι, ει, οι, υι, αυ, ευ, ου), becomes
-// a diaeresis on the ι or υ (`Μάιος` prints `ΜΑΪΟΣ`), and the disjunctive `ή` ("or"), a word on
-// its own, keeps its accent (`Ή`), unlike the article `Η`. The match takes a whole stretch of
-// Greek words, since tracking stops at each end of a match.
-#let _greek-run = regex("\p{Greek}[\p{Greek}\p{M}]*(?:\s+\p{Greek}[\p{Greek}\p{M}]*)*")
-#let _greek-accent = regex("[\x{300}-\x{36F}--[\x{308}\x{345}]]")
-#let _greek-pair = regex("([αεηιουωΑΕΗΙΟΥΩ])(\p{M}+)([ιυΙΥ])(\p{M}*)")
-#let _greek-strip = regex("\\b([ηΗ])[\x{313}\x{314}]?[\x{300}\x{301}]\\b|[\x{300}-\x{36F}--[\x{308}\x{345}]]")
-#let _greek-caps(run) = {
-  let pairs = run.text.normalize(form: "nfd").replace(_greek-pair, pair => {
-    let (vowel, marks, second, after) = pair.captures
-    if marks.contains(_greek-accent) and not after.contains("\u{308}") { vowel + marks + second + "\u{308}" + after } else { pair.text }
-  })
-  pairs.replace(_greek-strip, mark => if mark.captures.first() != none { mark.captures.first() + "\u{301}" } else { "" }).normalize(form: "nfc")
-}
-// Upper case, with Greek as Greek capitals have it.
-#let _upper(body) = {
-  show _greek-run: _greek-caps
-  upper(body)
-}
-
-/// Tracked capitals, the kit's label.
-#let caps(body, fill: palette.muted) = text(
-  size: size.label, weight: "medium", tracking: 0.08em, fill: fill, number-width: "proportional", _upper(body),
-)
+/// Small grey type, for a running head and the words beside a name.
+#let label(body) = text(size: size.small, fill: palette.muted, number-width: "proportional", body)
 
 // The characters of content, for cutting it short: its words and the spaces between them.
 #let _plain(body) = {
@@ -203,16 +166,16 @@
   ""
 }
 
-// A running head in `caps` on one line `width` wide, never smaller than the label beside it.
+// A running head as `label` sets it, one line `width` wide.
 // Where it is too wide, its later parts go first, then the first is cut at its last word break
 // that fits and an ellipsis added; a single word too long for the line is cut between letters.
 #let _running(running, width) = {
   let parts = if type(running) == array { running.filter(part => not _blank(part)) } else { (running,) }
   if parts.len() == 0 or _blank(parts.first()) { return }
-  let fits(body) = measure(caps(body)).width <= width
+  let fits(body) = measure(label(body)).width <= width
   for n in range(parts.len(), 0, step: -1) {
     let head = parts.slice(0, n).join([ · ])
-    if fits(head) { return caps(head) }
+    if fits(head) { return label(head) }
   }
   let cut(pieces, joiner) = {
     for n in range(pieces.len() - 1, 0, step: -1) {
@@ -224,7 +187,7 @@
   let shortened = cut(words, " ")
   if shortened == none { shortened = cut(words.first().clusters(), "") }
   if shortened == none { shortened = "…" }
-  caps(shortened)
+  label(shortened)
 }
 
 // A typed address, broken as `_atoms` has it, its click kept on the field it came from.
@@ -249,9 +212,7 @@
 // Page
 
 /// Sets the page, the text and the PDF's title. Use it as `#show: kit.sheet.with(..)`.
-/// `body-size` is the reading size, `size.body` (11 pt on 15 pt lines) for a page a teacher
-/// keeps, or `size.reading` (12 pt on 16 pt) for one handed to students. `running` prints from
-/// the second page in a header beside the page count, which `page-label` words: content, or an
+/// `running` prints from the second page in a header beside the page count, which `page-label` words: content, or an
 /// array of parts that print joined by middle dots. It stays one line at the label's size: too
 /// long, its later parts are left out first, then the first is shortened at a word break and an
 /// ellipsis added.
@@ -260,12 +221,11 @@
   title: none,
   author: none,
   lang: "en",
-  body-size: size.body,
   running: none,
   page-label: (n, total) => [Page #n of #total],
   body,
 ) = {
-  let leading = _leading(body-size, body-size + unit)
+  let leading = _leading(size.body, size.body + unit)
   set document(title: title, author: if author == none or author == "" { () } else { author })
   set page(
     paper: _papers.at(paper, default: _papers.us_letter),
@@ -278,108 +238,86 @@
         column-gutter: 6 * unit,
         align: (left + bottom, right + bottom),
         layout(cell => _running(running, cell.width)),
-        caps(page-label(counter(page).display("1"), [#pages])),
+        label(page-label(counter(page).display("1"), [#pages])),
       )
       v(-unit, weak: false)
       line(length: 100%, stroke: rule.light)
     },
   )
-  set text(font: font.sans, size: body-size, fill: palette.ink, lang: lang, number-type: "lining")
+  set text(font: font.sans, size: size.body, fill: palette.ink, lang: lang, number-type: "lining")
   set par(leading: leading, spacing: leading + unit)
   set strong(delta: 0)
   show strong: set text(weight: "semibold")
-  show link: underline.with(stroke: 0.5pt + palette.accent, offset: 2pt)
+  show link: underline.with(stroke: 0.4pt + palette.muted, offset: 2pt)
   // An address in running text breaks as one in a fact does, its atoms as wide as the column.
-  let column = (if paper == "a4" { 210mm } else { 8.5in }) - 2 * _margin - rail.width
+  let column = (if paper == "a4" { 210mm } else { 8.5in }) - 2 * _margin.x
   show regex("\S{12,}"): run => if run.has("text") and run.text.contains(_address-like) {
     _atoms(run.text, width: column)
   } else { run }
-  set list(marker: text(fill: palette.accent, [•]), indent: 0pt, body-indent: 2 * unit, spacing: leading + unit / 2)
+  set list(marker: [•], indent: 0pt, body-indent: 2 * unit, spacing: leading + unit / 2)
   set enum(indent: 0pt, body-indent: 2 * unit, spacing: leading + unit / 2)
   set footnote.entry(indent: 0pt)
   show footnote.entry: it => { show super: mark => mark + h(0.3em); it }
   show heading: set text(hyphenate: false)
-  show heading.where(level: 2): it => block(above: 5 * unit, below: 0pt, width: rail.measure, text(
-    size: body-size,
-    weight: "semibold",
-    fill: palette.accent,
-    it.body,
-  ))
-  show heading.where(level: 3): it => block(above: 5 * unit, below: 3 * unit, sticky: true, text(
-    font: font.serif,
-    size: size.card,
-    weight: "semibold",
-    top-edge: "cap-height",
-    _closed(it.body),
-  ))
-  _body-size.update(body-size)
+  show heading.where(level: 2): it => block(above: 0pt, below: 2.25 * unit, sticky: true, text(size: size.heading, weight: "semibold", it.body))
+  show heading.where(level: 3): it => block(above: 4 * unit, below: 1.75 * unit, sticky: true, text(size: size.body, weight: "semibold", it.body))
   body
-}
-
-/// The one sentence of a page that leads it, such as a lesson's question, in the serif on the
-/// rail heading's baseline. `none` where it is blank.
-#let lead(body) = if not _blank(body) {
-  set par(leading: 0.55em)
-  context text(font: font.serif, size: size.card, weight: "semibold", top-edge: _cap * text.size, _closed(body))
 }
 
 /// The parts that exist, joined by middle dots on one line. `none` where none does.
 #let joined(..parts) = parts.pos().filter(part => not _blank(part)).join([ · ])
 
-/// The school's line over the title, its parts joined by middle dots. `none` where all are blank.
-#let school-line(..parts) = {
-  let line = joined(..parts)
-  if line != none { block(above: 0pt, below: 4 * unit, text(size: size.small, fill: palette.muted, line)) }
-}
-
-/// The page's title: its one level-1 heading, in the serif. `code`, such as a course's, prints
-/// on a line of its own over it, smaller and in the accent.
-#let title(body, code: none) = {
-  show heading: it => block(above: 0pt, below: 5 * unit, {
+/// The page's title: its one level-1 heading, in the serif, with a line under it that says what
+/// the paper is and whose, its `parts` joined by middle dots. `logo` is the school's, a function
+/// of named size arguments that returns the picture: it stands small at the right, held inside
+/// 96 by 38 pt, and reaches a little over and under the title so that it moves nothing on the page.
+#let title(body, logo: none, ..parts) = {
+  show heading: it => block(above: 0pt, below: 2 * unit, {
     set par(leading: 0.4em)
-    text(font: font.serif, size: size.title, weight: "semibold", top-edge: "cap-height", _breaking(_closed(it.body)))
+    text(font: font.serif, size: size.title, weight: "semibold", _breaking(_closed(it.body)))
   })
-  if code != none {
-    block(above: 0pt, below: 2.5 * unit, text(font: font.serif, size: size.card, weight: "semibold", fill: palette.accent, top-edge: "cap-height", code))
+  let head = {
+    heading(level: 1, body)
+    let line = joined(..parts)
+    if line != none { block(above: 0pt, below: 0pt, line) }
   }
-  heading(level: 1, body)
+  if logo == none { head } else {
+    let (width, height) = (24 * unit, 9.5 * unit)
+    context {
+      let tall = logo(height: height)
+      let mark = if measure(tall).width <= width { tall } else { logo(width: width) }
+      let over = calc.max(0pt, calc.min(1.5 * unit, (measure(mark).height - measure(width: page.width - 2 * _margin.x, head).height) / 2))
+      block(above: 0pt, below: 0pt, grid(columns: (1fr, auto), column-gutter: 6 * unit, align: (left + horizon, right + horizon), head, pad(y: -over, mark)))
+    }
+  }
 }
 
 // Facts
 
-/// A label over its value. `none` where the value is blank, so no label prints over nothing.
-#let fact(name, body) = if not _blank(body) {
-  block(above: 0pt, below: 0pt, breakable: false, {
-    block(above: 0pt, below: 2 * unit, caps(name))
-    set text(size: size.small)
-    set par(leading: _leading(size.small, size.small + 3pt))
-    _breaking(body)
-  })
-}
-
-/// Facts one under another in a single cell. The blank ones are left out.
-#let stacked(..cells) = {
-  let cells = cells.pos().filter(cell => not _blank(cell))
-  if cells.len() > 0 { stack(spacing: 3 * unit, ..cells) }
-}
-
-/// A row of facts on `columns`. A blank cell keeps its place, so rows set on the same columns
-/// stay aligned; a row with every cell blank prints nothing.
-#let facts(..cells, columns: auto) = {
-  let cells = cells.pos()
-  if cells.all(_blank) { return }
-  let columns = if columns == auto { (1fr,) * cells.len() } else { columns }
-  block(above: 0pt, below: 4 * unit, grid(
-    columns: columns,
-    column-gutter: 3 * unit,
-    ..cells.map(cell => if _blank(cell) { [] } else { cell }),
+/// The facts of a page's head, between two rules, in one or two columns. A column is an array of
+/// `(name, value)` pairs; a pair whose value is blank is left out, and so is a column with none.
+/// A long name takes two lines. `widths` gives the two their shares of the page.
+#let facts(..columns, widths: (1fr, 1fr)) = {
+  let columns = columns.pos().map(pairs => pairs.filter(((_, value)) => not _blank(value))).filter(pairs => pairs.len() > 0)
+  if columns.len() == 0 { return }
+  set text(size: size.small)
+  set par(leading: _leading(size.small, size.small + 3.5pt))
+  context block(above: 3.5 * unit, below: 0pt, width: 100%, inset: (y: 2.5 * unit), stroke: (y: rule.light), grid(
+    columns: widths.slice(0, columns.len()),
+    column-gutter: 4 * unit,
+    ..columns.map(pairs => grid(
+      columns: (calc.min(18 * unit, calc.max(..pairs.map(((name, _)) => measure(text(size: size.small, weight: "semibold", name)).width)) + 0.5pt), 1fr),
+      column-gutter: 2.5 * unit,
+      row-gutter: 1.75 * unit,
+      ..pairs.map(((name, value)) => (text(weight: "semibold", name), _breaking(value))).flatten(),
+    )),
   ))
 }
 
-// The rail
+// Sections
 
 // Whether a body is short enough to keep whole on one page: under `keep` high.
-#let _short(body, keep) = measure(width: page.width - 2 * _margin - rail.width, body).height < keep
+#let _short(body, keep) = measure(width: page.width - 2 * _margin.x, body).height < keep
 
 /// A row of the rail: `side` in the rail, `body` in the column beside it. A row less than
 /// `keep` high (by default about eight lines) never breaks across pages; a longer one breaks
@@ -405,12 +343,18 @@
   })
 }
 
-/// A section: its level-2 heading in the rail, its body beside it, kept whole or broken as
-/// `rail-row` keeps a row. `none` where the body is blank, so an unfilled part leaves no heading.
-#let section(name, body) = if not _blank(body) { rail-row(heading(level: 2, name), body, above: 5 * unit) }
+/// A section: its level-2 heading over its body, whole on one page where the body is short, else
+/// the heading kept with its first lines. `none` where the body is blank, so an unfilled part
+/// leaves no heading.
+#let section(name, body, keep: 30 * unit) = if not _blank(body) {
+  context block(above: 5.25 * unit, below: 0pt, width: 100%, breakable: not _short(body, keep), {
+    heading(level: 2, name)
+    body
+  })
+}
 
-/// A section heading alone on its row, for a section whose body is a run of `rail-row`s.
-#let section-head(name) = rail-row(heading(level: 2, name), none, above: 5 * unit, sticky: true)
+/// A section heading alone, for a section whose body breaks across pages on its own terms.
+#let section-head(name) = block(above: 5.25 * unit, below: 0pt, sticky: true, heading(level: 2, name))
 
 // The depths of the headings in a body, so its shallowest can nest one level under its part.
 #let _depths(body) = {
@@ -427,7 +371,7 @@
 /// heading, whether typed `#` or `##`, nests one level below it in the outline and the rest
 /// follow, so no level is skipped. They print as a semibold line at the body's size, a
 /// paragraph's space below it and more above, kept with what follows. A table prints as
-/// `rows-table` does, its header in `caps`.
+/// `rows-table` does, its header in semibold.
 #let written(body, under: 2) = {
   let depths = _depths(body)
   let top = if depths.len() > 0 { calc.min(..depths) } else { 1 }
@@ -444,31 +388,30 @@
   )
   show table: set text(size: size.small, number-width: "tabular")
   show table: set par(leading: _leading(size.small, size.small + 3pt))
-  show table.cell.where(y: 0): it => caps(it)
+  show table.cell.where(y: 0): set text(weight: "semibold")
   body
 }
 
 // Parts
 
-/// What students will be able to do: `stem` once in italic, then `items` numbered under it,
+/// What students will be able to do: `stem` once, then `items` numbered under it,
 /// each completing its sentence. `none` with no item.
 #let outcomes(stem, items) = {
   let items = items.filter(item => not _blank(item))
   if items.len() == 0 { return }
-  block(above: 0pt, below: 2 * unit, emph(stem))
+  block(above: 0pt, below: 2 * unit, stem)
   enum(
-    numbering: n => text(weight: "semibold", fill: palette.accent, number-width: "tabular", str(n)),
+    numbering: n => text(number-width: "tabular", str(n) + "."),
     ..items,
   )
 }
 
 /// A table on the content column: rows of cells, never split across pages. `header` (column
-/// names, printed as `caps`) repeats on each page; `foot` is a last row under a strong rule.
-/// Rows are divided by hairlines. `align` is one alignment for each column. `fill` is a function
-/// of a row's index in `rows` giving its background, such as `palette.wash`, or `none`. A column
+/// names, in semibold) repeats on each page; `foot` is a last row under a strong rule.
+/// Rows are divided by hairlines. `align` is one alignment for each column. A column
 /// keeps `3 * unit` clear on its right inside its width, so a first column `rail.width` wide puts
 /// the second on the rail's edge.
-#let rows-table(rows, columns: auto, header: none, foot: none, align: auto, size: size.small, fill: none) = {
+#let rows-table(rows, columns: auto, header: none, foot: none, align: auto, size: size.small) = {
   if rows.len() == 0 { return }
   let count = rows.first().len()
   let columns = if columns == auto { (auto,) * (count - 1) + (1fr,) } else { columns }
@@ -487,120 +430,13 @@
       top: if y == 0 { 0pt } else { 1.5 * unit },
       bottom: if y == last and foot == none { 0pt } else { 1.5 * unit },
     ),
-    fill: if fill == none { none } else { (_, y) => if y >= first and y <= last { fill(y - first) } },
     stroke: (_, y) => {
       if headed and y == 0 { (bottom: rule.strong) } else if y >= first and y < last { (bottom: rule.light) } else if (
         y == last and foot != none
       ) { (bottom: rule.strong) }
     },
-    ..if headed { (table.header(..header.map(caps)),) },
+    ..if headed { (table.header(..header.map(name => text(weight: "semibold", name))),) },
     ..rows.map(row => row.map(whole)).flatten(),
     ..if foot != none { foot.map(cell => text(weight: "semibold", whole(cell))) },
   )
-}
-
-/// A bar of segments laid end to end across the line, in proportion to their `amount`, for
-/// what a whole divides into: a period's phases, a grade's components. Segments alternate the
-/// accent and its tint with a white gap between, so a black-and-white print still shows each.
-/// A segment's `label` prints inside it only where it fits with room to spare; give an array
-/// of labels, longest first, and the first that fits prints. `mark` is a tick at that amount.
-/// Where the segments fall short of it, the rest is an open outlined segment, drawn at the
-/// first segment with no amount (a part whose length is not known, such as an untimed phase),
-/// else at the end. Where they pass it, they run on past the tick hatched. The bar repeats
-/// what the page says in words, so it is an artifact to a screen reader. `none` where the
-/// segments add to nothing. `scale` gives the words under a boundary from the amount it stands
-/// at, such as a clock time, or `none`: each centres on its boundary, the ends and the mark are
-/// set first, and one that would touch another is left out.
-#let bar(segments, mark: none, height: 5 * unit, scale: none) = {
-  let total = segments.filter(segment => segment.amount != none).map(segment => segment.amount).sum(default: 0)
-  let whole = calc.max(total, if mark == none { 0 } else { mark })
-  if total <= 0 { return }
-  let open = whole - total
-  let pieces = ()
-  for segment in segments {
-    if segment.amount == none {
-      if open > 0 { pieces.push((amount: open, open: true)) }
-      open = 0
-    } else if segment.amount > 0 {
-      pieces.push((amount: segment.amount, open: false, label: segment.at("label", default: none)))
-    }
-  }
-  if open > 0 { pieces.push((amount: open, open: true)) }
-  let gap = 1pt
-  let reach = unit
-  let stroke = 0.75pt
-  let under = if scale == none { 0pt } else { 3 * unit }
-  pdf.artifact(block(above: 0pt, below: 0pt, height: height + 2 * reach + under, layout(region => {
-    let at(amount) = region.width * amount / whole
-    let bell = if mark != none and mark > 0 { at(mark) }
-    let past = if bell != none and total > mark { bell } else { region.width }
-    let x = 0pt
-    let filled = 0
-    for (i, piece) in pieces.enumerate() {
-      let width = at(piece.amount)
-      let drawn = calc.max(width - if i < pieces.len() - 1 { gap } else { 0pt }, 0.5pt)
-      if piece.open {
-        place(top + left, dx: x + stroke / 2, dy: reach + stroke / 2, rect(
-          width: drawn - stroke,
-          height: height - stroke,
-          stroke: stroke + palette.accent,
-        ))
-      } else {
-        let (fill, fore) = if calc.even(filled) { (palette.accent, white) } else { (palette.tint, palette.ink) }
-        filled += 1
-        let solid = calc.min(drawn, calc.max(past - x, 0pt))
-        if solid > 0pt { place(top + left, dx: x, dy: reach, rect(width: solid, height: height, fill: fill, stroke: none)) }
-        if solid < drawn - 0.1pt {
-          let hatch = tiling(size: (3pt, 3pt), place(line(start: (0pt, 3pt), end: (3pt, 0pt), stroke: 0.6pt + palette.accent)))
-          place(top + left, dx: x + solid + stroke / 2, dy: reach + stroke / 2, rect(
-            width: drawn - solid - stroke,
-            height: height - stroke,
-            fill: hatch,
-            stroke: stroke + palette.accent,
-          ))
-        }
-        let labels = if piece.label == none { () } else if type(piece.label) == array { piece.label } else { (piece.label,) }
-        let set-label(label, fill) = text(
-          size: size.label, weight: "medium", tracking: 0.08em, fill: fill, number-width: "tabular", _upper(label),
-        )
-        let label = labels.map(label => set-label(label, fore)).find(label => measure(label).width + 6pt <= solid)
-        let hatched = drawn - solid
-        // Each label sits in a block, never a box: Word gets text in a box as one unbreakable
-        // run, its spaces turned into U+00A0 and its hyphens into U+2011.
-        if label != none {
-          place(top + left, dx: x, dy: reach, block(width: solid, height: height, align(center + horizon, label)))
-        } else if hatched > 0.1pt {
-          // A segment that runs past the tick, too short before it for its label, labels its
-          // hatched part, in the accent on a white ground.
-          let chip = labels.map(label => {
-            let body = set-label(label, palette.accent)
-            block(width: measure(body).width + 6pt, fill: white, inset: (x: 3pt), outset: (y: 1pt), body)
-          }).find(chip => measure(chip).width + 6pt <= hatched)
-          if chip != none {
-            place(top + left, dx: x + solid, dy: reach, block(width: hatched, height: height, align(center + horizon, chip)))
-          }
-        }
-      }
-      x += width
-    }
-    if bell != none {
-      place(top + left, dx: bell - 0.5pt, rect(width: 1pt, height: height + 2 * reach, fill: palette.ink, stroke: none))
-    }
-    if scale != none {
-      let boundaries = (0,)
-      for piece in pieces { boundaries.push(boundaries.last() + piece.amount) }
-      let fixed = (0, whole) + if bell != none { (mark,) } else { () }
-      let shown = ()
-      for amount in (fixed + boundaries).dedup() {
-        let words = scale(amount)
-        if words == none { continue }
-        let body = text(size: size.label, fill: palette.muted, number-width: "tabular", words)
-        let width = measure(body).width
-        let left = calc.max(0pt, calc.min(at(amount) - width / 2, region.width - width))
-        if shown.any(other => left < other.right + unit and other.left < left + width + unit) { continue }
-        shown.push((left: left, right: left + width))
-        place(std.top + std.left, dx: left, dy: height + 2 * reach + unit / 2, block(width: width, body))
-      }
-    }
-  })))
 }

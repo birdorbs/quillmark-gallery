@@ -216,7 +216,7 @@ schema:
         type: text
         max: 40
         example: Private and confidential
-        description: A delivery or privacy line printed in small capitals above the address, where it shows in the envelope's window. Leave blank for none.
+        description: A delivery or privacy line printed in bold above the address, where it shows in the envelope's window. Leave blank for none.
 
       paper:
         type: enum
@@ -290,7 +290,7 @@ schema:
             description: A few words under the name saying what you do. Leave blank for none.
           logo:
             type: image
-            description: A logo, PNG or JPEG, printed in place of the wordmark, up to 2 1/2 inches wide and 5/8 inch tall; the name and tagline then head the contact details, so keep those short. Leave blank to keep the wordmark.
+            description: A logo, PNG or JPEG, up to 2 1/2 inches wide and 9/16 inch tall. A square or round one prints beside the name. One more than twice as wide as it is tall prints in place of the name; the name and tagline then head the contact details, so keep those short. Leave blank to print the name alone.
           address:
             type: text
             shape: lines

@@ -1,7 +1,6 @@
 ~~~
 $quill: cover_letter@0.1
 $kind: main
-look: two_column
 date: 2026-04-14
 subject: Night Dispatch Supervisor, Đà Nẵng desk
 to:

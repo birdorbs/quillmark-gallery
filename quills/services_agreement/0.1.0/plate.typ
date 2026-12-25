@@ -124,7 +124,7 @@
   title: "Professional Services Agreement",
   author: (d.customer, d.provider).map(party => qm.str(party.company)),
   running-title: [Professional Services Agreement],
-  running-note: names.filter(filled).join[ · ],
+  running-note: names.filter(filled).join[ and ],
 )
 
 #kit.title(parties: names)[Professional Services Agreement]

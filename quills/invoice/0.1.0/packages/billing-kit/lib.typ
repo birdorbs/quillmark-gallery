@@ -1,6 +1,6 @@
 // The billing kit: one design for a business's paperwork, from quote to receipt.
 // A plate sets the page with `sheet`, then builds it from the parts below, top to bottom:
-// `band` holding `masthead` and `facts`, then `items-table` with its `closing` and `foot`.
+// `masthead`, `facts`, then `items-table` with its `closing` and `foot`.
 // A name that opens with an underscore is the kit's own, and no plate calls it.
 
 #import "@local/quillmark-helper:0.2.0" as qm
@@ -9,18 +9,24 @@
 // Palette
 
 #let palette = (
-  text: rgb("#1c2522"),
+  text: rgb("#1a1d1c"),
   accent: rgb("#2c5845"),
-  cream: rgb("#f3efe6"),
-  muted: rgb("#5c6460"),
-  hairline: rgb("#d6cfc1"),
+  muted: rgb("#565b59"),
+  hairline: rgb("#c9cccb"),
 )
 
 // Typefaces and the type scale
 
-#let font = (serif: "Instrument Serif", sans: "Figtree")
+#let font = "Figtree"
 
-#let size = (label: 7.5pt, small: 8.5pt, body: 9.5pt, lead: 15pt, name: 21pt, word: 28pt, figure: 38pt)
+/// The display face, for the few words set large: the document's kind, the sender's name and the one
+/// amount a reader looks for. A letter it lacks prints in the text's face.
+#let display-font = ("Instrument Serif", font)
+
+#let size = (small: 9pt, body: 10pt, lead: 20pt, figure: 26pt, title: 38pt)
+
+/// Sets `body` in the display face at `size`, as `kit.display(size.lead)[..]`.
+#let display(size, body) = text(font: display-font, weight: "regular", size: size, number-width: "proportional", body)
 
 // Measures. Space between parts is a multiple of `unit`.
 
@@ -28,19 +34,12 @@
 #let _gutter = 2 * unit
 #let rule = (strong: 0.8pt + palette.text, light: 0.5pt + palette.hairline, signature: 0.5pt + palette.text)
 #let _papers = (us_letter: "us-letter", a4: "a4")
-#let _margins = (left: 0.8in, right: 0.8in, top: 0.7in, bottom: 0.65in)
+#let _margins = (left: 1in, right: 1in, top: 0.8in, bottom: 0.8in)
 
 // The page's grid. `aside` is the width of the three number columns of a line-items table;
-// the totals, the second cell of the foot and the facts of the band all start on its left edge.
-#let widths = (date: 0.9in, quantity: 0.7in, rate: 1.1in, amount: 1.3in, fact: 1.2in)
+// the particulars, the totals and the second cell of the foot all start on its left edge.
+#let widths = (date: 0.9in, quantity: 0.6in, rate: 1in, amount: 1.15in)
 #let aside = widths.quantity + widths.rate + widths.amount
-// `party-fixed` is the width `party` has beside a figure, for a row of facts without one.
-#let tracks = (
-  party: 1fr,
-  party-fixed: 100% - aside - widths.fact - _gutter,
-  fact: widths.fact - _gutter,
-  figure: aside - widths.fact,
-)
 
 // The address window of DIN 5008 form B: 85 by 45 mm, 20 mm from the paper's left edge and
 // 45 mm from its top, the address `inset` 5 mm inside it under a `lead` of 17.7 mm kept for
@@ -218,16 +217,8 @@
   children.join()
 }
 
-/// A tracked small-cap label, the kit's recurring device.
-#let caps(body) = text(
-  size: size.label,
-  weight: "semibold",
-  tracking: 0.12em,
-  fill: palette.muted,
-  number-width: "proportional",
-  overhang: false,
-  upper(body),
-)
+/// A label in small grey type.
+#let label(body) = text(size: size.small, weight: "regular", fill: palette.muted, number-width: "proportional", body)
 
 /// Lets a run of characters too long for its line break, such as an order number or a link with no
 /// space in it: after a mark of its own, such as a hyphen, and anywhere in a part that is still too
@@ -251,7 +242,7 @@
 /// A label over its value, the cell `facts` and `foot` are made of. It is `none` where the
 /// value is blank, so a label never prints over nothing.
 #let fact(name, body) = if not _blank(body) {
-  block(above: 0pt, below: unit, caps(name))
+  block(above: 0pt, below: unit, label(name))
   block(above: 0pt, below: 0pt, breaking(body))
 }
 
@@ -261,10 +252,17 @@
   if cells.len() > 0 { stack(spacing: 2 * unit, ..cells) }
 }
 
-// The body at its own size where its cell is wide enough, else scaled down to the cell's width.
-#let _fit(body) = layout(cell => {
+// Small type that must fit a line shrinks to 8 pt, no smaller.
+#let _least-small = 8pt / size.small
+
+// The body at its own size where its cell is wide enough, else scaled down to the cell's width. One
+// that would go under `least` of its size takes that size and wraps.
+#let _fit(body, least: 0) = layout(cell => {
   let natural = measure(body)
-  if natural.width <= cell.width { body } else {
+  if natural.width <= cell.width { body } else if cell.width < least * natural.width {
+    set text(size: least * 1em)
+    body
+  } else {
     scale(cell.width / natural.width * 100%, origin: top + left, reflow: true, body)
   }
 })
@@ -278,65 +276,61 @@
 #let claim(row, key, body) = qm.region(row.at("$path") + key, body)
 
 /// A person or organisation from the shared party record: `name` in semibold, then the
-/// fields at `keys` that the record has and that are filled, the address in `tone`.
-#let party(record, keys: ("attention", "address", "tax_id"), tone: palette.muted) = {
-  set par(leading: 0.55em)
-  lines(
-    if record.at("name", default: "") != "" { text(weight: "semibold", qm.ink(record, "name")) },
-    ..keys
-      .filter(key => record.at(key, default: "") != "")
-      .map(key => if key == "address" { text(fill: tone, _trimmed(qm.ink(record, key))) } else { qm.ink(record, key) }),
-  )
+/// fields at `keys` that the record has and that are filled.
+#let party(record, keys: ("attention", "address", "tax_id")) = lines(
+  if record.at("name", default: "") != "" { text(weight: "semibold", qm.ink(record, "name")) },
+  ..keys.filter(key => record.at(key, default: "") != "").map(key => _trimmed(qm.ink(record, key))),
+)
+
+/// One line of `particulars`: a label and its value. `none` where the value is blank. `figure: true`
+/// sets it larger under a hairline, for the one amount a reader looks for.
+#let particular(name, value, figure: false) = if not _blank(value) { (name: name, value: value, figure: figure) }
+
+/// The document's facts as a list, each label on the left and its value on the right edge, with a
+/// `figure` last. `none` rows are left out, and it is `none` with no row.
+#let particulars(..rows) = {
+  let rows = rows.pos().filter(row => row != none)
+  if rows.len() == 0 { return }
+  let facts = rows.filter(row => not row.figure)
+  block(above: 0pt, below: 0pt, width: 100%, {
+    if facts.len() > 0 {
+      grid(
+        columns: (auto, 1fr),
+        column-gutter: unit,
+        row-gutter: unit,
+        align: (left + top, right + top),
+        ..facts.map(row => (text(fill: palette.muted, row.name), breaking(row.value))).flatten(),
+      )
+    }
+    for row in rows.filter(row => row.figure) {
+      if facts.len() > 0 { block(above: 1.25 * unit, below: 1.5 * unit, line(length: 100%, stroke: rule.light)) }
+      set text(weight: "semibold", bottom-edge: "baseline", top-edge: "cap-height")
+      grid(
+        columns: (auto, 1fr),
+        column-gutter: _gutter,
+        align: (left + bottom, right + bottom),
+        row.name, _fit(display(size.figure, text(tracking: 0.01em, row.value))),
+      )
+    }
+  })
 }
 
-/// The first letters of the first two words of a name, for the monogram: `LP` for
-/// Birdorbs Design Studio. Particles count as words, so van der Berg gives `VD`.
-#let initials(name) = {
-  if name == none { return "" }
-  let letters = name.split(regex("\s+")).filter(word => word.find(regex("^[\p{L}\p{N}]")) != none).map(word => upper(word.clusters().first()))
-  letters.slice(0, calc.min(2, letters.len())).join(default: "")
-}
-
-/// The headline figure of a document, such as the amount due: a label over the amount in the
-/// serif, scaled down where its cell is narrower, with an optional line of small type beneath.
-/// `none` where the figure is blank.
-#let headline(name, body, note: none) = if not _blank(body) {
-  block(above: 0pt, below: 1.5 * unit, caps(name))
-  block(above: 0pt, below: 0pt, _fit(text(font: font.serif, size: size.figure, fill: palette.accent, body)))
-  if not _blank(note) { block(above: 2 * unit, below: 0pt, text(size: size.small, fill: palette.muted, note)) }
-}
-
-/// The headline for what is owed. A balance below zero prints as a credit, without its sign.
-/// `settled: true` adds the settled line under a balance of exactly zero. `currency` names the
-/// code beside the label. `labels` replaces any of the three wordings (`due`, `credit`,
-/// `settled`). `claims` names the fields a click on the `amount` and on the `currency` opens;
-/// `none` for one the schema lacks.
-#let amount-due(balance, format, currency: none, settled: false, labels: (:), claims: (:)) = {
-  let labels = (due: "Amount due", credit: "Credit balance", settled: "Paid in full") + labels
+/// The particular for what is owed. A balance below zero prints as a credit, without its sign.
+/// `currency` names the code beside the label. `labels` replaces either wording (`due`, `credit`).
+/// `claims` names the fields a click on the `amount` and on the `currency` opens; `none` for one
+/// the schema lacks.
+#let amount-due(balance, format, currency: none, labels: (:), claims: (:)) = {
+  let labels = (due: "Amount due", credit: "Credit balance") + labels
   let claims = (amount: "items", currency: "currency") + claims
-  headline(
+  particular(
+    figure: true,
     {
       if balance < 0 { labels.credit } else { labels.due }
-      if currency != none [ · #_region(claims.currency, currency)]
+      if currency != none [ (#_region(claims.currency, currency))]
     },
     _region(claims.amount, format(calc.abs(balance))),
-    note: if settled and balance == 0 { labels.settled },
   )
 }
-
-/// A rubber stamp, tilted: a word in tracked capitals over an optional line of detail.
-#let stamp(word, detail: none, tone: palette.accent) = rotate(-7deg, box(
-  stroke: 1.6pt + tone,
-  radius: 4pt,
-  inset: (x: 1.5 * unit, y: 0.75 * unit),
-  align(center, stack(
-    spacing: 4pt,
-    text(size: size.lead, weight: "bold", tracking: 0.22em, fill: tone, upper(word) + h(-0.22em)),
-    ..if detail != none {
-      (text(size: size.label, weight: "semibold", tracking: 0.14em, fill: tone, upper(detail) + h(-0.14em)),)
-    },
-  )),
-))
 
 // Page
 
@@ -371,7 +365,7 @@
         columns: (1fr, auto),
         column-gutter: 4 * unit,
         align: (left + bottom, right + bottom),
-        _fit(text(font: font.serif, size: size.lead, fill: palette.text, sender)),
+        _fit(least: _least-small, text(weight: "semibold", fill: palette.text, sender)),
         if slipped() [#running-title · #count()] else { running-title },
       )
       v(-unit / 2)
@@ -379,162 +373,133 @@
     },
     footer: context {
       if not footer or slipped() { return }
-      set text(size: size.label, fill: palette.muted)
+      set text(size: size.small, fill: palette.muted)
       grid(
         columns: (1fr, auto, 1fr),
         column-gutter: 2 * unit,
         align: (left, center, right),
-        _fit(sender),
+        _fit(least: _least-small, sender),
         if counter(page).final().first() > 1 { count() },
-        align(right, _fit(running-title)),
+        align(right, _fit(least: _least-small, running-title)),
       )
     },
   )
-  set text(font: font.sans, size: size.body, fill: palette.text, lang: lang, number-type: "lining")
-  set par(leading: 0.6em, spacing: 0.9em)
+  set text(font: font, size: size.body, fill: palette.text, lang: lang, number-type: "lining")
+  set par(leading: 0.55em, spacing: 0.9em)
   set strong(delta: 200)
   show heading: set text(size: size.body, weight: "semibold")
   show heading: set block(above: 2 * unit, below: unit)
   body
 }
 
-#let _band(body, depth: auto, below: 3 * unit) = context block(
-  width: 100%,
-  height: if depth == auto { auto } else { depth - page.margin.top },
-  fill: palette.cream,
-  outset: (left: page.margin.left, right: page.margin.right, top: page.margin.top),
-  inset: (bottom: if depth == auto { 2.5 * unit } else { 0pt }),
-  above: 0pt,
-  below: below,
-  body,
-)
-
-/// The cream field that opens the first page, bleeding to the top and side edges.
-#let band(body) = _band(body)
-
-// The sender's name at the head of the page. A word wider than its cell brings the whole name down
-// to a size that holds it, no smaller than `size.body`, and breaks where even that is too wide.
+// The sender's name at the head of the page: on one line where seven tenths of `size.lead` holds
+// it there, else on several, at a size that holds its widest word, no smaller than `size.body`.
 #let _named(name) = layout(cell => {
-  let name = text(font: font.serif, size: size.name, name)
-  let widest(body) = measure({
+  let set-at(size) = display(size, name)
+  let width(body) = measure(body).width
+  let whole = cell.width / width(set-at(size.lead))
+  let word = cell.width / width({
     show " ": linebreak()
-    body
-  }).width
-  // Also over a size the plate set inside the name.
-  let forced(size, body) = {
-    show text: set text(size: size)
-    body
-  }
-  breaking(if widest(name) <= cell.width { name } else {
-    let share = cell.width / widest(forced(size.name, name))
-    forced(calc.max(size.body, calc.floor(size.name.pt() * share * 2) / 2 * 1pt), name)
+    set-at(size.lead)
   })
+  let factor = if whole >= 0.7 { calc.min(1, whole) } else { calc.min(1, word) }
+  breaking(set-at(calc.max(size.body, calc.floor(size.lead.pt() * factor * 2) / 2 * 1pt)))
 })
 
-/// The head of the first page: a mark and the sender on the left, the document's word and
-/// number on the right, the sender's `details` beneath on the left margin.
-/// The monogram is drawn from `initials`. `mark` replaces it with a logo: a function that
-/// takes `image`'s size arguments, such as `qm.image.with(d.from, "logo", decorative: true)`.
-/// The logo is held inside 30 pt by 120 pt, and one wider than two and a half times its
-/// height is a wordmark, which says the name, so the name is not printed beside it.
-/// The word stands on the name's baseline.
+/// The head of the first page, on the page's grid: the sender's `name` and `details` on the left,
+/// beside its logo where there is one; on the `aside` line the document's `word`, large and in
+/// `tone`, over its `number` and, for a document that is a draft or is paid, its `status`.
+/// `mark` draws the logo: a function that takes `image`'s size arguments, such as
+/// `qm.image.with(d.from, "logo", decorative: true)`. It is held inside 36 pt by 150 pt, and one
+/// wider than twice its height is a wordmark, which says the name, so it stands
+/// over the details and the name is not printed.
 /// A page with no word for its kind passes `none` for `word`, and has no heading.
-#let masthead(word, number: none, name: none, initials: "", mark: none, details: none) = context {
-  let seat = 5 * unit
-  let logo = if mark != none { mark(height: seat) }
+#let masthead(word, number: none, status: none, name: none, mark: none, details: none, tone: palette.accent) = context {
+  let (tall, wide) = (6 * unit, 25 * unit)
+  let logo = if mark != none { mark(height: tall) }
   let wordmark = false
   if logo != none {
     let natural = measure(logo).width
-    wordmark = natural > 2.5 * seat
-    if natural > 4 * seat { logo = mark(width: 4 * seat) }
-  }
-  let badge = if logo != none { logo } else if initials != "" {
-    box(
-      width: seat,
-      height: seat,
-      radius: 50%,
-      fill: palette.accent,
-      align(center + horizon, text(font: font.serif, size: size.lead, fill: palette.cream, baseline: -0.5pt, initials)),
-    )
+    wordmark = natural > 2 * tall
+    if natural > wide { logo = mark(width: wide) }
   }
   let title = if word == none [] else {
-    show heading: set text(
-      font: font.serif,
-      style: "italic",
-      weight: "regular",
-      size: size.word,
-      fill: palette.accent,
-      top-edge: "cap-height",
-      bottom-edge: "baseline",
-    )
+    let natural = measure(display(size.title, word)).width
+    show heading: set text(font: display-font, weight: "regular", size: size.title * calc.min(1, aside / natural), top-edge: "cap-height", bottom-edge: "baseline", fill: tone)
     show heading: set block(above: 0pt, below: 0pt)
     heading(level: 1, word)
   }
-  let capital = measure(text(font: font.serif, size: size.name, top-edge: "cap-height", bottom-edge: "baseline")[H]).height
-  let name = if not wordmark and not _blank(name) { _named(name) }
-  let number = text(weight: "medium", tracking: 0.04em, number)
-  grid(
-    columns: (auto, 1fr, calc.max(measure(title).width, measure(number).width) + unit),
-    column-gutter: (if badge != none and name != none { 2 * unit } else { 0pt }, 3 * unit),
-    row-gutter: 2.25 * unit,
-    align: (left + horizon, left + horizon, right + top),
-    if badge != none { block(height: seat, align(horizon, badge)) },
-    {
-      set par(leading: 0.5em)
-      name
-    },
-    block(height: seat, inset: (bottom: (seat - capital) / 2), align(bottom, title)),
-    ..if not _blank(details) or not _blank(number) {
-      (
-        grid.cell(colspan: 2, align: left + top, text(size: size.small, fill: palette.muted, if not _blank(details) { breaking(details) })),
-        number,
-      )
-    },
+  let filed = lines(
+    if not _blank(number) { number },
+    if not _blank(status) { text(weight: "semibold", fill: tone, status) },
   )
-}
-
-/// A row of labelled facts. Blank cells are left out, each with its column, so the rest close
-/// up to the left margin. Without `columns` the cells share the width. `figure` is set flush
-/// right in a last column on the page's grid, for a `headline`; `stamp` hangs beneath it and
-/// takes no room, so a status never moves what follows.
-#let facts(..cells, columns: auto, figure: none, stamp: none) = {
-  let cells = cells.pos()
-  let widths = if columns == auto { (1fr,) * cells.len() } else { columns }
-  let kept = cells.zip(widths).filter(pair => not _blank(pair.first()))
-  let cells = kept.map(pair => pair.first())
-  let widths = kept.map(pair => pair.last())
-  if not _blank(figure) or stamp != none {
-    if widths.all(width => type(width) != fraction) {
-      cells.push(none)
-      widths.push(1fr)
-    }
-    cells.push(align(right, {
-      figure
-      if stamp != none { place(right, dx: -unit / 2, dy: if _blank(figure) { 0pt } else { 2 * unit }, stamp) }
-    }))
-    widths.push(tracks.figure)
+  let right = {
+    title
+    if not _blank(filed) { block(above: 2.25 * unit, below: 0pt, breaking(filed)) }
   }
-  if cells.len() == 0 { return }
-  block(above: 3 * unit, below: 0pt, grid(columns: widths, column-gutter: _gutter, ..cells))
+  let sender = {
+    if wordmark { block(above: 0pt, below: 1.25 * unit, logo) } else if not _blank(name) {
+      block(above: 0pt, below: 1.25 * unit, {
+        set text(top-edge: "cap-height")
+        set par(leading: 0.3em)
+        _named(name)
+      })
+    }
+    if not _blank(details) { block(above: 0pt, below: 0pt, text(size: size.small, fill: palette.muted, breaking(details))) }
+  }
+  let badge = if logo != none and not wordmark { logo }
+  block(above: 0pt, below: 4 * unit, width: 100%, grid(
+    columns: (auto, 1fr, aside),
+    column-gutter: (if badge != none { 2 * unit } else { 0pt }, 4 * unit),
+    align: left + top,
+    badge, sender, right,
+  ))
 }
 
-/// The head of a page that travels in a window envelope: the band, cut off level with the
-/// window, holding `head` (a `masthead`); under it the address where the window shows it, with
-/// `return-line` in small type above it, and `beside` (a `facts` or a `stacked`) from the grid's
-/// `aside` line. `window` overrides any measure of the window of DIN 5008 form B, each taken
-/// from the paper's edges, so they hold under any `margin`. An address too tall for the window
-/// is set smaller; one that is still too tall at seven tenths of its size prints whole, past
-/// the window, and warns at `field`. `placed-band: true` prints the same page and sets the band
-/// behind the head as a shape of its own, which Word keeps in its place.
-#let window-head(head, address, return-line: none, beside: none, window: (:), field: "bill_to.address", placed-band: false) = {
+/// A row of cells, each a `fact`, a `stacked` or a `particulars`. Two cells sit on the page's grid,
+/// the second on the `aside` line, and keep their places where one is blank. Of any other count the
+/// cells share the width, or take `columns`; a blank one is left out with its column.
+#let facts(..cells, columns: auto) = {
+  let cells = cells.pos()
+  if cells.all(_blank) { return }
+  let paired = columns == auto and cells.len() == 2
+  let widths = if paired { (1fr, aside) } else if columns == auto { (1fr,) * cells.len() } else { columns }
+  let kept = if paired { range(2) } else { range(cells.len()).filter(i => not _blank(cells.at(i))) }
+  block(above: 4 * unit, below: 4 * unit, width: 100%, grid(
+    columns: kept.map(i => widths.at(i)),
+    column-gutter: _gutter,
+    ..kept.map(i => cells.at(i)),
+  ))
+}
+
+/// A row of `fact`s of equal width between two hairlines, such as an order's dates and terms.
+#let strip(..cells) = {
+  let cells = cells.pos().filter(cell => not _blank(cell))
+  if cells.len() == 0 { return }
+  block(above: 4 * unit, below: 4 * unit, width: 100%, inset: (y: 1.25 * unit), stroke: (y: rule.light), grid(
+    columns: (1fr,) * cells.len(),
+    column-gutter: _gutter,
+    ..cells,
+  ))
+}
+
+/// The head of a page that travels in a window envelope: `head` (a `masthead`) above the window; the
+/// address where the window shows it, with `return-line` in small type above it; and `beside`, a
+/// `particulars`, across from it. `window` overrides any measure of the window of DIN 5008 form B,
+/// each taken from the paper's edges, so they hold under any `margin`. An address too tall for the
+/// window is set smaller; one that is still too tall at seven tenths of its size prints whole, past
+/// the window, and warns at `field`.
+#let window-head(head, address, return-line: none, beside: none, window: (:), field: "bill_to.address") = {
   let window = _din-window + window
-  if placed-band {
-    context {
-      place(top + left, dx: -page.margin.left, dy: -page.margin.top, pdf.artifact(rect(width: page.width, height: window.top, fill: palette.cream)))
-      block(width: 100%, height: window.top - page.margin.top, above: 0pt, below: 0pt, head)
-    }
-  } else { _band(head, depth: window.top, below: 0pt) }
   context {
+    let band = window.top - page.margin.top
+    let line = (page.width - page.margin.left - page.margin.right).length
+    // A head too tall for the band above the window is set smaller, and wider, until it fits.
+    let shrunk = (1, 0.95, 0.9, 0.85, 0.8, 0.75).find(factor => measure(width: line / factor, block(width: line / factor, head)).height * factor <= band + 3 * unit)
+    block(width: 100%, height: band, above: 0pt, below: 0pt, if shrunk == 1 { head } else {
+      let factor = if shrunk == none { 0.75 } else { shrunk }
+      scale(factor * 100%, origin: top + left, reflow: true, block(width: line / factor, head))
+    })
     let x = window.left + window.inset - page.margin.left
     let width = window.width - window.inset
     let depth = window.height - window.lead
@@ -546,16 +511,15 @@
     let addressed = if factor == 1 { at(1) } else { scale(factor * 100%, origin: top + left, reflow: true, at(factor)) }
     let right-hand = window.left + window.width / 2 > page.width / 2
     let room = if right-hand { x - _gutter } else {
-      let line = page.width - page.margin.left - page.margin.right
       calc.min(_aside.final(), line - x - width - _gutter)
     }
-    let facing = block(width: room, align(left, beside))
+    let facing = block(width: calc.min(room, _aside.final()), align(left, beside))
     let reach = calc.max(measure(addressed).height, measure(facing).height)
     if warned { qm.warn(field, "This address is too tall for the envelope's window. Shorten it so it all shows.") }
     block(width: 100%, height: calc.max(window.height, window.lead + reach), above: 0pt, below: 4 * unit, {
       place(top + left, dx: x, dy: unit, block(width: width, {
-        set text(size: size.label, fill: palette.muted)
-        _fit(return-line)
+        set text(size: 7.5pt, fill: palette.muted)
+        _fit(least: 0.8, return-line)
       }))
       place(top + left, dx: x, dy: window.lead, addressed)
       place(top + if right-hand { left } else { right }, dy: window.lead, facing)
@@ -633,18 +597,16 @@
   (row, i) => claim(row, opens, format(amounts.at(i))),
 )
 
-/// The foot of the last page: labelled cells under a strong rule, as the table's headings stand over one. Blank cells are left
-/// out, each with its column, and with no cell there is no foot. Two cells sit on the page's grid, the second on
-/// the `aside` line; any other count shares the width, unless `columns` says otherwise.
-/// `ruled: false` leaves the rule out, for a page that ends in lines to write on.
-#let foot(..cells, columns: auto, ruled: true) = {
+/// The last row of the page's cells, under the totals: how to pay, whom to ask, a line to sign.
+/// Two cells sit on the page's grid, the second on the `aside` line; any other count shares the
+/// width, unless `columns` says otherwise. Blank cells are left out, each with its column.
+#let foot(..cells, columns: auto) = {
   let cells = cells.pos()
   let kept = range(cells.len()).filter(i => not _blank(cells.at(i)))
   let cells = kept.map(i => cells.at(i))
   if cells.len() == 0 { return }
   let columns = if type(columns) == array { kept.map(i => columns.at(i)) } else { columns }
-  if ruled { line(length: 100%, stroke: rule.strong) }
-  block(above: 2 * unit, below: 0pt, context {
+  block(above: 0pt, below: 0pt, context {
     let paired = columns == auto and cells.len() == 2
     grid(
       columns: if paired { (1fr, _aside.get()) } else if columns == auto { (1fr,) * cells.len() } else { columns },
@@ -654,13 +616,13 @@
   })
 }
 
-/// A line to sign on under a label such as "Approved by": the signature over its rule beside
+/// A line to sign on under a `heading` such as "Approved by": the signature over its rule beside
 /// the day over another, and beneath them the signer's `name` and `title`. It is `none` where
 /// `name` and `title` are both blank, so a blank document prints no line. `open: true` prints it
 /// even so, for a signer the writer cannot name; pass whether the document has something to
 /// sign, such as `d.items.len() > 0`. `labels` replaces the words under a rule nobody has
 /// filled, `name` and `date`. It is as wide as its cell.
-#let signature(label, name: none, title: none, date: none, open: false, labels: (:)) = {
+#let signature(heading, name: none, title: none, date: none, open: false, labels: (:)) = {
   let signer = lines(
     if not _blank(name) { text(weight: "medium", name) },
     if not _blank(title) { text(size: size.small, fill: palette.muted, title) },
@@ -669,7 +631,7 @@
   let labels = (name: "Name", date: "Date") + labels
   let small = text.with(size: size.small, fill: palette.muted)
   block(above: 0pt, below: 0pt, breakable: false, width: 100%, {
-    block(above: 0pt, below: 0pt, caps(label))
+    block(above: 0pt, below: 0pt, label(heading))
     set par(leading: 0.5em)
     grid(
       columns: (1fr, widths.date),
@@ -684,8 +646,8 @@
 }
 
 /// A block for the bottom of the last page, `height` tall from the paper's bottom edge and as
-/// wide as the paper, such as a payment slip. Its page prints no footer. Pass it to
-/// `items-table` as `slip`, or end a page without a table with `#v(1fr)` and then the slip.
+/// wide as the paper, such as a payment slip. Its page prints no footer. End the page with it as
+/// `#place(bottom, float: true, clearance: 9mm, kit.slip(..))`.
 #let slip(height, body) = context block(
   width: 100%,
   height: height - page.margin.bottom,
@@ -698,25 +660,23 @@
   },
 )
 
-// The words of a column's heading, each as wide as the column must be to hold it.
+#let _heading(body) = text(size: size.small, weight: "semibold", overhang: false, body)
+
+// The words of a column's heading, each as wide as the column must be to hold it. A no-break space
+// keeps two of them one.
 #let _heading-words(body) = {
   let plain(body) = {
     if type(body) == str { body } else if type(body) != content { "" } else if body.has("text") { body.text } else if body.has("children") {
       body.children.map(plain).join()
     } else if body.has("child") { plain(body.child) } else if body.has("body") { plain(body.body) } else { " " }
   }
-  plain(body).split()
+  plain(body).split(regex("[ \\n]+"))
 }
 
-#let _few = 6
-
 /// The line-items table. It repeats its headings on each page it runs to, never splits a row,
-/// and keeps `closing` (the totals) on one page with the last row. `summary` is a last row
-/// under a strong rule, one cell for each column, for a sum under its own column. `foot` and
-/// `slip` are pinned to the bottom of the last page.
-/// A table of `_few` rows or fewer, on a page without a slip, sets them wider apart; `airy` says
-/// so either way.
-#let items-table(rows, ..columns, summary: none, closing: none, foot: none, slip: none, airy: auto) = {
+/// and keeps `closing` (the totals) and `foot` on one page with the last row. `summary` is a last
+/// row under a strong rule, one cell for each column, for a sum under its own column.
+#let items-table(rows, ..columns, summary: none, closing: none, foot: none) = {
   let columns = columns.pos()
   let summary = summary
   for (x, column) in columns.enumerate() {
@@ -727,9 +687,8 @@
     columns.at(x).cell = (row, i) => _pointed((column.cell)(row, i), places.at(i), most)
     if total != none { summary.at(x) = _pointed(total, _places(total), most) }
   }
-  let airy = if airy == auto { rows.len() <= _few and slip == none } else { airy }
   let last = rows.len() - 1
-  let headings = table.header(..columns.map(column => table.cell(inset: (left: if column.align == right { unit } else { 0pt }, top: 0pt, bottom: 1.25 * unit), caps(column.heading))))
+  let headings = table.header(..columns.map(column => table.cell(inset: (left: if column.align == right { unit } else { 0pt }, top: 0pt, bottom: unit), _heading(column.heading))))
   let cells(i) = columns.enumerate().map(((x, column)) => block(breakable: false, {
     (column.cell)(rows.at(i), i)
     if i == last - 1 and x == 0 [#metadata(none) <billing-kit-lead>]
@@ -738,7 +697,7 @@
   let widths() = columns.enumerate().map(((x, column)) => if type(column.width) == fraction { column.width } else {
     let cells = range(rows.len()).map(i => measure(tabular((column.cell)(rows.at(i), i))).width)
     if summary != none { cells.push(measure(tabular(text(weight: "semibold", summary.at(x, default: none)))).width) }
-    let words = _heading-words(column.heading).map(word => measure(caps(word)).width)
+    let words = _heading-words(column.heading).map(word => measure(_heading(word)).width)
     calc.max(
       if column.width == auto { 0pt } else { column.width },
       ..cells.map(width => width + 3 * unit),
@@ -756,12 +715,12 @@
   }
   let leaf(headed: true, summed: false, ..children) = context tabular(table(
     columns: widths(),
-    align: (x, _) => columns.at(x).align,
+    align: (x, y) => columns.at(x).align + if headed and y == 0 { bottom } else { top },
     stroke: (_, y) => {
       let y = if headed { y } else { y + 1 }
       if summed and y == 2 { none } else if y == 0 or (summed and y == 1) { (bottom: rule.strong) } else { (bottom: rule.light) }
     },
-    inset: (x: 0pt, y: if airy { 1.75 * unit } else { 1.25 * unit }),
+    inset: (x: 0pt, y: 1.1 * unit),
     ..children,
   ))
   let sum-row = if summary != none and last >= 0 {
@@ -777,13 +736,6 @@
     block(above: 0pt, below: 0pt, leaf(headings, ..range(last).map(cells).flatten()))
   }
   layout(region => {
-    let pinned = if foot != none or slip != none {
-      block(width: 100%, above: 0pt, below: 0pt, inset: (top: 2 * unit), breakable: false, {
-        if foot != none { block(above: 0pt, below: 0pt, foot) }
-        slip
-      })
-    }
-    let reserve = if pinned == none { 0pt } else { measure(pinned, width: region.width).height }
     let end = {
       if last == 0 {
         leaf(summed: summed, headings, ..cells(last), ..sum-row)
@@ -797,24 +749,18 @@
           }
         }
       }
-      if closing != none { block(width: 100%, above: if airy { 3 * unit } else { 2 * unit }, below: 0pt, closing) }
-      v(reserve)
+      if closing != none { block(width: 100%, above: 2 * unit, below: 0pt, closing) }
+      if foot != none { block(width: 100%, above: 4 * unit, below: 0pt, foot) }
     }
     let whole = measure(end, width: region.width).height < region.height
     block(width: 100%, above: 0pt, below: 0pt, breakable: not whole, end)
-    if pinned != none {
-      v(-reserve, weak: false)
-      v(1fr)
-      pinned
-    }
   })
 }
 
 // Totals
 
-/// One line of `totals`. `kind` is `plain`, `credit` (in the accent, for a payment or a
-/// discount), `sum` (a sum on the way to another, under a hairline), `total` (the figure the block
-/// comes to, in the serif under a strong rule) or `due` (what is left after it, under a hairline).
+/// One line of `totals`. `kind` is `plain`, `sum` (a sum on the way to another, or what is left
+/// after one, under a hairline) or `total` (the figure the block comes to, under a strong rule).
 #let total-row(name, value, kind: "plain") = (name: name, value: value, kind: kind)
 
 /// Draws `draw(width)`, where `width` is what `totals` and `foot` take: `aside`, or the last three
@@ -828,23 +774,13 @@
 #let totals(..rows, width: auto) = context {
   set text(number-width: "tabular")
   let cells = rows.pos().filter(row => row != none).map(row => {
-    if row.kind == "total" {
-      (
-        grid.cell(colspan: 2, inset: (top: unit / 2), line(length: 100%, stroke: rule.strong)),
-        grid.cell(inset: (bottom: unit / 2), text(font: font.serif, size: size.lead, row.name)),
-        grid.cell(inset: (bottom: unit / 2), text(font: font.serif, size: size.lead, row.value)),
-      )
-    } else if row.kind in ("sum", "due") {
-      (
-        grid.cell(colspan: 2, line(length: 100%, stroke: rule.light)),
-        text(weight: "semibold", row.name),
-        text(weight: "semibold", fill: if row.kind == "due" { palette.accent } else { palette.text }, row.value),
-      )
-    } else if row.kind == "credit" {
-      (text(fill: palette.accent, row.name), text(fill: palette.accent, row.value))
-    } else {
-      (text(fill: palette.muted, row.name), row.value)
-    }
+    if row.kind == "plain" { return (row.name, row.value) }
+    let stroke = if row.kind == "total" { rule.strong } else { rule.light }
+    (
+      grid.cell(colspan: 2, line(length: 100%, stroke: stroke)),
+      text(weight: "semibold", row.name),
+      text(weight: "semibold", row.value),
+    )
   })
   block(width: if width == auto { _aside.get() } else { width }, grid(
     columns: (1fr, auto),
@@ -857,7 +793,7 @@
 
 /// The rows of `totals` for what `sums` returned, printing only the rows that say something:
 /// a subtotal where a discount or a tax follows it, a balance where something was paid.
-/// The figure the document asks for stands in the serif: the balance where one is left, else the
+/// The figure the document asks for stands under the strong rule: the balance where one is left, else the
 /// total. A balance below zero is a credit, and one labelled `none` is left out. Spread it: `kit.totals(..kit.sum-rows(s, money))`.
 /// `labels` replaces any wording (`subtotal`, `discount`, `tax`, `total`, `paid`, `settled`,
 /// `balance`, `credit`). `claims` names the field a click on each row opens (`amounts`,
@@ -888,21 +824,21 @@
       total-row(labels.subtotal, _region(claims.amounts, format(sums.subtotal)))
     },
     if sums.discount-rate != 0 {
-      total-row(kind: "credit", labels.discount + rate("discount", sums.discount-rate), _region(claims.discount, format(-sums.discount)))
+      total-row(labels.discount + rate("discount", sums.discount-rate), _region(claims.discount, format(-sums.discount)))
     },
     if sums.tax-rate != 0 {
       total-row(labels.tax + rate("tax", sums.tax-rate), _region(claims.tax, format(sums.tax)))
     },
     total-row(kind: if open { "sum" } else { "total" }, labels.total, _region(claims.amounts, format(sums.total))),
     if sums.paid != 0 {
-      total-row(kind: "credit", labels.paid, _region(claims.paid, format(-sums.paid)))
+      total-row(labels.paid, _region(claims.paid, format(-sums.paid)))
     },
     if sums.settlement != 0 {
-      total-row(kind: "credit", labels.settled, _region(claims.settled, format(-sums.settlement)))
+      total-row(labels.settled, _region(claims.settled, format(-sums.settlement)))
     },
     if received and labels.balance != none {
       total-row(
-        kind: if open { "total" } else { "due" },
+        kind: if open { "total" } else { "sum" },
         if sums.balance < 0 { labels.credit } else { labels.balance },
         _region(claims.amounts, format(calc.abs(sums.balance))),
       )
@@ -929,12 +865,20 @@
   if sums.groups.len() > 0 {
     context block(width: _aside.get(), above: 0pt, below: 1.5 * unit, {
       set text(number-width: "tabular")
+      // A label too wide for what the headings leave it takes its width from the middle column,
+      // whose heading then breaks, as long as the amounts there still fit.
+      let widest(..cells) = calc.max(0pt, ..cells.pos().map(cell => measure(cell).width))
+      let bases = widest(..(..sums.groups.map(group => group.base), sums.base).map(format))
+      let taxes = widest(_heading(headings.tax), ..(..sums.groups.map(group => group.tax), sums.tax).map(format))
+      let labels = widest(..sums.groups.map(label))
+      let room = _aside.get() - 2 * _gutter - taxes
+      let crowded = labels > room - calc.max(bases, widest(_heading(headings.base)))
       grid(
-        columns: (1fr, auto, auto),
+        columns: if crowded and labels + bases <= room { (labels, 1fr, auto) } else { (1fr, auto, auto) },
         column-gutter: _gutter,
         row-gutter: 1.25 * unit,
         align: (x, y) => (if x == 0 { left } else { right }) + bottom,
-        caps(headings.rate), caps(headings.base), caps(headings.tax),
+        _heading(headings.rate), _heading(headings.base), _heading(headings.tax),
         grid.cell(colspan: 3, line(length: 100%, stroke: rule.light)),
         ..sums.groups.map(group => (label(group), _region(opens.amounts, format(group.base)), taxed(group, format(group.tax)))).flatten(),
         ..if sums.groups.len() > 1 {
@@ -952,14 +896,9 @@
 }
 
 /// What follows the last row of a table: a note on the left under `note-title`, the `totals`
-/// on the right. Either may be blank. `room` is another `totals` whose height the block keeps
-/// free, never printed: the tallest it could become, so that a change of status moves no page
-/// break.
-#let closing(note: none, totals: none, note-title: "Notes", room: none) = context grid(
+/// on the right. Either may be blank.
+#let closing(note: none, totals: none, note-title: "Notes") = grid(
   columns: (1fr, auto),
   column-gutter: 4 * unit,
-  fact(note-title, note),
-  if room == none { totals } else {
-    block(height: calc.max(measure(room).height, measure(totals).height), breakable: false, totals)
-  },
+  fact(note-title, note), totals,
 )

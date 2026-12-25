@@ -8,7 +8,7 @@
 #let words = languages.at(d.language, default: english)
 
 // DIN 5008 form B: the text's margins, and the marks a sheet is folded and punched at.
-#let margin = (left: 25mm, right: 20mm)
+#let margin = (left: 25mm, right: 25mm)
 #let folds = (105mm, 210mm)
 #let punch = 148.5mm
 
@@ -17,12 +17,6 @@
 
 // The window, narrowed so an address keeps clear of its right edge when the sheet slides.
 #let window = (width: 81mm)
-
-// Four facts under the window, the third on the line where the amount due and the totals start.
-#let gap = 2 * kit.unit
-#let lead = 15 * kit.unit
-#let tail = (kit.aside - gap) / 2
-#let fact-columns = (lead, 100% - lead - kit.aside - 2 * gap, tail, tail)
 
 // Figures
 
@@ -49,17 +43,21 @@
 
 #let day(date) = if date != none { date.display(words.date) }
 #let due = kit.due-date(d.issued, d.terms)
+// A period within one year names the year once.
+#let opening = if d.supply.value == "completed" and d.supply.from != none and d.supply.until != none and d.supply.from.year() == d.supply.until.year() {
+  words.date.replace(regex("[ /]?\\[year\\]$"), "")
+} else { words.date }
 #let supplied = if d.supply.value == "completed" {
-  kit.fact(qm.region("supply.value", words.supplied), {
-    if d.supply.from != none and d.supply.until != none [#qm.ink(d, "supply.from", words.date) – ]
+  kit.particular(qm.region("supply.value", words.supplied), {
+    if d.supply.from != none and d.supply.until != none [#qm.ink(d, "supply.from", opening) – ]
     qm.ink(d, "supply.until", words.date)
   })
 } else if d.supply.value == "advance_payment" {
   if d.supply.received != none {
-    kit.fact(qm.region("supply.value", words.advance), qm.ink(d, "supply.received", words.date))
-  } else { kit.fact(words.supplied, qm.region("supply.value", words.advance-open)) }
+    kit.particular(qm.region("supply.value", words.advance), qm.ink(d, "supply.received", words.date))
+  } else { kit.particular(words.supplied, qm.region("supply.value", words.advance-open)) }
 } else if d.supply.value == "on_invoice_date" and itemised {
-  kit.fact(words.supplied, qm.region("supply.value", day(d.issued)))
+  kit.particular(words.supplied, qm.region("supply.value", day(d.issued)))
 }
 
 // Payment
@@ -149,9 +147,7 @@
 
 // Page
 
-// A name of more letters than these takes the smaller size at the head of the page, and a return
-// address of more letters two lines.
-#let long-name = seller.clusters().len() > 36
+// A return address of more letters than these takes two lines.
 #let return-room = 60
 
 #show: kit.sheet.with(
@@ -169,14 +165,13 @@
   kit.masthead(
     words.invoice,
     number: kit.lines(qm.ink(d, "number"), if d.self_billed { qm.region("self_billed", words.self-billing) }),
-    name: text(size: if long-name { kit.size.lead } else { kit.size.name }, qm.ink(d, "from.name")),
-    initials: kit.initials(seller),
+    status: if itemised and owed.paid > 0 and owed.balance == 0 { qm.region("amount_paid", words.settled) },
+    name: qm.ink(d, "from.name"),
     mark: qm.image.with(d.from, "logo", decorative: true),
     details: if d.from.tax_id != "" [#words.vat-number #qm.ink(d, "from.tax_id")],
   ),
-  kit.party(d.bill_to, keys: ("attention", "address"), tone: kit.palette.text),
+  kit.party(d.bill_to, keys: ("attention", "address")),
   window: window,
-  placed-band: true,
   return-line: if d.bill_to.name != "" {
     let street = qm.str(d.from.address).split("\n").map(line => line.trim()).filter(line => line != "").join(" · ")
     qm.ink(d, "from.name")
@@ -185,28 +180,21 @@
       qm.region("from.address", street)
     }
   },
-  beside: if itemised {
-    kit.amount-due(owed.balance, money, currency: currency, settled: owed.paid > 0, labels: (due: words.amount-due, credit: words.credit, settled: words.settled))
-    if owed.balance > 0 {
-      kit.facts(
-        kit.fact(words.due, qm.region("terms.value", day(due))),
-        kit.fact(words.terms, qm.region("terms.value", kit.terms-words(d.terms, receipt: words.receipt, net: words.net))),
-      )
-    }
-  },
-)
-
-#let dated = (kit.fact(words.issued, qm.ink(d, "issued", words.date)), supplied).filter(fact => fact != none)
-#kit.facts(
-  // Where a date is missing the other takes its room, and the rest keep to their lines.
-  columns: if dated.len() == 2 { fact-columns } else { (100% - kit.aside - gap, tail, tail) },
-  ..if dated.len() > 0 { dated } else { (box(),) },
-  kit.fact(words.reference, qm.ink(d, "reference")),
-  kit.fact(words.buyer-vat, qm.ink(d, "bill_to.tax_id")),
+  beside: kit.particulars(
+    kit.particular(words.issued, qm.ink(d, "issued", words.date)),
+    supplied,
+    kit.particular(words.reference, qm.ink(d, "reference")),
+    kit.particular(words.buyer-vat, qm.ink(d, "bill_to.tax_id")),
+    if itemised and owed.balance > 0 {
+      kit.particular(words.terms, qm.region("terms.value", kit.terms-words(d.terms, receipt: words.receipt, net: words.net)))
+    },
+    if itemised and owed.balance > 0 { kit.particular(words.due, qm.region("terms.value", day(due))) },
+    if itemised { kit.amount-due(owed.balance, money, currency: currency, labels: (due: words.amount-due, credit: words.credit)) },
+  ),
 )
 
 #for (y, length) in (..folds.map(y => (y, 4mm)), (punch, 6mm)) {
-  place(top + left, dx: 5mm - margin.left, dy: y - 0.7in, pdf.artifact(line(length: length, stroke: kit.rule.light)))
+  place(top + left, dx: 5mm - margin.left, dy: y - 0.8in, pdf.artifact(line(length: length, stroke: kit.rule.light)))
 }
 
 // The foot
@@ -231,7 +219,10 @@
   let border = 4 * code-side / qr-modules(code)
   let ink = code-side - 2 * border
   let raised = kit.unit - 1pt
-  kit.fact(box(width: ink, words.scan), box(width: ink, height: ink + border - raised, move(dx: -border, dy: -raised, qm.region(
+  kit.fact(context {
+    let wide = measure(kit.label(words.scan)).width
+    text(size: kit.size.small * calc.min(1, ink / wide), box(width: ink, words.scan))
+  }, box(width: ink, height: ink + border - raised, move(dx: -border, dy: -raised, qm.region(
     "payment.iban",
     qr(code, side: code-side, alt: words.code, field: "payment.iban"),
   ))))
@@ -239,13 +230,11 @@
 // A long letterhead hands its e-mail address and telephone number to the payment's column, so the
 // foot stays low and a short invoice keeps to one page. The IBAN prints on one line.
 #let foot = context {
+  set text(size: kit.size.small)
   let middle = if code == none { kit.aside } else { calc.min(210pt, calc.max(160pt, measure(account-line).width + 1pt)) }
   let laid(moved) = kit.foot(
     columns: (1fr, middle, auto),
-    kit.fact(words.seller, {
-      kit.party(d.from, keys: ("address",))
-      kit.lines(none, if not moved { contact }, registration)
-    }),
+    kit.fact(words.seller, kit.lines(kit.party(d.from, keys: ("address",)), if not moved { contact }, registration)),
     if moved { kit.stacked(paying, kit.fact(words.questions, contact)) } else { paying },
     scanning,
   )
@@ -283,8 +272,6 @@
   kit.fact(words.notes, d.at("$body", default: "")),
 )
 
-#v(5 * kit.unit)
-
 #kit.items-table(
   d.items,
   kit.description-column(heading: words.description),
@@ -319,5 +306,4 @@
     },
   ),
   foot: foot,
-  airy: false,
 )

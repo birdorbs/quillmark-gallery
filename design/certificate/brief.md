@@ -10,7 +10,7 @@ The quill teaches one pattern: **one form, one page per row**. `recipients` is a
 
 No standard governs it. A real one carries the issuer, the word "certificate", the recipient's name as the largest thing on the page, what was completed, the date, and one to three signatures. Larger providers add a number and a way to check it, and professional training adds hours. It is landscape, has a border and usually a seal.
 
-It must not pass for a government or accredited credential, so there is no crest, no state seal, no "official", and the schema has no accreditation field. The ring at the corner is ornament and carries no words.
+It must not pass for a government or accredited credential, so there is no crest, no state seal, no "official", and the schema has no accreditation field. The border is ornament and carries no words.
 
 ## Fields
 
@@ -25,7 +25,7 @@ It must not pass for a government or accredited credential, so there is no crest
 | `signatories` | rows of `name`, `title`, `image`, max 3 | An entry with a title and no name prints a rule captioned "Signature" over the title, for whoever signs that day. |
 | `verify_at` | text | An address with `{number}` where each certificate's number goes, so one field serves the class. It prints as words and as a QR code. A row without the number it asks for warns, and so does a number used twice. |
 | `title` | text, default "Certificate of Completion" | Free text: attendance, training and achievement are all real. |
-| `accent` | enum `indigo`, `forest`, `oxblood`, `bronze`, `graphite` | Issuers have a colour. The kit's five pairs of inks chosen to work together, rather than a colour the writer types. |
+| `accent` | enum `indigo`, `forest`, `oxblood`, `bronze`, `graphite` | Issuers have a colour. The kit's five dark inks, rather than a colour the writer types. |
 | `paper` | enum `us_letter`, `a4` | Also decides how the date is written. |
 | `wording` | object: `before_name`, `after_name` | The fixed phrases, so that "attended" can replace "has completed". The rest of the page (No., Verify at, Date, Signature, the months) is English, so this does not translate a certificate. |
 | `from` | object: `name`, `logo` | The gallery's shared party, titled "Issued by". No address: a certificate prints none. |
@@ -40,29 +40,28 @@ It warns at the address for a placeholder other than `{number}`, which would pri
 
 ## The blank
 
-A **paper form**. With no recipients it prints one page with a rule wherever something is written by hand: the issuer, the name, the course, the date and a signature. A school that fills in everything but the names (`fixtures/stack.md`) gets a sheet to photocopy. Optional things (the number, the citation, the hours, the address) print nothing. Every part stands where it does on the filled page, and the ring holds a rosette where the QR code would be.
+A **paper form**. With no recipients it prints one page with a rule wherever something is written by hand: the issuer, the name, the course, the date and a signature. A school that fills in everything but the names (`fixtures/stack.md`) gets a sheet to photocopy. Optional things (the number, the citation, the hours, the address) print nothing. Every part stands where it does on the filled page.
 
 ## Design
 
-**One idea: a single line.** Eight hairline threads weave round the page as a cord and, at the lower right, loop once over themselves. The border *is* the seal. In the loop sits the thing that makes the certificate worth believing, the code that verifies it, or a rosette of the same threads.
+**Looked at.** New York State's sample certificate of completion (acces.nysed.gov): title, school, place, "This is to certify that … has completed the 600 Hour curriculum of study in …", the date, the director's signature; and the University of Pittsburgh's rules for its certificates (provost.pitt.edu), which fix the same order and a place for one to four signatures. The order of this page is theirs.
 
-- The cord crosses itself once, at 75°. An earlier ring that ran tangent to the border had no place to cross: two bands that nearly coincide cut each other into slivers. The loop lies clear of both sides and the line leans in and out of it, so the crossing is a crossing.
-- Each thread beneath ends exactly on the outermost thread of the cord above and starts again on the far side, so nothing hangs free and no white is painted over anything.
-- The ornament is computed (`kits/recognition/package/weave.typ`): six sine waves in the first ink and two in the second, 60° and 180° apart, a whole number of them to the way round.
-- **The page hangs from one line**, 140 pt in from the margin: the title, the name and its rule, the course, the citation and the first signature all start there. The margin column holds what leads to them, "This certifies that" beside the name and "has completed" beside the course, each on the line it introduces, and the date at its foot. So the page reads across as a sentence and down as a list, the contents stand near the middle of the page whatever their length, and the ring stays the one counterweight.
-- **Fraunces**, light. The 144 pt optical cut sets a name of 40 pt or more, where its hairlines are of a weight with the ornament; the 72 pt cut sets display type from 20 pt, and the 9 pt cut the rest. The hairline of the 144 pt cut is 0.0065 em, a single dot of a 600 dpi printer at 20 pt; with the three cuts none is under a quarter of a point. **Archivo Expanded**, for the look of an engraver's gothic, in the small type.
-- Scale: 6.5 label, 8 small, 11.5 text, 14 distinction, 21 issuer, 25 course, 30 title, 60 name. The name is twice anything else until it takes two lines, and then larger than the title up to some seventy characters.
-- The name stands on its rule in the filled page too, since a certificate is a form that has been answered. On the blank the phrase beside it drops to the rule, where the pen will write.
-- The head has one height whatever the address, and everything is placed from the title down and never from the name's size, so all pages of a class register. Only the line of hours moves, down by one line on the page of someone with a distinction.
-- The distinction has a line of its own in the accent's italic, since it is what sets one graduate apart.
-- Two inks and no solid colour. Converted to grey it loses nothing; `graphite` is for a printer with only black. It has not been through a real laser printer.
-- A name of up to about 22 characters prints at full size and shrinks from there. Past about 40 it goes on two lines of about one length, at up to 34 pt, broken between words, and at a hyphen only where the name would otherwise fall under 27 pt, so that most double surnames stay whole; eighty characters print at about 27 pt. The course folds the same way, and the title shrinks.
+A framed certificate is centred, carries one border and one ink besides black, and says its sentence down the middle of the page: who issues it, what it is, that this person has completed this course, when, and who signs. The page keeps to that convention.
+
+- **The border.** Eight hairline threads woven round the page as one cord with four like corners, the kind of line engravers put round a share or a diploma. It is computed (`kits/recognition/package/weave.typ`): six sine waves in the accent and two in a paler strength of it, a whole number of them to the way round.
+- **The centre line.** Issuer, title, "This certifies that", the name on a 500 pt rule, "has completed", the course, the citation, the distinction and the hours, each centred under the last. Part of the height left over goes above the title, up to 28 pt, and the rest above the foot, so a short certificate does not hang from the top.
+- **The foot.** Date and place, then one to three signatures over their rules, and the QR code at the right end of the row, at 62 pt. Under them one centred line: the certificate's number and the address that checks it.
+- **One ink.** The title and the border take the accent; every other word is black or grey. Converted to grey it loses nothing; `graphite` is for a printer with only black. It has not been through a real laser printer.
+- **Fraunces**, light. The 144 pt optical cut sets a name of 40 pt or more, the 72 pt cut display type from 20 pt, and the 9 pt cut the rest, so no hairline is under a quarter of a point. **Archivo Expanded**, for the look of an engraver's gothic, in the small type, in sentence case: 9.5 pt for the hours, the signers' positions, the number and its address, with the signers' names at 11 pt, so that everything a reader needs is read at arm's length. Three signatures leave columns of about 110 pt, where the small type is 8 pt and the names 10.
+- Scale: 9.5 small (8 with three signers), 11.5 text, 21 issuer, 25 course, 30 title, 50 name.
+- The name stands on its rule in the filled page too, since a certificate is a form that has been answered.
+- The head has one height whatever it holds, so all pages of a class register.
+- A name prints at full size while it fits its rule and shrinks from there. A long one goes on two lines of about one length, broken between words, and at a hyphen only where the name would otherwise be small, so that most double surnames stay whole. The course folds the same way, and the title shrinks.
 - An issuer's name longer than the head goes on two lines of about one length, so the title below always has its clear space.
-- A signer's position stands straight under the name, as on the award, and a double surname breaks at its hyphen only where that saves a line.
+- A signer's position stands straight under the name, and a double surname breaks at its hyphen only where that saves a line.
 - A certificate's number is an identifier and prints as typed, never in capitals. The printed address breaks at a slash or between the parts of its query, so no hyphen at a line's end can be misread, and it copies out of the PDF and of Word letter for letter.
-- A long `before_name` or `after_name` wraps in the margin column and rises from its line, into the space over it.
 
-The QR code is black in every accent, because a tinted module prints as a dot screen on a laser printer. Codes in the example, the wordmark and the maximal fixture, and in the Word file, were decoded from their renders with jsQR or ZXing; none has been scanned from paper.
+The QR code is black in every accent, because a tinted module prints as a dot screen on a laser printer. None has been scanned from paper.
 
 ## Fonts and scripts
 
@@ -77,7 +76,7 @@ Sixty certificates render in 4 to 8 seconds to a 3 MB PDF. The border is drawn o
 - `docx::rasterized`: the border and the QR codes arrive as pictures.
 - `docx::font_weight_flattened`: Archivo's two weights, regular and medium, become one.
 
-Through LibreOffice the file is otherwise the same page, text live, one certificate to a page. Word itself has not been tried.
+Through LibreOffice the file is otherwise the same page, text live, one certificate to a page. The line with the number and the address, last in its frame, is cut through its lower half there. Word itself has not been tried.
 
 ## Fields no click reaches
 

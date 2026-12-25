@@ -3,14 +3,7 @@
 
 #let d = qm.data
 
-#let accent = rgb("#0d6170")
-#let statuses = (
-  draft: (word: "Draft", tone: "warn"),
-  in_review: (word: "In review", tone: "accent"),
-  accepted: (word: "Accepted", tone: "good"),
-  rejected: (word: "Rejected", tone: "bad"),
-  superseded: (word: "Superseded", tone: "neutral"),
-)
+#let statuses = (draft: "Draft", in_review: "In review", accepted: "Accepted", rejected: "Rejected", superseded: "Superseded")
 #let review-states = (
   approved: (word: "Approved", tone: "good"),
   changes_requested: (word: "Changes requested", tone: "warn"),
@@ -18,18 +11,16 @@
 )
 #let severities = (
   high: (word: "High", tone: "bad"),
-  medium: (word: "Medium", tone: "warn"),
+  medium: (word: "Medium", tone: "neutral"),
   low: (word: "Low", tone: "neutral"),
 )
 #let mark(record, key, words) = {
   let entry = words.at(record.at(key), default: none)
-  if entry != none { qm.region(record.at("$path", default: "") + key, kit.pill(entry.word, tone: entry.tone)) }
+  if entry != none { qm.region(record.at("$path", default: "") + key, kit.status(entry.word, tone: entry.tone)) }
 }
 
 // A column no row fills in is left out.
 #let field-column(rows, heading, key, ..options) = if rows.any(row => row.at(key) not in ("", none)) { kit.field-column(heading, key, ..options) }
-
-#let unnamed(words) = text(fill: kit.muted, words)
 
 // A row that says anything is a review, so that the count never leaves an answer out.
 #let reviewers = d.reviewers.filter(reviewer => reviewer.name != "" or reviewer.role != "" or reviewer.note != "" or reviewer.state != "pending")
@@ -55,7 +46,7 @@
   paper: d.paper,
   title: if d.title != "" { qm.str(d.title) } else { "Design document" },
   author: d.authors.map(author => qm.str(author.name)).filter(name => name != ""),
-  accent: accent,
+  face: "sans",
   math-font: "STIX Two Math",
   running-title: qm.ink(d, "title"),
   running-note: [Design document],
@@ -67,22 +58,20 @@
 // A day in its short form takes its year where one like it falls outside the year of issue.
 #let year-where-needed(..days) = if days.pos().any(day => day != none and (d.issued == none or day.year() != d.issued.year())) { kit.dates.short } else { kit.dates.row }
 #let deadline = if d.review_by != none and d.status in ("draft", "in_review") [Answer by #qm.ink(d, "review_by", year-where-needed(d.review_by))]
-#let revised = if d.version != "" [Version #qm.ink(d, "version")]
 #let changed = if d.updated != none [Updated #qm.ink(d, "updated", kit.dates.short)]
-#let facts = (
-  kit.fact[Status][#if d.status in statuses { qm.region("status", kit.pill(statuses.at(d.status).word, tone: statuses.at(d.status).tone, solid: true)) }],
-  kit.fact[Review][#kit.lines(tally, deadline)],
-  if d.number != "" { kit.fact[Document][#kit.lines(qm.ink(d, "number"), revised)] } else { kit.fact[Version][#qm.ink(d, "version")] },
-  kit.fact[Created][#kit.lines(qm.ink(d, "issued", kit.dates.short), changed)],
-).filter(fact => fact != none)
-
 #kit.title-block(
   if d.title != "" { qm.ink(d, "title") } else [Design document],
-  kicker: (qm.ink(d, "organization"), if d.title != "" [Design document]).filter(part => part != none).join[ #sym.dot.c ],
+  organization: qm.ink(d, "organization"),
+  mark: qm.image.with(d, "logo"),
+  kind: (if d.title != "" [Design document], qm.ink(d, "number")).filter(part => part != none).join[ ],
   subtitle: qm.ink(d, "subtitle"),
   byline: authors.opening,
-  // Four facts stand in one row only while the document number is short.
-  facts: kit.facts(columns: if facts.len() > 3 and qm.str(d.number).clusters().len() > 20 { (1fr, 1fr) } else { auto }, ..facts),
+  facts: kit.facts(
+    kit.fact[Status][#qm.region("status", statuses.at(d.status, default: none))],
+    kit.fact[Created][#kit.lines(qm.ink(d, "issued", kit.dates.short), changed)],
+    kit.fact[Review][#kit.lines(tally, deadline)],
+    kit.fact[Version][#qm.ink(d, "version")],
+  ),
 )
 
 #if d.status == "accepted" and approved.len() < reviewers.len() {
@@ -93,7 +82,7 @@
 }
 #if d.status == "superseded" {
   if d.superseded_by == "" { qm.warn("superseded_by", "Name the document that replaced this one, so that a reader can find it.") }
-  kit.callout(title: [Superseded], tone: "warn")[
+  kit.run-in([Superseded])[
     Do not build from this document. It was replaced by #if d.superseded_by != "" { qm.ink(d, "superseded_by") } else [a later one].
   ]
 }
@@ -106,11 +95,11 @@
 
 #kit.kept(kit.data-table(
   reviewers,
-  kit.column([Reviewer], width: 0.6fr, (reviewer, i) => if reviewer.name != "" { qm.ink(reviewer, "name") } else if reviewer.role != "" { qm.ink(reviewer, "role") } else { unnamed[Not named] }),
+  kit.column([Reviewer], width: 0.6fr, (reviewer, i) => if reviewer.name != "" { qm.ink(reviewer, "name") } else if reviewer.role != "" { qm.ink(reviewer, "role") } else { [Not named] }),
   if reviewers.any(reviewer => reviewer.role != "" or reviewer.note != "") {
     kit.column([Role], width: 1fr, (reviewer, i) => kit.lines(
       if reviewer.name != "" { qm.ink(reviewer, "role") },
-      if reviewer.note != "" { unnamed(qm.ink(reviewer, "note")) },
+      if reviewer.note != "" { qm.ink(reviewer, "note") },
     ))
   },
   kit.column([Review], (reviewer, i) => mark(reviewer, "state", review-states)),
@@ -125,22 +114,22 @@
 #let marked = (G: filled("goals"), N: filled("non_goals"))
 #let numbered(letter) = if marked.at(letter).len() > 0 {
   set par(justify: false)
-  block(breakable: marked.at(letter).len() > 5, enum(number-align: left + top, numbering: n => text(font: kit.sans, size: kit.size.fact, weight: "semibold", number-type: "lining", fill: accent, letter + str(n)), ..marked.at(letter).enumerate().map(((i, goal)) => [#metadata(none)#label(letter + str(i + 1))#goal])))
+  block(breakable: marked.at(letter).len() > 5, enum(number-align: left + top, numbering: n => strong(letter + str(n)), ..marked.at(letter).enumerate().map(((i, goal)) => [#metadata(none)#label(letter + str(i + 1))#goal])))
 }
 #let goals = numbered("G")
 #let non-goals = numbered("N")
 #if goals != none and non-goals != none {
   kit.section([Goals and non-goals], none)
-  block(sticky: true, below: 1.75 * kit.unit, kit.label[Goals])
+  block(sticky: true, below: 1.25 * kit.unit, strong[Goals])
   goals
-  block(sticky: true, above: 3 * kit.unit, below: 1.75 * kit.unit, kit.label[Non-goals])
+  block(sticky: true, above: 3 * kit.unit, below: 1.25 * kit.unit, strong[Non-goals])
   non-goals
 } else if goals != none { kit.section([Goals], goals) } else if non-goals != none { kit.section([Non-goals], non-goals) }
 
 // "G4" or "N1" in the text from here on links to the goal it names. Code is left alone.
 #show regex("\\b[GN][1-9][0-9]?\\b"): it => context {
   let (letter, n) = (it.text.first(), int(it.text.slice(1)))
-  if n <= marked.at(letter).len() and "jetbrains mono" not in (text.font,).flatten() { link(label(it.text), text(number-type: "lining", it)) } else { it }
+  if n <= marked.at(letter).len() and "jetbrains mono" not in (text.font,).flatten() { link(label(it.text), it) } else { it }
 }
 #show raw.where(block: true, lang: "mermaid"): it => {
   qm.warn("$body", "Mermaid is not drawn, so its source prints instead. Draw the diagram in text between backtick fences, or put an image file in its place.")
@@ -184,7 +173,7 @@
   if alternative.title == "" { qm.warn(path + "title", "This alternative has no title. Name it in a few words.") }
   kit.section(if alternative.title != "" { qm.ink(alternative, "title") } else { qm.region(path + "title")[Untitled alternative] }, if alternative.at("$body", default: "") != "" { alternative }, under: 2)
   if alternative.why_not == "" { qm.warn(path + "why_not", "Say why this was not chosen. It is what readers look for later.") }
-  kit.callout(title: [Why not], qm.ink(alternative, "why_not"))
+  kit.run-in([Why not], qm.ink(alternative, "why_not"))
 }
 
 #if risks.len() > 0 { kit.section([Risks], none) }
@@ -204,14 +193,14 @@
     field-column(stages, [Starts], "starts", format: kit.dates.short),
     field-column(stages, [Done when], "done_when", width: 1fr),
   )
-  kit.callout(title: [To roll back], tone: "neutral", qm.ink(d, "rollback"))
+  kit.run-in([To roll back], qm.ink(d, "rollback"))
 })
 
 #if questions.len() > 0 { kit.section([Open questions], none) }
 #kit.kept(kit.data-table(
   questions,
   kit.field-column([Question], "question", width: 1fr),
-  kit.column([Owner], width: 0.45fr, (question, i) => if question.owner != "" { qm.ink(question, "owner") } else { unnamed[Unassigned] }),
+  kit.column([Owner], width: 0.45fr, (question, i) => if question.owner != "" { qm.ink(question, "owner") } else { [Unassigned] }),
   field-column(questions, [Due], "due", format: kit.dates.short),
 ))
 

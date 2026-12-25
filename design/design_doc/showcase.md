@@ -6,6 +6,9 @@ subtitle: Keeping one held bus from delaying the next
 authors:
   - { name: Tomás Okafor, role: Staff Engineer, email: tomas@systems.birdorbs.example }
 organization: Birdorbs Systems
+logo:
+  src: images/logo.png
+  alt: Birdorbs Systems
 status: in_review
 review_by: 2026-12-18
 reviewers:

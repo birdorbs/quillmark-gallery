@@ -102,7 +102,7 @@ schema:
       notation:
         type: text
         max: 40
-        description: A delivery or privacy line printed in small capitals above the address, where it shows in the envelope's window, such as Private and confidential or By hand. Leave blank for none.
+        description: A delivery or privacy line printed in bold above the address, where it shows in the envelope's window, such as Private and confidential or By hand. Leave blank for none.
 
       fold_marks:
         type: boolean
@@ -186,12 +186,12 @@ schema:
             description: A few words under the name saying what you do, such as Architecture and Preservation or Solicitors. Leave blank for none.
           logo:
             type: image
-            description: A logo, PNG or JPEG, printed in place of the wordmark, up to 2 1/2 inches wide and 5/8 inch tall; the name and tagline then head the contact details, so keep those short. Leave blank to keep the wordmark.
+            description: A logo, PNG or JPEG, up to 2 1/2 inches wide and 9/16 inch tall. A square or round one prints beside the name. One more than twice as wide as it is tall prints in place of the name; the name and tagline then head the contact details, so keep those short. Leave blank to print the name alone.
           address:
             type: text
             shape: lines
             max: 160
-            description: Your postal address, one line each. Four lines or fewer sit well beside the name; a longer one moves the date down.
+            description: Your postal address, one line each. Four lines or fewer sit well beside the name.
             example: |
               118 Tannery Row, Suite 2
               Providence, RI 02903

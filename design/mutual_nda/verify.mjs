@@ -3,7 +3,7 @@
 // The quill's wording is Common Paper's: the text of the published source and of the rendered PDF
 // are the same, character for character and in order, with only whitespace left out.
 //
-// The agreements kit reads terms faithfully: the published terms of its siblings, listed in
+// The agreements kit reads terms faithfully: the published terms of its other member, listed in
 // siblings/sources.yaml, print the same way; what a person types comes back out of the PDF with
 // nothing added; and markup the kit does not know stops the render.
 //
@@ -42,7 +42,7 @@ async function download({ url, sha256 }) {
 	const matches = (bytes) => createHash('sha256').update(bytes).digest('hex') === sha256;
 	if (local) {
 		for (const name of readdirSync(local)) {
-			if (!/\.(md|pdf)$/.test(name)) continue;
+			if (!name.endsWith('.md')) continue;
 			const bytes = readFileSync(join(local, name));
 			if (matches(bytes)) return bytes;
 		}
@@ -83,7 +83,7 @@ function renumbered(markdown) {
 function printed(pdf, first = 1, last = 999) {
 	const page = /Page size:\s+([\d.]+) x ([\d.]+)/.exec(execFileSync('pdfinfo', [pdf], QUIET));
 	const [width, height] = [Math.ceil(page[1]), Math.floor(page[2])];
-	const area = ['-x', '0', '-y', '36', '-W', String(width), '-H', String(height - 36 - 38)];
+	const area = ['-x', '0', '-y', '44', '-W', String(width), '-H', String(height - 44 - 44)];
 	return execFileSync('pdftotext', ['-raw', '-nopgbrk', ...area, '-f', String(first), '-l', String(last), pdf, '-'], QUIET);
 }
 
@@ -123,20 +123,6 @@ function throwaway(name, terms) {
 	mkdirSync(join(dir, 'assets'), { recursive: true });
 	writeFileSync(join(dir, 'assets/terms.md'), terms);
 	return dir;
-}
-
-// The ICLA is published as a PDF of hard-wrapped lines. This reads its terms out of it: `words`
-// as they stand, and `terms` with the marks the kit reads put around them.
-function readIcla(bytes) {
-	const pdf = join(out, 'icla-source.pdf');
-	writeFileSync(pdf, bytes);
-	const text = execFileSync('pdftotext', ['-layout', pdf, '-'], QUIET).replace(/([^.:"\s])\s*\f\s*/g, '$1\n   ').replace(/\f/g, '');
-	const signing = /^Please sign:.*$/m;
-	const words = text.slice(text.indexOf('You accept and agree')).replace(signing, '');
-	const terms = words
-		.replace(/^(\d\. )(Definitions|Grant of Copyright License|Grant of Patent License)\./gm, '$1**$2**.')
-		.replace(/^ +/gm, '    ');
-	return { words, terms };
 }
 
 const REFUSED = {
@@ -205,21 +191,14 @@ try {
 		.replace(/\[1 (year\(s\))\]/g, '$1');
 	compare('blank: cover page', fixed, texts.cover);
 
-	console.log('\nThe kit, over the published terms of its siblings');
+	console.log('\nThe kit, over the published terms of its other member');
 	const psa = (await download(siblings.services_agreement)).toString('utf8');
-	const icla = readIcla(await download(siblings.contributor_agreement));
-	for (const [name, terms, words] of [
-		['services_agreement', psa, unmarked(renumbered(psa))],
-		['contributor_agreement', icla.terms, icla.words]
-	]) {
-		const dir = throwaway(name, terms);
-		const text = printed(render(dir, name));
-		compare(name, words, text);
-		report(!INVISIBLE.test(text), `${name}: no invisible character`);
-	}
+	const text = printed(render(throwaway('services_agreement', psa), 'services_agreement'));
+	compare('services_agreement', unmarked(renumbered(psa)), text);
+	report(!INVISIBLE.test(text), 'services_agreement: no invisible character');
 
 	console.log('\nThe kit refuses');
-	const refusing = throwaway('contributor_agreement', '');
+	const refusing = throwaway('services_agreement', '');
 	for (const [label, given] of Object.entries(REFUSED)) {
 		const [source, anchors = '(:)'] = [given].flat();
 		writeFileSync(join(refusing, 'assets/terms.md'), source);

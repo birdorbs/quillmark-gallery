@@ -1,16 +1,16 @@
-// The letter kit: one design for correspondence that fits a window envelope.
+// The letter kit: one design for business correspondence, on equal margins and one text width.
 // A plate sets the page with `sheet`, then builds the letter top to bottom: `opening` holding
-// `letterhead`, `address` and `aside`, then `salutation`, `subject`, and `body` holding the
-// text with `sign-off`, `notes` and `postscript` after it.
+// `letterhead`, the date, any `reference`s and the `address`, then `salutation`, `subject`, and
+// `body` holding the text with `sign-off`, `notes` and `postscript` after it.
 
 #import "@local/quillmark-helper:0.2.0" as qm
 
 // Palette
 
-#let ink = rgb("#1f1d1c")
+#let ink = rgb("#1a1a1a")
 #let accent = rgb("#7b2d35")
-#let muted = rgb("#5f5a56")
-#let hairline = rgb("#bfb9b2")
+#let muted = rgb("#555555")
+#let hairline = rgb("#a8a8a8")
 
 // Typefaces and the type scale
 
@@ -18,16 +18,18 @@
 #let display = "Newsreader 72pt"
 #let sans = "Hanken Grotesk"
 
-#let size = (label: 7.5pt, small: 8pt, note: 10pt, body: 11pt, name: 26pt)
+#let size = (small: 8.5pt, note: 10pt, body: 11.5pt, name: 20pt)
 
-// Measures. `pitch` is the distance between baselines at each size. A line of text is as tall
+// Measures. `pitch` is the distance between baselines at each size, and `address` that of the
+// recipient's address, which is set in the text's size but closer. A line of text is as tall
 // as its capitals, `cap` of its size, which is what turns a pitch into a `leading`.
 
 #let cap = (serif: 0.67, sans: 0.7)
-#let pitch = (small: 10.8pt, note: 12.5pt, body: 14.6pt)
+#let pitch = (small: 11.5pt, note: 12.8pt, address: 13.6pt, body: 15.4pt)
 #let leading = (
   small: pitch.small - cap.sans * size.small,
   note: pitch.note - cap.serif * size.note,
+  address: pitch.address - cap.serif * size.body,
   body: pitch.body - cap.serif * size.body,
 )
 // `gap` is what separates two paragraphs beyond the space between lines.
@@ -37,18 +39,20 @@
 
 // Paper and the window envelope
 //
-// Every length is measured from the sheet's top-left corner. `measure` is the text column,
-// `aside` the narrow column to its right. `window` is where the address prints so that it
+// Every length is measured from the sheet's top-left corner. `margin` stands at both sides and
+// `measure` is the width between them. `window` is where the address prints so that it
 // shows through the envelope: `top` and `height` bound the address itself, `lead` is the band
 // above it for a delivery notation, and `sender` the part of that band, at its top, for a
-// return-address line. `body` is where the letter's text starts, clear of the window.
+// return-address line. `date` is where the date stands over the address, or `none` where it
+// stands beside it. `body` is where the letter's text starts, clear of the window.
 // `folds` are the fold marks and `punch` the centre for a two-hole punch.
 //
 // us_letter: a No. 10 envelope, 4 1/8 × 9 1/2 in, its window 1 1/8 × 4 1/2 in, 7/8 in from the
 // left edge and 1/2 in from the bottom, around a sheet folded in thirds with the address
 // facing out. The sheet has 1 in of play sideways and 11/24 in up and down, so the address
 // keeps 1/8 in clear of the window's sides wherever the sheet sits, and shows whole where the
-// sheet rests on its fold: five lines from 2 1/4 in. A notation takes the line above them.
+// sheet rests on its fold: five lines from 2 1/4 in. A notation takes the line above them, and
+// the date stands higher than the window reaches.
 // a4: the address field of DIN 5008 form B, 85 × 45 mm, 20 mm from the left and 45 mm from
 // the top: 5 mm for the return address, 12.7 mm for notations and 27.3 mm for the address,
 // the text set in 5 mm.
@@ -56,35 +60,33 @@
   us_letter: (
     width: 8.5in,
     height: 11in,
-    left: 1in,
-    measure: 354pt,
-    gutter: 24pt,
-    aside: 112pt,
+    margin: 1in,
+    measure: 6.5in,
     top: 1in,
-    bottom: 0.7in,
-    head: 0.625in,
-    window: (left: 1in, top: 2.25in, width: 3.25in, height: 0.875in, lead: 12.5pt, sender: 0pt),
+    bottom: 0.9in,
+    head: 0.65in,
+    window: (left: 1in, top: 2.25in, width: 3.25in, height: 0.875in, lead: 13.6pt, sender: 0pt),
+    date: 1.7in,
     body: 3.375in,
     folds: (11in / 3, 22in / 3),
     punch: none,
-    date: "[month repr:long] [day padding:none], [year]",
+    pattern: "[month repr:long] [day padding:none], [year]",
     mark: ":",
   ),
   a4: (
     width: 210mm,
     height: 297mm,
-    left: 25mm,
-    measure: 354pt,
-    gutter: 24pt,
-    aside: 170mm - 378pt,
+    margin: 25mm,
+    measure: 160mm,
     top: 1in,
-    bottom: 18mm,
+    bottom: 22mm,
     head: 16mm,
     window: (left: 25mm, top: 62.7mm, width: 75mm, height: 27.3mm, lead: 17.7mm, sender: 5mm),
+    date: none,
     body: 98.5mm,
     folds: (105mm, 210mm),
     punch: 148.5mm,
-    date: "[day padding:none] [month repr:long] [year]",
+    pattern: "[day padding:none] [month repr:long] [year]",
     mark: ",",
   ),
 )
@@ -93,7 +95,7 @@
 #let geometry(paper) = papers.at(paper, default: papers.us_letter)
 
 /// The pattern a date prints in on this paper: `March 12, 2026` on US Letter, `12 March 2026` on A4.
-#let date-pattern(paper) = geometry(paper).date
+#let date-pattern(paper) = geometry(paper).pattern
 
 // Vocabulary: what each salutation and closing id prints.
 
@@ -153,26 +155,13 @@
 #let _sheet = state("letter-kit-sheet", (paper: "us_letter", text: serif, label: sans))
 #let _geometry() = geometry(_sheet.get().paper)
 
-// More tracking than this copies out of some readers as a space between two letters.
-#let _label-in(font, body, fill: muted) = text(
-  font: font,
-  size: size.label,
-  weight: "medium",
-  tracking: 0.09em,
-  fill: fill,
-  upper(body),
-)
-
 #let _small-in(font, body, fill: muted) = {
   set text(font: font, size: size.small, fill: fill)
   set par(leading: leading.small, spacing: leading.small)
   body
 }
 
-/// A tracked small-cap label in the label face, the kit's recurring device.
-#let label(body, fill: muted) = context _label-in(_sheet.get().label, body, fill: fill)
-
-// Small type in the label face: the letterhead's details and the return address.
+/// Small type in the label face: the letterhead's details, the running head and the foot.
 #let small(body, fill: muted) = context _small-in(_sheet.get().label, body, fill: fill)
 
 /// The parts that exist, one to a line. `none` where none does.
@@ -229,7 +218,8 @@
   author: none,
   lang: "en",
   running: none,
-  page-label: (page, pages) => [Page #page of #pages],
+  // The space before the words is room for Word, which sets the line a little wider.
+  page-label: (page, pages) => [#h(8pt)Page~#page~of~#pages],
   footer: none,
   continued: none,
   fold-marks: false,
@@ -239,18 +229,17 @@
   body,
 ) = {
   let g = geometry(paper)
-  let across = g.measure + g.gutter + g.aside
   let small = _small-in.with(label-font)
   let numbered = context small(counter(page).display(page-label, both: true))
   set document(title: title, author: if _blank(author) { () } else { author })
   set page(
     width: g.width,
     height: g.height,
-    margin: (left: g.left, right: g.width - g.left - g.measure, top: g.top, bottom: g.bottom),
+    margin: (x: g.margin, top: g.top, bottom: g.bottom),
     header-ascent: 0.3in,
-    footer-descent: 13pt,
+    footer-descent: 20pt,
     header: context if here().page() > 1 {
-      box(width: across, {
+      box(width: 100%, {
         if not _blank(banner) { block(above: 0pt, below: 8pt, banner) }
         grid(
           columns: (1fr, auto),
@@ -269,7 +258,7 @@
       if not _blank(continued) and here().page() < pages { place(top + center, continued) }
       if here().page() > 1 { return }
       if not _blank(footer) or pages > 1 {
-        box(width: across, grid(
+        box(width: 100%, grid(
           columns: (1fr, auto),
           column-gutter: 2em,
           align: (left + bottom, right + bottom),
@@ -294,17 +283,21 @@
   show heading: set text(size: size.body, weight: "semibold")
   show heading: set block(above: leading.body + 1.6 * gap, below: _between, sticky: true)
   show quote.where(block: true): it => block(above: _between, below: _between, inset: (x: 1.5em), emph(it.body))
-  set list(marker: text(fill: muted)[–], indent: 0pt, body-indent: 0.7em, spacing: leading.body + 0.3 * gap)
+  set list(marker: [•], indent: 0pt, body-indent: 0.7em, spacing: leading.body + 0.3 * gap)
   set enum(number-align: left + top, indent: 0pt, body-indent: 0.7em, spacing: leading.body + 0.3 * gap)
   set table(stroke: (_, y) => (bottom: rule), inset: (x: 0pt, y: 0.5em))
-  // The space between columns is inside every cell but the last, so the rules end with the text.
+  // A table is as wide as the text, what its columns do not need shared among them. The space
+  // between columns is inside every cell but the last, so the rules end with the text.
   show table: it => {
     let sides = it.align
-    let rightmost = if type(sides) == array { sides.last() } else if type(sides) == function { sides(it.columns.len() - 1, 1) } else { sides }
+    let count = it.columns.len()
+    let rightmost = if type(sides) == array { sides.last() } else if type(sides) == function { sides(count - 1, 1) } else { sides }
     layout(area => {
-      let apart = 1.2em.to-absolute()
-      let room = calc.max(0pt, area.width - measure(it).width - (it.columns.len() - 1) * apart)
-      show table.cell: cell => if cell.x + cell.colspan < it.columns.len() { pad(right: apart, cell) } else if rightmost in (right, end) { pad(left: room, cell) } else { pad(right: room, cell) }
+      let least = 1.2em.to-absolute()
+      let room = calc.max(0pt, area.width - measure(it).width - (count - 1) * least)
+      let last-right = rightmost in (right, end)
+      let share = room / if last-right { calc.max(1, count - 1) } else { count }
+      show table.cell: cell => if cell.x + cell.colspan < count { pad(right: least + share, cell) } else if last-right { cell } else { pad(right: share, cell) }
       it
     })
   }
@@ -312,50 +305,53 @@
   body
 }
 
-/// `body` across the text column and the narrow column together, for a table or a heading
-/// that needs the whole width.
-#let across(body) = context {
-  let g = _geometry()
-  block(width: g.measure + g.gutter + g.aside, above: _between, below: _between, body)
-}
-
 // The first page
 
-/// The sender's identity across the head of the page: `name` as a wordmark over an optional
-/// `tagline`, with `details` in the narrow column, an array of groups set apart. `mark` is a
-/// logo, as the function `bounded` takes: it replaces the wordmark, and the name then opens
-/// the details.
+/// The sender's identity across the head of the page, over a hairline: `name` as a wordmark over
+/// an optional `tagline`, and `details` at the right, an array of groups such as the address and
+/// the contact lines. The groups stand side by side where they and the name fit on one line, and
+/// else under each other. `mark` is a logo, as the function `bounded` takes. One up to twice as wide
+/// as it is tall stands to the left of the wordmark; a wider one says the name itself, so it
+/// replaces the wordmark, and the name then opens the details.
 #let letterhead(name: none, tagline: none, mark: none, details: ()) = {
-  let logo = if mark != none { bounded(mark) }
+  let logo = if mark != none { bounded(mark, height: 40pt) }
   let wordmark = if not _blank(name) {
-    show "&": text.with(style: "italic", fill: accent)
     set par(leading: 0.34em)
     block(above: 0pt, below: 0pt, text(font: display, size: size.name, weight: "medium", name))
   }
-  let strapline = if not _blank(tagline) {
-    set par(leading: 0.55em)
-    block(above: 10.5pt, below: 0pt, label(fill: accent, tagline))
-  }
+  let strapline = if not _blank(tagline) { block(above: 9pt, below: 0pt, small(tagline)) }
   let details = (if type(details) == array { details } else { (details,) }).map(_trimmed)
+  let apart = 24pt
   context {
     let g = _geometry()
-    let marked = mark != none and measure(logo).height > 0pt
-    let plate = if marked { logo } else { wordmark + strapline }
+    let drawn = if mark != none { measure(logo) } else { (width: 0pt, height: 0pt) }
+    let marked = drawn.height > 0pt and (drawn.width > 2 * drawn.height or _blank(name))
+    let plate = if marked { logo } else if drawn.height > 0pt {
+      grid(columns: (auto, auto), column-gutter: 10pt, align: left + horizon, logo, wordmark + strapline)
+    } else { wordmark + strapline }
     let groups = if marked {
-      (lines(text(fill: ink, weight: "medium", name), tagline), ..details)
-    } else { details }.filter(group => not _blank(group))
-    [#metadata(measure(width: g.measure, plate).height)<letter-kit-nameplate>]
-    block(width: g.measure + g.gutter + g.aside, above: 0pt, below: 0pt, grid(
-      columns: (g.measure, 1fr),
-      column-gutter: g.gutter,
-      align: left + top,
-      plate,
-      groups.enumerate().map(((i, group)) => block(
-        above: if i > 0 { leading.small + 4pt } else { 0pt },
-        below: 0pt,
-        held(small(group), g.aside),
-      )).join(),
+      let (first, ..rest) = details + (none,)
+      (lines(text(fill: ink, weight: "medium", name), tagline, first), ..rest)
+    } else { details }.filter(group => not _blank(group)).map(group => block(
+      above: 0pt,
+      below: 0pt,
+      held(small(group), 0.45 * g.measure),
     ))
+    // The points beyond a group's own width are room for Word, which sets a line a little wider.
+    let widths = groups.map(group => measure(width: 0.45 * g.measure, group).width + 1.5pt)
+    let beside = measure(plate).width + widths.sum(default: 0pt) + groups.len() * apart <= g.measure
+    if drawn.height == 0pt and _blank(name) and _blank(tagline) and groups == () { return }
+    block(width: 100%, above: 0pt, below: 0pt, stroke: (bottom: rule), inset: (bottom: 11pt), if groups == () { plate } else if beside {
+      grid(columns: (1fr, ..widths), column-gutter: apart, align: left + top, plate, ..groups)
+    } else {
+      grid(
+        columns: (1fr, calc.max(..widths)),
+        column-gutter: apart,
+        align: left + top,
+        plate,
+        groups.enumerate().map(((i, group)) => { if i > 0 { v(leading.small, weak: true) }; group }).join(),
+      )
+    })
   }
 }
 
@@ -381,107 +377,97 @@
   warning: fit => "This is too tall for a window envelope, which shows " + str(fit) + " lines from the name down. If you post the letter in one, leave a line out or put two on one.",
 ) = context {
   let window = _geometry().window
-  let noted(body) = {
-    set text(size: size.note)
-    set par(leading: leading.note, spacing: leading.note)
+  let set-close(body) = {
+    set par(leading: leading.address, spacing: leading.address)
     body
   }
   let within = held(lines(..parts), window.width)
-  if field != none and within != none and measure(noted(block(width: window.width, within))).height > window.height {
-    qm.warn(field, warning(calc.floor((window.height + leading.note) / pitch.note)))
+  if field != none and within != none and measure(set-close(block(width: window.width, within))).height > window.height {
+    qm.warn(field, warning(calc.floor((window.height + leading.address) / pitch.address)))
   }
-  block(width: window.width, height: window.lead, above: 0pt, below: 0pt, {
-    if window.sender > 0pt and not _blank(return-address) {
-      block(width: 100%, height: window.sender, above: 0pt, below: 0pt, stroke: (bottom: rule), inset: (bottom: 3pt), {
-        set text(font: _sheet.get().label, size: 6pt, fill: muted)
+  let noted = not _blank(notation)
+  if window.sender > 0pt {
+    block(width: window.width, height: window.sender, above: 0pt, below: 0pt, if not _blank(return-address) {
+      block(width: 100%, height: 100%, above: 0pt, below: 0pt, stroke: (bottom: rule), inset: (bottom: 3pt), {
+        set text(font: _sheet.get().label, size: 7pt, fill: muted)
         set par(leading: 3pt)
-        align(bottom, _fitted(inline(return-address), least: 0.8))
+        align(bottom, _fitted(inline(return-address), least: 0.75))
       })
-    }
-    if not _blank(notation) { place(bottom + left, dy: -leading.note - 1.5pt, label(fill: ink, notation)) }
-  })
-  noted(block(width: window.width, above: 0pt, below: 0pt, within))
+    })
+  }
+  v(window.lead - window.sender - if noted { pitch.address } else { 0pt })
+  if noted {
+    block(above: 0pt, below: leading.address, height: cap.serif * size.body, text(weight: "semibold", notation))
+  }
+  set-close(block(width: window.width, above: 0pt, below: 0pt, within))
 }
 
-/// One labelled line of `aside`: a reference, a file number. `none` where the value is blank.
-#let reference(name, body) = if not _blank(body) { (name: name, body: body) }
+/// One of `opening`'s references: a label such as `Our ref` and its value. `none` where the
+/// value is blank.
+#let reference(name, body) = if not _blank(body) [#name: #body]
 
-/// The narrow column beside the address: the date, then `reference`s, on the lines of the
-/// address. Each reference stands beside its label, one line of the address left empty over
-/// the first. Where a value is too wide for that, every label stands over its value and a
-/// value wider than the column prints smaller. Blank parts are left out.
-#let aside(..parts) = {
-  let parts = parts.pos().filter(part => part != none and (type(part) == dictionary or not _blank(part)))
-  if parts.len() == 0 { return }
-  let references = parts.filter(part => type(part) == dictionary)
-  let others = parts.filter(part => type(part) != dictionary)
-  let line = block.with(height: cap.serif * size.note, above: 0pt, below: 0pt)
-  set text(size: size.note)
-  set par(leading: leading.note, spacing: leading.note)
-  layout(column => {
-    let names = calc.max(0pt, ..references.map(part => measure(label(part.name)).width)) + 7pt
-    let beside = references.all(part => names + measure(part.body).width <= column.width)
-    stack(
-      spacing: leading.note,
-      ..others,
-      ..if references.len() == 0 { () } else if beside {
-        (
-          if others.len() > 0 { leading.note + pitch.note },
-          ..references.map(part => line({
-            label(part.name)
-            h(names - measure(label(part.name)).width)
-            part.body
-          })),
-        ).filter(part => part != none)
-      } else {
-        references.map(part => (line(align(bottom, label(part.name))), line(_fitted(part.body)))).flatten()
-      },
-    )
-  })
-}
-
-/// The head of the first page: `letterhead` at the top, `address` in the envelope window and
-/// `aside` level with it in the narrow column, with the text starting under them. With neither
-/// an address nor an aside, the text starts under the letterhead.
+/// The head of the first page: `letterhead` at the top, then the `date` at the left with the
+/// `references` across from it, then `address` in the envelope window, with the text starting
+/// under them. On a paper whose window leaves no room over the address, and under a letterhead
+/// that takes that room, the date and the references stand at the right, level with the address.
+/// With no address and no date, the text starts under the letterhead, set apart by the space that
+/// the paragraph or block after it asks for.
 ///
-/// Nothing overlaps: tall details in the narrow column move the aside down and leave the
-/// address in the window, and an address or an aside that runs long moves the text down. A
-/// letterhead so tall on the left that the address leaves the window warns the schema field
-/// `field` with `warning`. `nameplate` is the left part of a letterhead of your own, given again
-/// so that its height alone counts where its right part is the taller.
+/// Nothing overlaps: an address that runs long moves the text down, and a letterhead that
+/// reaches the address moves the address down. Where the address then leaves the window, the
+/// schema field `field` is warned with `warning`.
 #let opening(
   letterhead: none,
-  nameplate: none,
   address: none,
-  aside: none,
+  date: none,
+  references: (),
   field: none,
   warning: "This letterhead is so tall that it pushes the address out of the envelope's window. Shorten it.",
 ) = layout(page => {
   let g = _geometry()
   let window = g.window
-  let head = block(width: g.measure + g.gutter + g.aside, letterhead)
-  let beside = block(width: g.aside, aside)
-  let tall = measure(head).height
+  let head = block(width: g.measure, letterhead)
+  let tall = if _blank(letterhead) { 0pt } else { measure(head).height }
+  let foot = g.head + tall
   let started(foot, ..parts) = block(
     width: 100%,
     height: foot - _between - g.top,
     above: 0pt,
     below: _between,
     breakable: false,
-    place(top + left, dy: g.head - g.top, head) + parts.pos().join(),
+    place(top + left, dy: g.head - g.top, block(width: 100%, height: tall, letterhead)) + parts.pos().join(),
   )
-  if _blank(address) and _blank(aside) { return started(calc.max(g.head + tall + 5 * gap, g.top + _between)) }
-  let nameplates = query(<letter-kit-nameplate>)
-  let nameplate = if nameplate != none { measure(width: g.measure, nameplate).height } else if nameplates.len() > 0 { nameplates.first().value } else { tall }
+  let references = references.filter(part => part != none)
+  let dated = not _blank(date) or references.len() > 0
+  if _blank(address) and not dated { return started(foot + 1.6 * pitch.body) }
+
+  let stacked(..parts) = {
+    set par(leading: leading.address, spacing: leading.address)
+    align(right, lines(..parts))
+  }
+  let over-address = g.date != none and foot + pitch.body <= g.date
+  let dateline = if over-address {
+    let one = references.join(h(1.6em))
+    let fits = measure(date).width + 2em.to-absolute() + measure(one).width <= g.measure
+    if references.len() == 0 { date } else {
+      let across = if fits { one } else { stacked(..references) }
+      // The points beyond its own width are room for Word.
+      grid(columns: (1fr, measure(across).width + 8pt), column-gutter: 1.5em, date, align(right, across))
+    }
+  } else { stacked(date, ..references) }
+
   let band = window.top - window.lead
-  let over = calc.max(0pt, g.head + nameplate + gap - band)
-  let dropped = pitch.note * calc.ceil(calc.max(0pt, g.head + tall + 2 * gap - window.top) / pitch.note)
+  let over = calc.max(0pt, foot + gap - band)
   let reach = measure(address).height
   if field != none and over > 0pt and band + over + reach > window.top + window.height { qm.warn(field, warning) }
+  // A short address stands midway in a window that shows nothing over it but a notation.
+  let midway = if window.sender > 0pt or over > 0pt { 0pt } else { calc.max(0pt, window.height + window.lead - reach) / 2 }
+  let wide = if over-address { g.measure } else { g.measure - window.width - 12pt }
+  let at = if over-address { g.date } else { window.top + over + midway }
   started(
-    calc.max(g.body, band + over + reach + 2 * gap, window.top + dropped + measure(beside).height + 2 * gap),
-    place(top + left, dx: window.left - g.left, dy: band + over - g.top, address),
-    place(top + left, dx: g.measure + g.gutter, dy: window.top + dropped - g.top, beside),
+    calc.max(g.body, band + over + midway + reach + 2 * gap, at + measure(block(width: wide, dateline)).height + 2 * gap),
+    if dated { place(top + if over-address { left } else { right }, dy: at - g.top, block(width: wide, dateline)) },
+    place(top + left, dx: window.left - g.margin, dy: band + over + midway - g.top, address),
   )
 })
 
@@ -521,23 +507,20 @@
       block(above: 0pt, below: leading.body, height: space - leading.body, align(left + bottom, signed))
     }
     if not _blank(name) { block(above: 0pt, below: 0pt, name) }
-    if not _blank(title) { block(above: leading.note + 1pt, below: 0pt, text(size: size.note, fill: muted, title)) }
+    if not _blank(title) { block(above: leading.address, below: 0pt, title) }
   })
 }
 
 /// A block for the reader to sign and return: `statement`, then a rule to sign over with
-/// `name` under it and a rule for the day, captioned `date`. `title` heads it as a label.
+/// `name` under it and a rule for the day, captioned `date`. `title` heads it in bold.
 /// Without a name it prints nothing.
 #let acceptance(statement, name: none, title: [Acceptance], date: [Date]) = if not _blank(name) {
-  let line(caption) = block(above: 0pt, below: 0pt, width: 100%, stroke: (top: 0.5pt + ink), inset: (top: 5pt), {
-    set text(size: size.note)
-    caption
-  })
+  let line(caption) = block(above: 0pt, below: 0pt, width: 100%, stroke: (top: 0.5pt + ink), inset: (top: 5pt), text(size: size.note, caption))
   block(breakable: false, above: 2 * pitch.body, below: 0pt, {
-    if not _blank(title) { block(above: 0pt, below: leading.body + 2pt, label(fill: accent, title)) }
+    if not _blank(title) { block(above: 0pt, below: leading.body + 2pt, strong(title)) }
     if not _blank(statement) { block(above: 0pt, below: 0pt, statement) }
     v(2.6 * pitch.body)
-    grid(columns: (1fr, 0.42fr), column-gutter: 24pt, line(name), line(text(fill: muted, date)))
+    grid(columns: (1fr, 0.42fr), column-gutter: 24pt, line(name), line(date))
   })
 }
 
@@ -563,7 +546,7 @@
     ..rows.enumerate().map(((r, row)) => row.items.enumerate().map(((i, item)) => {
       let apart = if r > 0 and i == 0 { 5pt } else { 0pt }
       (
-        grid.cell(inset: (top: apart + cap.serif * size.note - cap.sans * size.label), if i == 0 { label(row.name) }),
+        grid.cell(inset: (top: apart), if i == 0 [#row.name:]),
         grid.cell(inset: (top: apart), item),
       )
     })).flatten(),
@@ -583,35 +566,25 @@
 // The ledger
 
 /// One row of `ledger`: a label beside its value. `none` where the value is blank. `breakable`
-/// lets the row run on over a page break, for a value that can be taller than a page. `ruled: false`
-/// leaves out the hairline over the row, which joins it to the one before. `size` is the size of the
-/// value's type, where it is not the text's, and sets the label on its baseline.
-#let entry(name, value, breakable: false, ruled: true, size: size.body) = if not _blank(value) {
-  (name: name, value: value, breakable: breakable, ruled: ruled, size: size)
+/// lets the row run on over a page break, for a value that can be taller than a page.
+#let entry(name, value, breakable: false) = if not _blank(value) {
+  (name: name, value: value, breakable: breakable)
 }
 
-/// Facts as ruled rows: each `entry`'s label in a column `names` wide, its value beside it on
-/// the same baseline, hairlines between and around but over an `entry` that is not `ruled`. A row stays whole across a page break unless its
-/// `entry` is `breakable`.
-/// With no rows it prints nothing.
-#let ledger(..rows, names: 72pt) = {
+/// Facts in rows: each `entry`'s label in bold in a column `names` wide, its value beside it, and
+/// hairlines between and around the rows unless `ruled` is false. A row stays whole across a page
+/// break unless its `entry` is `breakable`. With no rows it prints nothing.
+#let ledger(..rows, names: 72pt, ruled: true) = {
   let rows = rows.pos().filter(row => row != none)
   if rows.len() == 0 { return }
-  let inset(row) = 6.5pt * (row.size / size.body)
+  let inset = if ruled { 6pt } else { 0.5 * leading.address + 1.5pt }
   block(width: 100%, above: _between, below: _between, grid(
     columns: (names, 1fr),
     align: left + top,
-    stroke: (_, y) => (
-      top: if y == 0 or (y < rows.len() and rows.at(y).ruled) { rule },
-      bottom: if y == rows.len() - 1 { rule },
-    ),
+    stroke: if ruled { (_, y) => (top: rule, bottom: if y == rows.len() - 1 { rule }) },
     ..rows.map(row => (
-      grid.cell(
-        breakable: row.breakable,
-        inset: (top: inset(row) + cap.serif * row.size - cap.sans * size.label, bottom: inset(row), right: 8pt),
-        label(row.name),
-      ),
-      grid.cell(breakable: row.breakable, inset: (y: inset(row)), row.value),
+      grid.cell(breakable: row.breakable, inset: (y: inset, right: 8pt), strong(row.name)),
+      grid.cell(breakable: row.breakable, inset: (y: inset), row.value),
     )).flatten(),
   ))
 }

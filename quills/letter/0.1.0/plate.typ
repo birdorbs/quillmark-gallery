@@ -48,10 +48,10 @@
     qm.ink(d, "to.organization"),
     qm.ink(d, "to.address"),
   ),
-  aside: kit.aside(
-    date,
-    kit.reference[Your ref][#qm.ink(d, "your_reference")],
-    kit.reference[Our ref][#qm.ink(d, "our_reference")],
+  date: date,
+  references: (
+    kit.reference([Your ref], qm.ink(d, "your_reference")),
+    kit.reference([Our ref], qm.ink(d, "our_reference")),
   ),
 )
 

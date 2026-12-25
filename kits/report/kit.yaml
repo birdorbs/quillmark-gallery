@@ -51,7 +51,6 @@ cast:
     technical_note: SYS-TN-2026-006
     status_report: SYS-SR-2026-31
     proposal: SYS-PR-2026-022
-    statement_of_work: SYS-SOW-2027-001
     security_report: SYS-SEC-2026-007
     incident_postmortem: SYS-IR-2026-003
     design_doc: SYS-DD-2026-011
@@ -62,6 +61,12 @@ cast:
       - { description: Hold console units, installed, quantity: 42, rate: 640 }
       - { description: Operator training sessions, quantity: 8, rate: 1150 }
       - { description: Project management, detail: Per week, quantity: 12, rate: 2400 }
+  budget:
+    about: The project's money as its status report states it; the extension's line is the proposal's price
+    items:
+      - { item: "Pilot on Routes 4, 11 and 27", budget: 96400, spent: 94310, forecast: 94310 }
+      - { item: Preparation for the extension, budget: 12000, spent: 7850, forecast: 12000 }
+      - { item: "Extension, once signed", budget: 115880, spent: 0, forecast: 115880 }
 members:
   - report
   - status_report
@@ -71,4 +76,3 @@ members:
   - meeting_agenda
   - meeting_minutes
   - project_proposal
-  - statement_of_work

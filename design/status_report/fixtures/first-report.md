@@ -24,6 +24,12 @@ authors:
   - { name: Marguerite Oyelaran, role: Team lead }
   - { name: Søren Vestergaard, role: Payments engineer }
 organization: First Birdorbs Savings & Loan
+budget:
+  - item: Licences
+    budget: 250000.5
+    spent: 120000
+  - item: Contract engineers
+    budget: 90000
 ~~~
 
 # How we will retire the old processor
