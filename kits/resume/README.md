@@ -9,7 +9,7 @@ The kit is a Typst package, `resume-kit`, under `package/`. `npm run kits` copie
 #import "@local/resume-kit:0.1.0" as kit
 ```
 
-The package has two halves. The data half (`data.typ`) reads JSON Resume data and sets no type: what it returns has no face, size, weight or colour. The other half (`classic.typ`) is the page `resume` prints. `lib.typ` exports the names this page documents and nothing else. EB Garamond travels inside the package (`package/fonts/`), so a member quill that uses it carries no `assets/fonts/` of its own.
+The package has two halves. The data half (`data.typ`) reads JSON Resume data and sets no type: what it returns has no face, size, weight or colour. The other half (`page.typ`) is the page `resume` prints. `lib.typ` exports the names this page documents and nothing else. IBM Plex Sans travels inside the package (`package/fonts/`), so a member quill that uses it carries no `assets/fonts/` of its own.
 
 The cast for every example is Naomi Halvorsen, a staff software engineer in Minneapolis.
 
@@ -69,7 +69,7 @@ A quill of your own can keep the data half and draw its own page. This plate com
 
 #set document(title: kit.document-title(d.basics), author: qm.str(d.basics.name))
 #set page(paper: kit.papers.at(d.paper, default: "us-letter"), margin: 2cm)
-#set text(font: kit.serif, size: 10pt, lang: "en")
+#set text(font: kit.face, size: 10pt, lang: "en")
 
 #heading(level: 1, qm.ink(d, "basics.name"))
 #kit.contact(d.basics).join([ | ])
@@ -112,8 +112,8 @@ A cover letter stands on two kits: the letter kit sets the page, the greeting an
   title: resume.document-title(d.basics, kind: "Cover letter"),
   author: qm.str(d.basics.name),
   running: name,
-  text-font: resume.serif,
-  label-font: resume.serif,
+  text-font: resume.face,
+  label-font: resume.face,
 )
 
 #letter.opening(letterhead: resume.header(d.basics, items: resume.contact(d.basics, profiles: false), label: false))
@@ -129,7 +129,7 @@ A cover letter stands on two kits: the letter kit sets the page, the greeting an
 )
 ```
 
-The pair match in typeface and header. They differ in measure: the letter has the letter kit's 1 in margins, where the denser resume has 0.8. The contact line gives the city and region; no quill of this kit prints `location.address` or `postal_code`.
+The pair match in typeface and header. They differ in measure: the letter has the letter kit's 1 in margins, where the denser resume has 0.75. The contact line gives the city and region; no quill of this kit prints `location.address` or `postal_code`.
 
 ## Data
 
@@ -198,26 +198,26 @@ Rows are roles at one organization where the names match, letter case aside, and
 
 | Name | Holds |
 | --- | --- |
-| `ink`, `muted`, `hairline` | The palette: near-black, grey and the rule's grey |
-| `serif` | `"EB Garamond"` |
-| `size` | The type scale: `small` 10 pt, `body` 10.5, `heading` 12.5, `name` 24 |
+| `ink`, `accent`, `muted`, `hairline` | The palette: near-black, navy for the name and the headings, grey for dates and places, and a rule's grey |
+| `face` | `"IBM Plex Sans"` |
+| `size` | The type scale: `small` 8.8 pt, `body` 9.5, `heading` 11.5, `name` 23 |
 | `gap` | The vertical spaces: `section`, `heading`, `entry`, `role`, `part`, `item` |
 
 **`sheet(paper: "us_letter", title: none, author: none, name: none, lang: "en", words: words, body)`** sets the page, the text face and the PDF's title and author. `author` is a string. `name` is content printed in the footer beside the page count, and the footer prints only where the document runs past one page. Inline code in a field prints in the text face, since the kit carries no monospace. Use it as `#show: kit.sheet.with(..)`.
 
-**`header(basics, items: auto, label: true)`** is the head of the page, centered: the name as the level-1 heading, the label under it, then the contact items. The items take as few lines as hold them, evened so that no line is left with one short item, and wrap whole. An item longer than the line breaks after its punctuation. `items` replaces the whole of `contact(basics)`, and `label: false` leaves the label out.
+**`header(basics, items: auto, label: true)`** is the head of the page, on the left edge: the name as the level-1 heading, the label under it, then the contact items on as few lines as hold them, each whole. An item longer than the line breaks after its punctuation. `items` replaces the whole of `contact(basics)`, and `label: false` leaves the label out.
 
 **`summary(body)`** is the paragraph under the header. A blank body prints nothing.
 
-**`section(title)`** is a level-2 heading in small capitals over a hairline. It stays on one page with what follows it.
+**`section(title)`** is a level-2 heading in bold navy, set off by space alone. It stays on one page with what follows it.
 
-**`entry-list(entries, words: words)`** prints the array `entries` returns. The first line of an entry holds the title in semibold with its note, and the dates flush right; the second holds the role in italic with its detail, and the place or the site flush right in italic. A further role at one organization is a line of its own, the role with its dates. The dates never leave the first line. Where there is no role, the place or the site starts the second line. The summary, the points as a list and the tail follow. The bullets stand on the text's left edge. A section where every entry is one line prints as a close list.
+**`entry-list(entries, words: words)`** prints the array `entries` returns. The first line of an entry holds the title in bold with its note, and the dates flush right in grey; the second holds the role with its detail, and the place or the site flush right in grey. A further role at one organization is a line of its own, the role with its dates. The dates never leave the first line. Where there is no role, the place or the site starts the second line. The summary, the points as a list and the tail follow. The bullets stand on the text's left edge. A section where every entry is one line prints as a close list.
 
 The lines that name an entry never split and stay on one page with what first follows them. A role that opens after a page break prints its employer again over it, as `words.continued` has it.
 
-**`term-list(terms)`** prints the dictionaries of `terms`. Where any term has a detail, each stands on its own line, its label in semibold before a colon. Where none has, they run together on one line, each qualifier in brackets.
+**`term-list(terms)`** prints the dictionaries of `terms`. Where any term has a detail, each stands on its own line, its label in bold before a colon. Where none has, they run together on one line, each qualifier in brackets.
 
-None of these sets a show rule that outlives it, except `sheet`, whose job is the page: it sets the text face, the paragraph spacing, the weight of bold and the face of inline code for the whole document.
+None of these sets a show rule that outlives it, except `sheet`, whose job is the page: it sets the text face, the paragraph spacing and the face of inline code for the whole document.
 
 ## Text extraction
 
@@ -229,6 +229,6 @@ Two choices keep the rest whole. The term list is run-in text, since an extracto
 
 | Family | Files | Licence |
 | --- | --- | --- |
-| EB Garamond 1.002 | Regular, Italic, SemiBold, SemiBoldItalic | OFL 1.1, `package/fonts/OFL-EBGaramond.txt` |
+| IBM Plex Sans 1.1.0 | Regular, Italic, Bold, BoldItalic | OFL 1.1, `package/fonts/OFL-IBMPlexSans.txt` |
 
-It covers Latin, Greek and Cyrillic. Bold in a field prints in the semibold.
+It covers Latin, Greek and Cyrillic. The four styles are the ones Word keeps as one family, so bold and italic stay live there.

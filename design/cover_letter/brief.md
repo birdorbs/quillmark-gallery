@@ -9,7 +9,7 @@ It goes with a resume and does what a resume cannot: say why this job, and tell 
 The quill takes the letter kit and the resume kit, because it is a letter in every rule and a resume's companion in its header.
 
 - **From the letter kit**: the page and its 1 in margins, the date's form, the greeting and its punctuation by paper (a colon on US Letter, a comma on A4), the closings, the room to sign, the enclosures, and the rule that a sign-off never opens a page alone.
-- **From the resume kit**: the header and EB Garamond, so that the letter and `resume` read as one application.
+- **From the resume kit**: the header and IBM Plex Sans, so that the letter and `resume` read as one application.
 - **What it costs**: the quill ships the faces of both kits, and Newsreader and Hanken Grotesk, which travel with the letter kit, are never named.
 
 It promises no window envelope. Nearly every cover letter is uploaded or emailed, and the position a window needs leaves a hole over the address that serves nobody. `letter` keeps that promise.
@@ -32,12 +32,12 @@ Many postings name nobody. With no name and no greeting name the letter opens "D
 
 ## Design
 
-A plain, well-set letter. The page is even about its middle, everything on it is the writer's, and nothing is there to be admired.
+A plain, well-set letter. Everything on the page is the writer's, and nothing is there to be admired.
 
-- **The header is the resume's**: the name centered at 24 pt, one line of contacts under it at 10 pt, a hairline across the text's width. The letter leaves out the headline, which would sit as a stray phrase between the name and the contacts, and the profiles, so that the contacts stay on one short line.
-- **One width.** The header's rule and the text run between the same two edges, 1 in from each side. The text is 11.5 pt, about 100 characters of EB Garamond, a narrow face.
+- **The header is the resume's**: the name in bold navy at 23 pt on the left edge, one line of contacts under it at 8.8 pt, a hairline across the text's width. The letter leaves out the headline, which would sit as a stray phrase between the name and the contacts, and the profiles, so that the contacts stay on one short line.
+- **One width.** The header's rule and the text run between the same two edges, 1 in from each side. The text is 10.5 pt, about 90 characters to the line.
 - **Down the left edge**: the date, the reader, the greeting, the job in bold, the text, the closing, the name, the enclosure. One empty line stands between each of the first three, and the date starts two lines under the rule.
-- **Three sizes**: 24, 11.5 and 10 pt, all black.
+- **Few sizes**: 23, 10.5 and the small print, all black but the name.
 - The rest of the page is left empty at the foot, as a letter is.
 
 The order of the parts was checked against the sample in Harvard's undergraduate guide to resumes and cover letters: the sender, the date, the reader's name, title, company and address, "Dear" with a colon, three or four paragraphs, "Sincerely" and a signature, on one page.

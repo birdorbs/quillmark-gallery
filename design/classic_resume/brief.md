@@ -13,7 +13,7 @@ The two are different starting points, not one page twice.
 | Data | JSON Resume's fields | Its own cards, as in the Airmark quiver |
 | Sections | Eleven, under standard names | Any number, in any order, under any heading |
 | Dates | Read and formatted by the plate | Printed as typed |
-| Page | Airy, centered name, small capitals | Dense, half-inch margins, bold capitals, square bullets |
+| Page | Sans-serif, navy name and headings, no rules | Serif, black, dense, ruled capitals, square bullets |
 | Skills | Run-in lines | Labeled groups in columns |
 | Text size and margin | Set by the design | The writer's, to fit one page |
 
@@ -32,7 +32,7 @@ What differs is what this gallery asks:
 
 Kept whole from the source. One size of text, with the name at one and a half times it; hierarchy comes from weight, capitals, italic and a full-width rule. Black only. Dates and places end on the right margin. The diamond between contacts and the square bullet are its two ornaments.
 
-EB Garamond is also the resume kit's typeface. The rule that a quill outside a kit brings its own pairing gives way here, because the face is the look being ported.
+EB Garamond is the source's face and no other quill's here.
 
 - **Breaks**: an entry stays whole unless it is taller than a page, and a heading stays with what follows. From the second page on, a running head carries the name and "2 of 3".
 - **Long values**: contacts wrap whole and no line starts or ends on a diamond; an employer or role wraps clear of its date or place.
