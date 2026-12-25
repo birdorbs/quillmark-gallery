@@ -64,7 +64,6 @@ schema:
         type: array
         title: Line items
         description: What was sold, one row each. A row's amount is its quantity times its rate, so type neither amounts nor totals. A fixed discount or a credit is a row with a negative rate.
-        max: 40
         ui:
           layout: table
         items:
