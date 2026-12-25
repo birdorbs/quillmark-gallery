@@ -6,7 +6,6 @@ week_starting: 2026-12-28
 reference: 4500018273645/0010-BP-2291-B
 jobs:
   - description: AX-0099182-BLK-0004451-REV-C-0001-PNEUMATIC-GRINDER-ADAPTER-0099182-BLK
-    detail: https://design.birdorbs.example/catalogue/parts/ax-0099182-blk
     mon: 23.999999
     tue: 12.345678
     wed: 24

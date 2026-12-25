@@ -10,12 +10,12 @@ The weekly grid: a row for each job, a column for each day, totals along both ed
 
 ## Fields
 
-Shared with the invoice, key for key: `number`, `reference`, `currency`, `paper`, `bill_to` (titled "Client"), `from`, and in each row `description` and `detail`. `bill_to` is a name and `from` a name and a logo, which is what the page prints.
+Shared with the invoice, key for key: `number`, `reference`, `currency`, `paper`, `bill_to` (titled "Client"), `from`, and in each row `description`. `bill_to` is a name and `from` a name and a logo, which is what the page prints.
 
 | Field | Type | Why |
 | --- | --- | --- |
 | `week_starting` | date, no default | The first day of the week. The columns start on it, so weeks from Sunday or Saturday need no setting; a form with no date runs from Monday. No default, because `today` is seldom the first day of the week being written up. |
-| `jobs` | rows of `description`, `detail`, `mon` to `sun` | The grid as it looks. The day keys are names and not positions, so Friday's hours stay Friday's whatever day the week starts. Each is optional: blank prints nothing and a written 0 prints. At most 24 hours a cell; a day adding up to more warns, and so do hours in no week. |
+| `jobs` | rows of `description`, `mon` to `sun` | The grid as it looks. The day keys are names and not positions, so Friday's hours stay Friday's whatever day the week starts. Each is optional: blank prints nothing and a written 0 prints. At most 24 hours a cell; a day adding up to more warns, and so do hours in no week. No second line under a job, as an invoice line has: a manager approves hours by the job's name, and anything unusual goes in the note. |
 | `rate` | number? | An hourly price, for a timesheet that goes out with an invoice. Blank prints hours alone. |
 | `worker`, `approval` | objects: `name`, `title` | The two who sign. `approval` is the same key and shape as on the purchase order. |
 
@@ -37,7 +37,7 @@ Two agencies' sheets, read as text, have the same parts in the same order: the N
 
 The blank is a **paper form**, the one member of the kit whose blank is. It is the same page: while no hours are typed it prints eight rows and a total with a cell for every day, rules under "Worked by", "Week", "Client" and "Reference", lines for notes, and two lines to sign. Whatever is filled in at the head prints in place of its rule, so a business can fill in its own name, the week's jobs and a manager's title once and print a stack; an hourly rate waits until there are hours. Named jobs leave two rows empty for the one nobody foresaw.
 
-Capacity: thirteen jobs with a detail line on one page, or fourteen one-line jobs on a form, on Letter and A4 alike; a long name or note takes from that. Where a page is full, the lines for notes give way first, then the line under a job, which follows its name instead, then a form's empty rows. Past that, the last jobs and the total go over with the signatures under a repeated heading, so nobody signs a sheet without hours on it. A little of the page is left free, so that Word, which sets a line slightly taller, keeps the signatures on it. A timesheet with no number carries the worker and the week in its running title.
+Capacity: thirteen jobs with a note on one page, or fourteen on a form, on Letter and A4 alike; a long name or note takes from that. Where a page is full, the lines for notes give way first, then a form's empty rows. Past that, the last jobs and the total go over with the signatures under a repeated heading, so nobody signs a sheet without hours on it. A little of the page is left free, so that Word, which sets a line slightly taller, keeps the signatures on it. A timesheet with no number carries the worker and the week in its running title.
 
 ## Fonts and scripts
 
@@ -47,7 +47,7 @@ The kit's Figtree covers the Latin of western, central and northern Europe; "Łu
 
 - `docx::font_weight_flattened`: medium weight becomes regular.
 - The two rules of a signature meet in one line.
-- Rows. The PDF never splits a row; through LibreOffice a long document can split one between its first line and its detail.
+- Rows. The PDF never splits a row; through LibreOffice a long document can split a job whose name wraps.
 
 Everything else, the head, the table with its repeating header, the totals, the foot under them and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
 

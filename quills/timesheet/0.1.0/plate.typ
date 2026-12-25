@@ -185,17 +185,9 @@
 
 // The grid
 
-// A job, with its detail under it, or after it in a form that has to save room.
-#let named(row, tight: false) = kit.breaking({
-  set text(size: kit.size.small) if tight
+#let named(row) = kit.breaking({
   set par(leading: 0.4em)
   text(weight: "medium", qm.ink(row, "description"))
-  if row.detail != "" {
-    if tight { text(fill: kit.palette.muted)[ ·~#qm.ink(row, "detail")] } else {
-      linebreak()
-      small(qm.ink(row, "detail"))
-    }
-  }
 })
 
 #context {
@@ -208,9 +200,9 @@
   let day-width = calc.max(day-column, widest + 2 * edge)
   let hours-width = calc.max(hours-column, widest + 2 * edge)
   let job-width = line - 7 * day-width - hours-width
-  let job-in(tight) = i => if i < d.jobs.len() { block(width: job-width - 2 * kit.unit, named(d.jobs.at(i), tight: tight)) }
-  let needs(lines, tight, least) = range(lines).map(i => {
-    if i < d.jobs.len() { calc.max(least, measure(job-in(tight)(i)).height + 1.75 * kit.unit) } else { least }
+  let job-in(i) = if i < d.jobs.len() { block(width: job-width - 2 * kit.unit, named(d.jobs.at(i))) }
+  let needs(lines, least) = range(lines).map(i => {
+    if i < d.jobs.len() { calc.max(least, measure(job-in(i)).height + 1.75 * kit.unit) } else { least }
   })
   let cell(value, field, weight: "regular") = if value != none {
     align(right + horizon, pad(right: edge, text(weight: weight, qm.region(field, figure(value)))))
@@ -273,34 +265,33 @@
   let head-height = measure(grid(heading-cell(day-heading(0)))).height + 2 * kit.unit
   let below(ruled) = measure(width: line, after(ruled)).height + gap + 2pt
 
-  // On one page the lines for notes give way first, then the rows' height, the rows left empty and
-  // the line under a job.
+  // On one page the lines for notes give way first, then the rows left empty.
   let lines-with(spare) = if by-hand { calc.max(blank-rows, d.jobs.len() + spare) } else { d.jobs.len() }
-  let plans = (if by-hand { range(spare-rows + 1).rev() } else { (0,) }).map(spare => (false, true).map(tight => {
+  let plans = (if by-hand { range(spare-rows + 1).rev() } else { (0,) }).map(spare => {
     (if by-hand and note == "" { (2, 1, 0) } else { (0,) }).map(ruled => (
-      needs: needs(lines-with(spare), tight, least-row) + (least-row,), tight: tight, ruled: ruled,
+      needs: needs(lines-with(spare), least-row) + (least-row,), ruled: ruled,
     ))
-  })).flatten()
+  }).flatten()
   let plan = plans.find(plan => level(plan.needs, left - head-height - below(plan.ruled)) != none)
   if by-hand or d.jobs.len() > 0 {
     if plan != none {
       let heights = raised(plan.needs, level(plan.needs, left - head-height - below(plan.ruled)))
-      block(above: 0pt, below: gap, grid-of(heights.slice(0, -1), 0, job-in(plan.tight), total-row: heights.last()))
+      block(above: 0pt, below: gap, grid-of(heights.slice(0, -1), 0, job-in, total-row: heights.last()))
       after(plan.ruled)
     } else {
       // Too much for one page: the last rows and the total go over with the signatures, so whoever
       // signs sees hours above the line.
       let count = lines-with(if by-hand { spare-rows } else { 0 })
-      let all = needs(count, false, row-height)
+      let all = needs(count, row-height)
       let over = calc.max(1, count - 2 - if by-hand { spare-rows } else { 0 })
       block(above: 0pt, below: 0pt, grid-of(all.slice(0, over), 0, i => {
-        job-in(false)(i)
+        job-in(i)
         if i == over - 1 [#metadata(none) <timesheet-over>]
       }))
       block(above: 0pt, below: 0pt, width: 100%, breakable: false, {
         context {
           let follows = query(selector(<timesheet-over>).before(here())).last().location().page() == here().page()
-          grid-of(all.slice(over), over, job-in(false), headed: not follows, total-row: row-height)
+          grid-of(all.slice(over), over, job-in, headed: not follows, total-row: row-height)
         }
         v(gap)
         after(if by-hand and note == "" { 2 } else { 0 })

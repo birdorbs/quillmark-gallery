@@ -5,7 +5,6 @@ week_starting: 2026-04-06
 reference: PO BP-2304
 jobs:
   - description: Showroom signage
-    detail: Surveys and drawings
   - description: Sample boards and table cards for all twelve cafés and the roastery
 worker:
   title: Brand designer

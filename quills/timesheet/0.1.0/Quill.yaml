@@ -55,14 +55,8 @@ schema:
             description:
               type: text
               max: 80
-              description: The job or task, in a few words.
+              description: The job or task, in a few words. Anything that needs explaining goes in the note under the hours.
               example: Showroom signage
-            detail:
-              type: text
-              max: 160
-              default: ""
-              description: A second, smaller line under the job, such as what was done. Leave blank for none.
-              example: Site surveys at three showrooms
             mon:
               type: number?
               title: Mon
@@ -108,11 +102,11 @@ schema:
               max: 24
               description: Hours on Sunday, with parts of an hour as decimals, such as 1.5. Leave blank for none.
         example:
-          - { description: Showroom signage, detail: Site surveys at three showrooms, mon: 6, tue: 4.5 }
-          - { description: Sample boards, detail: Layouts and printed proofs, tue: 3, wed: 7 }
-          - { description: Press checks, detail: On site at the printer, thu: 6.5 }
-          - { description: Launch posts, detail: Templates for twelve posts, wed: 1, thu: 1.5, fri: 5 }
-          - { description: Client calls, detail: Planning and review with Mark, mon: 1, fri: 1 }
+          - { description: Showroom signage, mon: 6, tue: 4.5 }
+          - { description: Sample boards, tue: 3, wed: 7 }
+          - { description: Press checks, thu: 6.5 }
+          - { description: Launch posts, wed: 1, thu: 1.5, fri: 5 }
+          - { description: Client calls, mon: 1, fri: 1 }
 
       rate:
         type: number?
