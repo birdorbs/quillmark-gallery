@@ -2,7 +2,7 @@
 $quill: recipe_card@0.1
 $kind: main
 title: Red-wine short ribs with soft polenta and orange gremolata
-source: The Supper Room Kitchen Winter Supper Club, menu for the longest night, p. 117
+source: The Chez Birdorbs Winter Supper Cookbook, menu for the longest night, p. 117
 makes: 10
 makes_to: 12
 makes_unit: people

@@ -1,7 +1,7 @@
 ~~~
 $quill: menu@0.1
 $kind: main
-title: The Birdorbs Supper Room
+title: Chez Birdorbs
 subtitle: Dinner
 sections:
 - title: To start
@@ -85,12 +85,12 @@ format:
 venue:
   logo:
     src: images/logo.png
-    alt: The Birdorbs Supper Room
+    alt: Chez Birdorbs
   address: |
     41 Mill Pond Road
     Millbrook Falls, NY 12534
   phone: (518) 555-0137
-  website: supper-room.birdorbs.example
+  website: chez.birdorbs.example
   hours: Wed–Sun, 5–10 pm
 ~~~
 

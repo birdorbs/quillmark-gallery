@@ -30,10 +30,10 @@ Each amount, the subtotal, discount, tax and total through the kit; each extra's
 
 ## Design
 
-The kit's letterhead, table and foot, with one device of its own: **the page is made to be answered**. The offer sits under the project's name at 13 pt. The extras follow the total in a second table whose first column is a box to tick, with a line that says they are not in the total, what tax is still to come and whether a discount applies. The line to sign says what is being signed, "Accepted at $17,534.10 plus extras ticked", so it stands on a second page as well as on the first, and the contact beside it is for "Questions and signed copies". It starts on the totals' line, unless one of the two tables has a sum that widens its number columns and the other has not.
+The kit's letterhead, table and foot, with one device of its own: **the page is made to be answered**. The offer sits under the project's name, set in the display face at 20 pt; the extras' heading is a 12 pt line of text, so the page has one title. The extras follow the total in a second table whose first column is a box to tick, with a line that says they are not in the total, what tax is still to come and whether a discount applies. The line to sign says what is being signed, "Accepted at $17,534.10 plus extras ticked", so it stands on a second page as well as on the first, and the contact beside it is for "Questions and signed copies". It starts on the totals' line, unless one of the two tables has a sum that widens its number columns and the other has not.
 
 - The offer runs the full 6.5 in, the measure of a business letter, on the same edges as the table under it.
-- The total stands last in the list at the top, 13 pt semibold, and the same figure closes the table.
+- The total stands last in the list at the top, 26 pt in the display face, and the same figure closes the table.
 - The table, the total, the extras and the line to sign follow one another closely, and what room is left stands at the bottom.
 - With no `options` the first table carries the foot; with them the second does, so the signature is always last.
 - A quote may be options alone: the second table is headed "Options", there is no total, the line over the table names the currency, the deposit and the conditions follow the options, and the line to sign reads "Accepted by".

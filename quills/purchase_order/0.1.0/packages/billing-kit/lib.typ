@@ -15,17 +15,24 @@
   hairline: rgb("#c9cccb"),
 )
 
-// Typeface and the type scale
+// Typefaces and the type scale
 
 #let font = "Figtree"
 
-#let size = (small: 9pt, body: 10pt, lead: 13pt, title: 18pt)
+/// The display face, for the few words set large: the document's kind, the sender's name and the one
+/// amount a reader looks for. A letter it lacks prints in the text's face.
+#let display-font = ("Instrument Serif", font)
+
+#let size = (small: 9pt, body: 10pt, lead: 20pt, figure: 26pt, title: 38pt)
+
+/// Sets `body` in the display face at `size`, as `kit.display(size.lead)[..]`.
+#let display(size, body) = text(font: display-font, weight: "regular", size: size, number-width: "proportional", body)
 
 // Measures. Space between parts is a multiple of `unit`.
 
 #let unit = 6pt
 #let _gutter = 2 * unit
-#let rule = (strong: 0.8pt + palette.text, light: 0.5pt + palette.hairline, head: 1pt + palette.accent, signature: 0.5pt + palette.text)
+#let rule = (strong: 0.8pt + palette.text, light: 0.5pt + palette.hairline, signature: 0.5pt + palette.text)
 #let _papers = (us_letter: "us-letter", a4: "a4")
 #let _margins = (left: 1in, right: 1in, top: 0.8in, bottom: 0.8in)
 
@@ -297,12 +304,12 @@
     }
     for row in rows.filter(row => row.figure) {
       if facts.len() > 0 { block(above: 1.25 * unit, below: 1.5 * unit, line(length: 100%, stroke: rule.light)) }
-      set text(weight: "semibold", bottom-edge: "baseline")
+      set text(weight: "semibold", bottom-edge: "baseline", top-edge: "cap-height")
       grid(
         columns: (auto, 1fr),
         column-gutter: _gutter,
         align: (left + bottom, right + bottom),
-        row.name, _fit(text(size: size.lead, row.value)),
+        row.name, _fit(display(size.figure, text(tracking: 0.01em, row.value))),
       )
     }
   })
@@ -385,28 +392,29 @@
   body
 }
 
-// The sender's name at the head of the page. A word wider than its cell brings the whole name down
-// to a size that holds it, no smaller than `size.body`, and breaks where even that is too wide.
+// The sender's name at the head of the page: on one line where seven tenths of `size.lead` holds
+// it there, else on several, at a size that holds its widest word, no smaller than `size.body`.
 #let _named(name) = layout(cell => {
-  let set-at(size) = text(size: size, weight: "semibold", name)
-  let widest = measure({
+  let set-at(size) = display(size, name)
+  let width(body) = measure(body).width
+  let whole = cell.width / width(set-at(size.lead))
+  let word = cell.width / width({
     show " ": linebreak()
     set-at(size.lead)
-  }).width
-  breaking(set-at(if widest <= cell.width { size.lead } else {
-    calc.max(size.body, calc.floor(size.lead.pt() * (cell.width / widest) * 2) / 2 * 1pt)
-  }))
+  })
+  let factor = if whole >= 0.7 { calc.min(1, whole) } else { calc.min(1, word) }
+  breaking(set-at(calc.max(size.body, calc.floor(size.lead.pt() * factor * 2) / 2 * 1pt)))
 })
 
-/// The head of the first page, over a rule: the sender's `name` and `details` on the left, beside
-/// its logo where there is one; on the right the document's `word`, its `number` and, for a
-/// document that is a draft or is paid, its `status`.
+/// The head of the first page, on the page's grid: the sender's `name` and `details` on the left,
+/// beside its logo where there is one; on the `aside` line the document's `word`, large and in
+/// `tone`, over its `number` and, for a document that is a draft or is paid, its `status`.
 /// `mark` draws the logo: a function that takes `image`'s size arguments, such as
 /// `qm.image.with(d.from, "logo", decorative: true)`. It is held inside 36 pt by 150 pt, and one
 /// wider than twice its height is a wordmark, which says the name, so it stands
 /// over the details and the name is not printed.
 /// A page with no word for its kind passes `none` for `word`, and has no heading.
-#let masthead(word, number: none, status: none, name: none, mark: none, details: none) = context {
+#let masthead(word, number: none, status: none, name: none, mark: none, details: none, tone: palette.accent) = context {
   let (tall, wide) = (6 * unit, 25 * unit)
   let logo = if mark != none { mark(height: tall) }
   let wordmark = false
@@ -416,34 +424,34 @@
     if natural > wide { logo = mark(width: wide) }
   }
   let title = if word == none [] else {
-    show heading: set text(size: size.title, weight: "semibold", top-edge: "cap-height", bottom-edge: "baseline")
+    let natural = measure(display(size.title, word)).width
+    show heading: set text(font: display-font, weight: "regular", size: size.title * calc.min(1, aside / natural), top-edge: "cap-height", bottom-edge: "baseline", fill: tone)
     show heading: set block(above: 0pt, below: 0pt)
     heading(level: 1, word)
   }
   let filed = lines(
     if not _blank(number) { number },
-    if not _blank(status) { text(weight: "semibold", fill: palette.accent, status) },
+    if not _blank(status) { text(weight: "semibold", fill: tone, status) },
   )
   let right = {
     title
-    if not _blank(filed) { block(above: 1.5 * unit, below: 0pt, filed) }
+    if not _blank(filed) { block(above: 2.25 * unit, below: 0pt, breaking(filed)) }
   }
   let sender = {
     if wordmark { block(above: 0pt, below: 1.25 * unit, logo) } else if not _blank(name) {
-      // On the baseline of the document's word.
-      block(above: 0pt, below: unit, {
-        set text(top-edge: 0.72 * size.title)
-        set par(leading: 0.2em)
+      block(above: 0pt, below: 1.25 * unit, {
+        set text(top-edge: "cap-height")
+        set par(leading: 0.3em)
         _named(name)
       })
     }
     if not _blank(details) { block(above: 0pt, below: 0pt, text(size: size.small, fill: palette.muted, breaking(details))) }
   }
   let badge = if logo != none and not wordmark { logo }
-  block(above: 0pt, below: 4 * unit, width: 100%, inset: (bottom: 2 * unit), stroke: (bottom: rule.head), grid(
-    columns: (auto, 1fr, calc.max(measure(title).width, measure(filed).width) + unit),
-    column-gutter: (if badge != none { 2 * unit } else { 0pt }, 3 * unit),
-    align: (left + top, left + top, end + top),
+  block(above: 0pt, below: 4 * unit, width: 100%, grid(
+    columns: (auto, 1fr, aside),
+    column-gutter: (if badge != none { 2 * unit } else { 0pt }, 4 * unit),
+    align: left + top,
     badge, sender, right,
   ))
 }
@@ -484,7 +492,14 @@
 #let window-head(head, address, return-line: none, beside: none, window: (:), field: "bill_to.address") = {
   let window = _din-window + window
   context {
-    block(width: 100%, height: window.top - page.margin.top, above: 0pt, below: 0pt, head)
+    let band = window.top - page.margin.top
+    let line = (page.width - page.margin.left - page.margin.right).length
+    // A head too tall for the band above the window is set smaller, and wider, until it fits.
+    let shrunk = (1, 0.95, 0.9, 0.85, 0.8, 0.75).find(factor => measure(width: line / factor, block(width: line / factor, head)).height * factor <= band + 3 * unit)
+    block(width: 100%, height: band, above: 0pt, below: 0pt, if shrunk == 1 { head } else {
+      let factor = if shrunk == none { 0.75 } else { shrunk }
+      scale(factor * 100%, origin: top + left, reflow: true, block(width: line / factor, head))
+    })
     let x = window.left + window.inset - page.margin.left
     let width = window.width - window.inset
     let depth = window.height - window.lead
@@ -496,7 +511,6 @@
     let addressed = if factor == 1 { at(1) } else { scale(factor * 100%, origin: top + left, reflow: true, at(factor)) }
     let right-hand = window.left + window.width / 2 > page.width / 2
     let room = if right-hand { x - _gutter } else {
-      let line = page.width - page.margin.left - page.margin.right
       calc.min(_aside.final(), line - x - width - _gutter)
     }
     let facing = block(width: calc.min(room, _aside.final()), align(left, beside))

@@ -1,6 +1,6 @@
 # The billing kit
 
-One design for a business's paperwork, from quote to receipt: near-black Figtree on white, one evergreen rule under the letterhead, facts and totals in a column down the right, and thin rules in the table. The quills in `kit.yaml` share it, so their pages read as one business's documents.
+One design for a business's paperwork, from quote to receipt: near-black Figtree on white, with the document's word, the sender's name and the amount due set large in Instrument Serif, the word in evergreen, facts and totals in a column down the right, and thin rules in the table. The quills in `kit.yaml` share it, so their pages read as one business's documents.
 
 The kit is a Typst package, `billing-kit`, under `package/`. `npm run kits` copies it into each member quill at `packages/billing-kit/`; a quill joins by writing `kit: billing` in its `provenance.yaml`. Edit the kit here, never the copy. The fonts travel inside the package (`package/fonts/`), so a member quill carries no `assets/fonts/` of its own. It uses the [money kit](../money/README.md) for every number and hands on that kit's four functions, so a plate imports this kit alone; `npm run kits` brings both.
 
@@ -45,11 +45,12 @@ The streets, the bank and the people are invented. Addresses in other countries 
 
 | Name | Holds |
 | --- | --- |
-| `palette` | `text`, `accent`, `muted`, `hairline`. `accent` has two uses, the rule under the letterhead and the word that says a document is paid or a draft; every heading, amount and link is `text`, and `muted` is for labels and second lines |
-| `font` | The one family |
-| `size` | The type scale, four sizes: `small` 9 pt, `body` 10, `lead` 13 (the sender, the amount due, a section's heading), `title` 18. Only the return line in an envelope's window is smaller, at 7.5, or as little as 6 where it is long |
+| `palette` | `text`, `accent`, `muted`, `hairline`. `accent` has two uses, the document's word and the word under its number that says it is paid or a draft; every other heading, amount and link is `text`, and `muted` is for labels and second lines |
+| `font`, `display-font` | Figtree for text; Instrument Serif, falling back to Figtree, for what is set large |
+| `display(size, body)` | Sets a few words in the display face, such as `kit.display(kit.size.lead)[..]`. Three things on a page at most take it: the document's word, the sender or a project's name, and one amount |
+| `size` | The type scale: `small` 9 pt and `body` 10 in the text face; `lead` 20 (the sender, a project's name), `figure` 26 (the amount due) and `title` 38 (the document's word) in the display face. Only the return line in an envelope's window is smaller, at 7.5, or as little as 6 where it is long |
 | `unit` | 6 pt, of which vertical spaces are multiples; two of them stand between columns |
-| `rule` | `head`, `strong`, `light` and `signature`, the four strokes |
+| `rule` | `strong`, `light` and `signature`, the three strokes |
 | `widths` | Where a column starts: `date` 0.9 in, `quantity` 0.6 in, `rate` 1 in, `amount` 1.15 in |
 | `aside` | 2.75 in, the three number columns together. The particulars, the totals and the foot's second cell start on its left edge, so the page has one line down its right half |
 | `dates` | Date patterns, below |
@@ -82,7 +83,7 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
   title: "Rechnung 2026-031", page-label: (n, total) => [Seite #n von #total])
 ```
 
-**`masthead(word, number: none, status: none, name: none, mark: none, details: none)`** is the letterhead over its rule: the sender's name and `details` on the left, the document's word (the page's one level-1 heading), its number and its `status` on the right. `status` is a word in the accent, "Draft" or "Paid Mar 2, 2026"; beside a sender's address of two lines it adds no height. `mark` draws a logo to the left of the name: pass a function that takes `image`'s size arguments, and the masthead holds the logo inside 36 pt by 150 pt. A logo wider than twice its height is a wordmark, which already says the name, so it stands over the details and the name is not printed. Without a logo the name stands on the margin; the kit draws no substitute for one. A page that is not a document of any such kind passes `none` for `word`, and prints no heading. A name with a word too long for its place prints smaller, down to `size.body`, and breaks where even that is too wide; `details` breaks a long run in the same way. Neither reaches the document's word.
+**`masthead(word, number: none, status: none, name: none, mark: none, details: none, tone: palette.accent)`** is the letterhead, on the page's grid: the sender's name and `details` on the left, and on the `aside` line the document's word (the page's one level-1 heading) in `tone`, its number and its `status`. `purchase_order` passes `palette.text` for `tone`, since its sender is not the studio. A word wider than `aside` prints smaller. `status` is a word in `tone`, "Draft" or "Paid Mar 2, 2026"; beside a sender's address of two lines it adds no height. `mark` draws a logo to the left of the name: pass a function that takes `image`'s size arguments, and the masthead holds the logo inside 36 pt by 150 pt. A logo wider than twice its height is a wordmark, which already says the name, so it stands over the details and the name is not printed. Without a logo the name stands on the margin; the kit draws no substitute for one. A page that is not a document of any such kind passes `none` for `word`, and prints no heading. A name prints on one line, as small as seven tenths of `size.lead` where that keeps it there, and on several otherwise; one with a word too long for its place goes down to `size.body`, and breaks where even that is too wide; `details` breaks a long run in the same way. Neither reaches the document's word.
 
 ```typst
 #kit.masthead("Receipt", number: qm.ink(d, "number"), name: qm.ink(d, "from.name"),
@@ -466,5 +467,6 @@ Word keeps the whole page as it stands, the table with its repeating header, the
 | Family | Files | Licence |
 | --- | --- | --- |
 | Figtree 2.001 | Regular, Italic, Medium, SemiBold, Bold | OFL 1.1, `package/fonts/OFL-Figtree.txt` |
+| Instrument Serif 1.000 | Regular | OFL 1.1, `package/fonts/OFL-InstrumentSerif.txt` |
 
-It carries `$`, `€`, `£` and `¥`, and the Latin of western, central and northern Europe (German, French, Polish, Czech and the Nordic languages render whole). It has no Greek, Cyrillic or CJK. Cyrillic and CJK draw empty boxes. Greek prints from the engine's fallback face, Noto Sans Math, which looks foreign beside Figtree and has no semibold, except that a word opening with an accented letter (Άννα, Έλλη) draws empty boxes. The engine warns of every empty box with `typst::missing_glyph`, naming the characters; Greek that prints in the fallback face raises no warning, so look at the page.
+Figtree carries `$`, `€`, `£` and `¥`, and the Latin of western, central and northern Europe (German, French, Polish, Czech and the Nordic languages render whole). It has no Greek, Cyrillic or CJK. Cyrillic and CJK draw empty boxes. Greek prints from the engine's fallback face, Noto Sans Math, which looks foreign beside Figtree and has no semibold, except that a word opening with an accented letter (Άννα, Έλλη) draws empty boxes. The engine warns of every empty box with `typst::missing_glyph`, naming the characters; Greek that prints in the fallback face raises no warning, so look at the page.

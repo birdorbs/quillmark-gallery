@@ -199,8 +199,9 @@
     name: qm.ink(d, "from.name"),
     mark: qm.image.with(d.from, "logo", decorative: true),
     details: kit.lines(
-      run(road(d.from), place-name(d.from), if place-name(d.from) != none { country(d.from) }, qm.ink(d, "from.tax_id")),
-      if not moved { contact },
+      run(road(d.from), place-name(d.from), if place-name(d.from) != none { country(d.from) }),
+      qm.ink(d, "from.tax_id"),
+      if not moved { kit.lines(qm.ink(d, "from.email"), run(qm.ink(d, "from.phone"), qm.ink(d, "from.website"))) },
     ),
   ),
   kit.lines(

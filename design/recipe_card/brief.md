@@ -12,7 +12,7 @@ Style guides agree: ingredients in order of use, as amount, unit, ingredient, th
 
 | Field | Type | Why |
 | --- | --- | --- |
-| `title`, `source` | text, max 60 and 80 | Source as a name or title only ("The Supper Room Kitchen, p. 42"); the plate adds "From" and prints it under the title in small italic, where box cards credit it. The `title` help: about 40 characters keeps one line on 4 x 6. |
+| `title`, `source` | text, max 60 and 80 | Source as a name or title only ("The Chez Birdorbs Cookbook, p. 42"); the plate adds "From" and prints it under the title in small italic, where box cards credit it. The `title` help: about 40 characters keeps one line on 4 x 6. |
 | `makes`, `makes_to` | `number?`, ≥ 0 | The yield and the top of a range: "SERVES 4–6". Blank or 0 prints no yield, not "Serves 0". |
 | `makes_unit` | text, max 24, default `servings`, titled Yield unit (not Unit, beside Temperature unit) | "servings", "serves", "people", "person", "persons" or "portions", singular or plural, prints SERVES 10; anything else Makes 12 muffins; blank prints MAKES 12. |
 | `prep_minutes`, `cook_minutes`, `rest_minutes` | integer 0 to 10080 (a week), default 0 | So the plate can add them. 0 prints nothing. |

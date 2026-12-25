@@ -31,10 +31,12 @@
   running-title: if d.number != "" [Quote #qm.ink(d, "number")] else [Quote],
 )
 
-#let section(body) = {
-  show heading: set text(size: kit.size.lead)
-  show heading: set block(above: 0pt, below: 1.25 * kit.unit)
-  heading(level: 2, body)
+// The project's name in the display face, or a smaller heading in the text's.
+#let section(body, lead: false) = {
+  show heading: set text(..if lead { (font: kit.display-font, weight: "regular", size: kit.size.lead) } else { (size: 12pt) })
+  show heading: set block(above: 0pt, below: if lead { 1.75 * kit.unit } else { 1.25 * kit.unit })
+  show heading: set par(leading: 0.3em)
+  if lead { kit.breaking(heading(level: 2, body)) } else { heading(level: 2, body) }
 }
 
 #kit.masthead(
@@ -59,8 +61,8 @@
 
 #let offer = d.at("$body", default: "")
 #if d.project != "" or offer != "" {
-  block(below: 3.5 * kit.unit, {
-    if d.project != "" { section(qm.ink(d, "project")) }
+  block(below: 3 * kit.unit, {
+    if d.project != "" { section(qm.ink(d, "project"), lead: true) }
     if offer != "" { offer }
   })
 }

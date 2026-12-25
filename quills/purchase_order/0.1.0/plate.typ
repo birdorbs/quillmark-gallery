@@ -23,6 +23,7 @@
 
 #kit.masthead(
   "Purchase order",
+  tone: kit.palette.text,
   number: qm.ink(d, "number"),
   name: qm.ink(d, "from.name"),
   mark: qm.image.with(d.from, "logo", decorative: true),
