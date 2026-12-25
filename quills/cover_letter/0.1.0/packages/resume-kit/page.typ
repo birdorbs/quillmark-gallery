@@ -1,19 +1,19 @@
-// The page: EB Garamond in one black, a centered header, small-cap headings over a hairline.
+// The page: IBM Plex Sans from one left edge, with navy for the name and the headings.
 
 #import "@local/quillmark-helper:0.2.0" as qm
 #import "data.typ": contact, joined, papers, words as english
 
-#let ink = rgb("#161616")
+#let ink = rgb("#1a1a1a")
+#let accent = rgb("#1f3a5f")
 #let muted = rgb("#555555")
 #let hairline = rgb("#9a9a9a")
 
-#let serif = "EB Garamond"
-#let size = (small: 10pt, body: 10.5pt, heading: 12.5pt, name: 24pt)
+#let face = "IBM Plex Sans"
+#let size = (small: 8.8pt, body: 9.5pt, heading: 11.5pt, name: 23pt)
 
-#let leading = 0.56em
-#let gap = (section: 17pt, heading: 10pt, entry: 14pt, role: 12pt, part: 7.5pt, item: 7.5pt)
-#let rule = 0.5pt + hairline
-#let margins = (x: 0.8in, top: 0.65in, bottom: 0.65in)
+#let leading = 0.62em
+#let gap = (section: 20pt, heading: 9.5pt, entry: 14pt, role: 11pt, part: 7pt, item: 6.75pt)
+#let margins = (x: 0.75in, top: 0.65in, bottom: 0.65in)
 
 #let sheet(paper: "us_letter", title: none, author: none, name: none, lang: "en", words: english, body) = {
   set document(title: if title != none { title } else { words.resume }, author: if author == none { () } else { author })
@@ -32,10 +32,9 @@
       }
     },
   )
-  set text(font: serif, size: size.body, fill: ink, lang: lang)
+  set text(font: face, size: size.body, fill: ink, lang: lang)
   set par(leading: leading, spacing: gap.entry)
-  set strong(delta: 200)
-  show raw: set text(font: serif, size: 1.25em)
+  show raw: set text(font: face, size: 1.25em)
   body
 }
 
@@ -46,15 +45,14 @@
   body
 }
 
-// The head of the page, centered: the name, then the contact `items` on as few lines as hold them,
-// the lines of like length and no item split. `label` is the headline, between the two.
+// The head of the page: the name, then the contact `items` on as few lines as hold them,
+// no item split. `label` is the headline, between the two.
 #let header(basics, items: auto, label: true) = {
   set par(leading: 0.5em)
-  set align(center)
   let headline = if label { qm.ink(basics, "label") }
   if basics.name != "" {
     show heading: set block(above: 0pt, below: 0pt)
-    show heading: set text(size: size.name, weight: "regular", top-edge: "cap-height", bottom-edge: "baseline")
+    show heading: set text(size: size.name, weight: "bold", fill: accent, top-edge: "cap-height", bottom-edge: "baseline")
     heading(level: 1, qm.ink(basics, "name"))
   }
   if headline != none { block(above: 11pt, below: 0pt, text(size: size.heading, headline)) }
@@ -62,43 +60,27 @@
   if items.len() == 0 { return }
   set text(size: size.small)
   set par(leading: 0.55em)
-  let between = [#h(0.5em)·#h(0.5em)]
+  let between = [#h(0.45em)·#h(0.45em)]
   block(above: if headline != none { 9pt } else { 11pt }, below: 0pt, width: 100%, layout(area => {
     let items = items.map(item => if measure(item).width > area.width { breaking(item) } else { item })
-    let set-in(width) = {
-      let lines = ((),)
-      for item in items {
-        let longer = lines.last() + (item,)
-        if lines.last().len() > 0 and measure(longer.join(between)).width > width {
-          lines.push((item,))
-        } else {
-          lines.last() = longer
-        }
+    let lines = ((),)
+    for item in items {
+      let longer = lines.last() + (item,)
+      if lines.last().len() > 0 and measure(longer.join(between)).width > area.width {
+        lines.push((item,))
+      } else {
+        lines.last() = longer
       }
-      lines
     }
-    let count = set-in(area.width).len()
-    let (low, high) = (0pt, area.width)
-    while high - low > 1pt {
-      let middle = (low + high) / 2
-      if set-in(middle).len() <= count { high = middle } else { low = middle }
-    }
-    set-in(high).map(line => line.join(between)).join(linebreak())
+    lines.map(line => line.join(between)).join(linebreak())
   }))
 }
 
 #let summary(body) = if body != none and body != "" { block(above: 15pt, below: 0pt, body) }
 
 #let section(title) = {
-  show heading: it => block(
-    above: gap.section,
-    below: gap.heading,
-    sticky: true,
-    width: 100%,
-    inset: (bottom: 3.5pt),
-    stroke: (bottom: rule),
-    text(size: size.heading, weight: "regular", tracking: 0.06em, smallcaps(it.body)),
-  )
+  show heading: set block(above: gap.section, below: gap.heading, sticky: true)
+  show heading: set text(size: size.heading, weight: "bold", fill: accent)
   heading(level: 2, title)
 }
 
@@ -120,12 +102,12 @@
 }
 
 #let head(e) = {
-  let role = joined((if e.role != none { emph(e.role) }, e.detail))
-  let dates = e.dates
+  let role = joined((e.role, e.detail))
+  let dates = if e.dates != none { text(fill: muted, e.dates) }
   if e.continues { return head-line(role, dates) }
   let note = if e.section == "publications" and e.note != none { emph(e.note) } else { e.note }
   let where = if e.place != none { e.place } else { e.site }
-  let where = if where != none { text(style: "italic", where) }
+  let where = if where != none { text(fill: muted, where) }
   let (first, ..rest) = (joined((if e.title != none { strong(e.title) }, note)), role).filter(line => line != none) + (none,)
   let second = rest.first(default: none)
   head-line(first, dates)
@@ -136,7 +118,7 @@
   let body(e) = (
     e.summary,
     if e.points.len() > 0 { list(marker: [•], indent: 0pt, body-indent: 0.6em, spacing: gap.item, ..e.points) },
-    if e.tail != none { text(style: "italic", fill: muted, e.tail) },
+    if e.tail != none { text(fill: muted, e.tail) },
   ).filter(part => part != none)
   let one-line(e) = (e.role, e.detail, e.place, e.site).all(part => part == none) and body(e).len() == 0
   let between = if entries.all(one-line) { gap.item } else { gap.entry }

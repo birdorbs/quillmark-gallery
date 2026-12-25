@@ -3,6 +3,7 @@
 #import "@local/resume-kit:0.1.0" as resume
 
 #let d = qm.data
+#let size = 10.5pt
 
 #let name = qm.ink(d, "basics.name")
 #let date = qm.ink(d, "date", letter.date-pattern(d.paper))
@@ -14,9 +15,11 @@
   title: resume.document-title(d.basics, kind: "Cover letter"),
   author: qm.str(d.basics.name),
   running: (name, date).filter(part => part != none).join[#h(0.5em)·#h(0.5em)],
-  text-font: resume.serif,
-  label-font: resume.serif,
+  text-font: resume.face,
+  label-font: resume.face,
 )
+#set text(size: size)
+#show heading: set text(size: size)
 
 #letter.opening(letterhead: if d.basics.name != "" or reach.len() > 0 {
   block(

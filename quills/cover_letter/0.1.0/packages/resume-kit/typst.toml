@@ -4,4 +4,4 @@ version = "0.1.0"
 entrypoint = "lib.typ"
 authors = ["Quillmark Gallery"]
 license = "Apache-2.0"
-description = "The shared logic and classic design of the Quillmark Gallery's job-search quills: JSON Resume dates, contact line and section order, and the header, section and entry that print them."
+description = "The shared logic and design of the Quillmark Gallery's job-search quills: JSON Resume dates, contact line and section order, and the header, section and entry that print them."

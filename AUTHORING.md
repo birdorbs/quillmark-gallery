@@ -53,7 +53,7 @@ The schema is the quill's interface. A writer sees it as a form, a developer as 
 | Line items | `items`, rows of `description`, `detail`, `quantity`, `rate` |
 | Paper | `paper`, an enum of `us_letter` and `a4`, default `us_letter`, declared last among the ungrouped fields, since groups follow them |
 
-Job-search quills take their keys from [JSON Resume](https://jsonresume.org/schema), so data people already keep fills them.
+The resume kit's quills take their keys from [JSON Resume](https://jsonresume.org/schema), so data people already keep fills them.
 
 11. **Offer `paper` on a document printed on office paper.** The design holds on both sizes. A document whose size is its format, such as a badge, a card or an official form, has none.
 12. **Settle types before release.** A published version never changes, and a type change rereads every stored value.

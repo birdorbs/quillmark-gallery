@@ -1,0 +1,25 @@
+origin: derived
+blank: document
+source:
+  name: classic_resume from the Airmark quiver
+  url: https://github.com/tonguetoquill/airmark-quiver/tree/main/quills/classic_resume/0.2.0
+  version: "0.2.0"
+  retrieved: 2026-12-25
+  licence: Apache-2.0
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+attribution: Ported from classic_resume in the Airmark quiver (Apache-2.0), over ttq-classic-resume by Nibs (MIT).
+changes: The page prints as the source's does. The page options lose their group, us-letter becomes us_letter, number fields gain bounds, Work Experience becomes Experience by default, the text size defaults to 11.5 pt, new cards start empty, and a heading prints only over content. The fonts are the unmodified upstream files. The example person and every word of the example are written for the gallery.
+third_party_files:
+  - { path: packages/ttq-classic-resume/LICENSE, source: https://github.com/nibsbin/ttq-classic-resume, licence: MIT }
+fonts:
+  - family: EB Garamond
+    licence: OFL-1.1
+    licence_file: packages/ttq-classic-resume/fonts/OFL-EBGaramond.txt
+    source: https://github.com/octaviopardo/EBGaramond12/tree/master/fonts/ttf
+    reserved_name: none
+    modified: false
+packages:
+  - { name: ttq-classic-resume, version: 0.1.0, licence: MIT, source: https://github.com/tonguetoquill/airmark-quiver/tree/main/quills/classic_resume/0.2.0/packages/ttq-classic-resume }
+recheck: none

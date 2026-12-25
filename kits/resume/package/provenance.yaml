@@ -1,25 +1,17 @@
-origin: derived
-source:
-  name: ttq-classic-resume
-  url: https://typst.app/universe/package/ttq-classic-resume
-  repository: https://github.com/nibsbin/ttq-classic-resume
-  version: "0.1.0"
-  retrieved: 2026-12-23
-  licence: MIT
-  copyright: Copyright (c) 2024 Nibs
+origin: original
 licence:
   code: Apache-2.0
-changes: Written afresh in the look of ttq-classic-resume; no file or line of the package is carried. Kept from it are EB Garamond, section headings over a full-width rule, and entries of a bold title over an italic role with dates and an italic place flush right. New here are the JSON Resume data helpers, the centered header, the small-cap headings, successive roles under one employer, the page footer and the run-in term lists.
+attribution: Field names after the JSON Resume schema (MIT).
 third_party_files: []
 fonts:
-  - family: EB Garamond
-    files: [fonts/EBGaramond-Regular.ttf, fonts/EBGaramond-Italic.ttf, fonts/EBGaramond-SemiBold.ttf, fonts/EBGaramond-SemiBoldItalic.ttf]
+  - family: IBM Plex Sans
+    files: [fonts/IBMPlexSans-Regular.ttf, fonts/IBMPlexSans-Italic.ttf, fonts/IBMPlexSans-Bold.ttf, fonts/IBMPlexSans-BoldItalic.ttf]
     licence: OFL-1.1
-    licence_file: fonts/OFL-EBGaramond.txt
-    copyright: Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12); Copyright 2025 Deborah Khodanovich (RCS citation glyphs)
-    source: https://github.com/octaviopardo/EBGaramond12/tree/master/fonts/ttf
-    version: "1.002 (italics 1.001)"
-    reserved_name: none
+    licence_file: fonts/OFL-IBMPlexSans.txt
+    copyright: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+    source: https://github.com/IBM/plex/releases/tag/%40ibm%2Fplex-sans%401.1.0
+    version: "1.1.0"
+    reserved_name: Plex
     modified: false
 packages:
   - { name: quillmark-helper, version: 0.2.0, licence: Apache-2.0, source: supplied by the Quillmark engine }
