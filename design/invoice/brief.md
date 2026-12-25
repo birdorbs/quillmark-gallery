@@ -21,7 +21,7 @@ There is no governing standard for a general invoice in the United States, so th
 | `discount_rate` | number 0–100 | A percentage off the subtotal before tax. A fixed amount is a negative line item. |
 | `tax_label`, `tax_rate` | text, number 0–100 | One tax on the discounted subtotal, called what it is called locally. Per-line tax belongs to `eu_invoice`. |
 | `amount_paid` | number ≥ 0 | A deposit or part payment, taken off the total. Bounded at a thousand million, as a rate is. |
-| `status` | enum `draft`, `sent`, `paid`; `paid` carries `paid_on` | Prints the word under the invoice's number. `paid` zeroes the balance without the writer retyping the total. Default `sent`, so a document made by code that never mentions status prints clean. |
+| `status` | enum `draft`, `sent`, `paid`; `paid` carries `paid_on` | Prints the word under the invoice's number. A paid invoice with its day is the client's record of payment, so the gallery has no separate receipt. `paid` zeroes the balance without the writer retyping the total. Default `sent`, so a document made by code that never mentions status prints clean. |
 | `payment_details` | richtext, lines | How to pay. Free lines, since bank details differ by country. |
 | `paper` | enum `us_letter`, `a4` | Declared last among the ungrouped fields; the engine warns (`quill::field_after_object`) when an ungrouped field follows a group, so it cannot be the very last key. |
 | `bill_to` | object: `name`, `attention`, `address` | The client. |

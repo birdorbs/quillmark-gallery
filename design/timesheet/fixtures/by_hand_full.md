@@ -13,16 +13,6 @@ approval:
   title: Director of Operations and Purchasing
 bill_to:
   name: Birdorbs Paper Company of Northeastern Pennsylvania, Inc.
-  attention: Kerning Malone, Director of Accounting and Purchasing
-  address: |
-    Accounts Payable, Fourth Floor
-    12 Kestrel Business Park
-    Serifton, PA
-    United States
 from:
   name: Birdorbs Design Studio Cooperative
-  address: |
-    The Old Sail Loft, Third Floor
-    214 Baseline Street, Suite 3
-    Serifton, PA
 ~~~

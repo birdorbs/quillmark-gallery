@@ -34,18 +34,11 @@ approval:
   title: Branch Manager
 bill_to:
   name: Birdorbs Paper Company
-  attention: Kerning Malone, Accounting
-  address: |
-    12 Kestrel Business Park
-    Serifton, PA
 from:
   name: Birdorbs Design Studio
   logo:
     src: images/logo.png
     alt: Birdorbs Design Studio
-  address: |
-    214 Baseline Street, Suite 3
-    Serifton, PA
 ~~~
 
 The posts due on Friday are waiting for the paper photographs, which arrive on Monday.

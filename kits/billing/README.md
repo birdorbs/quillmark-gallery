@@ -1,6 +1,6 @@
 # The billing kit
 
-One design for a business's paperwork, from quote to receipt: near-black Figtree on white, with the sender, the client and the amount due on a pale cream band across the head of the page, the document's word in evergreen, facts and totals in a column down the right, and thin rules in the table. The quills in `kit.yaml` share it, so their pages read as one business's documents.
+One design for a business's paperwork, from quote to paid invoice: near-black Figtree on white, with the sender, the client and the amount due on a pale cream band across the head of the page, the document's word in evergreen, facts and totals in a column down the right, and thin rules in the table. The quills in `kit.yaml` share it, so their pages read as one business's documents.
 
 The kit is a Typst package, `billing-kit`, under `package/`. `npm run kits` copies it into each member quill at `packages/billing-kit/`; a quill joins by writing `kit: billing` in its `provenance.yaml`. Edit the kit here, never the copy. The fonts travel inside the package (`package/fonts/`), so a member quill carries no `assets/fonts/` of its own. It uses the [money kit](../money/README.md) for every number and hands on that kit's four functions, so a plate imports this kit alone; `npm run kits` brings both.
 
@@ -37,7 +37,7 @@ Every example in the kit is the paperwork of one business, held in full in `kit.
 | Buyer, `bill_to` | Birdorbs Paper Company, attention Kerning Malone, Accounting, 12 Kestrel Business Park, Serifton, PA |
 | The job | The Birdorbs rebrand: purchase order PO BP-2291, quoted in January 2026, invoiced as INV-2026-014 on 16 February 2026 for $17,617.20, a $5,000.00 deposit paid, the balance of $12,617.20 due 18 March |
 | Services | Brand identity system, 1 × $8,400; Logo suite, 1 × $3,200; Ream wrapper design, 6 × $450; Art direction, 14.5 h × $160; sales tax 6% |
-| Numbers | `QUO-2026-009`, `INV-2026-014`, `RCT-2026-031`, `TS-2026-07`, the client's `PO BP-2291` |
+| Numbers | `QUO-2026-009`, `INV-2026-014`, `TS-2026-07`, the client's `PO BP-2291` |
 
 The streets, the bank and the people are invented. Addresses in other countries (the EU and Swiss members) are in `kit.yaml` too.
 
@@ -76,14 +76,14 @@ Print every date through `kit.dates`, so ten documents date themselves one way.
 
 ## Page
 
-**`sheet(paper: "us_letter", title: none, author: none, lang: "en", sender: none, running-title: none, page-label: (n, total) => [Page #n of #total], footer: true, margin: (:), body)`** sets the page, the text and the PDF's title. Use it as `#show: kit.sheet.with(..)`. `sender` and `running-title` print in every page's footer and, from the second page, in a header; each is scaled down when long, to 8 pt, and wraps where that is not enough. The page count prints only when there is a second page, worded by `page-label`; on a page that ends in a `slip`, and so has no footer, it stands in the header. `footer: false` prints no footer. The margins are 1 in at the sides and 0.8 in at the top and bottom, and `margin` overrides any of them; keep the two sides equal. Keep `top` at 0.7 in or more, since it holds the running head clear of the edge an office printer leaves blank. A heading in a `richtext` body prints as a semibold line of body text; only `masthead` draws the title.
+**`sheet(paper: "us_letter", title: none, author: none, lang: "en", sender: none, running-title: none, page-label: (n, total) => [Page #n of #total], footer: true, margin: (:), flipped: false, body)`** sets the page, the text and the PDF's title. Use it as `#show: kit.sheet.with(..)`. `sender` and `running-title` print in every page's footer and, from the second page, in a header; each is scaled down when long, to 8 pt, and wraps where that is not enough. The page count prints only when there is a second page, worded by `page-label`; on a page that ends in a `slip`, and so has no footer, it stands in the header. `footer: false` prints no footer. The margins are 1 in at the sides and 0.8 in at the top and bottom, and `margin` overrides any of them; `flipped: true` turns the paper sideways; keep the two sides equal. Keep `top` at 0.7 in or more, since it holds the running head clear of the edge an office printer leaves blank. A heading in a `richtext` body prints as a semibold line of body text; only `masthead` draws the title.
 
 ```typst
 #show: kit.sheet.with(paper: "a4", margin: (left: 25mm, right: 25mm), lang: "de",
   title: "Rechnung 2026-031", page-label: (n, total) => [Seite #n von #total])
 ```
 
-**`head(body, fill: palette.band)`** is the pale band: it opens the page, holds the `masthead` with the `facts` under it, or a `window-head`, and runs its colour to the paper's edges. What follows it starts on white. Every quill of the kit opens with one, and `purchase_order` passes `palette.plain-band`.
+**`head(body, fill: palette.band)`** is the pale band: it opens the page, holds the `masthead` with the `facts` under it, or a `window-head`, and runs its colour to the paper's edges. What follows it starts on white. Every quill of the kit that goes to a client or a supplier opens with one, and `purchase_order` passes `palette.plain-band`. `timesheet`, a record kept inside the business, has its own head and none of the kit's colour.
 
 ```typst
 #kit.head({
@@ -274,7 +274,7 @@ Print a field with `qm.ink` and it opens on a click. The kit's columns, `party`,
 
 ## A complete sibling
 
-A receipt, whole: the schema takes its shared fields from the invoice, and the plate is forty-odd lines. It passes `quillmark check --strict`, its blank prints no orphan label, and every filled field opens on a click.
+A receipt, whole. The gallery ships none, since its invoice can be marked paid. The schema takes its shared fields from the invoice, and the plate is forty-odd lines. It passes `quillmark check --strict`, its blank prints no orphan label, and every filled field opens on a click.
 
 `Quill.yaml`:
 
@@ -422,20 +422,22 @@ schema:
   running-title: if d.number != "" [Receipt #qm.ink(d, "number")] else [Receipt],
 )
 
-#kit.masthead(
-  "Receipt",
-  number: qm.ink(d, "number"),
-  name: qm.ink(d, "from.name"),
-  details: qm.ink(d, "from.address"),
-)
-#kit.facts(
-  kit.fact[Received from][#kit.party(d.bill_to)],
-  kit.particulars(
-    kit.particular[Received][#qm.ink(d, "received", kit.dates.short)],
-    kit.particular[Paid by][#qm.ink(d, "method")],
-    if itemised { kit.amount-due(sums.total, money, currency: currency, labels: (due: "Amount paid")) },
-  ),
-)
+#kit.head({
+  kit.masthead(
+    "Receipt",
+    number: qm.ink(d, "number"),
+    name: qm.ink(d, "from.name"),
+    details: qm.ink(d, "from.address"),
+  )
+  kit.facts(
+    kit.fact[Received from][#kit.party(d.bill_to)],
+    kit.particulars(
+      kit.particular[Received][#qm.ink(d, "received", kit.dates.short)],
+      kit.particular[Paid by][#qm.ink(d, "method")],
+      if itemised { kit.amount-due(sums.total, money, currency: currency, labels: (due: "Amount paid")) },
+    ),
+  )
+})
 
 #kit.items-table(
   d.items,

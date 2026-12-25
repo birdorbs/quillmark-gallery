@@ -1,4 +1,4 @@
-// The billing kit: one design for a business's paperwork, from quote to receipt.
+// The billing kit: one design for a business's paperwork, from quote to paid invoice.
 // A plate sets the page with `sheet`, then builds it from the parts below, top to bottom:
 // `masthead`, `facts`, then `items-table` with its `closing` and `foot`.
 // A name that opens with an underscore is the kit's own, and no plate calls it.
@@ -337,7 +337,8 @@
 /// `sender` and `running-title` print in the footer of every page, and in a header from the
 /// second page on. `page-label` words the page count, which prints once there is a second page: in the
 /// footer, or in the header of a page whose `slip` leaves it no footer.
-/// `footer: false` prints no footer. `margin` overrides any side of the kit's margins.
+/// `footer: false` prints no footer. `margin` overrides any side of the kit's margins. `flipped: true` turns
+/// the paper sideways.
 #let sheet(
   paper: "us_letter",
   title: none,
@@ -348,6 +349,7 @@
   page-label: (n, total) => [Page #n of #total],
   footer: true,
   margin: (:),
+  flipped: false,
   body,
 ) = {
   let slipped() = query(<billing-kit-slip>).any(mark => mark.location().page() == here().page())
@@ -355,6 +357,7 @@
   set document(title: title, author: if author == none or author == "" { () } else { author })
   set page(
     paper: _papers.at(paper, default: _papers.us_letter),
+    flipped: flipped,
     margin: _margins + margin,
     header-ascent: 2 * unit,
     footer-descent: 3 * unit,

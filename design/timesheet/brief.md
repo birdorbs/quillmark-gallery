@@ -10,7 +10,7 @@ The weekly grid: a row for each job, a column for each day, totals along both ed
 
 ## Fields
 
-Shared with the invoice, key for key: `number`, `reference`, `currency`, `paper`, `bill_to` (titled "Client"), `from`, and in each row `description` and `detail`. `from` is a name, a logo and an address, which is what the page prints: questions about hours go to the person who signed.
+Shared with the invoice, key for key: `number`, `reference`, `currency`, `paper`, `bill_to` (titled "Client"), `from`, and in each row `description` and `detail`. `bill_to` is a name and `from` a name and a logo, which is what the page prints.
 
 | Field | Type | Why |
 | --- | --- | --- |
@@ -27,13 +27,17 @@ The date of each column, the hours of each job, each day and the week, and the w
 
 ## Design
 
-**The week is the page.** The seven days stand in equal narrow columns with their dates under their names, so a gap or a long day shows as a shape. The width holds a quarter hour past ten (11.75); only a longer decimal widens its own day. Totals close both edges in the kit's summary row, so the week's hours stand in the corner of the grid, where a payroll clerk reads them, and nowhere else. Who worked and which week stand on the left over the grid, the client and the reference on the right, and the two signatures follow the total.
+**A record kept inside, so it looks like one.** The kit's other pages go to a client or a supplier and open on a letterhead over a band of color. This one is filled in by a worker and signed by a manager, so it has neither: a small heading, the business's name with its logo beside it, and one line that says who worked, which week, for which client and under which reference. No address prints, since nobody posts it. The only tint is the plain grey behind Saturday and Sunday, which finds the weekend at a glance.
+
+**The week is the page.** The paper lies sideways, which gives each day a cell 0.72 inch wide, wide enough for a pen. The seven days are equal columns with their dates under their names, so a gap or a long day shows as a shape; only a longer decimal than a quarter hour widens them. Totals close both edges, so the week's hours stand in the corner of the grid, where a payroll clerk reads them. Rows are up to half an inch high and share what the page has left. The grid is drawn in the muted grey at 0.5 pt, darker than the kit's hairline, since here the lines are the content.
+
+**The price is a remark.** With an hourly rate, one small grey line under the grid says the hours, the rate and what they come to. Without one there is no line. An amount to pay belongs to the invoice.
 
 Two agencies' sheets, read as text, have the same parts in the same order: the New York City Comptroller's [weekly timesheet](https://comptroller.nyc.gov/wp-content/uploads/2024/10/Weekly-Timesheet.pdf) and the State of Arkansas's [weekly time sheet](https://sas.arkansas.gov/wp-content/uploads/Weekly-Timesheet-7.01.2025.pdf) put the week and the person first, the grid with its totals next, and the worker's and the supervisor's signatures, each with a date, last. Both give a row to each day; the rows here are jobs, since the hours are billed by job.
 
-The blank is a **paper form**, the one member of the kit whose blank is. While no hours are typed, the page prints ten rows and a total with a cell for every day, rules under "Worked by", "Client", "Week of" and "Reference", lines for notes, and two lines to sign, the approver's with a second line for a printed name. Whatever is filled in at the head prints in place of its rule, so a business can fill in its own name, the week's jobs and a manager's title once and print a stack; an hourly rate waits until there are hours. Named jobs leave two rows empty for the one nobody foresaw. The rows share the height the page has left, up to 0.42 inch, and a job with a long name takes what it needs from all of them alike; where a form is full the lines for notes give way first, then the type, then the empty rows. A list of jobs that would press the rows under a quarter inch runs on to a second page instead: the last two jobs, two empty rows and the total go over with the signatures under a repeated heading, and the worker's line asks for the name again, so nobody signs a sheet without hours or a name on it. About sixteen one-line jobs fit on one Letter page and nineteen on A4, fewer under a long address. A little of the page is left free, so that Word, which sets a line slightly taller, keeps the signatures on it. The grid is drawn in the muted grey at 0.5 pt, darker than the kit's hairline, since here the lines are the content.
+The blank is a **paper form**, the one member of the kit whose blank is. It is the same page: while no hours are typed it prints eight rows and a total with a cell for every day, rules under "Worked by", "Week", "Client" and "Reference", lines for notes, and two lines to sign. Whatever is filled in at the head prints in place of its rule, so a business can fill in its own name, the week's jobs and a manager's title once and print a stack; an hourly rate waits until there are hours. Named jobs leave two rows empty for the one nobody foresaw.
 
-Capacity: about ten jobs with a detail line on one Letter page. A timesheet with no number carries the worker and the week in its running title.
+Capacity: thirteen jobs with a detail line on one page, or fourteen one-line jobs on a form, on Letter and A4 alike; a long name or note takes from that. Where a page is full, the lines for notes give way first, then the line under a job, which follows its name instead, then a form's empty rows. Past that, the last jobs and the total go over with the signatures under a repeated heading, so nobody signs a sheet without hours on it. A little of the page is left free, so that Word, which sets a line slightly taller, keeps the signatures on it. A timesheet with no number carries the worker and the week in its running title.
 
 ## Fonts and scripts
 
@@ -45,7 +49,7 @@ The kit's Figtree covers the Latin of western, central and northern Europe; "Łu
 - The two rules of a signature meet in one line.
 - Rows. The PDF never splits a row; through LibreOffice a long document can split one between its first line and its detail.
 
-Everything else, the letterhead, the table with its repeating header, the totals, the foot under them and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
+Everything else, the head, the table with its repeating header, the totals, the foot under them and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
 
 ## Fields no click reaches
 
@@ -57,4 +61,4 @@ In the example, `paper` (it sets the page).
 
 ## Fixtures
 
-`minimal` (no business, no client); `maximal` (30 jobs, three pages); `a4` (GBP); `sunday` (a week from Sunday, a written 0); `by_hand` (a business's own blank form); `by_hand_full` (the same with the longest addresses and two jobs named); `by_hand_long` (twenty jobs named, two pages); `unbroken` (long tokens, long decimals, a day of 26 hours, which warns on purpose).
+`minimal` (no business, no client); `maximal` (30 jobs, three pages); `a4` (GBP); `sunday` (a week from Sunday, a written 0); `by_hand` (a business's own blank form); `by_hand_full` (the same with long names and two jobs named); `by_hand_long` (twenty jobs named, two pages); `unbroken` (long tokens, long decimals, a day of 26 hours, which warns on purpose).

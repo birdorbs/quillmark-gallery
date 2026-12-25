@@ -33,15 +33,8 @@ approval:
   title: Branch Manager
 bill_to:
   name: Birdorbs Paper Company
-  attention: Kerning Malone, Accounting
-  address: |
-    12 Kestrel Business Park
-    Serifton, PA
 from:
   name: Birdorbs Design Studio
-  address: |
-    214 Baseline Street, Suite 3
-    Serifton, PA
 ~~~
 
 Write overtime on a row of its own. Hand the sheet in by noon on Monday; a sheet without a signature waits a week.
