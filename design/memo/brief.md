@@ -31,7 +31,7 @@ Two columns for a list of seven or more names, read across, so that rank and alp
 
 ## Design
 
-- **A plain office memo.** "Memorandum" at 20 pt at the top left; the organization, or its logo with the name under it, opposite; five labelled lines; one black rule; the text. A reader who has worked in any office knows where to look.
+- **A plain office memo.** "Memorandum" at 20 pt at the top left; the organization opposite, beside its logo, or under a wide one; five labelled lines; one black rule; the text. A reader who has worked in any office knows where to look.
 - **One width.** The heading, the rule, the text and its tables share the letter's two edges, 1 in at both sides. The labels stand in bold in a 64 pt column with the values beside them.
 - The subject is bold and in the size of the text. It is the last line over the rule, which is where the eye lands, and needs no display size.
 - The classification stands in bold at 10 pt under the title and prints again at the head of every later page. A marking that only the first page carries is lost when pages part.

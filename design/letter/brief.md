@@ -68,7 +68,7 @@ Fold marks are a field, off by default. They earn their place on A4, where they 
 | `paper` | enum `us_letter`, `a4` | Declared last among the ungrouped fields; it moves the address to suit the envelope. |
 | `to` | object: `name`, `greeted_as`, `title`, `organization`, `address` | The address block prints the four that are lines of an address, in that order. `greeted_as` is what follows "Dear", a fact about the recipient, so it lives with them. |
 | `signature` | object: `name`, `title`, `image` | Who signs. `name` falls back to `from.name`, so a sole practitioner types their name once. `image` is a scan of the signature, held inside the signing space. |
-| `from` | object: `name`, `tagline`, `logo`, `address`, `phone`, `email`, `website`, `registration` | The shared party shape, with `tagline` for the letterhead and `registration` for the legal line some jurisdictions require, printed at the foot of the first page. `logo` replaces the wordmark. |
+| `from` | object: `name`, `tagline`, `logo`, `address`, `phone`, `email`, `website`, `registration` | The shared party shape, with `tagline` for the letterhead and `registration` for the legal line some jurisdictions require, printed at the foot of the first page. `logo` stands beside the name, or in its place where it is more than twice as wide as it is tall. |
 | body | richtext | The letter's text. |
 
 Left out on purpose: a stored page count or "continued" marker (computed); a second signer; an attention line (it is `to.name`); a free-text salutation or closing (the enum keeps the sibling quills and other languages on one vocabulary, and the kit takes other words as a parameter); a date-style choice (the paper decides).
@@ -84,7 +84,7 @@ A closing must never open a page alone. When the sign-off does not fit under the
 An ordinary business letter, set well. Nothing on it asks to be noticed but the sender's name and the bold subject.
 
 - **One width.** 1 in at both sides on US Letter and 25 mm on A4. The letterhead, its hairline, the text, the tables and the foot all run between the same two edges, 6 1/2 in at 11.5 pt, about 95 characters, which is what business letters use.
-- **A quiet letterhead.** The name at 20 pt with the tagline under it at the left, or the logo in its place, no taller than 40 pt; the address and the contact lines once, at the right, side by side where they fit so that the whole is three lines deep; one hairline under it.
+- **A quiet letterhead.** The name at 20 pt with the tagline under it at the left, beside a round or square logo, or with a wide logo in its place, no taller than 40 pt; the address and the contact lines once, at the right, side by side where they fit so that the whole is three lines deep; one hairline under it.
 - **Down the left edge**: date, address, greeting, subject, text, closing, signer, notes. The references stand across from the date. A US address of fewer than five lines stands midway in its window, so the window's room is shared above and below it.
 - **All the white space is at the foot.** Only the registration line and the page number are pinned there.
 - **One page for an ordinary letter**, with room: the example fills three quarters of one.

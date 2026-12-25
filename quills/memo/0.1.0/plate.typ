@@ -53,8 +53,18 @@
 
 #let owner = if d.logo != none {
   let mark(..size) = qm.image(d, "logo", decorative: true, ..size)
-  block(above: 0pt, below: 0pt, kit.bounded(mark, width: 104pt, height: 34pt))
-  if d.organization != "" { block(above: 8pt, below: 0pt, kit.small(fill: kit.ink, qm.ink(d, "organization"))) }
+  let logo = kit.bounded(mark, width: 104pt, height: 34pt)
+  let name = if d.organization != "" { qm.ink(d, "organization") }
+  context {
+    let drawn = measure(logo)
+    if name != none and drawn.width <= 2 * drawn.height {
+      // The points beyond the logo are room for Word, which clips a picture as wide as its cell.
+      grid(columns: (1fr, drawn.width + 3pt), column-gutter: 5pt, align: right + horizon, name, logo)
+    } else {
+      block(above: 0pt, below: 0pt, logo)
+      if name != none { block(above: 8pt, below: 0pt, kit.small(fill: kit.ink, name)) }
+    }
+  }
 } else if d.organization != "" {
   // Down to the baseline of the word opposite.
   v(kit.cap.serif * (kit.size.name - kit.size.body))

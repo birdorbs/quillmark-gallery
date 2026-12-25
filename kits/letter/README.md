@@ -152,7 +152,7 @@ Fold the sheet with the address facing out. The A4 column is the address field, 
 
 **`reference(name, body)`** is one of the `references`, `Our ref: 2417/TC`, or `none` where the value is blank.
 
-**`letterhead(name: none, tagline: none, mark: none, details: ())`** prints `name` at 20 pt over `tagline`, with `details` at the right and a hairline under the whole. `details` is one group or an array of groups (the address, then the contact lines): side by side where they and the name fit on one line, else under each other. `mark` is a logo, given as a function of size arguments so the kit can hold it inside 180 × 40 pt; it replaces the name, which then opens the details with the tagline.
+**`letterhead(name: none, tagline: none, mark: none, details: ())`** prints `name` at 20 pt over `tagline`, with `details` at the right and a hairline under the whole. `details` is one group or an array of groups (the address, then the contact lines): side by side where they and the name fit on one line, else under each other. `mark` is a logo, given as a function of size arguments so the kit can hold it inside 180 × 40 pt; one up to twice as wide as it is tall stands to the left of the name, and a wider one replaces the name, which then opens the details with the tagline.
 
 ```typst
 kit.letterhead(

@@ -136,7 +136,7 @@ schema:
 
       logo:
         type: image
-        description: A logo, PNG or JPEG, printed at the top right, up to 1 7/16 inches wide and 1/2 inch tall, with the organization's name in small type under it. Leave blank to print the name alone.
+        description: A logo, PNG or JPEG, printed at the top right, up to 1 7/16 inches wide and 1/2 inch tall, with the organization's name beside it, or in small type under one more than twice as wide as it is tall. Leave blank to print the name alone.
 
       paper:
         type: enum

@@ -310,8 +310,9 @@
 /// The sender's identity across the head of the page, over a hairline: `name` as a wordmark over
 /// an optional `tagline`, and `details` at the right, an array of groups such as the address and
 /// the contact lines. The groups stand side by side where they and the name fit on one line, and
-/// else under each other. `mark` is a logo, as the function `bounded` takes: it replaces the
-/// wordmark, and the name then opens the details.
+/// else under each other. `mark` is a logo, as the function `bounded` takes. One up to twice as wide
+/// as it is tall stands to the left of the wordmark; a wider one says the name itself, so it
+/// replaces the wordmark, and the name then opens the details.
 #let letterhead(name: none, tagline: none, mark: none, details: ()) = {
   let logo = if mark != none { bounded(mark, height: 40pt) }
   let wordmark = if not _blank(name) {
@@ -323,8 +324,11 @@
   let apart = 24pt
   context {
     let g = _geometry()
-    let marked = mark != none and measure(logo).height > 0pt
-    let plate = if marked { logo } else { wordmark + strapline }
+    let drawn = if mark != none { measure(logo) } else { (width: 0pt, height: 0pt) }
+    let marked = drawn.height > 0pt and (drawn.width > 2 * drawn.height or _blank(name))
+    let plate = if marked { logo } else if drawn.height > 0pt {
+      grid(columns: (auto, auto), column-gutter: 10pt, align: left + horizon, logo, wordmark + strapline)
+    } else { wordmark + strapline }
     let groups = if marked {
       let (first, ..rest) = details + (none,)
       (lines(text(fill: ink, weight: "medium", name), tagline, first), ..rest)
@@ -336,7 +340,7 @@
     // The points beyond a group's own width are room for Word, which sets a line a little wider.
     let widths = groups.map(group => measure(width: 0.45 * g.measure, group).width + 1.5pt)
     let beside = measure(plate).width + widths.sum(default: 0pt) + groups.len() * apart <= g.measure
-    if not marked and _blank(name) and _blank(tagline) and groups == () { return }
+    if drawn.height == 0pt and _blank(name) and _blank(tagline) and groups == () { return }
     block(width: 100%, above: 0pt, below: 0pt, stroke: (bottom: rule), inset: (bottom: 11pt), if groups == () { plate } else if beside {
       grid(columns: (1fr, ..widths), column-gutter: apart, align: left + top, plate, ..groups)
     } else {
