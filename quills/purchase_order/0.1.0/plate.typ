@@ -4,9 +4,6 @@
 #let d = qm.data
 
 #let line-column = 0.35in
-// The band's first column, of a fixed width so that a blank fact moves none of the others off the grid.
-#let party-column = kit.tracks.party-fixed
-
 #let currency = if d.currency != "" { d.currency } else { "USD" }
 #let money = kit.money.with(currency: currency)
 
@@ -24,37 +21,25 @@
   running-title: if d.number != "" [Purchase order #qm.ink(d, "number")] else [Purchase order],
 )
 
-#kit.band({
-  kit.masthead(
-    "Purchase order",
-    number: qm.ink(d, "number"),
-    name: qm.ink(d, "from.name"),
-    initials: kit.initials(sender),
-    mark: qm.image.with(d.from, "logo", decorative: true),
-    details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
-  )
-  kit.facts(
-    columns: (party-column, 1fr),
-    kit.fact[Supplier][#kit.party(d.to)],
-    kit.fact[Deliver to][#kit.party(d.ship_to)],
-    figure: if itemised {
-      kit.headline[Order total · #qm.region("currency", currency)][#qm.region("items", money(sums.total))]
-    },
-  )
-  kit.facts(
-    // The first fact there is takes the wide column, so the next stands under "Deliver to".
-    columns: (
-      party-column,
-      if d.quote_number != "" { kit.tracks.fact } else { party-column },
-      if d.quote_number != "" or d.issued != none { kit.tracks.fact } else { party-column },
-      kit.tracks.figure,
-    ),
-    kit.fact[Your quote][#qm.region("quote_number", qm.ink(d, "quote_number"))],
-    kit.fact[Issued][#qm.ink(d, "issued", kit.dates.short)],
-    kit.fact[Deliver by][#qm.ink(d, "deliver_by", kit.dates.short)],
-    kit.fact[Terms][#qm.region("terms", kit.terms-words(d.terms))],
-  )
-})
+#kit.masthead(
+  "Purchase order",
+  tone: kit.palette.text,
+  number: qm.ink(d, "number"),
+  name: qm.ink(d, "from.name"),
+  mark: qm.image.with(d.from, "logo", decorative: true),
+  details: kit.lines(qm.ink(d, "from.address"), qm.ink(d, "from.tax_id")),
+)
+#kit.facts(
+  kit.fact[Supplier][#kit.party(d.to)],
+  kit.fact[Deliver to][#kit.party(d.ship_to)],
+)
+#kit.strip(
+  kit.fact[Order date][#qm.ink(d, "issued", kit.dates.short)],
+  kit.fact[Deliver by][#qm.ink(d, "deliver_by", kit.dates.short)],
+  kit.fact[Payment terms][#qm.region("terms", kit.terms-words(d.terms))],
+  kit.fact[Your quote][#qm.region("quote_number", qm.ink(d, "quote_number"))],
+  kit.fact[Currency][#if itemised { qm.region("currency", currency) }],
+)
 
 #if d.terms.value == "other" and d.terms.days == none {
   qm.warn("terms.days", "Type the number of days, or the page prints no terms.")

@@ -39,7 +39,7 @@ Whether a commercial perforated stock matches the Letter grid was not measured (
 | `qr_text` | text, max 80 | An address or number for the stub's code; `{number}` is the printed number. Blank draws no code. The description says a sequential code speeds check-in but does not stop copying. |
 | `print_on` | enum, above | Declared last among ungrouped fields. |
 | `venue` | object: `name` (max 32), `address` (lines, max 32 in all, as the help text says) | The shared party shape: name and address lines joined by commas, with the address on a second line where one line cannot hold both. |
-| `organizer` | object: `name` (max 40), `website` (max 32), `phone` (max 20, so "+1 (360) 555-0187 x9" fits; the shared `phone` is 32 to 40 elsewhere, and a longer one warns as over-length) | The name prints above the event; website and phone close the foot. |
+| `organizer` | object: `name` (max 40), `logo` (image), `website` (max 32), `phone` (max 20, so "+1 (360) 555-0187 x9" fits; the shared `phone` is 32 to 40 elsewhere, and a longer one warns as over-length) | The name prints above the event, the logo at the event's right; website and phone close the foot. |
 
 `seats` sits at the top level, not inside the `seat_list` variant: the reference documents only scalar variant fields, and a model fills a flat array more reliably than one nested in a `oneOf`.
 
@@ -81,6 +81,7 @@ Measured at the narrowest body (Letter, 228.8 pt) and in the maximal fixture on 
 - Date: the worst line, "Wednesday, September 29, 2027 · 10:30 pm · doors 10:00 pm", is 232 pt, so on Letter it prints with weekday and month cut to three letters (it fits A4 in full).
 - Venue, the first that fits: one 9 pt line; the name and the address on two 9 pt lines, where the body still keeps 8 pt between its two groups; one 7 pt line (about 68 characters); two 7 pt lines; else cut and warned, at `venue.address` where the name alone fits a line and at `venue.name` where it does not. A second 9 pt line costs 10.8 pt. The Paris church in the hostile document takes two 9 pt lines. The maximal fixture's venue (63 characters) would leave 5.1 pt on A4 and 0.9 pt on Letter, so on both it falls to one 7 pt line: there the ticket is full, and a 9 pt second line would run the groups together.
 - Seat and price: the price at 13 pt; the seat at 16 pt, or 13 pt, where every seat of the run fits beside its price with 1 em between, else every seat at 9 pt, else every seat at 9 pt with its section on a line above, else the seat is cut before the price and the row warns at its section. "Dress Circle · Row AA · Seat 101" fits at 13 pt on Letter; "Upper Grand Tier · Row AAA · Seat 1124" beside "€99,999" puts the maximal run at 9 pt.
+- The logo stands at the right of the event's name, in the column the number heads and the price closes, at most 56 by 28 pt: as tall as the capitals of a name at 40 pt. The name takes the line it leaves, by the same steps, so a long name goes on two lines a little sooner. It is on the body alone, since the stub's solid would swallow a mark drawn for white paper. A ticket without one keeps the whole line.
 - Stub seat: one line where every seat of the run fits one, else the section above the row and seat on every ticket.
 - Small print: terms and contacts on one line where they fit, else the contacts on a line of their own; more than two lines warns at `terms`. The website and phone fit that line within their bounds; where they do not, the line breaks between them and warns at `organizer.website`. Nothing is inserted to break or hold them.
 - Long unbreakable words (60 W's in the hostile document) stay inside their half of the ticket: each half clips at the division and at the card's edge, and every field that overflows warns.
@@ -91,7 +92,7 @@ Little content prints no empty label. The maximal fixture fills every field to i
 
 ## Showcase
 
-A sheet of eight shows no one ticket, so `showcase.md` prints one to a page for a shop: Birdorbs Theatre' *The Tempest*, four reserved seats in two pairs at two prices. A short name shows the event at 40 pt, a seat list shows the seat at 16 pt, and the solid stub shows only there.
+A sheet of eight shows no one ticket, so `showcase.md` prints one to a page for a shop: Birdorbs Theatre's *The Tempest*, with the theatre's round mark, four reserved seats in two pairs at two prices. A short name shows the event at 40 pt, a seat list shows the seat at 16 pt, and the solid stub shows only there.
 
 ## The blank
 
@@ -131,7 +132,7 @@ The Word file is for editing the text. The PDF is the file to print, and the `pr
 ## Fixtures
 
 - `minimal.md`: a pancake breakfast with a name, a time, a price and a hall; no organiser, no code.
-- `maximal.md`: every field at its bound on `a4_sheet`, a seat list of ten (two sheets) with prices of €99,999, €2,500.50, Free and the event's €1,250.75, numbers GALA99000 to GALA99009, an "Upper Grand Tier" section and a 20-character phone. Rendered on `letter_sheet` too, where the organiser takes two lines.
+- `maximal.md`: every field at its bound on `a4_sheet`, a seat list of ten (two sheets) with prices of €99,999, €2,500.50, Free and the event's €1,250.75, numbers GALA99000 to GALA99009, a wide logo, an "Upper Grand Tier" section and a 20-character phone. Rendered on `letter_sheet` too, where the organiser takes two lines.
 - `seat_list.md`: a band concert on Letter with reserved seats in four sections (one of them the Dress Circle), three prices and two comps; nine seats, so the second sheet holds one ticket.
 - `a4_sheet.md`: a choir concert in euros, twelve unreserved tickets, two sheets.
 - `print_shop.md`: a harvest supper, two tickets, one to a page with bleed, `doors_open: 0` ("doors at the start"), no marks.

@@ -3,8 +3,8 @@
 
 #let d = qm.data
 
-#let day-column = 0.54in
-#let hours-column = 0.75in
+#let day-column = 0.5in
+#let hours-column = 0.65in
 #let blank-rows = 10
 #let spare-rows = 2
 #let blank-row = 0.42in
@@ -77,29 +77,20 @@
 #let week-of = answer("Week of", qm.ink(d, "week_starting", kit.dates.short))
 #let reference = answer("Reference", qm.region("reference", qm.ink(d, "reference")))
 
-#kit.band({
-  kit.masthead(
-    "Timesheet",
-    number: qm.ink(d, "number"),
-    name: qm.ink(d, "from.name"),
-    initials: kit.initials(sender),
-    mark: qm.image.with(d.from, "logo", decorative: true),
-    details: qm.ink(d, "from.address"),
-  )
-  if by-hand {
-    // Each answer has half the line to be written on, the right half over the approver's.
-    kit.facts(columns: (1fr, kit.aside), worker, client)
-    kit.facts(columns: (1fr, kit.aside), week-of, reference)
-  } else {
-    kit.facts(
-      columns: (kit.tracks.party, kit.tracks.party, kit.tracks.fact),
-      worker,
-      client,
-      kit.stacked(week-of, reference),
-      figure: kit.headline("Hours", qm.region("jobs", kit.quantity(total))),
-    )
-  }
-})
+#kit.masthead(
+  "Timesheet",
+  number: qm.ink(d, "number"),
+  name: qm.ink(d, "from.name"),
+  mark: qm.image.with(d.from, "logo", decorative: true),
+  details: qm.ink(d, "from.address"),
+)
+#if by-hand {
+  // Each answer has half the line to be written on, the right half over the approver's.
+  kit.facts(worker, client)
+  kit.facts(week-of, reference)
+} else {
+  kit.facts(kit.stacked(worker, week-of), kit.stacked(client, reference))
+}
 
 #let day-heading(i) = {
   let name = names.at(days.at(i))
@@ -119,10 +110,9 @@
     labels: (name: [Name and signature#if title != none [ · #title]]),
   )
 }
-// `apart` says the signatures stand on a page away from the band.
+// `apart` says the signatures stand on a page away from the head.
 #let signatures(apart: false) = kit.foot(
-  ruled: not by-hand,
-  // On the form the band has the line for the worker's name and title.
+  // On the form the head has the line for the worker's name and title.
   if by-hand and d.worker.name == "" { kit.signature("Worked by", open: true, labels: (name: if apart { "Name and signature" } else { "Signature" })) } else {
     signed("Worked by", "worker")
   },
@@ -156,7 +146,7 @@
     text(weight: "medium", qm.ink(row, "description"))
     if row.detail != "" { text(fill: kit.palette.muted)[#if row.description != "" [ ·~]#qm.ink(row, "detail")] }
   }
-  let heading(body) = table.cell(inset: (x: 0pt, top: 0pt, bottom: 1.5 * kit.unit), kit.caps(body))
+  let heading(body) = table.cell(inset: (x: 0pt, top: 0pt, bottom: 1.5 * kit.unit), text(size: kit.size.small, weight: "semibold", body))
   let headings = table.header(heading("Job"), ..range(7).map(i => heading(day-heading(i))), heading("Hours"))
   // The rows from one line to another, each of its own height, with the total under the last where
   // `total` gives that row's height.
@@ -234,9 +224,9 @@
   }
 } else {
   // One width for all seven days, enough for 11.75. A longer number widens its own day alone.
-  let widest = calc.min(5, calc.max(..(d.jobs.map(row => days.map(key => row.at(key))).flatten() + days.map(worked)).map(value => {
+  let widest = calc.max(0, ..(d.jobs.map(row => days.map(key => row.at(key))).flatten() + days.map(worked)).map(value => {
     if value == none { 0 } else { kit.quantity(value).len() }
-  })))
+  }).filter(length => length <= 5))
   let day-width = calc.max(day-column, widest * 0.57 * kit.size.body + 3 * kit.unit)
   kit.items-table(
     d.jobs,
@@ -253,7 +243,7 @@
       totals: if d.rate != none {
         kit.totals(
           kit.total-row([#qm.region("jobs", kit.quantity(total)) hours at #qm.region("rate", money(d.rate, exact: true))], none),
-          kit.total-row(kind: "total", [Total · #qm.region("currency", currency)], qm.region("rate", money(total * d.rate))),
+          kit.total-row(kind: "total", [Total (#qm.region("currency", currency))], qm.region("rate", money(total * d.rate))),
         )
       },
     ),

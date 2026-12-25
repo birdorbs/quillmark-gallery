@@ -2,7 +2,7 @@
 
 #let d = qm.data
 
-// Palette: one accent, for step numerals and group headings.
+// Palette: one accent, for group headings.
 
 #let palette = (
   ink: rgb("#221e1b"),
@@ -13,7 +13,7 @@
 )
 
 // Typefaces: Source Serif 4 at its optical sizes, Source Sans 3 for what is scanned. Below about
-// 30 pt a display cut's hairlines break up in print, so Subhead sets only the page's 28 pt title
+// 30 pt a display cut's hairlines break up in print, so Subhead sets only the page's 24 pt title
 // and every smaller title is SmText.
 
 #let font = (display: "Source Serif 4 Subhead", text: "Source Serif 4 SmText", sans: "Source Sans 3")
@@ -22,10 +22,10 @@
 // portrait on the chosen paper.
 
 #let scales = (
-  small: (title: 14pt, numeral: 12pt, body: 8.5pt, label: 7.5pt, aside: 8pt, ruling: 0.25in),
-  card: (title: 18pt, numeral: 14pt, body: 10pt, label: 7.5pt, aside: 8pt, ruling: 0.25in),
-  large: (title: 20pt, numeral: 14pt, body: 11pt, label: 7.5pt, aside: 8pt, ruling: 0.25in),
-  page: (title: 28pt, numeral: 20pt, body: 13pt, label: 9pt, aside: 11pt, ruling: 20pt),
+  small: (title: 14pt, numeral: 8.5pt, body: 8.5pt, label: 8pt, aside: 8pt, ruling: 0.25in),
+  card: (title: 18pt, numeral: 10pt, body: 10pt, label: 8.5pt, aside: 8.5pt, ruling: 0.25in),
+  large: (title: 20pt, numeral: 11pt, body: 11pt, label: 8.5pt, aside: 8.5pt, ruling: 0.25in),
+  page: (title: 24pt, numeral: 12pt, body: 12pt, label: 9.5pt, aside: 11pt, ruling: 20pt),
 )
 
 #let formats = (
@@ -49,7 +49,6 @@
 #let ingredients-share = if is-page { 38% } else { 100% / 3 }
 #let hairline = 0.5pt + palette.hairline
 #let ruling = 0.5pt + palette.ruling
-#let tracking = 0.09em
 // The air between lines, rows, steps and parts. A recipe takes the most open that fits the front
 // whole, with lines to spare for Word (`slack`). One that continues all the same takes the more
 // open of the last two that its back holds.
@@ -68,7 +67,7 @@
 #let fact-gap = 1.6em // facts side by side
 #let fact-leading = 0.8em // rows of a wrapped facts strip
 #let beside-gap = 0.45em // the oven and what prints beside it
-#let word-gap = 0.6em // a heading and the CONTINUED after it
+#let word-gap = 0.6em // a heading and the “continued” after it
 #let corner-gap = 1em // the title and its category
 #let rule-gap = 0.5em // a blank's label and its rule
 #let kitchen-rule = if is-page { 2.6in } else { 1.8in } // From the kitchen of ___
@@ -210,19 +209,11 @@
 
 // Type
 
-// Greek capitals drop the tonos, so a label is uppercased without it.
-#let _tonos = (
-  "ά": "Α", "έ": "Ε", "ή": "Η", "ί": "Ι", "ό": "Ο", "ύ": "Υ", "ώ": "Ω", "ΐ": "Ϊ", "ΰ": "Ϋ",
-  "Ά": "Α", "Έ": "Ε", "Ή": "Η", "Ί": "Ι", "Ό": "Ο", "Ύ": "Υ", "Ώ": "Ω",
-)
-#let label(body) = {
-  show regex("[" + _tonos.keys().join() + "]"): it => _tonos.at(it.text)
-  text(font: font.sans, size: s.label, weight: "semibold", tracking: tracking, fill: palette.muted, upper(body))
-}
+#let label(body) = text(font: font.sans, size: s.label, fill: palette.muted, body)
 
 #let aside(body) = text(font: font.text, style: "italic", size: s.aside, fill: palette.muted, body)
 
-#let numeral(n) = text(font: font.sans, size: s.numeral, weight: "semibold", fill: palette.accent, str(n))
+#let numeral(n) = text(font: font.sans, size: s.numeral, weight: "semibold", str(n) + ".")
 
 #let amount-style(body) = text(font: font.sans, weight: "semibold", number-width: "tabular", body)
 
@@ -258,7 +249,7 @@
   },
 )
 
-// The facts strip: tracked labels over values. It wraps between whole facts, never inside one.
+// The facts strip: labels over values. It wraps between whole facts, never inside one.
 
 #let fact(air, name, value) = box(stack(spacing: air.fact, label(name), text(font: font.sans, value)))
 
@@ -370,7 +361,7 @@
 }
 
 // A heading after another group carries the hairline above it, so the two never part. Repeated
-// at the head of a column the group continues into, it says CONTINUED, so it reads as the same part.
+// at the head of a column the group continues into, it says “continued”, so it reads as the same part.
 #let group-heading(air, i, ruled, continued) = block(
   sticky: true,
   width: 100%,
@@ -378,7 +369,7 @@
   stroke: if ruled { (top: hairline) } else { none },
   {
     text(font: font.sans, weight: "semibold", fill: palette.accent, qm.ink(d.ingredients.at(groups.at(i).last()), "group"))
-    // CONTINUED holds to the heading's last word, so a long heading wraps before it.
+    // “continued” holds to the heading's last word, so a long heading wraps before it.
     if continued { hide(sym.wj) + box(h(word-gap) + label[continued]) }
   },
 )
@@ -400,7 +391,7 @@
   }
 }
 
-// The method: an enum, numbered in the accent with each numeral on its step's baseline.
+// The method: an enum, with each numeral on its step's baseline.
 
 #set enum(
   numbering: n => context {

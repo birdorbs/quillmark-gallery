@@ -2,7 +2,7 @@
 #import "@local/letter-kit:0.1.0" as kit
 #import "@local/money-kit:0.1.0" as money-kit
 
-#let label-column = 90pt
+#let label-column = 104pt
 // What sets apart two items of one term beyond the space between lines.
 #let item-gap = 2.5pt
 
@@ -166,7 +166,7 @@
   kit.entry([Employment], employment),
   kit.entry([Reports to], qm.ink(d, "reports_to")),
   kit.entry([Location], place-of-work),
-  kit.entry([Pay#if d.pay != none and d.pay > 0 [ · #qm.ink(d, "currency")]], pay),
+  kit.entry([Pay#if d.pay != none and d.pay > 0 [ (#qm.ink(d, "currency"))]], pay),
   kit.entry([Bonus], spaced(qm.ink(d, "bonus"))),
   kit.entry([Equity], spaced(qm.ink(d, "equity"))),
   kit.entry([Benefits], listed(qm.ink(d, "benefits"))),
@@ -193,8 +193,6 @@
   title: if offered { "Offer of employment: " + qm.str(d.position) } else { "Offer of employment" },
   author: qm.str(d.from.name),
   running: (candidate, date).filter(part => part != none).join[ ·~],
-  // The space before the words is room for Word, which sets the line a little wider.
-  page-label: (page, pages) => [#h(8pt)Page~#page~of~#pages],
   footer: qm.ink(d, "from.registration"),
 )
 
@@ -216,7 +214,7 @@
     candidate,
     qm.ink(d, "to.address"),
   ),
-  aside: kit.aside(date),
+  date: date,
 )
 
 #kit.salutation("dear", name: greeted)

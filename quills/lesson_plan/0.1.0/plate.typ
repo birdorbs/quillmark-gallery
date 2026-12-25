@@ -7,7 +7,6 @@
 #let days = kit.dates(paper)
 #let stem = "By the end of the lesson, students will be able to"
 #let gap = 3 * kit.unit
-#let rail-indent = 6 * kit.unit
 
 #let groupings = (whole_class: "Whole class", small_groups: "Small groups", pairs: "Pairs", individual: "Individual")
 #let minutes(n) = if n == 1 [1 minute] else [#n minutes]
@@ -78,55 +77,32 @@
   qm.warn("period_minutes", "The phases add to " + str(total) + " minutes; the period is " + str(period) + ".")
 }
 
-#kit.school-line(qm.ink(d, "school.name"))
-#kit.title(heading-text)
-
-#let when = kit.lines(
-  qm.ink(d, "taught_on", days.full),
-  if lesson-span != none { qm.region("start_time", lesson-span) } else if period != none {
-    qm.region("period_minutes", minutes(period))
-  },
+#kit.title(
+  heading-text,
+  logo: if d.school.logo != none { (..size) => qm.image(d.school, "logo", decorative: d.school.name != "", ..size) },
+  if d.title != "" [Lesson plan],
+  qm.ink(d, "school.name"),
 )
-#let when-label = if d.taught_on != none [Date] else if start != none [Time] else [Length]
 
-// The head stands on the page's grid: the rail, then two equal columns beside it. Each column
-// closes up its blank cells, and a column with none filled gives its place to the next.
-#let columns = (
-  (kit.fact(when-label, when), kit.fact[Grade][#qm.ink(d, "grade")]),
+#let date = qm.ink(d, "taught_on", days.full)
+#let time = if lesson-span != none { qm.region("start_time", lesson-span) } else if period != none {
+  qm.region("period_minutes", minutes(period))
+}
+#kit.facts(
   (
-    kit.fact[Teacher][#kit.lines(qm.ink(d, "teacher.name"), kit.email(d.teacher, "email"))],
-    kit.fact[Unit][#qm.ink(d, "unit")],
+    ([Teacher], kit.lines(qm.ink(d, "teacher.name"), kit.email(d.teacher, "email"))),
+    ([Subject], qm.ink(d, "subject")),
+    ([Unit], qm.ink(d, "unit")),
   ),
-  (kit.fact[Subject][#qm.ink(d, "subject")], kit.fact[Section][#qm.ink(d, "section")]),
-).map(cells => cells.filter(cell => cell != none))
-#let railed = columns.first().len() > 0
-#let columns = columns.filter(cells => cells.len() > 0)
-#for row in range(2) {
-  kit.facts(
-    columns: range(columns.len()).map(i => if i == 0 and railed { kit.rail.measure } else { 1fr }),
-    ..columns.map(cells => cells.at(row, default: none)),
-  )
-}
+  (
+    ([Date], date),
+    (if start != none [Time] else [Length], time),
+    ([Grade], qm.ink(d, "grade")),
+    ([Section], qm.ink(d, "section")),
+  ),
+)
 
-// The ruler: the period divided among its phases, the clock under each boundary up to the first
-// untimed phase, and at the bell.
-#let clocked = phases.filter(phase => phase.times != none).map(phase => phase.card.minutes).sum(default: 0)
-#if timed.len() > 0 {
-  block(above: 2 * kit.unit, below: 0pt, kit.bar(
-    phases.map(phase => (
-      amount: phase.card.minutes,
-      label: if phase.card.minutes != none {
-        let figure = " · " + str(phase.card.minutes)
-        let name = qm.str(phase.card.name)
-        (if name != "" { (name + figure, name) } else { () }) + (str(phase.number) + figure,)
-      },
-    )),
-    mark: period,
-    scale: if start != none { amount => if amount <= clocked or amount == period { clock(start + amount) } },
-  ))
-}
-
-#kit.section("Essential question", kit.lead(qm.ink(d, "essential_question")))
+#kit.section("Essential question", qm.ink(d, "essential_question"))
 #kit.section("Objectives", kit.outcomes(stem, range(d.objectives.len()).map(i => qm.ink(d, "objectives." + str(i)))))
 
 #kit.section("Standards", kit.rows-table(
@@ -140,7 +116,7 @@
 #let terms = range(d.vocabulary.len()).filter(i => d.vocabulary.at(i) != "")
 #kit.section("Vocabulary", terms
   .map(i => qm.ink(d, "vocabulary." + str(i)))
-  .join([ #hide(sym.wj)#text(fill: kit.palette.accent)[·] ]))
+  .join([ #hide(sym.wj)· ]))
 
 // A list to tick off, in two columns, read down, where every item takes at most two lines of
 // half the column and the pair comes out shorter than one column; else in one.
@@ -148,7 +124,7 @@
   let tick = box(width: 0.62em, height: 0.62em, stroke: 0.6pt + kit.palette.ink)
   let entry(body) = grid(columns: (auto, 1fr), column-gutter: 2 * kit.unit, tick, body)
   let item(i) = entry(items.at(i))
-  let column(indices) = stack(spacing: 2 * kit.unit, ..indices.map(item))
+  let column(indices) = stack(spacing: 1.75 * kit.unit, ..indices.map(item))
   let all = range(items.len())
   let half-width = (region.width - gap) / 2
   let two-lines = measure(width: half-width, entry[X \ X]).height
@@ -167,27 +143,11 @@
   tick-list(range(d.materials.len()).map(i => qm.ink(d, "materials." + str(i))))
 })
 
-// A number of minutes as the rail sets it, its phases' and their total's.
-#let rail-minutes(figure) = {
-  text(size: kit.size.card, weight: "semibold", fill: kit.palette.accent, top-edge: "cap-height", number-width: "tabular", figure)
-  text(size: kit.size.small, fill: kit.palette.muted)[ min]
-}
-#let phase-rail(phase) = {
-  let card = phase.card
-  grid(
-    columns: (rail-indent, 1fr),
-    row-gutter: 2 * kit.unit,
-    text(size: kit.size.card, fill: kit.palette.muted, top-edge: "cap-height", number-width: "tabular", qm.region(
-      card.at("$path") + "name",
-      str(phase.number),
-    )),
-    if card.minutes != none { rail-minutes(qm.ink(card, "minutes")) },
-    [],
-    if phase.times != none {
-      text(size: kit.size.small, fill: kit.palette.muted, number-width: "tabular", qm.region("start_time", clock-span(..phase.times)))
-    },
-  )
-}
+#let phase-rail(phase) = kit.lines(
+  if phase.times != none { qm.region("start_time", text(number-width: "tabular", clock-span(..phase.times))) },
+  if phase.card.minutes != none { [#qm.ink(phase.card, "minutes") min] },
+  if phase.card.grouping != "" { qm.region(phase.card.at("$path") + "grouping", kit.label(groupings.at(phase.card.grouping))) },
+)
 
 // The characters of inline content, to tell a short paragraph from a long one.
 #let characters(body) = {
@@ -220,18 +180,18 @@
 // paragraph, is sticky, so it goes over with the total.
 #let phase-body(phase, last: false) = {
   let card = phase.card
-  block(above: 0pt, below: 3 * kit.unit, sticky: true, grid(
-    columns: (auto, 1fr),
-    column-gutter: gap,
-    align: bottom,
-    heading(level: 3, if card.name != "" { qm.ink(card, "name") } else [Phase #phase.number]),
-    if card.grouping != "" { qm.region(card.at("$path") + "grouping", kit.caps(groupings.at(card.grouping))) },
-  ))
+  block(above: 0pt, below: 1.75 * kit.unit, sticky: true, {
+    show heading: it => text(size: kit.size.body, weight: "semibold", it.body)
+    heading(level: 3, {
+      qm.region(card.at("$path") + "name")[#phase.number. ]
+      if card.name != "" { qm.ink(card, "name") } else [Phase]
+    })
+  })
   if phase.body != "" {
     kit.written(if last and card.check_for_understanding == "" { keep-last(phase.body) } else { phase.body }, under: 3)
   }
   if card.check_for_understanding != "" {
-    block(above: if phase.body != "" { gap } else { 0pt }, below: 0pt, sticky: last)[
+    block(above: if phase.body != "" { 2 * kit.unit } else { 0pt }, below: 0pt, sticky: last)[
       *Check for understanding:* #qm.ink(card, "check_for_understanding")
     ]
   }
@@ -239,24 +199,21 @@
 
 #if phases.len() > 0 {
   kit.section-head("Sequence")
+  block(above: 1.75 * kit.unit, below: 2 * kit.unit, sticky: true, line(length: 100%, stroke: kit.rule.strong))
   // The total, in the rail's column of minutes, under a strong rule across the rail and the column.
   let foot = if timed.len() > 0 {
     let words = [*Total*] + if period != none [ for the #{ period }-minute period] + if period != none and total < period [
       #sym.dot.c #minutes(period - total) unplanned
     ] else if period != none and total > period [ #sym.dot.c #minutes(total - period) over]
-    block(above: 4 * kit.unit, below: 0pt, breakable: false, {
+    block(above: 2 * kit.unit, below: 0pt, breakable: false, {
       line(length: 100%, stroke: kit.rule.strong)
-      kit.rail-row(
-        pad(left: rail-indent, qm.region("period_minutes", rail-minutes[#total])),
-        context text(top-edge: measure(text(size: kit.size.card, top-edge: "cap-height")[H]).height, qm.region("period_minutes", words)),
-        above: 4 * kit.unit,
-      )
+      kit.rail-row(qm.region("period_minutes")[*#total min*], qm.region("period_minutes", words), above: 2 * kit.unit)
     })
   }
-  let between = block(above: 3 * kit.unit, below: 0pt, line(length: 100%, stroke: kit.rule.light))
+  let between = block(above: 2 * kit.unit, below: 0pt, line(length: 100%, stroke: kit.rule.light))
   for (i, phase) in phases.enumerate() {
     let last = i == phases.len() - 1
-    kit.rail-row(phase-rail(phase), phase-body(phase, last: last and foot != none), above: 3.5 * kit.unit, keep: 50 * kit.unit, foot: if last { foot } else { between })
+    kit.rail-row(phase-rail(phase), phase-body(phase, last: last and foot != none), above: if i == 0 { 0pt } else { 2 * kit.unit }, keep: 50 * kit.unit, foot: if last { foot } else { between })
   }
 }
 

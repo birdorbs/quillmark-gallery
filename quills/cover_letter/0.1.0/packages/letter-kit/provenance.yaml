@@ -13,7 +13,7 @@ fonts:
     reserved_name: none
     modified: false
   - family: Newsreader 72pt
-    files: [fonts/Newsreader72pt-Medium.ttf, fonts/Newsreader72pt-MediumItalic.ttf]
+    files: [fonts/Newsreader72pt-Medium.ttf]
     licence: OFL-1.1
     licence_file: fonts/OFL-Newsreader.txt
     copyright: Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)

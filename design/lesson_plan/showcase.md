@@ -35,6 +35,9 @@ teacher:
   email: d.okafor@school.birdorbs.example
 school:
   name: Birdorbs Elementary School
+  logo:
+    src: images/logo.png
+    alt: Birdorbs Elementary School
 ~~~
 
 The species cards and the yarn are in the blue tub under the window, one bag a group. Green yarn means *is eaten by*, red means *competes with*. The groups of four are posted on the board by the door.

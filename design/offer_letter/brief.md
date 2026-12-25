@@ -6,7 +6,7 @@ An offer letter tells one person that they have the job, says on what terms, and
 
 ## Convention, and what it is not
 
-A US offer letter carries the position, the start date, whether it is full or part time, who it reports to, the place, the pay and how often it is paid, any bonus or equity, the benefits, what the offer depends on, a deadline, and a line for the candidate to countersign. Elsewhere the letter commonly also states notice. The quill offers all of these and requires none.
+A US offer letter carries the position, the start date, whether it is full or part time, who it reports to, the place, the pay and how often it is paid, any bonus or equity, the benefits, what the offer depends on, a deadline, and a line for the candidate to countersign. Elsewhere the letter commonly also states notice. Florida State University's sample offer letter runs in the same order: letterhead, date and address, the offer with title, start and salary, what it is contingent on, how to accept, the signature, then "I accept this offer" over lines for a signature and a date. The quill offers all of these and requires none.
 
 It is a layout and not legal advice, and both descriptions say so. No lawyer has read its wording. The fixed sentences are kept few and plain: the offer, "This offer depends on", the at-will sentence, the request to sign, and the acceptance.
 
@@ -58,11 +58,10 @@ The acceptance prints whenever the letter asks for a signature. Without the cand
 
 ## Design
 
-- **One idea: the terms are a ledger inside a letter.** Everything about it is the practice's ordinary letter, envelope window included, until the terms, which stand in the kit's ledger: a tracked label, a value, a hairline. Nothing is boxed or tinted. The page reads as a letter first and as a contract second.
-- The ledger keeps to the text column, so the letter's narrow column stays quiet beside it.
-- The pay line is the only one with a second voice: the figure in ink, what it comes to in grey at the note size.
+- **The practice's ordinary letter**, envelope window included, until the terms, which stand in the kit's ledger: a bold label, a value, a hairline, across the full width of the text, as a contract's schedule of terms is set. Nothing is boxed or tinted.
+- The pay line is the only one with a second voice: the figure in ink, what it comes to in grey at 10 pt.
 - The deadline is the one bold phrase in the letter.
-- The example is two pages: the offer and its terms on the first, what it depends on and everything to be signed on the second. The acceptance goes wherever the sign-off goes and neither is ever split, so the candidate's signature shares a page with the employer's and with the sentence that asks for it.
+- The example is two pages: the offer, its terms and what it depends on on the first, everything to be signed on the second. The acceptance goes wherever the sign-off goes and neither is ever split, so the candidate's signature shares a page with the employer's and with the sentence that asks for it.
 
 The blank is a **document**: it prints the date its default determines and nothing else.
 

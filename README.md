@@ -41,25 +41,25 @@ const quill = await quiver.getQuill('invoice');
 
 <!-- catalogue:start -->
 **Billing**<br>
-[Invoice](https://gallery.quillmark.dev/invoice/) · [Quote](https://gallery.quillmark.dev/quote/) · [Receipt](https://gallery.quillmark.dev/receipt/) · [Purchase order](https://gallery.quillmark.dev/purchase_order/) · [Packing slip](https://gallery.quillmark.dev/packing_slip/) · [Timesheet](https://gallery.quillmark.dev/timesheet/) · [Statement of account](https://gallery.quillmark.dev/statement_of_account/) · [Credit note](https://gallery.quillmark.dev/credit_note/) · [EU invoice](https://gallery.quillmark.dev/eu_invoice/) · [Swiss QR invoice](https://gallery.quillmark.dev/swiss_qr_invoice/)
+[Invoice](https://gallery.quillmark.dev/invoice/) · [Quote](https://gallery.quillmark.dev/quote/) · [Receipt](https://gallery.quillmark.dev/receipt/) · [Purchase order](https://gallery.quillmark.dev/purchase_order/) · [Timesheet](https://gallery.quillmark.dev/timesheet/) · [EU invoice](https://gallery.quillmark.dev/eu_invoice/) · [Swiss QR invoice](https://gallery.quillmark.dev/swiss_qr_invoice/)
 
 **Resumes**<br>
-[Resume](https://gallery.quillmark.dev/resume/) · [Two-column resume](https://gallery.quillmark.dev/resume_two_column/) · [Cover letter](https://gallery.quillmark.dev/cover_letter/)
+[Resume](https://gallery.quillmark.dev/resume/) · [Cover letter](https://gallery.quillmark.dev/cover_letter/)
 
 **Reports**<br>
-[Report](https://gallery.quillmark.dev/report/) · [Status report](https://gallery.quillmark.dev/status_report/) · [Minutes](https://gallery.quillmark.dev/meeting_minutes/) · [Agenda](https://gallery.quillmark.dev/meeting_agenda/) · [Project proposal](https://gallery.quillmark.dev/project_proposal/) · [Statement of work](https://gallery.quillmark.dev/statement_of_work/)
+[Report](https://gallery.quillmark.dev/report/) · [Status report](https://gallery.quillmark.dev/status_report/) · [Minutes](https://gallery.quillmark.dev/meeting_minutes/) · [Agenda](https://gallery.quillmark.dev/meeting_agenda/) · [Project proposal](https://gallery.quillmark.dev/project_proposal/)
 
 **Letters**<br>
-[Letter](https://gallery.quillmark.dev/letter/) · [Memo](https://gallery.quillmark.dev/memo/) · [Offer letter](https://gallery.quillmark.dev/offer_letter/) · [Resignation letter](https://gallery.quillmark.dev/resignation_letter/) · [Press release](https://gallery.quillmark.dev/press_release/) · [Direct deposit form](https://gallery.quillmark.dev/direct_deposit_form/)
+[Letter](https://gallery.quillmark.dev/letter/) · [Memo](https://gallery.quillmark.dev/memo/) · [Offer letter](https://gallery.quillmark.dev/offer_letter/) · [Press release](https://gallery.quillmark.dev/press_release/) · [Direct deposit form](https://gallery.quillmark.dev/direct_deposit_form/)
 
 **Engineering**<br>
 [Security report](https://gallery.quillmark.dev/security_report/) · [Incident postmortem](https://gallery.quillmark.dev/incident_postmortem/) · [Design document](https://gallery.quillmark.dev/design_doc/)
 
 **Agreements**<br>
-[Mutual NDA](https://gallery.quillmark.dev/mutual_nda/) · [Services Agreement](https://gallery.quillmark.dev/services_agreement/) · [Contributor Agreement](https://gallery.quillmark.dev/contributor_agreement/)
+[Mutual NDA](https://gallery.quillmark.dev/mutual_nda/) · [Services Agreement](https://gallery.quillmark.dev/services_agreement/)
 
 **Events and cards**<br>
-[Certificate](https://gallery.quillmark.dev/certificate/) · [Award](https://gallery.quillmark.dev/award_certificate/) · [Gift certificates](https://gallery.quillmark.dev/gift_certificate/) · [Event ticket](https://gallery.quillmark.dev/event_ticket/) · [Name badges](https://gallery.quillmark.dev/name_badge/) · [Business cards](https://gallery.quillmark.dev/business_cards/)
+[Certificate](https://gallery.quillmark.dev/certificate/) · [Gift certificates](https://gallery.quillmark.dev/gift_certificate/) · [Event ticket](https://gallery.quillmark.dev/event_ticket/) · [Name badges](https://gallery.quillmark.dev/name_badge/) · [Business cards](https://gallery.quillmark.dev/business_cards/)
 
 **School**<br>
 [Lesson plan](https://gallery.quillmark.dev/lesson_plan/) · [Syllabus](https://gallery.quillmark.dev/syllabus/) · [Newsletter](https://gallery.quillmark.dev/newsletter/)

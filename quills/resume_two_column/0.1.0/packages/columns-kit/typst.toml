@@ -1,7 +1,0 @@
-[package]
-name = "columns-kit"
-version = "0.1.0"
-entrypoint = "lib.typ"
-authors = ["Quillmark Gallery"]
-license = "Apache-2.0"
-description = "The two-column look of the Quillmark Gallery's job-search quills: page, header, sections and entries for a wide and a narrow column, over the data the resume kit reads."

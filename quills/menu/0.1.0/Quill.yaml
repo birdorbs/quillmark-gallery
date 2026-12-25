@@ -21,8 +21,8 @@ schema:
       title:
         type: text
         max: 60
-        example: The Birdorbs Supper Room
-        description: The restaurant's name, or the event's, such as The Birdorbs Supper Room or The Okafor–Lindqvist Wedding. Printed large at the head. The typeface draws Latin, Greek and Cyrillic, but not Japanese, Chinese or Korean, which print as empty boxes.
+        example: Chez Birdorbs
+        description: The restaurant's name, or the event's, such as Chez Birdorbs or The Okafor–Lindqvist Wedding. Printed large at the head. The typeface draws Latin, Greek and Cyrillic, but not Japanese, Chinese or Korean, which print as empty boxes.
 
       subtitle:
         type: text
@@ -236,12 +236,15 @@ schema:
       venue:
         type: object
         title: Venue
-        description: Where the menu is served, printed in a short line or two at the foot of the last side, its parts joined by dots. Leave it all blank for a dinner at home.
+        description: Where the menu is served. Its logo prints over the title, and the rest in a short line or two at the foot of the last side, its parts joined by dots. Leave it all blank for a dinner at home.
         properties:
           name:
             type: text
             max: 80
             description: The venue's name, only where it differs from the menu's title, such as the hall a wedding dinner is held in. Leave blank otherwise.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 300 pixels tall, printed small over the menu's title. A square mark reads best, since the title says the name. Leave blank to print the title alone.
           address:
             type: text
             shape: lines
@@ -258,7 +261,7 @@ schema:
           website:
             type: text
             max: 80
-            example: supper-room.birdorbs.example
+            example: chez.birdorbs.example
             description: The website, without https://. Leave blank for none.
           hours:
             type: text

@@ -3,7 +3,7 @@ quill:
   name: status_report
   version: "0.1.0"
   backend: typst
-  description: A short status report for a project or a team, with its health, workstreams, risks, measures and the decisions it needs
+  description: A short status report for a project or a team, with its overall status, decisions, workstreams, milestones, budget, measures and risks
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
@@ -21,7 +21,7 @@ schema:
         title: Project or team
         max: 160
         example: Transfer Protection
-        description: What this report is about, printed large as the page's heading. The page adds the words "Status report" under it.
+        description: What this report is about, printed as the page's title. The page adds the words "Status report" and the period under it.
 
       health:
         type: enum
@@ -38,7 +38,7 @@ schema:
         title: Health last time
         values: [on_track, at_risk, off_track, done]
         example: on_track
-        description: The overall health your last report gave, printed small beside the new one as "Was on track" or "Unchanged". Leave blank in a first report.
+        description: The overall health your last report gave, printed beside the new one as "was on track" or "unchanged". Leave blank in a first report.
         ui:
           compact: true
           blank_title: "(no earlier report)"
@@ -79,7 +79,7 @@ schema:
         type: array
         title: Decisions needed
         max: 12
-        description: What you need someone to decide, one row each, the most urgent first. The page counts them under the overall health, with the first date an answer is needed by. Leave empty for none.
+        description: What you need someone to decide, one row each, the most urgent first. Leave empty for none.
         items:
           type: object
           properties:
@@ -107,7 +107,7 @@ schema:
       workstreams:
         type: array
         max: 20
-        description: The parts of the work, one row each, in an order that stays the same from report to report. Leave empty where the project has no parts. The page counts them by health beside the overall one, and one left without a health counts as not stated.
+        description: The parts of the work, one row each, in an order that stays the same from report to report. Leave empty where the project has no parts.
         items:
           type: object
           properties:
@@ -129,35 +129,98 @@ schema:
               type: text
               max: 80
               description: Who answers for it.
-            due:
-              type: date
-              description: When it is due, or was finished, as YYYY-MM-DD.
         example:
           - name: Pilot routes
             health: done
             note: The hold rule is permanent on Routes 4, 11 and 27
             owner: Priya Raman
-            due: 2026-12-02
           - name: Prediction service
             health: on_track
             note: Timetables loaded for four of the six new points
             owner: Tomás Okafor
-            due: 2027-01-29
           - name: Location feed
             health: off_track
             note: Route 27 runs 20 seconds late; fix due December 16
             owner: Wen Castellane
-            due: 2026-12-11
           - name: Hold consoles
             health: at_risk
             note: Eight weeks to deliver 42 units, then four to fit them
             owner: Ingrid Halvorsen
-            due: 2027-03-12
           - name: Operator training
             health: on_track
             note: All eight sessions booked, the first on February 1
             owner: Amara Nwosu
-            due: 2027-03-05
+
+      milestones:
+        type: array
+        max: 20
+        description: The dates the work is held to, one row each, in the order they were planned. The page works out how late or early each one is. Leave empty for none.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            name:
+              type: text
+              title: Milestone
+              max: 100
+              description: What will be true on the day, in a few words.
+            baseline:
+              type: date
+              description: The day first agreed, as YYYY-MM-DD. It does not change from report to report.
+            forecast:
+              type: date
+              description: The day you now expect, as YYYY-MM-DD, or the day it happened.
+            happened:
+              type: boolean
+              title: Reached
+              default: false
+              description: Tick when the milestone has been reached. The word "actual" then prints beside its forecast.
+        example:
+          - { name: Hold rule made permanent on the pilot routes, baseline: 2026-12-02, forecast: 2026-12-02, happened: true }
+          - { name: Location feed corrected on Route 27, baseline: 2026-12-11, forecast: 2026-12-16 }
+          - { name: Hold consoles ordered, baseline: 2026-12-04, forecast: 2026-12-18 }
+          - { name: Predictions running at all six new points, baseline: 2027-01-29, forecast: 2027-01-29 }
+          - { name: Operators trained, baseline: 2027-03-05, forecast: 2027-03-05 }
+          - { name: Hold consoles fitted, baseline: 2027-02-26, forecast: 2027-03-12 }
+          - { name: Spring service change, baseline: 2027-03-14, forecast: 2027-03-14 }
+
+      budget:
+        type: array
+        max: 20
+        description: The money, one row for each part of the work. The page adds up the columns and works out what is left. Leave empty where the report carries no money.
+        ui:
+          layout: table
+        items:
+          type: object
+          properties:
+            item:
+              type: text
+              max: 100
+              description: The part of the work the money is for.
+            budget:
+              type: number?
+              description: The amount approved for it.
+            spent:
+              type: number?
+              title: Spent to date
+              description: What it has cost so far.
+            forecast:
+              type: number?
+              title: Forecast at completion
+              description: What it will have cost when it is finished.
+        example:
+          - { item: "Pilot on Routes 4, 11 and 27", budget: 96400, spent: 94310, forecast: 94310 }
+          - { item: Preparation for the extension, budget: 12000, spent: 7850, forecast: 12000 }
+          - { item: "Extension, once signed", budget: 115880, spent: 0, forecast: 115880 }
+
+      currency:
+        type: enum
+        values: [USD, EUR, GBP, CAD, AUD, NZD, CHF, JPY, CNY, INR, SGD, HKD, MXN, BRL, SEK, NOK, DKK, PLN, ZAR]
+        default: USD
+        description: The ISO 4217 code of the currency the budget is in. The page prints its symbol.
+        ui:
+          compact: true
 
       metrics:
         type: array
@@ -214,12 +277,12 @@ schema:
 
       next_steps:
         type: array
-        title: Next
+        title: Next steps
         max: 12
         items:
           type: richtext
           max: 300
-        description: What will be finished in the next period, one line each. Printed beside the highlights. Leave empty for none.
+        description: What will be finished in the next period, one line each. Leave empty for none.
         example:
           - Return Route 27 to the old modems by December 16
           - Order the consoles, once approved, by December 18
@@ -271,7 +334,7 @@ schema:
               max: 80
               default: ""
               example: Program Manager
-              description: Their role, team or organisation, printed under the name. Leave blank for none.
+              description: Their role, team or organisation, printed after the name. Leave blank for none.
             email:
               type: text
               max: 80
@@ -287,7 +350,11 @@ schema:
         type: text
         max: 80
         example: Birdorbs Systems
-        description: The organisation or department that publishes the report, printed as a label above the title. Leave blank for none.
+        description: The organisation or department that publishes the report, printed at the head of the first page. Leave blank for none.
+
+      logo:
+        type: image
+        description: A logo, PNG or JPEG, at least 200 pixels tall. A square mark sits beside the organisation's name; a wide wordmark replaces the name at the head of the first page. Leave blank for none.
 
       prepared_for:
         type: text
@@ -300,7 +367,7 @@ schema:
         title: Report number
         max: 32
         example: SYS-SR-2026-31
-        description: The report's own number in your series, such as SYS-SR-2026-31. Leave blank for none.
+        description: The report's own number in your series, such as SYS-SR-2026-31, printed at the head of the first page. Leave blank for none.
         ui:
           compact: true
 

@@ -9,8 +9,8 @@
 #let caps = "Alegreya SC"
 
 #let formats = (
-  page: (margin: 54pt, title: 46pt, least-title: 30pt, head: 21pt, least-head: 18pt, dish: 13pt, text: 11pt, mark: 9.5pt, welcome: 324pt),
-  card_5x7: (margin: 36pt, title: 34pt, least-title: 22pt, head: 16pt, least-head: 15pt, dish: 12pt, text: 10.5pt, mark: 9.5pt, welcome: 216pt),
+  page: (margin: 54pt, logo: (width: 144pt, height: 44pt), title: 46pt, least-title: 30pt, head: 21pt, least-head: 18pt, dish: 13pt, text: 11pt, mark: 9.5pt, welcome: 324pt),
+  card_5x7: (margin: 36pt, logo: (width: 100pt, height: 30pt), title: 34pt, least-title: 22pt, head: 16pt, least-head: 15pt, dish: 12pt, text: 10.5pt, mark: 9.5pt, welcome: 216pt),
 )
 #let papers = (
   us_letter: (name: "us-letter", width: 8.5in, height: 11in),
@@ -21,8 +21,8 @@
 // The dishes of a choice up to this long stay on one side, so that a guest sees all of it.
 #let short-choice = 6
 #let note-size = 10pt
-// The masthead's spaces above the subtitle, the date, the welcome and the rule.
-#let masthead-gaps = (subtitle: 15pt, date: 8pt, welcome: 14pt, rule: 18pt)
+// The masthead's spaces under the logo and above the subtitle, the date, the welcome and the rule.
+#let masthead-gaps = (logo: 12pt, subtitle: 15pt, date: 8pt, welcome: 14pt, rule: 18pt)
 #let device-length = 36pt
 #let hairline = 0.5pt + claret
 #let column-gutter = 36pt
@@ -262,10 +262,19 @@
 
 #let device = align(center, line(length: device-length, stroke: hairline))
 
-#let headed = d.title != "" or d.subtitle != "" or d.held_on != none or d.at("$body", default: "") != ""
+#let logo = if d.venue.logo != none {
+  let draw = qm.image.with(d.venue, "logo", decorative: d.title != "")
+  context {
+    let tall = draw(height: size.logo.height)
+    if measure(tall).width <= size.logo.width { tall } else { draw(width: size.logo.width) }
+  }
+}
+
+#let headed = logo != none or d.title != "" or d.subtitle != "" or d.held_on != none or d.at("$body", default: "") != ""
 
 #let masthead = {
   set align(center)
+  if logo != none { block(above: 0pt, below: if d.title != "" { masthead-gaps.logo } else { 0pt }, logo) }
   if d.title != "" {
     // The name is set as large as one line holds, and wraps only at the least size.
     layout(region => {

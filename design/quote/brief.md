@@ -2,7 +2,7 @@
 
 ## The document's job
 
-A quote tells a client what a job would cost and lets them say yes. The person selling writes it; the client reads it, often beside two others, for four things: what they get, what it costs, until when the price holds, and how to accept. The band answers the second and third, the offer and the table the first, and the foot takes the signature.
+A quote tells a client what a job would cost and lets them say yes. The person selling writes it; the client reads it, often beside two others, for four things: what they get, what it costs, until when the price holds, and how to accept. The list at the top answers the second and third, the offer and the table the first, and the signature stands under the last table.
 
 ## Convention
 
@@ -22,7 +22,7 @@ Shared with the invoice, key for key: `number`, `issued`, `reference`, `items`, 
 | `terms` | enum, default `net_30` | How long the client has to pay the invoices that follow. No due date prints, since nothing is due yet. |
 | `conditions` | richtext, blocks | What the price rests on: exclusions and what changes it. Beside the total, because it qualifies the total. |
 
-Left out on purpose: an expiry date to type (computed); a status or a stamp (a quote is open until it is signed, and an accepted one is a signed copy); a name under "Accepted by" (the writer rarely knows who signs); ticked options that add themselves to the total (the tick is the client's, made on the page).
+Left out on purpose: an expiry date to type (computed); a status (a quote is open until it is signed, and an accepted one is a signed copy); a name under "Accepted by" (the writer rarely knows who signs); ticked options that add themselves to the total (the tick is the client's, made on the page).
 
 ## What the plate computes
 
@@ -30,13 +30,15 @@ Each amount, the subtotal, discount, tax and total through the kit; each extra's
 
 ## Design
 
-The kit's band, table and foot, with one device of its own: **the page is made to be answered**. The offer sits under the project's name in the serif. The extras follow the total in a second table whose first column is a box to tick, with a line that says they are not in the total, what tax is still to come and whether a discount applies. The line to sign says what is being signed, "Accepted at $17,534.10 plus extras ticked", so it stands on a second page as well as on the first, and the contact beside it is for "Questions and signed copies". It starts on the totals' line, unless one of the two tables has a sum that widens its number columns and the other has not.
+The kit's letterhead, table and foot, with one device of its own: **the page is made to be answered**. The offer sits under the project's name, set in the display face at 20 pt; the extras' heading is a 12 pt line of text, so the page has one title. The extras follow the total in a second table whose first column is a box to tick, with a line that says they are not in the total, what tax is still to come and whether a discount applies. The line to sign says what is being signed, "Accepted at $17,534.10 plus extras ticked", so it stands on a second page as well as on the first, and the contact beside it is for "Questions and signed copies". It starts on the totals' line, unless one of the two tables has a sum that widens its number columns and the other has not.
 
-- The offer is held to 5.4 in, about 85 characters, so it reads as prose above a full-width table.
+- The offer runs the full 6.5 in, the measure of a business letter, on the same edges as the table under it.
+- The total stands last in the list at the top, 26 pt in the display face, and the same figure closes the table.
+- The table, the total, the extras and the line to sign follow one another closely, and what room is left stands at the bottom.
 - With no `options` the first table carries the foot; with them the second does, so the signature is always last.
 - A quote may be options alone: the second table is headed "Options", there is no total, the line over the table names the currency, the deposit and the conditions follow the options, and the line to sign reads "Accepted by".
 - An extra "On request" has no price to sign for. The offer says how it will be settled, as `options_only` does; the page promises nothing the writer did not.
-- Alone in the foot, the signature keeps its place and width at the right.
+- With no contact beside it, the signature keeps its place and width at the right.
 - Capacity: the example fills its US Letter page. One more row, in either table, moves the extras and the signature to a second page together: while the extras need less than 6 in they are kept with the signature, so the boxes ticked are on the sheet that is signed. Longer lists break between rows, and so do options with no line items before them, which would leave page 1 empty. Rates from a million up can widen the number columns enough to part a table that only just fitted.
 - A project name of 80 capital Ws with no space, or a run of 150 characters in the offer, prints past the margin.
 
@@ -44,17 +46,16 @@ The blank is a **document**: the word, today's date, the last day of thirty and 
 
 ## Fonts and scripts
 
-The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and Japanese draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
+The kit's Figtree covers the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and Japanese draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
 
 ## What Word cannot hold
 
-- `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its rule sits close under the line above.
 - `docx::font_weight_flattened`: medium weight becomes regular.
 - The two rules of a signature meet in one line.
 - Rows. The PDF never splits a row; through LibreOffice a long document can split one between its first line and its detail.
 - The extras and the signature are not kept on one page: Word breaks where it likes.
 
-Everything else, the band, the table with its repeating header, the totals and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
+Everything else, the letterhead, the table with its repeating header, the totals, the foot under them and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
 
 ## Fields no click reaches
 

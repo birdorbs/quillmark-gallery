@@ -1,35 +1,33 @@
 // The agreements kit: a cover page of key terms over numbered standard terms.
-// Two voices run through it. The agreement's fixed wording is set in the serif in near-black
-// ink; what the parties fill in is set by `value` in the sans, in the blue of a pen. One
-// grid holds every page: names in the narrow left column, wording in the wide right one.
+// It is set as law offices set a contract: one book face, in black, on one-inch margins. What the
+// parties fill in stands alone beside its label, or underlined inside a sentence, where `value`
+// puts it. The key terms are a table of two columns; the standard terms run the full measure.
 
 // Palette
 
-#let ink = rgb("#1d2026")
-#let pen = rgb("#0a1a6b")
-#let muted = rgb("#565b66")
-#let hairline = rgb("#c9ccd3")
+#let ink = black
+#let muted = rgb("#555555")
+#let hairline = rgb("#b8b8b8")
 
-// Typefaces and the type scale
+// Typeface and the type scale
 
 #let serif = "Literata"
-#let display = "Literata 36pt"
-#let sans = "Schibsted Grotesk"
 
-#let size = (label: 6.8pt, small: 8pt, terms: 9.7pt, body: 9.8pt, parties: 12.5pt, section: 18pt, title: 29pt)
+#let size = (small: 8.5pt, body: 10pt, section: 13pt, title: 18pt)
 
 // Measures
 
-#let margins = (top: 46pt, bottom: 44pt, x: 54pt)
-#let aside = 124pt
-#let gutter = 20pt
-#let rule = (light: 0.5pt + hairline, write: 0.6pt + rgb("#7c828e"), strong: 0.9pt + ink)
+#let margins = (top: 56pt, bottom: 52pt, x: 72pt)
+#let aside = 126pt
+#let gutter = 14pt
+#let rule = (light: 0.5pt + hairline, write: 0.6pt + ink, strong: 0.75pt + ink)
+#let _row-inset = 6.5pt
 #let papers = (us_letter: "us-letter", a4: "a4")
 
 /// The pattern a date prints in.
 #let date = "[month repr:long] [day padding:none], [year]"
 
-#let _leading = (small: 0.5em, body: 0.56em, terms: 0.64em)
+#let _leading = (small: 0.48em, body: 0.54em, terms: 0.62em)
 
 #let _blank(value) = value == none or value == "" or value == [] or value == ()
 
@@ -50,8 +48,27 @@
 }
 
 #let _small(body, fill: muted) = {
-  set text(font: sans, size: size.small, fill: fill)
+  set text(size: size.small, fill: fill)
   set par(leading: _leading.small, spacing: _leading.small + 0.2em)
+  body
+}
+
+// A run of letters, digits and marks that no space breaks, such as a web address, set to fit
+// `width`: whole where it fits, a little smaller where that is enough, and otherwise broken
+// after its marks, or anywhere when it has none. A break is an empty box,
+// which adds no character, so the text copied out of the PDF is the text typed. The parts stay
+// outside it: Word receives the hyphens of a boxed text as another character.
+#let _fitted(width, body) = {
+  show regex("[\p{Latin}\p{Greek}\p{Cyrillic}\p{N}\p{P}\p{S}]{16,}"): it => context {
+    let fits(part) = measure(text(part)).width <= width
+    let scale = width / measure(it).width
+    let split(marks) = it.text.matches(regex("(?:\\w+://)?[^" + marks + "]*[" + marks + "]+|[^" + marks + "]+$")).map(found => found.text)
+    if scale >= 1 { it } else if scale >= 0.86 { text(size: 0.995em * scale, it) } else {
+      let parts = ("@", "@/", "@/?&=#", "@/?&=#._-").map(split).find(parts => parts.all(fits))
+      if parts == none { parts = it.text.clusters() }
+      parts.join(box())
+    }
+  }
   body
 }
 
@@ -64,7 +81,7 @@
     selector(<agreements-term-end>).after(mark.location()),
   ).first().location().page() >= page)
   if open.len() > 0 {
-    place(top + left, dx: margins.x, dy: margins.top + 8pt, block(width: aside, {
+    place(top + left, dx: margins.x, dy: margins.top + _row-inset, block(width: aside, {
       set par(leading: _leading.body)
       text(size: size.body, weight: "semibold", fill: muted, open.last().value)
     }))
@@ -74,7 +91,7 @@
 /// Sets the page, the text and the document's title and author. Use it as
 /// `#show: kit.sheet.with(..)`. `author` is a `str`, or an array of one for each party.
 /// `running-title` and `running-note` print left and right in the header from the second page
-/// on. `page-label` words the page number in every footer.
+/// on. A `running-note` of more than two lines is left out. `page-label` words the page number in every footer.
 #let sheet(
   paper: "us_letter",
   title: none,
@@ -99,7 +116,11 @@
         column-gutter: 2em,
         align: (left + bottom, right + bottom),
         // Word sets the column a little narrower; the space keeps the title on one line there.
-        running-title + h(24pt), running-note,
+        running-title + h(24pt), if _blank(running-note) { none } else { layout(region => {
+          let note = _fitted(region.width, running-note)
+          // A third line would climb into the edge an office printer leaves blank.
+          if measure(width: region.width, note).height <= measure([x\ x]).height { note }
+        }) },
       ))
     },
     background: _continued-name,
@@ -113,50 +134,37 @@
 
 // The cover page
 
-// A run of letters, digits and marks that no space breaks, such as a web address, set to fit
-// `width`: whole where it fits, a little smaller where that is enough, and otherwise broken
-// after its marks, or anywhere when it has none. A break is an empty box,
-// which adds no character, so the text copied out of the PDF is the text typed. The parts stay
-// outside it: Word receives the hyphens of a boxed text as another character.
-#let _fitted(width, body) = {
-  show regex("[\p{Latin}\p{Greek}\p{Cyrillic}\p{N}\p{P}\p{S}]{16,}"): it => context {
-    let fits(part) = measure(text(part)).width <= width
-    let scale = width / measure(it).width
-    let split(marks) = it.text.matches(regex("(?:\\w+://)?[^" + marks + "]*[" + marks + "]+|[^" + marks + "]+$")).map(found => found.text)
-    if scale >= 1 { it } else if scale >= 0.86 { text(size: 0.995em * scale, it) } else {
-      let parts = ("@", "@/", "@/?&=#", "@/?&=#._-").map(split).find(parts => parts.all(fits))
-      if parts == none { parts = it.text.clusters() }
-      parts.join(box())
-    }
-  }
-  body
-}
-
 /// The agreement's title, the document's first heading. `parties`, an array of what the parties
-/// are called, prints beneath in their voice, blank ones left out.
-#let title(body, parties: ()) = {
+/// are called, prints beneath, joined by `joiner`, blank ones left out.
+#let title(body, parties: (), joiner: [ and ]) = {
   let named = parties.filter(name => not _blank(name))
-  block(above: 0pt, below: if named.len() > 0 { 15pt } else { 20pt }, {
-    set par(leading: 0.3em)
-    _heading(1, body, font: display, size: size.title, weight: "medium", tracking: -0.012em)
-  })
+  block(above: 0pt, below: if named.len() > 0 { 9pt } else { 14pt }, _heading(1, body, size: size.title, weight: "semibold"))
   if named.len() > 0 {
-    block(above: 0pt, below: 16pt, layout(region => _fitted(region.width, text(font: sans, size: size.parties, weight: "medium", fill: pen, named.join(text(fill: muted)[ · ])))))
+    block(above: 0pt, below: 13pt, layout(region => _fitted(region.width, named.join(joiner))))
   }
 }
 
 /// The title of a part of the cover page, a level-1 heading over the `key-terms` that follow
 /// it. `note`, a sentence about the part, prints beneath in small type.
 #let section(body, note: none) = {
-  block(above: 28pt, below: if _blank(note) { 12pt } else { 5pt }, sticky: true, _heading(1, body, font: display, size: size.section, weight: "medium"))
-  if not _blank(note) { block(above: 0pt, below: 12pt, sticky: true, _small(note)) }
+  block(above: 22pt, below: if _blank(note) { 8pt } else { 5pt }, sticky: true, _heading(1, body, size: size.section, weight: "semibold"))
+  if not _blank(note) { block(above: 0pt, below: 8pt, sticky: true, _small(note)) }
 }
 
 // Whether what is being set belongs to a choice the parties did not take.
 #let _declined = state("agreements-declined", false)
 
-/// What a party filled in, in the parties' voice. A blank value prints a rule to write on.
-/// Inline, the rule is `width` wide, with `unit`, the word that measures it, after it; with
+// What a writer's marks look like inside a value.
+#let _typed(body) = {
+  show heading: set text(size: size.body, weight: "semibold")
+  set table(stroke: rule.light)
+  show raw: set text(font: serif, size: 1.25em)
+  _trimmed(body)
+}
+
+/// What a party filled in. Inside a sentence it is underlined, as a blank filled on paper is, so
+/// a reader finds what was agreed among the printed words. A blank value prints a rule to write
+/// on. Inline, the rule is `width` wide, with `unit`, the word that measures it, after it; with
 /// `lines`, the value is a block and its blank is that many rules across the column. `hint`
 /// prints under a blank block value. In a choice the parties did not take, a blank value has no
 /// rule: it prints its hint, or a dash. `over`, for a blank with `lines`, lays something on each
@@ -164,11 +172,8 @@
 /// room above it.
 #let value(body, width: 60pt, unit: none, lines: none, hint: none, over: none) = {
   if not _blank(body) {
-    show heading: set text(size: size.body, weight: "bold")
-    set table(stroke: rule.light)
-    show raw: set text(font: sans, size: 1.25em)
-    let filled = text(font: sans, size: 1.04em, weight: "medium", fill: pen, _trimmed(body))
-    if lines == none { filled } else { layout(region => _fitted(region.width, filled)) }
+    let filled = _typed(body)
+    if lines == none { underline(stroke: 0.5pt + ink, offset: 2pt, filled) } else { layout(region => _fitted(region.width, filled)) }
   } else { context if _declined.get() {
     if _blank(hint) [—] else { hint }
   } else if lines == none {
@@ -198,16 +203,14 @@
   let side = 8.4pt
   if checked {
     place(box(width: side, height: side, align(center + horizon, text(
-      font: sans,
-      size: 11pt,
-      weight: "bold",
-      fill: pen,
+      size: 13pt,
+      weight: "semibold",
       top-edge: "bounds",
       bottom-edge: "bounds",
       sym.times,
     ))))
   }
-  box(width: side, height: side, stroke: 0.8pt + if checked { pen } else { ink.lighten(35%) })
+  box(width: side, height: side, stroke: 0.7pt + if checked { ink } else { muted })
 }
 
 /// One choice of `options`: a drawn checkbox beside its wording.
@@ -241,7 +244,7 @@
 #let _term-rows(terms) = grid(
   columns: (aside, 1fr),
   column-gutter: gutter,
-  inset: (y: 8pt),
+  inset: (y: _row-inset),
   stroke: (x, y) => (top: if y == 0 { rule.strong } else { rule.light }, bottom: rule.light),
   ..terms.map(term => (
     {
@@ -277,7 +280,7 @@
 /// party. `height` is the room to write in, which a row with nothing left to write gives up.
 /// `open` says whether the row is still to be written on, where its values cannot: a form field
 /// is content, and yet a blank.
-#let signature-row(label, note: none, height: 20pt, open: auto, ..values) = (
+#let signature-row(label, note: none, height: 18pt, open: auto, ..values) = (
   open: open,
   label: label,
   note: note,
@@ -296,16 +299,16 @@
   table(
     columns: (aside + gutter, ..spaced(parties.map(_ => 1fr)).map(width => if width == [] { gap } else { width })),
     align: left + bottom,
-    inset: (x: 0pt, y: 3.5pt),
+    inset: (x: 0pt, top: 5pt, bottom: 3.5pt),
     stroke: none,
     table.header(
       [],
-      ..spaced(parties.map(party => text(font: sans, size: size.label, weight: "bold", tracking: 0.09em, fill: ink, party))),
+      ..spaced(parties.map(party => text(size: size.small, weight: "semibold", party))),
     ),
     ..rows.pos().map(row => {
       let values = range(parties.len()).map(i => row.values.at(i, default: none))
       let left = values.map(value => if row.open == auto { _blank(value) } else { row.open })
-      let height = if left.any(open => open) { row.height } else { calc.min(row.height, 20pt) }
+      let height = if left.any(open => open) { row.height } else { calc.min(row.height, 16pt) }
       (
         pad(right: gap, {
           row.label
@@ -313,7 +316,7 @@
         }),
         ..spaced(values.zip(left).map(((filled, open)) => table.cell(stroke: (bottom: if open { rule.write } else { rule.light }), {
           let room = box(width: 0pt, height: height)
-          if _blank(filled) { room } else { layout(region => room + _fitted(region.width, value(filled))) }
+          if _blank(filled) { room } else { layout(region => room + _fitted(region.width, _typed(filled))) }
         }))),
       )
     }).flatten(),
@@ -321,7 +324,7 @@
 })
 
 /// The licence line of someone else's wording, in small type.
-#let attribution(body) = block(above: 11pt, below: 0pt, inset: (left: aside + gutter), _small(body))
+#let attribution(body) = block(above: 11pt, below: 0pt, _small(body))
 
 // The standard terms
 
@@ -386,8 +389,7 @@
       if top != "<span>" { _refuse("a </span> that closes nothing", source.slice(0, found.end)) }
       let target = anchors.at(_anchor-key(source.slice(open.last().start, found.start), anchors), default: none)
       open = close(open, body => {
-        let marked = text(fill: pen, body)
-        if target == none { marked } else { link(target, marked) }
+        if target == none { body } else { link(target, body) }
       })
     } else if mark.starts-with("!") {
       _refuse("an image", mark)
@@ -491,33 +493,40 @@
   _check-anchors(source, anchors)
   if not _blank(part) [#metadata(part)<agreements-part>]
   if read.title != none {
-    block(above: 30pt, below: 18pt, _heading(1, read.title, font: display, size: size.section, weight: "medium"))
+    block(above: 22pt, below: 13pt, _heading(1, read.title, size: size.section, weight: "semibold"))
   }
-  set text(size: size.terms)
+  set text(size: size.body)
   set par(leading: _leading.terms, spacing: _leading.terms + 0.4em)
   show regex("\bSections? \d+(\.\d+)*(\([a-z]\))*"): it => it.text.replace(" ", "\u{a0}")
 
-  // One hang for each level, so every number in the terms fits and every text at that level
-  // shares an edge.
+  // The clauses and their subclauses hang on one edge, their numbers outside it; each deeper level
+  // hangs inside the one above.
   let hang(level) = {
     let numbers = read.blocks.filter(block => block.kind == "clause" and block.level == level)
-    let widest = calc.max(0pt, ..numbers.map(block => measure(block.number).width))
-    calc.max(if level == 1 { 24pt } else { 16pt }, widest + 7pt)
+    calc.max(18pt, ..numbers.map(block => measure(block.number).width + 9pt))
   }
-  let hangs = range(1, calc.max(1, ..read.blocks.map(block => if block.level == none { 0 } else { block.level + 1 }))).map(hang)
-  let edge(level) = hangs.slice(0, level).sum(default: 0pt)
+  let first = calc.max(hang(0), hang(1))
+  let edge(level) = first + range(2, level + 1).map(hang).sum(default: 0pt)
+
+  // A name runs into its text; alone on its line it stands over its subclauses. The box keeps a
+  // heading in the line of its text in Word too, where it would open a paragraph of its own.
+  let named(name, level, alone) = if level == 0 {
+    show heading: it => text(size: size.body, weight: "semibold", it.body)
+    let title = heading(level: 2, _inline(name, anchors))
+    if alone or name.len() > 60 { title } else { box(title) }
+  } else { strong(_inline(name, anchors)) }
 
   let part(item, first: false, leads: false) = {
-    let above = if first { 0pt } else if item.kind == "paragraph" { 1.15em } else { 0.95em }
-    if item.kind == "paragraph" or item.level == 0 {
-      let level = if item.level == none { 0 } else { item.level }
-      return block(above: above, below: 0pt, inset: (left: edge(level)), _inline(item.text, anchors))
+    let above = if first { 0pt } else { 0.95em }
+    if item.kind == "paragraph" {
+      return block(above: above, below: 0pt, inset: (left: if item.level == none { 0pt } else { edge(item.level) }), _inline(item.text, anchors))
     }
     let (name, text) = _named(item.text)
-    block(above: above, below: 0pt, sticky: leads, inset: (left: edge(item.level - 1)), grid(
-      columns: (hangs.at(item.level - 1), 1fr),
-      item.number,
-      { if name != none { strong(_inline(name, anchors)) + [ ] }; _inline(text, anchors) },
+    let hang = if item.level < 2 { edge(0) } else { hang(item.level) }
+    block(above: above, below: 0pt, sticky: leads, inset: (left: edge(item.level) - hang), grid(
+      columns: (hang, 1fr),
+      if item.level == 0 { std.text(weight: "semibold", item.number) } else { item.number },
+      { if name != none { named(name, item.level, text == "") + [ ] }; _inline(text, anchors) },
     ))
   }
 
@@ -525,29 +534,13 @@
   for item in read.blocks {
     if item.level == none or item.level == 0 and item.kind == "clause" { groups.push((item,)) } else { groups.last().push(item) }
   }
-  grid(
-    columns: (aside, 1fr),
-    column-gutter: gutter,
-    row-gutter: 15pt,
-    ..groups.map(group => {
-      let head = group.first()
-      let label = []
-      if head.kind == "clause" {
-        let (name, text) = _named(head.text)
-        head.text = text
-        label = if name == none { std.text(weight: "semibold", head.number) } else {
-          _heading(2, grid(columns: (17pt, 1fr), [#head.number#" "], _inline(name, anchors)), size: size.terms, weight: "semibold")
-        }
-      }
-      let items = if head.text == "" { group.slice(1) } else { (head,) + group.slice(1) }
-      let whole = items.all(item => item.kind == "paragraph" or item.level == 0) and items.map(item => item.text.len()).sum(default: 0) < 1000
-      let body = items.enumerate().map(((i, item)) => {
-        let next = items.at(i + 1, default: none)
-        let leads = next != none and item.level != none and next.level != none and next.level > item.level and (_named(item.text).last() == "" or item.text.ends-with(":"))
-        part(item, first: i == 0, leads: leads)
-      }).join()
-      (label, grid.cell(breakable: not whole, body))
-    }).flatten(),
-  )
+  for (g, group) in groups.enumerate() {
+    let whole = group.all(item => item.kind == "paragraph" or item.level == 0) and group.map(item => item.text.len()).sum(default: 0) < 1000
+    block(above: if g == 0 { 0pt } else { 1.25em }, below: 0pt, breakable: not whole, group.enumerate().map(((i, item)) => {
+      let next = group.at(i + 1, default: none)
+      let leads = next != none and item.level != none and next.level != none and next.level > item.level and (_named(item.text).last() == "" or item.text.ends-with(":"))
+      part(item, first: i == 0, leads: leads)
+    }).join())
+  }
   for line in read.closing { closing(_inline(line, anchors)) }
 }

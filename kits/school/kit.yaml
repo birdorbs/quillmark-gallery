@@ -1,6 +1,6 @@
 name: school
 title: School
-description: A teacher's paperwork, from the plan for one lesson to the syllabus of a course, over one design for reading at a glance and one set of shapes for school, class and teacher.
+description: A teacher's paperwork, from the plan for one lesson to the syllabus of a course, over one plain page of headed sections and one set of shapes for school, class and teacher.
 package: school-kit
 version: 0.1.0
 cast:

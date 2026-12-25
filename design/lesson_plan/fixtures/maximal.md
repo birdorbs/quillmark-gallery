@@ -76,6 +76,9 @@ teacher:
   email: marguerite.oyelaran@saltmeadow-district.example
 school:
   name: Birdorbs Elementary School, Science and Engineering Magnet Program, East Campus
+  logo:
+    src: images/wordmark.png
+    alt: Birdorbs Elementary School
 ~~~
 
 For a substitute: the tide-wheel kits are in the gray cabinet by the sink, top shelf, counted and bagged. The water tray is on the back bench; fill it only to the line.

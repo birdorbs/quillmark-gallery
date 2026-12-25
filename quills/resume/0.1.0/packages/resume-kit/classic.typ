@@ -1,37 +1,34 @@
-// The classic one-column look: EB Garamond, a brick accent, small-cap headings over a hairline.
+// The page: EB Garamond in one black, a centered header, small-cap headings over a hairline.
 
 #import "@local/quillmark-helper:0.2.0" as qm
 #import "data.typ": contact, joined, papers, words as english
 
 #let ink = rgb("#161616")
-#let accent = rgb("#7a2e22")
 #let muted = rgb("#555555")
 #let hairline = rgb("#9a9a9a")
 
 #let serif = "EB Garamond"
-#let size = (small: 9.5pt, body: 10.5pt, heading: 12.5pt, label: 13.5pt, name-least: 26pt, name: 32pt)
+#let size = (small: 10pt, body: 10.5pt, heading: 12.5pt, name: 24pt)
 
 #let leading = 0.56em
-#let gap = (section: 19pt, heading: 10pt, entry: 14pt, role: 12pt, part: 7.5pt, item: 7.5pt)
-// Bullets hang in the margin, so that every line of text starts on one edge.
-#let hang = 0.948 * size.body
+#let gap = (section: 17pt, heading: 10pt, entry: 14pt, role: 12pt, part: 7.5pt, item: 7.5pt)
 #let rule = 0.5pt + hairline
-#let margins = (x: 0.8in, top: 0.7in, bottom: 0.65in)
+#let margins = (x: 0.8in, top: 0.65in, bottom: 0.65in)
 
 #let sheet(paper: "us_letter", title: none, author: none, name: none, lang: "en", words: english, body) = {
   set document(title: if title != none { title } else { words.resume }, author: if author == none { () } else { author })
   set page(
     paper: papers.at(paper, default: papers.us_letter),
-    margin: (left: margins.x - hang, right: margins.x, top: margins.top, bottom: margins.bottom),
+    margin: (x: margins.x, top: margins.top, bottom: margins.bottom),
     footer-descent: 0.25in,
     footer: context {
       if counter(page).final().first() > 1 {
-        set text(size: size.small, fill: muted, style: "italic")
-        pad(left: hang, grid(
+        set text(size: size.small, fill: muted)
+        grid(
           columns: (1fr, auto),
           name,
           [#words.page #counter(page).display(words.page-count, both: true)],
-        ))
+        )
       }
     },
   )
@@ -39,10 +36,8 @@
   set par(leading: leading, spacing: gap.entry)
   set strong(delta: 200)
   show raw: set text(font: serif, size: 1.25em)
-  pad(left: hang, body)
+  body
 }
-
-#let dot = text(fill: accent, size: 0.8em, "•")
 
 // An address has no space to break at. It breaks after its punctuation, or in a long run of letters,
 // at an empty box, which adds no character to the text a reader copies.
@@ -51,53 +46,48 @@
   body
 }
 
-#let header(basics, separator: dot) = {
-  set par(leading: leading)
-  let named = basics.name != "" or basics.label != ""
-  if named {
-    let set-name = text.with(weight: "regular", top-edge: "cap-height", bottom-edge: "baseline")
+// The head of the page, centered: the name, then the contact `items` on as few lines as hold them,
+// the lines of like length and no item split. `label` is the headline, between the two.
+#let header(basics, items: auto, label: true) = {
+  set par(leading: 0.5em)
+  set align(center)
+  let headline = if label { qm.ink(basics, "label") }
+  if basics.name != "" {
     show heading: set block(above: 0pt, below: 0pt)
-    let label = text(size: size.label, style: "italic", fill: muted, qm.ink(basics, "label"))
-    layout(area => {
-      let name = qm.ink(basics, "name")
-      // A name too long for one line shrinks to the least size, then wraps.
-      let wide(at) = measure(set-name(size: at, name)).width
-      let at = size.name * calc.clamp(0.99 * (area.width / calc.max(1pt, wide(size.name))), size.name-least / size.name, 1)
-      show heading: set text(size: at, weight: "regular", top-edge: "cap-height", bottom-edge: "baseline")
-      let beside = name != none and wide(at) + measure(label).width + 24pt < area.width
-      let name = if name != none { heading(level: 1, name) }
-      if beside {
-        grid(
-          columns: (auto, 1fr),
-          align: (left + bottom, right + bottom),
-          name, label,
-        )
-      } else {
-        name
-        if basics.label != "" { block(above: 12pt, below: 0pt, label) }
-      }
-    })
+    show heading: set text(size: size.name, weight: "regular", top-edge: "cap-height", bottom-edge: "baseline")
+    heading(level: 1, qm.ink(basics, "name"))
   }
-  let items = contact(basics)
-  if items.len() > 0 {
-    set text(size: size.small)
-    let between = [#h(0.6em)#separator#h(0.6em)]
-    block(above: if named { 12pt } else { 0pt }, below: 0pt, layout(area => {
+  if headline != none { block(above: 11pt, below: 0pt, text(size: size.heading, headline)) }
+  let items = if items == auto { contact(basics) } else { items }
+  if items.len() == 0 { return }
+  set text(size: size.small)
+  set par(leading: 0.55em)
+  let between = [#h(0.5em)·#h(0.5em)]
+  block(above: if headline != none { 9pt } else { 11pt }, below: 0pt, width: 100%, layout(area => {
+    let items = items.map(item => if measure(item).width > area.width { breaking(item) } else { item })
+    let set-in(width) = {
       let lines = ((),)
-      for item in items.map(item => if measure(item).width > area.width { breaking(item) } else { item }) {
+      for item in items {
         let longer = lines.last() + (item,)
-        if lines.last().len() > 0 and measure(longer.join(between)).width > area.width {
+        if lines.last().len() > 0 and measure(longer.join(between)).width > width {
           lines.push((item,))
         } else {
           lines.last() = longer
         }
       }
-      lines.map(line => line.join(between)).join(linebreak())
-    }))
-  }
+      lines
+    }
+    let count = set-in(area.width).len()
+    let (low, high) = (0pt, area.width)
+    while high - low > 1pt {
+      let middle = (low + high) / 2
+      if set-in(middle).len() <= count { high = middle } else { low = middle }
+    }
+    set-in(high).map(line => line.join(between)).join(linebreak())
+  }))
 }
 
-#let summary(body) = if body != none and body != "" { block(above: 14pt, below: 0pt, body) }
+#let summary(body) = if body != none and body != "" { block(above: 15pt, below: 0pt, body) }
 
 #let section(title) = {
   show heading: it => block(
@@ -107,7 +97,7 @@
     width: 100%,
     inset: (bottom: 3.5pt),
     stroke: (bottom: rule),
-    text(size: size.heading, weight: "regular", fill: accent, tracking: 0.06em, smallcaps(it.body)),
+    text(size: size.heading, weight: "regular", tracking: 0.06em, smallcaps(it.body)),
   )
   heading(level: 2, title)
 }
@@ -145,7 +135,7 @@
 #let entry-list(entries, words: english) = {
   let body(e) = (
     e.summary,
-    if e.points.len() > 0 { pad(left: -hang, list(marker: [•], indent: 0pt, body-indent: 0.6em, spacing: gap.item, ..e.points)) },
+    if e.points.len() > 0 { list(marker: [•], indent: 0pt, body-indent: 0.6em, spacing: gap.item, ..e.points) },
     if e.tail != none { text(style: "italic", fill: muted, e.tail) },
   ).filter(part => part != none)
   let one-line(e) = (e.role, e.detail, e.place, e.site).all(part => part == none) and body(e).len() == 0

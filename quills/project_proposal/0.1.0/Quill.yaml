@@ -68,7 +68,7 @@ schema:
       deliverables:
         type: array
         max: 20
-        description: What the client gets, one row each, the most important first. The names are repeated in the box on the first page.
+        description: What the client gets, one row each, the most important first. The names are repeated on the first page.
         items:
           type: object
           properties:
@@ -270,10 +270,10 @@ schema:
         shape: blocks
         max: 6000
         example: |
-          - **Payment.** We invoice as five milestones are met, the first when you sign the statement of work and the last when you accept the report. Each invoice is due in 30 days.
-          - **Consoles.** We order them the day you accept. The supplier needs eight weeks, so to be ready by March 14 this offer closes on December 18.
+          - **Payment.** We invoice at five milestones, the last when you accept the report, each due in 30 days.
+          - **Consoles.** They take eight weeks to arrive, so we need your answer by December 18.
           - **Changes.** Work beyond this proposal starts once we have both agreed its price in writing.
-          - **Agreement.** The work falls under our Master Services Agreement of August 14, 2026. A statement of work follows in January.
+          - **Agreement.** The work falls under our Master Services Agreement of August 14, 2026.
         description: The conditions the offer is made on, such as when you invoice, what you need from the client, how changes are agreed and which contract applies. Leave blank for none.
 
       issued:
@@ -406,6 +406,9 @@ schema:
             max: 100
             example: Birdorbs Systems
             description: Your business or personal name, printed above the title and at the signature.
+          logo:
+            type: image
+            description: A logo, PNG or JPEG, at least 200 pixels tall. A square mark sits beside your name; a wide wordmark replaces the name at the head of the first page. Leave blank for none.
           address:
             type: text
             shape: lines

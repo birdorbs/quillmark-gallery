@@ -12,6 +12,8 @@
 #let leading = (event: 0.35em, text: 0.5em)
 #let tracking = 0.08em
 #let least-gap = 8pt
+// The logo is as tall as the capitals of a name at its largest size.
+#let logo-size = (width: 56pt, height: 28pt, gap: 10pt)
 #let good-gap = 12pt
 
 // Each output's ticket, its stub at the right-hand end, and how far ink keeps from a cut.
@@ -276,6 +278,16 @@
   pieces.all(piece => measure(text(size: form.size, piece)).width <= body-width)
 }
 
+#let logo = if d.organizer.logo != none {
+  let draw = qm.image.with(d.organizer, "logo", decorative: d.organizer.name != "")
+  context {
+    let tall = draw(height: logo-size.height)
+    if measure(tall).width <= logo-size.width { tall } else { draw(width: logo-size.width) }
+  }
+}
+// What the logo leaves the event's name of the line.
+#let event-room() = body-width - if logo != none { measure(logo).width + logo-size.gap } else { 0pt }
+
 #let event-face(s, body) = text(stretch: 75%, size: s, weight: "semibold", body)
 #let stub-face(body) = text(size: size.small, weight: "medium", body)
 
@@ -441,7 +453,13 @@
 // The body's two groups, set top down and bottom up; the space left falls between them.
 #let top-group(i, layout) = {
   head-line(number(i))
-  if d.event != "" { v(10pt); event-name(i == 0, layout) }
+  if d.event != "" or logo != none {
+    v(10pt)
+    let name = event-name(i == 0, layout)
+    if logo == none { name } else {
+      grid(columns: (1fr, auto), align: (left + horizon, right + horizon), name, logo)
+    }
+  }
   if date-line != none { v(calc.max(8pt, if layout.event != none { 4pt + 0.2 * layout.event.size } else { 0pt })); date-line }
   if layout.venue != none { v(5pt); venue-in(layout.venue) }
 }
@@ -488,20 +506,21 @@
     tall + bottom + gap <= body-height
   }
 
-  let event = (size: size.event-least, width: body-width, halves: false, cut: false)
+  let event-width = event-room()
+  let event = (size: size.event-least, width: event-width, halves: false, cut: false)
   let stub = (width: stub-width, halves: false, cut: false)
   if d.event != "" {
     let points(from, to) = range(int(from.pt()), int(to.pt()) - 1, step: -1).map(n => n * 1pt)
-    let lines-at(s) = lines-of(event-at(s), body-width, s, leading.event)
-    let set-at(s) = if halves-fit(body => event-face(s, body), body-width) {
-      (size: s, width: body-width, halves: true, cut: false)
-    } else { (size: s, width: balanced(event-at(s), body-width, s, leading.event), halves: false, cut: false) }
+    let lines-at(s) = lines-of(event-at(s), event-width, s, leading.event)
+    let set-at(s) = if halves-fit(body => event-face(s, body), event-width) {
+      (size: s, width: event-width, halves: true, cut: false)
+    } else { (size: s, width: balanced(event-at(s), event-width, s, leading.event), halves: false, cut: false) }
     let facts = venue-forms.find(form => form.size == size.fact and venue-fits(form))
     let roomy(s) = holds(set-at(s), facts, gap: good-gap)
     let one = points(size.event, size.event-one-line).find(s => lines-at(s) == 1 and roomy(s))
     let two = points(size.event, size.event-full).find(s => lines-at(s) <= 2 and roomy(s))
     let full = points(size.event-full, size.event-least).find(s => lines-at(s) <= 2)
-    let too-wide = unbroken(d.event, word => event-face(size.event-least, word), body-width)
+    let too-wide = unbroken(d.event, word => event-face(size.event-least, word), event-width)
     if full == none or too-wide or lines-of(stub-event(), stub-width, size.small, leading.text) > 2 {
       qm.warn("event", "This name is too long for two lines on the ticket. Shorten it.")
     }
@@ -511,7 +530,7 @@
     }
     // A word too long for any line, which has warned, is cut off at the measure, so that only
     // the name is clipped and Word draws only it as a picture, not the whole half.
-    event.cut = unbroken(d.event, word => event-face(event.size, word), body-width)
+    event.cut = unbroken(d.event, word => event-face(event.size, word), event-width)
     stub.cut = unbroken(d.event, stub-face, stub-width)
   }
 

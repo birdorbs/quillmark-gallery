@@ -275,6 +275,9 @@ teacher:
   reply_time: "Within one working day, Monday to Friday; not at weekends"
 school:
   name: "University of Birdorbs, North Campus and Saltmeadow Harbour Centre"
+  logo:
+    src: images/wordmark.png
+    alt: University of Birdorbs
   department: "Department of Horticulture, Food Systems and Environmental Technology"
   website: "www.university.birdorbs.example/horticulture-and-food-systems"
 ~~~

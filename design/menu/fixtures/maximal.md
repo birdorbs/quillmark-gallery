@@ -1,7 +1,7 @@
 ~~~
 $quill: menu@0.1
 $kind: main
-title: The Long Table at The Birdorbs Supper Room and Wine Bar
+title: The Long Table at Chez Birdorbs Restaurant and Wine Bar
 subtitle: A harvest dinner of seven courses, each with a wine from the valley, for forty
 held_on: '2027-09-25'
 sections:
@@ -101,13 +101,16 @@ note: 'A service charge of 20% is added to every bill and shared among the whole
 paper: us_letter
 venue:
   name: The Barn at Fernhill Farm, by the old mill pond on the county road
+  logo:
+    src: images/wordmark.png
+    alt: Chez Birdorbs
   address: '41 Mill Pond Road, at the end of the gravel lane past the orchard
 
     Millbrook Falls, NY 12534
 
     '
   phone: (518) 555-0137 · bookings and events
-  website: supper-room-and-wine-bar.birdorbs.example/harvest
+  website: chez-restaurant-and-wine-bar.birdorbs.example/harvest
   hours: Wednesday to Sunday, from 5 pm until the last table leaves
 ~~~
 

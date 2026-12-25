@@ -1,17 +1,17 @@
 #import "@local/quillmark-helper:0.2.0" as qm
 #import "@local/letter-kit:0.1.0" as kit
 
-#let size = (nameplate: 15pt, headline: 26pt, subhead: 13pt, release: 9pt, embargo: 10.5pt, reach: 9pt)
-#let band-inset = 9pt
+#let size = (nameplate: 16pt, headline: 19pt, subhead: 12.5pt)
 
 #let d = qm.data
 #let page = kit.geometry(d.paper)
 #let a4 = d.paper == "a4"
-#let date = qm.ink(d, "date", page.date)
-#let day-pattern = "[weekday]" + if a4 { " " } else { ", " } + page.date
+#let date = qm.ink(d, "date", page.pattern)
+#let day-pattern = "[weekday]" + if a4 { " " } else { ", " } + page.pattern
 #let organization = qm.ink(d, "from.name")
 #let message = d.at("$body", default: "")
 #let written = message != ""
+#let half = (page.measure - 24pt) / 2
 
 // The release line
 
@@ -36,7 +36,7 @@
 }
 
 #let document-embargo = "EMBARGOED" + if until != none {
-  " until " + clock(until) + if d.release.time_zone != "" { " " + qm.str(d.release.time_zone) } + ", " + until.display(page.date)
+  " until " + clock(until) + if d.release.time_zone != "" { " " + qm.str(d.release.time_zone) } + ", " + until.display(page.pattern)
 }
 
 #if embargoed {
@@ -56,27 +56,18 @@
         or (lifts - d.date == duration(days: 1) and until.hour() < 8)
     )
     if d.date != none and d.date != lifts and not zones-apart {
-      qm.warn("date", "The embargo lifts on " + lifts.display(page.date) + " and the dateline says " + d.date.display(page.date) + ". Check that both are meant.")
+      qm.warn("date", "The embargo lifts on " + lifts.display(page.pattern) + " and the dateline says " + d.date.display(page.pattern) + ". Check that both are meant.")
     }
   }
 }
 
-#let release-line = {
-  set text(font: kit.sans, size: size.release, weight: "medium", tracking: 0.06em)
-  set par(leading: 0.6em, spacing: 6pt)
-  if embargoed {
-    set text(size: size.embargo, fill: white)
-    // A grid, since Word narrows a filled block to its text.
-    grid(columns: 1fr, fill: kit.accent, inset: (x: 12pt, y: band-inset + 1pt), {
-      upper(embargo)
-      parbreak()
-      text(size: kit.size.small, weight: "regular", tracking: 0pt)[
-        Not for publication, broadcast or posting#if until != none [ before then].
-      ]
-    })
-  } else if d.release.value == "immediate" {
-    grid(columns: 1fr, stroke: (y: kit.rule), inset: (y: band-inset), upper(qm.region("release.value")[For immediate release]))
-  }
+#let release-line = if embargoed {
+  block(above: 0pt, below: 0pt, text(weight: "semibold", fill: kit.accent, upper(embargo)))
+  block(above: kit.leading.note + 2pt, below: 0pt)[
+    Not for publication, broadcast or posting#if until != none [ before then].
+  ]
+} else if d.release.value == "immediate" {
+  text(weight: "semibold", upper(qm.region("release.value")[For immediate release]))
 }
 
 // `body` at `size`, or smaller where that would take a second line.
@@ -87,10 +78,7 @@
 
 // The embargo again, for the head of every later page: pages part.
 #let banner = if embargoed {
-  set text(font: kit.sans, weight: "medium", tracking: 0.06em, fill: white)
-  // The width is written out for Word, which would stop a fraction at the text column.
-  let across = page.measure + page.gutter + page.aside
-  grid(columns: across, fill: kit.accent, inset: (x: 12pt, y: 5.8pt), on-one-line(upper(embargo), size.release))
+  on-one-line(text(weight: "semibold", fill: kit.accent, upper(embargo)), kit.size.note)
 }
 
 #if (d.headline != "" or written) and d.contacts.all(row => row.phone == "" and row.email == "") {
@@ -149,13 +137,10 @@
   author: qm.str(d.from.name),
   banner: banner,
   running: if d.headline != "" { on-one-line(qm.ink(d, "headline"), kit.size.small) },
-  // The space before the words is room for Word, which sets the line a little wider.
-  page-label: (page, pages) => [#h(8pt)Page~#page~of~#pages],
-  continued: text(size: kit.size.note, fill: kit.muted)[— more —],
+  continued: text(size: kit.size.note)[— more —],
 )
 
 #let nameplate = if organization != none and not (d.from.logo != none and d.from.logo_has_name) {
-  show "&": set text(fill: kit.accent)
   set par(leading: 0.4em)
   let face = (font: kit.display, weight: "medium")
   layout(column => text(
@@ -165,100 +150,63 @@
   ))
 }
 #let logo = if d.from.logo != none {
-  kit.bounded((..size) => qm.image(d.from, "logo", decorative: true, ..size), height: 36pt)
+  kit.bounded((..size) => qm.image(d.from, "logo", decorative: true, ..size), height: 34pt)
 }
 
-#let label = text(font: kit.sans, size: size.release, weight: "medium", tracking: 0.06em, fill: kit.accent, upper[News release])
-
-#kit.opening(letterhead: if logo != none and nameplate != none {
-  context {
-    let (width, height) = measure(logo)
-    let mark = width + 12pt
-    grid(
-      columns: (mark, page.measure - mark, 1fr),
-      rows: height,
-      column-gutter: (0pt, page.gutter),
-      align: (left + bottom, left + bottom, right + bottom),
-      logo, nameplate, label,
-    )
-  }
-} else {
-  grid(
-    columns: (page.measure, 1fr),
-    column-gutter: page.gutter,
-    align: (left + top, right + top),
-    logo + nameplate,
-    {
-      // Down to the baseline of the name.
-      if nameplate != none { v(kit.cap.serif * size.nameplate - kit.cap.sans * size.release) }
-      block(above: 0pt, label)
-    },
-  )
+#kit.opening(letterhead: context {
+  let label = [News release]
+  let mark = measure(logo)
+  let cells = (
+    if logo != none { (mark.width + 12pt, logo) },
+    (1fr, nameplate),
+    (measure(label).width + 2pt, label),
+  ).filter(cell => cell != none)
+  block(width: 100%, above: 0pt, below: 0pt, stroke: (bottom: kit.rule), inset: (bottom: 11pt), grid(
+    columns: cells.map(cell => cell.first()),
+    rows: if logo != none { mark.height } else { auto },
+    align: horizon,
+    ..cells.map(cell => cell.last()),
+  ))
 })
 
-#kit.across({
-  release-line
-  context {
-    if d.headline != "" {
-      set par(leading: 0.36em)
-      let across = page.measure + page.gutter + page.aside
-      let face = (font: kit.display, weight: "medium")
-      let size = fitting(qm.str(d.headline), size.headline, across, ..face)
-      block(above: 24pt, below: 0pt, heading(level: 1, balanced(text(..face, size: size, qm.ink(d, "headline")), across)))
-    }
-    if d.subhead != "" {
-      set par(leading: 0.5em)
-      let across = page.measure + page.gutter
-      let size = fitting(qm.str(d.subhead), size.subhead, across)
-      block(above: 16pt, below: 0pt, balanced(text(size: size, fill: kit.muted, qm.ink(d, "subhead")), across))
-    }
-  }
-})
+// When the news may be used, then whom to ring
 
-#v(kit.gap)
-
-// The narrow column: whom to ring
-
-#let practical = context {
-  let width = page.aside
-  let details = d.contacts.map(row => (qm.str(row.phone), qm.str(row.email))).flatten()
-  // One size for every number and address: the largest that holds them on a line, down to the
-  // kit's small type.
-  let reach = calc.clamp(
-    calc.min(..details.map(value => {
-      let natural = measure(text(font: kit.sans, size: size.reach, value)).width
-      size.reach * calc.min(1, 0.99 * width / calc.max(natural, 1pt))
-    }), size.reach) / 1pt,
-    kit.size.small / 1pt,
-    size.reach / 1pt,
-  ) * 1pt
-  set text(font: kit.sans, size: reach, fill: kit.ink)
-  set par(leading: kit.leading.small, spacing: kit.leading.small)
-  let part(row, key, draw: body => body) = {
-    if row.at(key) != "" { draw(kit.held(qm.ink(row, key), width)) }
-  }
-  let small = text.with(size: kit.size.small, fill: kit.muted)
-  let contacts = d.contacts.map(row => kit.lines(
-    part(row, "name", draw: text.with(weight: "medium")),
-    part(row, "title", draw: small),
-    part(row, "phone", draw: body => telephone(qm.str(row.phone), body)),
-    part(row, "email", draw: body => link("mailto:" + qm.str(row.email), body)),
-  )).filter(contact => contact != none)
-  let labelled(name, body) = if body != none { kit.lines(kit.label(name), body) }
-  let groups = (
-    ..contacts.enumerate().map(((i, contact)) => if i > 0 { contact } else {
-      labelled(if contacts.len() == 1 [Media contact] else [Media contacts], contact)
-    }),
-    labelled([Pictures], part(d, "pictures", draw: linked)),
-  ).filter(group => group != none)
-  groups.map(group => block(above: 0pt, below: kit.leading.small + 9pt, group)).join()
+#let contacts = {
+  let part(row, key, draw: body => body) = if row.at(key) != "" { draw(qm.ink(row, key)) }
+  (
+    ..d.contacts.map(row => ([Media contact], kit.lines(
+      (part(row, "name"), part(row, "title")).filter(part => part != none).join[, ],
+      part(row, "phone", draw: body => telephone(qm.str(row.phone), body)),
+      part(row, "email", draw: body => link("mailto:" + qm.str(row.email), body)),
+    ))),
+    ([Pictures], if d.pictures != "" { linked(qm.ink(d, "pictures")) }),
+  ).filter(group => group.last() != none).map(((name, body)) => kit.lines(strong(name), kit.held(body, half)))
 }
 
-// Beside the first lines of the text, its first label on their baseline.
-#place(left, dy: kit.cap.serif * kit.size.body - kit.cap.sans * kit.size.label, block(
-  width: page.measure + page.gutter + page.aside,
-  grid(columns: (page.measure, 1fr), column-gutter: page.gutter, [], practical),
-))
+#{
+  set text(size: kit.size.note)
+  set par(leading: kit.leading.note, spacing: kit.leading.note)
+  if release-line != none { block(above: 12pt, below: 0pt, text(size: kit.size.body, release-line)) }
+  if contacts.len() > 0 {
+    block(above: 15pt, below: 0pt, grid(columns: (half, half), column-gutter: 24pt, row-gutter: 11pt, ..contacts))
+  }
+}
+
+#context {
+  if d.headline != "" {
+    set par(leading: 0.42em)
+    let face = (font: kit.display, weight: "medium")
+    let size = fitting(qm.str(d.headline), size.headline, page.measure, ..face)
+    block(above: 24pt, below: 0pt, heading(level: 1, balanced(text(..face, size: size, qm.ink(d, "headline")), page.measure)))
+  }
+  if d.subhead != "" {
+    set par(leading: 0.55em)
+    let size = fitting(qm.str(d.subhead), size.subhead, page.measure)
+    block(above: 12pt, below: 0pt, balanced(text(size: size, qm.ink(d, "subhead")), page.measure))
+  }
+}
+
+#if d.headline != "" or d.subhead != "" { v(20pt, weak: true) }
 
 #set heading(offset: 1)
 
@@ -269,17 +217,17 @@
 #let about = if d.from.about != "" or d.from.website != "" {
   set text(size: kit.size.note)
   set par(leading: kit.leading.note, spacing: kit.leading.note + 4pt)
-  block(above: over, below: 0pt, inset: (top: 2 * kit.pitch.body - over), block(stroke: (top: kit.rule), inset: (top: 10pt), width: 100%, {
-    if organization != none { block(above: 0pt, below: kit.leading.note + 2pt, kit.label[About #organization]) }
+  block(above: over, below: 0pt, inset: (top: 1.5 * kit.pitch.body - over), {
+    if organization != none { block(above: 0pt, below: kit.leading.note + 1pt, strong[About #organization]) }
     qm.ink(d, "from.about")
     if d.from.about != "" { parbreak() }
     if d.from.website != "" { link(web(qm.str(d.from.website)), qm.region("from.website", bare(qm.str(d.from.website)))) }
-  }))
+  })
 }
 
 #kit.body(
   if written [#if dateline != none [#dateline — ]#message],
   none,
   about,
-  if written { block(above: over, below: 0pt, width: 100%, inset: (top: 1.5 * kit.pitch.body - over), align(center, text(fill: kit.muted)[\#\#\#])) },
+  if written { block(above: over, below: 0pt, width: 100%, inset: (top: 1.5 * kit.pitch.body - over), align(center)[\#\#\#]) },
 )

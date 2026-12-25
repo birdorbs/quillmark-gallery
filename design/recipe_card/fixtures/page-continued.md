@@ -2,7 +2,7 @@
 $quill: recipe_card@0.1
 $kind: main
 title: Christmas cake, fed through Advent
-source: The Supper Room Kitchen Winter Supper Club, p. 88
+source: The Chez Birdorbs Winter Supper Cookbook, p. 88
 makes: 1
 makes_unit: cake
 prep_minutes: 60

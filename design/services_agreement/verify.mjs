@@ -60,7 +60,7 @@ function renumbered(markdown) {
 function printed(pdf) {
 	const page = /Page size:\s+([\d.]+) x ([\d.]+)/.exec(execFileSync('pdfinfo', [pdf], QUIET));
 	const [width, height] = [Math.ceil(page[1]), Math.floor(page[2])];
-	const area = ['-x', '0', '-y', '36', '-W', String(width), '-H', String(height - 74)];
+	const area = ['-x', '0', '-y', '44', '-W', String(width), '-H', String(height - 88)];
 	return execFileSync('pdftotext', ['-raw', '-nopgbrk', ...area, pdf, '-'], QUIET);
 }
 

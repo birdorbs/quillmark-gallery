@@ -45,8 +45,8 @@ schema:
               type: text
               max: 20
               default: ""
-              description: The code your till or booking system gave this card, such as BSR-7K4M-02. It prints exactly as typed, and each card needs its own. Leave blank if you do not use codes; the page never makes one up.
-              example: BSR-7K4M-02
+              description: The code your till or booking system gave this card, such as CHB-7K4M-02. It prints exactly as typed, and each card needs its own. Leave blank if you do not use codes; the page never makes one up.
+              example: CHB-7K4M-02
             giver:
               type: text
               title: From
@@ -59,21 +59,21 @@ schema:
               max: 80
               default: ""
               description: A line from the giver, such as Happy birthday. Leave blank for none.
-              example: Happy birthday. Order the cake you keep *eyeing*.
+              example: Happy birthday. Order the cake you keep eyeing.
         example:
           - recipient: Priya Raman
             value: 150
-            code: BSR-7K4M-02
+            code: CHB-7K4M-02
             giver: Aunt Meera
-            message: Happy birthday. Order the cake you keep *eyeing*.
+            message: Happy birthday. Order the cake you keep eyeing.
           - recipient: Łukasz Wiśniewski
             service: A five-course dinner for two
-            code: BSR-9T2X-03
+            code: CHB-9T2X-03
             giver: Everyone at the office
             message: Bring Zoë. She has the better appetite.
           - value: 75
             service: Toward dinner and a bottle from the cellar
-            code: BSR-3H8R-04
+            code: CHB-3H8R-04
 
       currency:
         type: enum
@@ -108,7 +108,7 @@ schema:
         type: text
         title: Redemption address
         max: 80
-        example: supper-room.birdorbs.example/gift/{code}
+        example: chez.birdorbs.example/gift/{code}
         description: The web address where a card is redeemed or its balance checked, printed as a QR code in the ring over the word Redeem. Write {code} where each card's own code belongs. Leave blank for an ornament instead.
 
       title:
@@ -142,7 +142,7 @@ schema:
           name:
             type: text
             max: 60
-            example: The Birdorbs Supper Room
+            example: Chez Birdorbs
             description: The name the customer knows. Leave blank for a rule to write or stamp it on.
           logo:
             type: image
@@ -161,5 +161,5 @@ schema:
           website:
             type: text
             max: 40
-            example: supper-room.birdorbs.example
+            example: chez.birdorbs.example
             description: Your web address, without https. Leave blank for none.

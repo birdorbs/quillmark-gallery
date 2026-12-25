@@ -5,12 +5,12 @@
 
 // Palette. `accent` is the default a quill replaces through `sheet(accent: ..)`.
 
-#let ink = rgb("#16191d")
-#let accent = rgb("#1d4f91")
-#let muted = rgb("#59616d")
-#let hairline = rgb("#d3d7de")
-#let wash = rgb("#f4f5f7")
-#let tones = (neutral: muted, good: rgb("#1a7447"), warn: rgb("#96580a"), bad: rgb("#b3261e"))
+#let ink = rgb("#1a1a1a")
+#let accent = rgb("#1f3a5f")
+#let muted = rgb("#595959")
+#let hairline = rgb("#c9c9c9")
+#let wash = rgb("#f6f6f6")
+#let tones = (neutral: ink, good: ink, warn: rgb("#7a4a00"), bad: rgb("#8f1d1d"))
 
 // Typefaces and the type scale
 
@@ -19,27 +19,26 @@
 #let mono = ("JetBrains Mono", serif)
 
 #let size = (
-  label: 7pt,
-  running: 7.5pt,
-  small: 8.5pt,
-  table: 8.5pt,
-  fact: 9pt,
+  running: 8.5pt,
+  small: 9.5pt,
+  table: 9.5pt,
+  fact: 9.5pt,
+  sans-body: 10pt,
   body: 11pt,
-  subsection: 12.5pt,
-  section: 16pt,
-  lead: 12.5pt,
-  title: 26pt,
-  covers: (46pt, 38pt, 30pt, 23pt),
+  subsection: 11.5pt,
+  section: 14pt,
+  title: 20pt,
+  covers: (26pt, 22pt, 18pt),
 )
 
 // Measures. Space between parts is a multiple of `unit`; the text block is `text-width` wide on
-// every paper, about 72 characters of the body face.
+// every paper, which leaves an inch at either side of US Letter.
 
 #let unit = 6pt
-#let text-width = 5.2in
-#let rule = (strong: 0.8pt + ink, medium: 0.5pt + ink, light: 0.5pt + hairline)
+#let text-width = 6.5in
+#let rule = (strong: 0.75pt + ink, medium: 0.5pt + ink, light: 0.5pt + hairline)
 #let papers = (us_letter: (name: "us-letter", width: 8.5in, height: 11in), a4: (name: "a4", width: 210mm, height: 297mm))
-#let margins = (top: 1.2in, bottom: 1.25in)
+#let margins = (top: 1in, bottom: 1in)
 
 /// Date patterns for `qm.ink` and `datetime.display`: `long` in a fact, `short` beside other
 /// facts, `row` in a table column, `day` in a sentence that needs no year, `iso` where a standard
@@ -154,10 +153,10 @@
 
 // Theme
 
-#let theme = state("report-kit-theme", (accent: accent, margin: 0pt, top: 0pt))
+#let theme = state("report-kit-theme", (heading: sans, margin: 0pt, top: 0pt))
 
-// A tone is a colour, `accent` (the quill's own) or a key of `tones`.
-#let tone-colour(tone) = if type(tone) == color { tone } else if tone == "accent" { theme.get().accent } else { tones.at(tone, default: tones.neutral) }
+// A tone is a colour or a key of `tones`.
+#let tone-colour(tone) = if type(tone) == color { tone } else { tones.at(tone, default: tones.neutral) }
 
 // Nothing to print: an empty value, or one that holds only spaces and the marks `qm.region`
 // leaves around nothing.
@@ -238,17 +237,8 @@
 
 // Text
 
-/// A tracked small-cap label, the kit's recurring device.
-#let label(body, fill: muted) = text(
-  font: sans,
-  size: size.label,
-  weight: "semibold",
-  tracking: 0.09em,
-  fill: fill,
-  number-type: "lining",
-  number-width: "proportional",
-  upper(body),
-)
+/// The name of a value, in the weight of a heading.
+#let label(body) = text(weight: "semibold", body)
 
 // A `lines` field typed with a closing newline ends in a break, which would open a gap
 // before whatever follows it.
@@ -264,78 +254,46 @@
 /// The parts that exist, one to a line. `none` where none does.
 #let lines(..parts) = parts.pos().map(trimmed).filter(part => not blank(part)).join(linebreak())
 
-/// A status word on a tinted field. `tone` is `neutral`, `accent`, `good`, `warn`, `bad` or a
-/// colour. `solid: true` fills the field with it and sets the word in white, for the one state among
-/// several that has to be found first. A blank word prints nothing.
-#let pill(word, tone: "neutral", solid: false) = if not blank(word) { context {
-  let colour = tone-colour(tone)
-  box(
-    fill: if solid { colour } else { colour.lighten(90%) },
-    radius: 2pt,
-    inset: (x: 4.5pt),
-    outset: (y: 2.5pt),
-    text(
-      font: sans,
-      size: size.label,
-      weight: "semibold",
-      tracking: 0.08em,
-      fill: if solid { white } else { colour },
-      number-type: "lining",
-      upper(word),
-    ),
-  )
-} }
-
-/// A label over its value, on its own or as a cell of `facts`. `none` where the value is blank.
-#let fact(name, body) = if not blank(body) {
-  block(above: 2.5 * unit, below: 2.5 * unit, {
-    set text(font: sans, size: size.fact, number-type: "lining")
-    set par(justify: false, leading: 0.5em)
-    block(above: 0pt, below: unit, label(name))
-    block(above: 0pt, below: 0pt, body)
-  })
+/// A status as a word. `tone` is `neutral`, `good`, `warn`, `bad` or a colour. The two that ask for
+/// attention are bold as well as coloured, so a grey print picks them out. A blank word prints nothing.
+#let status(word, tone: "neutral") = if not blank(word) {
+  if tone in ("neutral", "good") { word } else { text(fill: tone-colour(tone), weight: "semibold", word) }
 }
 
-/// A strip of labelled facts between two hairlines. Without `columns`, the cells that exist
-/// stand in one row from edge to edge, each as wide as it needs, and wrap onto further rows when
-/// they do not fit. With `columns`, they fill that grid and a `none` cell leaves its place empty.
-/// `ruled: false` drops the lines. With no cell it prints nothing.
-#let facts(..cells, columns: auto, ruled: true) = {
-  let cells = if columns == auto { cells.pos().filter(cell => cell != none) } else { cells.pos() }
-  if cells.all(cell => cell == none) { return }
-  let gutter = 4 * unit
-  set text(font: sans, size: size.fact, number-type: "lining")
+/// A name and its value, for `facts`. `none` where the value is blank.
+#let fact(name, body) = if not blank(body) { (name: name, body: body) }
+
+/// A small table of facts, each name beside its value, `columns` of them to a row, between two
+/// rules as wide as the text. With no fact it prints nothing.
+#let facts(..cells, columns: 2) = {
+  let cells = cells.pos().filter(cell => cell != none)
+  if cells.len() == 0 { return }
+  let columns = calc.min(columns, cells.len())
+  let rows = calc.ceil(cells.len() / columns)
+  set text(size: size.fact)
   set par(justify: false, leading: 0.5em)
-  block(
-    width: 100%,
-    above: 3 * unit,
-    below: 3 * unit,
-    stroke: if ruled { (top: rule.strong, bottom: rule.light) },
-    inset: if ruled { (y: 1.5 * unit) } else { 0pt },
-    if columns != auto {
-      grid(columns: columns, column-gutter: gutter, row-gutter: 2 * unit, ..cells)
-    } else {
-      layout(space => {
-        let rows = ((),)
-        let used = 0pt
-        for cell in cells {
-          let width = calc.min(measure(cell).width, space.width)
-          if rows.last().len() > 0 and used + gutter + width > space.width {
-            rows.push(())
-            used = 0pt
-          }
-          used += width + if rows.last().len() > 0 { gutter }
-          rows.last().push((width, cell))
-        }
-        let single = rows.len() == 1
-        stack(spacing: 2 * unit, ..rows.map(row => grid(
-          columns: row.map(cell => cell.first()),
-          column-gutter: if single { 1fr } else { gutter },
-          ..row.map(cell => cell.last()),
-        )))
-      })
-    },
-  )
+  block(width: 100%, above: 3 * unit, below: 3 * unit, layout(space => {
+    // Word measures the same words a little wider.
+    let widest(i, part) = calc.max(..range(i, cells.len(), step: columns).map(at => measure(part(cells.at(at))).width))
+    let width(i) = widest(i, cell => label(cell.name)) * 1.06 + 2 * unit
+    // The values share the room by what they need, none with less than seven tenths of an even share.
+    let need(i) = calc.clamp(widest(i, cell => cell.body) / space.width, 0.7 / columns, 1.0)
+    let needs = range(columns).map(need)
+    let room = space.width - range(columns).map(width).sum()
+    // Where that would wrap a value that has room beside it, each takes its own width and an equal
+    // part of what is left.
+    let whole = range(columns).map(i => widest(i, cell => cell.body) * 1.04 + if i < columns - 1 { 2.5 * unit } else { 0pt })
+    let spare = room - whole.sum()
+    let wraps = needs.zip(whole).any(((need, whole)) => need / needs.sum() * room < whole)
+    let values = if wraps and spare >= 0pt { whole.map(width => width + spare / columns) } else { needs.map(need => need * 1fr) }
+    grid(
+      columns: range(columns).map(i => (width(i), values.at(i))).flatten(),
+      inset: (x, y) => (left: 0pt, right: if calc.odd(x) and x < 2 * columns - 1 { 2.5 * unit } else { 0pt }, y: 0.8 * unit),
+      stroke: (_, y) => (top: if y == 0 { rule.medium } else { rule.light }, bottom: if y == rows - 1 { rule.medium } else { rule.light }),
+      ..cells.map(cell => (label(cell.name), cell.body)).flatten(),
+      ..range(2 * (rows * columns - cells.len())).map(_ => none),
+    )
+  }))
 }
 
 // A run with no space in it, which may break after any character where a line cannot hold it. The
@@ -355,7 +313,7 @@
 }
 
 /// The people behind a document, one to a line: each `(name: .., detail: ..)`, the detail
-/// (a role, a team, an address, or an array of them) beside the name in small type. `none` where
+/// (a role, a team, an address, or an array of them) beside the name. `none` where
 /// there is nobody.
 #let byline(..people) = {
   let people = people.pos().filter(person => person != none and not blank(person.name)).map(person => {
@@ -363,18 +321,18 @@
     (name: person.name, detail: if type(detail) == array { detail.map(as-typed) } else { as-typed(detail) })
   })
   if people.len() == 0 { return }
-  set text(font: sans, size: size.fact, number-type: "lining")
+  set text(size: size.fact)
   set par(justify: false, leading: 0.5em)
   let gutter = 2.5 * unit
   let named = text.with(weight: "semibold")
-  let small = text.with(size: size.small, fill: muted)
+  let small = text.with(size: size.small)
   let rows(columns) = grid(
     columns: columns,
     column-gutter: gutter,
     row-gutter: 1.25 * unit,
     ..people.map(person => (
       named(person.name),
-      pad(top: (size.fact - size.small) * 0.75, small(detail(person.detail))),
+      small(detail(person.detail)),
     )).flatten(),
   )
   // The widest name and detail stand side by side, else the names wrap to make room, else each
@@ -397,19 +355,19 @@
 }
 
 /// Those at a meeting, in `columns` columns that fill downwards, each `(name: .., detail: ..)`
-/// with the detail beside the name in small type, and further details, given as an array, each on
+/// with the detail after the name, and further details, given as an array, each on
 /// a line under it. A person with a blank name is left out.
 #let people(..people, columns: 2) = {
   let shown = people.pos().filter(person => person != none and not blank(person.name))
   if shown.len() == 0 { return }
-  set text(font: sans, size: size.fact, number-type: "lining")
+  set text(size: size.fact)
   set par(justify: false, leading: 0.5em, hanging-indent: 1em)
   let deep = calc.ceil(shown.len() / columns)
   let lines(part) = for person in part {
     let parts = (person.at("detail", default: none),).flatten().filter(part => not blank(part)).map(as-typed)
     block(above: 1.1 * unit, below: 0pt, {
-      text(weight: "semibold", person.name)
-      if parts.len() > 0 { [ ] + h(0.25em) + text(size: size.small, fill: muted, parts.join(linebreak())) }
+      person.name
+      if parts.len() > 0 { [, ] + parts.join(linebreak()) }
     })
   }
   block(above: 1.25 * unit, below: 3 * unit, width: 100%, if columns == 1 { lines(shown) } else {
@@ -417,32 +375,19 @@
   })
 }
 
-/// A passage set apart by a rule in its tone down the left: a note, a decision, a risk. A blank
-/// body prints nothing.
-#let callout(body, title: none, tone: "accent") = if not blank(body) { context {
-  let colour = tone-colour(tone)
-  block(
-    width: 100%,
-    above: 2.5 * unit,
-    below: 2.5 * unit,
-    stroke: (left: 2pt + colour),
-    inset: (left: 2 * unit, y: 0.5 * unit),
-    {
-      if not blank(title) { block(above: 0pt, below: 1.25 * unit, sticky: true, label(fill: colour, title)) }
-      body
-    },
-  )
-} }
+/// A passage that opens with its name in bold, on the same line: a decision, a reason, a caution. A
+/// blank body prints nothing.
+#let run-in(title, body) = if not blank(body) { block(width: 100%, above: 2 * unit, below: 2 * unit, strong(title + [.]) + [ ] + body) }
 
 // Page
 
 // The size of a heading and the space around it, by level.
 #let heading-spec(level) = if level <= 2 {
-  (size: size.section, above: 5 * unit, below: 2.25 * unit)
+  (size: size.section, above: 4 * unit, below: 1.75 * unit)
 } else if level == 3 {
-  (size: size.subsection, above: 4 * unit, below: 1.75 * unit)
+  (size: size.subsection, above: 3 * unit, below: 1.5 * unit)
 } else {
-  (size: size.body, above: 3 * unit, below: 1.5 * unit)
+  (size: 1em, above: 2.5 * unit, below: 1.25 * unit)
 }
 
 // A section number without the title's level: `2`, `2.1`; in an appendix `A`, `A.1`.
@@ -456,7 +401,7 @@
 // The text sizes a table may take. One too wide for the measure at every size of `readable`
 // runs on into the right margin, as far as `table-edge` from the paper's edge. One too wide for
 // that too warns, and shrinks further so that its words stay apart.
-#let table-sizes = (readable: (8.5pt, 8pt, 7.5pt, 7pt), small: (6.5pt, 6pt, 5.5pt))
+#let table-sizes = (readable: (9.5pt, 9pt, 8.5pt, 8pt), small: (7.5pt, 7pt, 6.5pt, 6pt, 5.5pt))
 #let table-edge = 0.6in
 
 // A table's single-column cells, each with the column it stands in, and the depth of its header.
@@ -535,7 +480,7 @@
 
 // The gap between columns stands wholly on the left of a cell, so the first and the last column
 // meet the ends of the rules.
-#let table-gap = (x: 2 * unit / size.table * 1em, y: 0.9 * unit / size.table * 1em)
+#let table-gap = (x: 2 * unit / size.table * 1em, y: 0.75 * unit / size.table * 1em)
 #let table-inset(x, _) = (left: if x == 0 { 0pt } else { table-gap.x }, right: 0pt, y: table-gap.y)
 
 // The column widths `data-table` asks for. Typst holds an `fr` column to its share whatever its
@@ -592,7 +537,9 @@
     }
     if loose { breakable(8, it) } else { it }
   }
-  block(width: 100%, layout(space => {
+  // A few short rows keep to one page.
+  let small = cells.len() <= 9 * count and cells.all(cell => plain(cell.body).len() <= 60)
+  block(width: 100%, breakable: not small, layout(space => {
     let asked = table-tracks.get()
     // Word measures the same words a little wider, hence the slack, and has only bold for the
     // semibold of a heading, which a column of the writer's own width has no room to allow for.
@@ -605,7 +552,12 @@
     let with-gaps(widths) = widths.enumerate().map(((x, width)) => width + if x > 0 { 2 * unit } else { 0pt })
     let tracks = if asked != none { asked } else { it.columns }.map(track => if type(track) in (relative, ratio, length) { (track + 0pt + 0%).length.to-absolute() + (track + 0pt + 0%).ratio * space.width } else { track })
     if tracks.all(track => track == auto) and with-gaps(natural).sum() <= space.width {
-      return draw(if head > 1 { with-gaps(natural) }, size.table, false)
+      // A table of some width fills the text block, so that it and the text share both edges. A very
+      // narrow one would come apart, so it keeps the width of its words.
+      let widths = with-gaps(natural)
+      let slack = space.width - widths.sum()
+      let spread = slack < 0.55 * space.width
+      return draw(if spread { widths.map(width => width + slack / count) } else if head > 1 { widths }, size.table, false)
     }
     let least = widest(least-width)
     if asked != none {
@@ -647,11 +599,14 @@
 }
 
 // The text sizes code may take, and those a drawing may take after them.
-#let code-sizes = (readable: (8.5pt, 8pt, 7.5pt, 7pt), small: (6.5pt, 6pt, 5.5pt))
+#let code-sizes = (readable: (8.5pt, 8pt), small: (7.5pt, 7pt, 6.5pt, 6pt, 5.5pt))
 
 // How far a wrapped line of code hangs under its own indentation, in characters: deeper than a
 // level of indentation, so that it does not read as one.
 #let code-hang = 6
+
+// The longest listing that keeps to one page.
+#let whole-listing = 28
 
 // Whether a code block is laid out in two dimensions, as a diagram, a tree or a console's table
 // is, so that wrapping a line would destroy it.
@@ -665,7 +620,7 @@
 // Fits a code block to the width it stands in: smaller type while its longest line needs it, then
 // each long line wrapped under its own indentation, with a warning. A drawing runs on into the
 // right margin as a table does, and shrinks further, with a warning, before it wraps.
-#let fitted-code(it) = block(width: 100%, above: 2.5 * unit, below: 2.5 * unit, layout(space => {
+#let fitted-code(it) = block(width: 100%, above: 2.5 * unit, below: 2.5 * unit, breakable: it.lines.len() > whole-listing, layout(space => {
   let inset = 1.5 * unit
   let frame(width, body) = block(width: width, fill: wash, radius: 2pt, inset: inset, {
     set par(justify: false, leading: 0.62em)
@@ -738,7 +693,7 @@
 
 #let running(body) = {
   set par(justify: false, leading: 0.45em)
-  text(font: sans, size: size.running, fill: muted, number-type: "lining", body)
+  text(size: size.running, fill: muted, body)
 }
 
 // Two runs of small type at the two edges of a line. Each keeps one line while both fit; the
@@ -768,7 +723,8 @@
 }
 
 /// Sets the page, the body's typography and the document's title. Use it as
-/// `#show: kit.sheet.with(..)`. `accent` is the quill's colour. `numbered` numbers the sections.
+/// `#show: kit.sheet.with(..)`. `face` is the document's type: `serif` for all of it, `sans` for all of
+/// it, or `mixed`, a serif text under sans headings. `accent` is the colour of a link. `numbered` numbers the sections.
 /// `running-title` and `running-note` print left and right in the header from the second page
 /// on; `marking` prints in every footer, across from the page number, which `folio` words from
 /// the page and the page count (`none` prints no number) when there is more than one page. `margin` overrides any side of the
@@ -778,6 +734,7 @@
   title: none,
   author: (),
   lang: "en",
+  face: "mixed",
   accent: accent,
   numbered: true,
   running-title: none,
@@ -791,7 +748,7 @@
   let paper = papers.at(paper, default: papers.us_letter)
   let margin = (left: (paper.width - text-width) / 2, right: (paper.width - text-width) / 2, ..margins) + margin
   set document(title: title, author: author)
-  theme.update((accent: accent, margin: margin.right, top: margin.top))
+  theme.update((heading: if face == "serif" { serif } else { sans }, margin: margin.right, top: margin.top))
   set page(
     paper: paper.name,
     margin: margin,
@@ -815,10 +772,10 @@
     },
   )
 
-  set text(font: serif, size: size.body, fill: ink, lang: lang, number-type: "old-style")
+  set text(font: if face == "sans" { sans } else { serif }, size: if face == "sans" { size.sans-body } else { size.body }, fill: ink, lang: lang, number-type: "lining")
   set text(costs: (runt: 300%))
   set par(
-    justify: true,
+    justify: face != "sans",
     justification-limits: (tracking: (min: -0.01em, max: 0.015em)),
     leading: 0.68em,
     spacing: 1.05em,
@@ -829,7 +786,7 @@
   // Headings
 
   set heading(numbering: if numbered { section-numbering("1.1") })
-  show heading: set text(font: sans, weight: "semibold", number-type: "lining", hyphenate: false)
+  show heading: set text(font: if face == "serif" { serif } else { sans }, weight: "semibold", hyphenate: false)
   show heading: set par(justify: false, leading: 0.45em)
   show heading: it => {
     if it.level == 1 { return it }
@@ -838,12 +795,12 @@
     // A `return` here would drop the size set before it.
     set text(size: spec.size)
     if number == none { block(above: spec.above, below: spec.below, sticky: true, it.body) } else { context {
-      let number = text(fill: accent, number) + h(0.6em)
+      let number = number + h(0.6em)
       let hang = measure(number).width
       block(above: spec.above, below: spec.below, sticky: true, inset: (left: hang), h(-hang) + number + it.body)
     } }
   }
-  show heading.where(level: 1): set text(size: size.title, tracking: -0.012em)
+  show heading.where(level: 1): set text(size: size.title)
   show heading.where(level: 1): set block(above: 0pt, below: 0pt)
 
   // Running text
@@ -851,8 +808,8 @@
   show link: set text(fill: accent)
   show ref: set text(fill: accent)
   show cite: set text(fill: accent)
-  set list(marker: (text(fill: muted)[–], text(fill: muted)[·]), indent: 0pt, body-indent: 0.75em, spacing: 0.95em)
-  set enum(indent: 0pt, spacing: 0.95em, body-indent: 0.75em, numbering: n => text(font: sans, size: size.fact, number-type: "lining", fill: muted, numbering("1.", n)))
+  set list(marker: ([•], [–]), indent: 0pt, body-indent: 0.75em, spacing: 0.95em)
+  set enum(indent: 0pt, spacing: 0.95em, body-indent: 0.75em, numbering: "1.")
   set terms(hanging-indent: 1.5em)
   show quote.where(block: true): it => {
     let (body, source) = attributed(it)
@@ -860,12 +817,11 @@
       width: 100%,
       above: 2.5 * unit,
       below: 2.5 * unit,
-      inset: (left: 2 * unit),
-      stroke: (left: 1pt + hairline),
+      inset: (x: 4 * unit),
       {
         body
         if source != none {
-          block(above: 1.25 * unit, below: 0pt, text(font: sans, size: size.small, style: "normal", number-type: "lining", fill: muted, source))
+          block(above: 1.25 * unit, below: 0pt, text(size: size.small, style: "normal", source))
         }
       },
     )
@@ -878,7 +834,7 @@
   // Code
 
   set raw(theme: "code.tmTheme")
-  show raw: set text(font: mono, number-type: "lining", features: (calt: 0))
+  show raw: set text(font: mono, features: (calt: 0))
   show raw.where(block: true): set text(size: 8.5pt)
   // On top of the 0.8em Typst gives code: 0.86 of the text around it.
   show raw.where(block: false): set text(size: 1.075em)
@@ -894,8 +850,8 @@
     stroke: table-stroke,
     inset: table-inset,
   )
-  show table: set block(above: 3 * unit, below: 3 * unit)
-  show table: set text(font: sans, size: size.table, number-type: "lining")
+  show table: set block(above: 2 * unit, below: 3 * unit)
+  show table: set text(size: size.table)
   show table: set par(justify: false, leading: 0.5em, linebreaks: "simple")
   show table: fitted
   show figure: set align(left)
@@ -919,18 +875,18 @@
     it
   }
   show figure.caption: it => {
-    set text(font: sans, size: size.small, number-type: "lining")
+    set text(size: size.small)
     set par(justify: false, leading: 0.5em)
     set align(left)
-    block(sticky: it.position == top, balanced({
+    block(sticky: it.position == top, {
       text(weight: "semibold", it.supplement + [ ] + context it.counter.display(it.numbering))
       h(0.75em)
       it.body
-    }))
+    })
   }
   set math.equation(numbering: "(1)")
   show math.equation.where(block: true): fitted-equation
-  show math.equation: set text(font: if math-font != none { math-font } else { "Noto Sans Math" }, number-type: "lining")
+  show math.equation: set text(font: if math-font != none { math-font } else { "Noto Sans Math" })
 
   // References and contents
 
@@ -939,11 +895,11 @@
   show bibliography: set par(justify: false, leading: 0.58em, spacing: 0.9em)
   show outline.entry: it => {
     let top = it.level == 2
-    set text(font: sans, size: if top { size.fact } else { size.small }, fill: ink, number-type: "lining", weight: if top { "semibold" } else { "regular" })
+    set text(fill: ink, weight: if top { "semibold" } else { "regular" })
     show link: set text(fill: ink)
     block(above: if top { 2 * unit } else { 1.1 * unit }, below: 0pt, link(it.element.location(), it.indented(
-      if it.prefix() != none { text(fill: accent, it.prefix()) },
-      it.body() + box(width: 1fr, inset: (x: unit), if not top { repeat(gap: 3pt, text(fill: hairline)[.]) }) + text(weight: "regular", fill: muted, number-width: "tabular", it.page()),
+      if it.prefix() != none { it.prefix() },
+      it.body() + box(width: 1fr, inset: (x: unit), if not top { repeat(gap: 3pt, text(fill: muted)[.]) }) + text(weight: "regular", number-width: "tabular", it.page()),
     )))
   }
 
@@ -952,65 +908,105 @@
 
 // Openings
 
-// The type of a title.
-#let title-type(title-size) = text.with(font: sans, weight: "semibold", size: title-size, tracking: -0.012em)
-#let title-tries = (
-  two-lines: ((34pt, 2), (28pt, 2), (24pt, 4)),
-  one-line: ((28pt, 1), (26pt, 1), (28pt, 2), (24pt, 4)),
-)
+#let title-type(title-size) = text.with(weight: "semibold", size: title-size)
+// The settings a title may take, each a size and the most lines it may run to there.
+#let title-tries = ((size.title, 2), (17pt, 3), (14pt, 6))
 
-// The head shared by `title-block` and `cover`: a label, the title as the level-1 heading, a
-// subtitle. A title holding a word wider than the page may break it.
-// `tries` are the settings a title may take, each a size and the most lines it may run to there. The
-// first it fits is the one, else the last.
-#let masthead(title, kicker, subtitle, tries, subtitle-size) = layout(space => {
-  let fits(title-size, lines) = {
-    let dress = title-type(title-size)
-    measure(width: space.width, dress(title)).height <= (lines + 0.6) * title-size and least-width(title, dress) <= space.width
-  }
+// The most room a logo takes at the head of a page. One more than twice as wide as it is tall is a
+// wordmark, which says the name.
+#let mark-box = (width: 2in, height: 0.4in)
+
+// The head with a logo: a mark stands beside the name, and a wordmark in its place. A logo that
+// stands alone is not decoration, so it keeps its alternative text. The head rises into the top
+// margin, so that the rule and the page under it stand where they do without a logo.
+#let marked-head(organization, kind, mark) = context {
+  let across = measure(mark(height: mark-box.height, decorative: true)).width
+  let named = across <= 2 * mark-box.height and not blank(organization)
+  let size = if across > mark-box.width { (width: mark-box.width) } else { (height: mark-box.height) }
+  let cells = (
+    if named { (width: auto, gap: 1.5 * unit, body: mark(decorative: true, ..size)) },
+    (width: 1fr, gap: if blank(kind) { 0pt } else { 4 * unit }, body: if named { text(weight: "semibold", organization) } else { mark(decorative: false, ..size) }),
+    if not blank(kind) { (width: auto, gap: 0pt, body: align(right, kind)) },
+  ).filter(cell => cell != none)
+  // Word sets the raised head as a floating table and drops the space under it, so most of that
+  // space is a row of its own.
+  let gap = 2 * unit
+  set par(justify: false, leading: 0.5em)
+  let head = grid(
+    columns: cells.map(cell => cell.width),
+    rows: (auto, gap),
+    align: horizon + left,
+    inset: (x, y) => (right: cells.at(x).gap, bottom: if y == 0 { 1.25 * unit } else { 0pt }),
+    stroke: (_, y) => if y == 0 { (bottom: rule.strong) },
+    ..cells.map(cell => cell.body),
+  )
+  let line = measure(label[X]).height + unit
+  v(-calc.max(0pt, measure(width: text-width, head).height - gap - line))
+  block(width: 100%, above: 0pt, below: 3 * unit - gap, head)
+}
+
+// Who a document is from and what it is, over a rule, as the head of a first page.
+#let head(organization, kind, mark) = {
+  if mark != none and not blank(mark(height: mark-box.height, decorative: true)) { return marked-head(organization, kind, mark) }
+  let parts = (organization, kind)
+  if parts.all(blank) { return }
+  set par(justify: false, leading: 0.5em)
+  block(width: 100%, above: 0pt, below: 3 * unit, grid(
+    columns: if parts.any(blank) { (1fr,) } else { (1fr, auto) },
+    column-gutter: 0pt,
+    stroke: (bottom: rule.strong),
+    inset: (x, _) => (right: if x == 0 and parts.all(part => not blank(part)) { 4 * unit } else { 0pt }, bottom: unit),
+    align: (x, _) => bottom + if x == 0 { left } else { right },
+    ..parts.zip((text.with(weight: "semibold"), text)).filter(((part, _)) => not blank(part)).map(((part, dress)) => dress(part)),
+  ))
+}
+
+// The title as the level-1 heading at the first size of `tries` it fits, else the last, over the line
+// that says what the document is. A title holding a word wider than the page may break it.
+#let masthead(title, subtitle, tries) = layout(space => {
+  // The heading face, which is not the one around it where the two differ.
+  let face = theme.get().heading
+  let dress(title-size) = body => title-type(title-size)(font: face, body)
+  let fits(title-size, lines) = measure(width: space.width, dress(title-size)(title)).height <= (lines + 0.6) * title-size and least-width(title, dress(title-size)) <= space.width
   let title-size = tries.find(((title-size, lines)) => fits(title-size, lines))
   title-size = if title-size == none { tries.last().first() } else { title-size.first() }
-  if not blank(kicker) {
-    block(above: 0pt, below: 2.25 * unit, context label(fill: theme.get().accent, kicker))
-  }
   if not blank(title) {
-    show heading.where(level: 1): set text(size: title-size, hyphenate: least-width(title, title-type(title-size)) > space.width)
-    show heading.where(level: 1): set par(leading: 0.36em, linebreaks: "simple")
+    show heading.where(level: 1): set text(size: title-size, hyphenate: least-width(title, dress(title-size)) > space.width)
+    show heading.where(level: 1): set par(leading: 0.4em, linebreaks: "simple")
     show heading.where(level: 1): it => balanced(it)
     heading(level: 1, numbering: none, title)
   }
   if not blank(subtitle) {
     set par(justify: false, leading: 0.5em)
-    block(above: calc.max(2.25 * unit, 0.46 * title-size), below: 0pt, balanced(text(size: subtitle-size(title-size), style: "italic", fill: muted, subtitle)))
+    block(above: calc.max(1.5 * unit, 0.5 * title-size), below: 0pt, text(size: 12pt, subtitle))
   }
 })
 
-/// The head of a first page: `kicker` (a label: the organisation, the kind of document), the
-/// title as the level-1 heading, a subtitle, the `byline`, and a strip of `facts`.
-/// The title is set large, on two lines where it needs them; `one-line: true` sets it at
-/// 28 pt or 26 where that keeps it to one, which suits a page that is used more than read.
-#let title-block(title, kicker: none, subtitle: none, byline: none, facts: none, one-line: false) = {
-  masthead(title, kicker, subtitle, if one-line { title-tries.one-line } else { title-tries.two-lines }, _ => 13.5pt)
-  if byline != none { block(above: 3 * unit, below: 0pt, byline) }
-  if facts != none { facts } else { v(4 * unit) }
+/// The head of a first page: the `organization` at the left and the `kind` of document at the right
+/// over a rule, the title as the level-1 heading, a subtitle, the `byline`, and a table of `facts`.
+/// `mark` draws a logo: a function that takes `image`'s size arguments, as `qm.image.with(d, "logo")`.
+#let title-block(title, organization: none, mark: none, kind: none, subtitle: none, byline: none, facts: none) = {
+  head(organization, kind, mark)
+  masthead(title, subtitle, title-tries)
+  if byline != none { block(above: 2.5 * unit, below: 0pt, byline) }
+  if facts != none { facts } else { v(3 * unit) }
 }
 
-/// A cover page: the same parts as `title-block`, set large on a page of their own, with the
-/// byline and the facts at its foot. A long title is set smaller. The page carries the marking and
-/// no running header or page number.
-#let cover(title, kicker: none, subtitle: none, byline: none, facts: none) = {
+/// A cover page: the same parts as `title-block` on a page of their own, the title a third of the way
+/// down where it leaves room. The page carries the marking and no running header or page number.
+#let cover(title, organization: none, mark: none, kind: none, subtitle: none, byline: none, facts: none) = {
   [#metadata(none) <report-kit-cover>]
+  head(organization, kind, mark)
   v(1fr)
-  context line(length: 6 * unit, stroke: 2pt + theme.get().accent)
-  v(3 * unit)
-  masthead(title, kicker, subtitle, size.covers.map(title-size => (title-size, 3)), title-size => calc.max(13.5pt, 0.42 * title-size))
-  v(4fr)
-  // Word drops the flexible space and keeps a cell's inset.
+  masthead(title, subtitle, size.covers.map(title-size => (title-size, 3)))
+  v(0.3fr)
+  // Word keeps a cell's inset and drops the space above a block.
   let foot = (byline, facts).filter(part => part != none)
   if foot.len() > 0 {
-    grid(inset: (top: 4 * unit), foot.first())
+    grid(columns: (100%,), inset: (top: 2 * unit), foot.first())
     foot.slice(1).join()
   }
+  v(2.4fr)
   pagebreak(weak: true)
 }
 
@@ -1058,7 +1054,7 @@
       block(width: 100%, sticky: true, run.children.join() + parbreak())
     } else {
       // The box of a task is marker enough.
-      set list(marker: (none, text(fill: muted)[·], text(fill: muted)[–])) if is-task(run.children.first())
+      set list(marker: (none, [•], [–])) if is-task(run.children.first())
       run.children.join()
     }
   }
@@ -1115,28 +1111,27 @@
 }
 
 /// The width of the column of times `timed-section` stands beside.
-#let time-width = 1.1in
+#let time-width = 1.15in
 
 /// A section on a clock, such as an item of a meeting: `time` and a `note` under it (its length)
-/// in a column of their own on the left, `width` wide; beside them the title in the numbering of
-/// the page, a line of `detail`, an `aside` at the right edge (a pill), and the body of `source`,
+/// in a column of their own on the left, `width` wide, or none of it at `0pt`; beside them the title in
+/// the numbering of the page, a line of `detail`, an `aside` at the right edge, and the body of `source`,
 /// whose own headings stand beneath the title. `after` follows the body in the same column: a
-/// decision, a table of actions. A hairline opens it, but not at the top of a page, under the
+/// decision, what is to be done. A hairline opens it, but not at the top of a page, under the
 /// header's, nor where `ruled` is `false`. It keeps to one page until it is a third of a page tall,
 /// and with the next one where it is `sticky`; one that runs on repeats its number over the word
-/// `continued`. `numbered: false` takes the number off, as for a break. `outcomes` are further rows,
-/// each `(name: .., body: ..)` with the name as a label in the column on the left, level with the
-/// first line of a body set at `size`, in the colour `fill`. `continued-line` gives the number and the
-/// word `continued` a line of their own, over what runs on. `time-size` is the type size of the time.
-#let timed-section(title, source, time: none, note: none, detail: none, aside: none, after: none, outcomes: (), field: none, sticky: false, ruled: true, numbered: true, width: time-width, continued: [continued], continued-line: false, time-size: size.fact) = {
+/// `continued`. `numbered: false` takes the number off, as for a break.
+#let timed-section(title, source, time: none, note: none, detail: none, aside: none, after: none, field: none, sticky: false, ruled: true, numbered: true, width: time-width, continued: [continued]) = {
+  let columned = width > 0pt
+  let pad-y = if ruled { 2 * unit } else { 1.4 * unit }
   set heading(numbering: none) if not numbered
-  let small(body) = text(font: sans, size: size.small, fill: muted, number-type: "lining", body)
+  let small(body) = text(size: size.small, body)
   show heading.where(level: 2): it => {
     set text(size: size.subsection)
     context {
       // A word wider than the column may break in it.
       set text(hyphenate: least-width(it.body, text.with(size: size.subsection)) > 0.8 * text-width)
-      let number = if it.numbering != none { text(fill: theme.get().accent, counter(heading).display(it.numbering)) + h(0.6em) }
+      let number = if it.numbering != none { counter(heading).display(it.numbering) + h(0.6em) }
       let hang = measure(number).width
       block(above: 0pt, below: 0pt, sticky: true, inset: (left: hang), h(-hang) + number + it.body)
     }
@@ -1145,13 +1140,11 @@
   let level = if blank(title) { 0pt } else { (size.subsection - size.fact) * 0.73 }
   let words = if type(source) == dictionary { source.at("$body", default: none) } else { source }
   let below = if blank(words) { after } else { { sections(source, under: 2, field: field); after } }
-  let outcomes = outcomes.filter(outcome => outcome != none and not blank(outcome.body))
-  let headed = if below == none { 1 } else { 2 }
-  let rows = headed + outcomes.len()
+  let rows = if below == none { 1 } else { 2 }
   let cells = (
-    grid.cell(rowspan: headed, inset: (bottom: if outcomes == () { 2 * unit } else { 0pt }), pad(top: if blank(time) { level } else { level - (time-size - size.fact) * 0.73 }, {
+    grid.cell(rowspan: rows, inset: (bottom: pad-y), pad(top: level, {
       set par(justify: false, leading: 0.5em)
-      if not blank(time) { block(above: 0pt, below: 0.75 * unit, text(font: sans, size: time-size, weight: "semibold", number-type: "lining", time)) }
+      if not blank(time) { block(above: 0pt, below: 0.75 * unit, text(size: size.fact, weight: "semibold", time)) }
       if not blank(note) { block(above: 0pt, below: 0pt, small(note)) }
     })),
     {
@@ -1161,28 +1154,18 @@
     },
     if not blank(aside) { pad(left: 2 * unit, top: level, aside) },
     ..if below != none { (grid.cell(colspan: 2, below),) },
-    ..outcomes.map(outcome => (
-      pad(top: (outcome.at("size", default: size.body) - size.label) * 0.62, context {
-        // At the head of a page the item runs on to, the word drops below the number and `continued`,
-        // with no change to the height of its row, which would move what it is measured from.
-        let opening = query(selector(<report-kit-timed>).before(here())).last()
-        let word = label(fill: outcome.at("fill", default: muted), outcome.name)
-        if not continued-line and here().page() > opening.location().page() and here().position().y < theme.get().top + 3.5 * unit { move(dy: 2.25 * unit, word) } else { word }
-      }),
-      grid.cell(colspan: 2, outcome.body),
-    )).flatten(),
   )
   // The rule and the space around an item belong to its cells, which Word keeps across a page.
   let whole(rule-above, head: ()) = grid(
     columns: (width, 1fr, auto),
     stroke: (_, y) => if y == 0 and rule-above and head == () { (top: rule.light) },
-    inset: (_, y) => if y < head.len() { 0pt } else { (top: 2 * unit, bottom: if y == head.len() + rows - 1 { 2 * unit } else { 0pt }) },
+    inset: (_, y) => if y < head.len() { 0pt } else { (top: if y == head.len() { pad-y } else { 1.5 * unit }, bottom: if y == head.len() + rows - 1 { pad-y } else { 0pt }) },
     ..head,
     ..cells,
   )
   block(width: 100%, above: 0pt, below: 0pt, sticky: sticky, layout(space => {
     let opening = query(selector(<report-kit-timed>).after(here())).at(0, default: none)
-    let opens-page = opening != none and opening.location().position().y - 2 * unit < theme.get().top + 1pt
+    let opens-page = opening != none and opening.location().position().y - pad-y < theme.get().top + 1pt
     let ruled = ruled and not opens-page
     let tall = measure(width: space.width, whole(false)).height > (papers.a4.height - margins.top - margins.bottom) / 3
     // An item that may run on carries its rule and the word in a header, which every page repeats:
@@ -1193,49 +1176,38 @@
           if numbered and not blank(title) { counter(heading).display((..numbers) => str(numbers.pos().at(1, default: 0))) + [, ] }
           continued
         })
-        if continued-line { pad(top: 2 * unit, word) } else { place(top + left, dy: 2 * unit + 0.75pt, word) }
+        if not columned { pad(top: 2 * unit, word) } else { place(top + left, dy: 2 * unit + 0.75pt, word) }
       } else if ruled { line(length: 100%, stroke: rule.light) }))
     }
     block(width: 100%, breakable: tall, whole(ruled, head: if tall { (head,) } else { () }))
   }))
 }
 
-// A heading set as a label, for a part that is not a numbered section.
-#let part-heading(title) = {
-  show heading: it => block(above: 0pt, below: 1.75 * unit, sticky: true, label(it.body))
-  heading(level: 2, numbering: none, outlined: false, title)
-}
-
-// A part closed by a hairline, which a border would draw again at the foot of every page it runs over.
-#let closed(body) = block(width: 100%, above: 0pt, below: 4 * unit, body + block(above: 3 * unit, below: 0pt, line(length: 100%, stroke: rule.light)))
-
-/// The summary that opens a report, under its own label and closed by a hairline.
+/// The summary that opens a report, as a section with no number.
 #let summary(body, title: [Summary]) = if not blank(body) {
-  let lead = plain(body).clusters().len() <= 700
-  block(width: 100%, above: 0pt, below: 5 * unit, part-heading(title) + {
-    set text(size: size.lead) if lead
-    set par(justify: false, leading: 0.6em) if lead
-    body
-  })
+  heading(level: 2, numbering: none, outlined: false, title)
+  body
 }
 
 /// The table of contents: the sections after it, to `depth` levels below the title.
-#let contents(title: [Contents], depth: 2) = context closed(part-heading(title) + outline(
-  title: none,
-  target: selector(heading).after(here()),
-  depth: depth + 1,
-  indent: n => if n > 1 { (n - 1) * 1.5em } else { 0em },
-))
+#let contents(title: [Contents], depth: 2) = {
+  heading(level: 2, numbering: none, outlined: false, title)
+  context block(width: 100%, below: 4 * unit, outline(
+    title: none,
+    target: selector(heading).after(here()),
+    depth: depth + 1,
+    indent: n => if n > 1 { (n - 1) * 1.5em } else { 0em },
+  ))
+}
 
 /// An unnumbered section heading that still appears in the contents, such as References.
 #let plain-heading(title) = heading(level: 2, numbering: none, title)
 
-/// A part under a label for its heading, close over its content: a table of rows, a list, a few
-/// lines. For a page of short parts, where numbered sections would shout. `fill` is the label's
-/// colour. A blank body prints nothing.
-#let labelled(title, body, fill: muted) = if not blank(body) {
+/// A part under a small heading, close over its content: a table of rows, a list, a few lines. For a
+/// page of short parts, where numbered sections would shout. A blank body prints nothing.
+#let labelled(title, body) = if not blank(body) {
   {
-    show heading: it => block(above: 3.25 * unit, below: 1.25 * unit, sticky: true, label(fill: fill, it.body))
+    show heading: it => block(above: 3 * unit, below: 1.25 * unit, sticky: true, text(size: size.subsection, it.body))
     heading(level: 2, numbering: none, title)
   }
   show table: set block(above: 1.25 * unit, below: 3 * unit)
@@ -1249,8 +1221,7 @@
   counter(heading).update((..numbers) => (numbers.pos().first(),))
   set heading(numbering: section-numbering("A.1"), supplement: word)
   show heading.where(level: 2): it => block(above: heading-spec(2).above, below: heading-spec(2).below, sticky: true, {
-    block(above: 0pt, below: 1.25 * unit, sticky: true, label[#word #counter(heading).display(it.numbering)])
-    text(size: size.section, it.body)
+    text(size: size.section)[#word #counter(heading).display(it.numbering)#h(0.6em)#it.body]
   })
   show heading: it => if it.level > 2 and not numbered {
     let spec = heading-spec(it.level)
@@ -1316,7 +1287,7 @@
 
 /// Keeps `body`, such as a short table and the callout under it, to one page until it is two fifths of
 /// a page tall; past that it breaks as it would on its own. A blank body prints nothing.
-#let kept(body) = if not blank(body) { block(width: 100%, above: 3 * unit, below: 3 * unit, layout(space => block(
+#let kept(body, above: 1.25 * unit) = if not blank(body) { block(width: 100%, above: above, below: 3 * unit, layout(space => block(
   width: 100%,
   breakable: measure(width: space.width, body).height > (papers.a4.height - margins.top - margins.bottom) * 2 / 5,
   body,
@@ -1339,89 +1310,8 @@
   let crowded = people.len() > most
   (
     opening: if people.len() > 0 { cautions + if crowded { byline((name: people.map(person => person.name).join[, ])) } else { byline(..people) } },
-    closing: if crowded { kept(labelled(title, byline(..people))) },
+    closing: if crowded { kept(above: 3 * unit, labelled(title, byline(..people))) },
   )
-}
-
-// Events in order
-
-// The rail leaving the entry above a point of the page, so that a day's label which repeats at the
-// head of a page is drawn on the rail that runs into that page.
-#let rail-stroke(live) = if live { 2pt + theme.get().accent } else { 1pt + hairline }
-#let rail-mark = <report-kit-rail>
-
-/// A timeline: a rail with a stop for each entry, its time to the left of the rail and what happened
-/// to the right. An entry is `(time: .., body: ..)` and may take `mark`, a label that makes the stop
-/// a turning point; `aside`, a figure at the right edge, such as the time elapsed; `day`, a label
-/// that starts a new day and repeats at the head of each page the day runs on to; and `live: true`,
-/// which draws the rail that leaves it in the accent, and past the last entry where that one is
-/// live. An entry keeps to one page, and the last two to the same one. With no entry it prints
-/// nothing.
-#let timeline(..entries) = {
-  let entries = entries.pos().filter(entry => entry != none)
-  if entries.len() == 0 { return }
-  set text(font: sans, size: size.fact, number-type: "lining")
-  set par(justify: false, leading: 0.55em)
-  show: breakable.with(30)
-  context {
-    let accent = theme.get().accent
-    let figures(body) = text(number-width: "tabular", body)
-    let widest(key) = entries.map(entry => measure(figures(entry.at(key, default: none))).width).fold(0pt, calc.max)
-    let gap = 2.5 * unit
-    let asides = widest("aside")
-    let columns = (widest("time") + gap, 1fr) + if asides > 0pt { (asides + 3 * unit,) } else { () }
-    // An unseen cell over the last two entries, which a page cannot divide, holds them together.
-    let paired = entries.len() > 1 and entries.last().at("day", default: none) == none
-    if paired { columns.push(0pt) }
-    let stop(entry) = {
-      let radius = if entry.at("mark", default: none) != none { 4pt } else { 2.75pt }
-      place(top + left, dx: -gap - radius, dy: 0.36em - radius, circle(
-        radius: radius,
-        fill: if radius > 3pt { accent } else { white },
-        stroke: if radius > 3pt { none } else { 1.25pt + muted },
-      ))
-    }
-    let day-row(day, height) = grid.header(
-      grid.cell(inset: 0pt, none),
-      grid.cell(colspan: columns.len() - 1, inset: (left: gap), block(height: height, width: 100%, {
-        context {
-          let above = query(selector(rail-mark).before(here())).last().value
-          if above != none { place(top + left, dx: -gap, line(angle: 90deg, length: height, stroke: rail-stroke(above))) }
-        }
-        align(bottom, pad(bottom: 1.5 * unit, label(fill: ink, day)))
-      })),
-    )
-    let row(i, entry) = {
-      let last = i == entries.len() - 1
-      let live = entry.at("live", default: false)
-      let below = if last and not live { 0pt } else { 2.25 * unit }
-      let mark = entry.at("mark", default: none)
-      (
-        grid.cell(breakable: false, inset: (bottom: below), text(weight: if mark != none { "semibold" } else { "regular" }, figures(entry.time))),
-        grid.cell(
-          breakable: false,
-          stroke: if not last or live { (left: rail-stroke(live)) },
-          inset: (left: gap, bottom: below),
-          {
-            [#metadata(live)#rail-mark]
-            stop(entry)
-            if mark != none { block(above: 0pt, below: if blank(entry.body) { 0pt } else { 0.9 * unit }, height: size.fact * 0.72, align(horizon, label(fill: accent, mark))) }
-            if not blank(entry.body) { block(above: 0pt, below: 0pt, entry.body) }
-          },
-        ),
-        ..if asides > 0pt { (grid.cell(align: right, breakable: false, inset: (left: 3 * unit, bottom: below), text(fill: muted, figures(entry.at("aside", default: none)))),) },
-        ..if paired and i < entries.len() - 2 { (none,) } else if paired and not last { (grid.cell(rowspan: 2, breakable: false, none),) },
-      )
-    }
-    [#metadata(none)#rail-mark]
-    block(above: 1.75 * unit, below: 1.75 * unit, grid(
-      columns: columns,
-      ..entries.enumerate().map(((i, entry)) => {
-        let day = entry.at("day", default: none)
-        (..if day != none { (day-row(day, if i == 0 { 3.5 * unit } else { 6 * unit }),) }, ..row(i, entry))
-      }).flatten(),
-    ))
-  }
 }
 
 // Signing
@@ -1429,7 +1319,7 @@
 // The words under the rules of `signatures`.
 #let signing-words = (signature: [Signature], name: [Name], title: [Title], date: [Date])
 
-/// Where two parties sign, side by side: for each an `organization` as a label, then a rule for
+/// Where two parties sign, side by side: for each the `organization`, then a rule for
 /// the signature, the `name`, the `title` and the `date`. A blank value leaves its rule to write on
 /// by hand, so unlike every other part this one prints when it is given nothing but parties.
 /// `lead` is the sentence the parties sign under; it and the rules keep to one page.
@@ -1443,23 +1333,23 @@
       let value = pad(bottom: 0.6 * unit, value)
       block(width: 100%, height: calc.max(height, measure(width: space.width, value).height + 1.25 * unit), align(bottom + left, value))
     })),
-    pad(top: 0.6 * unit, bottom: 0pt, text(size: size.running, fill: muted, word)),
+    pad(top: 0.6 * unit, bottom: 0pt, text(size: size.running, word)),
   )
   let column(party) = (
-    label(fill: ink, party.at("organization", default: none)),
+    label(party.at("organization", default: none)),
     ..row(party, 6 * unit, none, words.signature),
     ..row(party, 4 * unit, party.at("name", default: none), words.name),
     ..row(party, 4 * unit, party.at("title", default: none), words.title),
     ..row(party, 4 * unit, party.at("date", default: none), words.date),
   )
-  block(breakable: false, width: 100%, above: 4 * unit, below: 3 * unit, {
+  block(breakable: false, width: 100%, above: 3 * unit, below: 3 * unit, {
     if not blank(lead) { block(above: 0pt, below: 3.5 * unit, lead) }
-    set text(font: sans, size: size.fact, number-type: "lining")
+    set text(size: size.fact)
     set par(justify: false, leading: 0.5em)
-    for pair in parties.chunks(2) {
+    for (i, pair) in parties.chunks(2).enumerate() {
       let columns = pair.map(column)
       if columns.len() == 1 { columns.push(columns.first().map(_ => none)) }
-      block(above: 0pt, below: 4 * unit, grid(
+      block(above: if i > 0 { 4 * unit } else { 0pt }, below: 0pt, grid(
         columns: (1fr, 4 * unit, 1fr),
         ..columns.first().zip(columns.last()).map(((a, b)) => (a, none, b)).flatten(),
       ))

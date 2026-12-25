@@ -252,10 +252,10 @@ schema:
             type: text
             max: 70
             example: Birdorbs Design Studio Sàrl
-            description: The seller's full name. Its initials draw the monogram, and it is the payee on the payment part.
+            description: The seller's full name. Printed at the head of the page, and the payee on the payment part.
           logo:
             type: image
-            description: A logo, PNG or JPEG, at least 200 pixels tall, printed in place of the monogram. A square mark sits beside the name; a wide wordmark replaces it at the head of the page. Leave blank to keep the monogram.
+            description: A logo, PNG or JPEG, at least 200 pixels tall. A square mark sits beside the name; a wide wordmark replaces it at the head of the page. Leave blank for none.
           street:
             type: text
             max: 70

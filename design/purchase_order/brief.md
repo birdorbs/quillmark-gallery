@@ -17,7 +17,7 @@ Shared with the invoice, key for key: `number`, `issued`, `items`, `currency`, `
 | `deliver_by` | date, no default | A promise with a day in it. Blank where none was agreed. |
 | `quote_number` | text | The quote this order accepts. Printed as "Your quote", since the supplier reads it. |
 | `to` | object: `name`, `attention`, `address` | The supplier. The gallery's receiver key and not `bill_to`: in an order the sender is the one who pays. An order's `from` is the invoice's `bill_to`, and its `to` the invoice's `from`. |
-| `ship_to` | object, the same three | Where the goods go, often not the office. The same key and shape as on the packing slip. |
+| `ship_to` | object, the same three | Where the goods go, often not the office. The same shape as `to`. |
 | `approval` | object: `name`, `title` | Who signs. The same key and shape as on the timesheet. |
 | body | richtext | Instructions to the supplier, under that label. |
 
@@ -29,7 +29,9 @@ The line numbers, each amount, the discount, the tax and the order total. A line
 
 ## Design
 
-The kit's page with the two things an order adds: **numbered lines** in a narrow first column, and two addresses side by side in the band, the supplier and the door the goods go to. One row under them holds the facts a supplier works from: their quote, the issue date, the deadline and the terms. The first column has a fixed width, so a blank fact never moves another off the grid, and without a quote the issue date takes that column. The foot pairs where the invoice goes with the authorized signature on the totals' line.
+The kit's page with the two things an order adds: **numbered lines** in a narrow first column, and two addresses side by side, the supplier and the door the goods go to. A strip between two hairlines under them holds the facts a supplier works from: the order date, the deadline, the payment terms, their quote and the currency. Blank ones close up. The order total stands once, under the strong rule at the end of the lines. Where the invoice goes and the authorized signature follow it, the signature on the totals' line.
+
+That order of parts is a public buyer's: the University of Virginia's [sample purchase order](https://uvafinance.virginia.edu/sites/uvafinance/files/2021-12/SampleUVAPO_v3.pdf) has the number at the head, supplier and ship-to in blocks, one row of payment and delivery terms, numbered lines, the total and an authorized signature last; Oregon State's [sample](https://bid.oregonstate.edu/opportunity/viewFile/45971/Exhibit%203%20-%20Sample%20PO.pdf) runs the same way, with the note to the supplier after the totals. Both were read as text, not seen as pages.
 
 The blank is a **document**: the word, today's date and the default terms. The signature prints once there is something to sign.
 
@@ -37,16 +39,15 @@ Instructions are meant to be short, and the help says so. Very long ones run on 
 
 ## Fonts and scripts
 
-The kit's Figtree and Instrument Serif cover the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and Japanese draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
+The kit's Figtree covers the Latin of western, central and northern Europe; "Łukasz Żółć & Ærøskøbing Straße" sets whole. Tested in a name and an address: Greek prints in part: the engine falls back to Noto Sans Math, so it looks foreign beside Figtree and takes no semibold, and a word that begins with an accented letter (Άννα, Έλλη) draws empty boxes. Cyrillic and Japanese draw empty boxes throughout. The render warns of every empty box with `typst::missing_glyph`. English only for now, as for every quill but the calendar.
 
 ## What Word cannot hold
 
-- `docx::spacing_dropped`: the foot is pushed to the bottom of the page with `v(1fr)`; in Word it follows the closing, and its rule sits close under the line above.
 - `docx::font_weight_flattened`: medium weight becomes regular.
 - The two rules of a signature meet in one line.
 - Rows. The PDF never splits a row; through LibreOffice a long document can split one between its first line and its detail.
 
-Everything else, the band, the table with its repeating header, the totals and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
+Everything else, the letterhead, the table with its repeating header, the totals, the foot under them and the page count, is Word's own. Looked at through LibreOffice, not Word itself.
 
 ## Fields no click reaches
 

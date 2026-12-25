@@ -4,37 +4,25 @@
 
 #let d = qm.data
 
-// Colour is for severities and states, so the accent is a graphite.
-#let accent = rgb("#414b57")
 #let severities = (
-  unrated: (word: [Not rated], level: none, colour: kit.ink),
-  critical: (word: [Critical], level: 4, colour: rgb("#7a1f5c")),
-  high: (word: [High], level: 3, colour: kit.tones.bad),
-  medium: (word: [Medium], level: 2, colour: kit.tones.warn),
-  low: (word: [Low], level: 1, colour: rgb("#2f5f8a")),
-  informational: (word: [Info], level: 0, colour: kit.muted),
+  unrated: (word: [Not rated], tone: "bad"),
+  critical: (word: [Critical], tone: "bad"),
+  high: (word: [High], tone: "bad"),
+  medium: (word: [Medium], tone: "warn"),
+  low: (word: [Low], tone: "neutral"),
+  informational: (word: [Informational], tone: "neutral"),
 )
-#let finding-states = (
-  open: (word: [Open], tone: "accent", solid: true),
-  partly_fixed: (word: [Partly fixed], tone: "accent"),
-  fixed: (word: [Fixed], tone: "good"),
-  risk_accepted: (word: [Accepted], tone: "neutral"),
-)
-#let statuses = (
-  draft: (word: [Draft], tone: "warn"),
-  in_review: (word: [In review], tone: "accent"),
-  final: (word: [Final], tone: "good"),
-)
+#let finding-states = (open: [Open], partly_fixed: [Partly fixed], fixed: [Fixed], risk_accepted: [Accepted])
+#let statuses = (draft: "Draft", in_review: "In review", final: "Final")
 #let approaches = (black_box: [Black box], grey_box: [Grey box], white_box: [White box])
 #let mark(record, key, words) = {
   let entry = words.at(record.at(key), default: none)
-  if entry != none { qm.region(record.at("$path", default: "") + key, kit.pill(entry.word, tone: entry.tone, solid: entry.at("solid", default: false))) }
+  if entry != none { qm.region(record.at("$path", default: "") + key, entry) }
 }
 
 // A cover holds every tester.
 #let testers = kit.credits(d.authors, most: if d.cover_page { d.authors.len() } else { 3 }, title: [Testers], word: "tester")
 
-#let longest-whole-listing = 28
 #let longest-whole-list = 10
 
 // The findings, numbered in the order of their cards and then put in order of severity and score.
@@ -101,22 +89,12 @@
   qm.warn("issued", "The report is issued before its testing ends. Check the two dates.")
 }
 
-// Four squares, filled to the severity, beside its word.
-#let squares(level) = box(text(font: kit.mono, size: 0.95em, tracking: 0.12em, "■" * level + "□" * (4 - level)))
-#let underlined(body) = {
-  show link: it => underline(stroke: 0.5pt + kit.muted, offset: 2pt, it)
-  body
-}
 #let severity(finding) = {
   let entry = severities.at(finding.rank)
-  qm.region(finding.at("$path") + "severity", text(fill: entry.colour, weight: "semibold")[#entry.word#if entry.level != none [~#h(0.2em)#squares(entry.level)]])
+  qm.region(finding.at("$path") + "severity", kit.status(entry.word, tone: entry.tone))
 }
 
-// Parts between dots, or one to a line where a line would not hold them.
-#let dotted(..parts, most: 60, stacked: linebreak()) = {
-  let parts = parts.pos().filter(((text, body)) => text != "")
-  parts.map(((text, body)) => body).join(if parts.map(((text, body)) => text.clusters().len()).sum(default: 0) > most { stacked } else [ #sym.dot.c ])
-}
+#let dotted(..parts) = parts.pos().filter(part => part != none).join[ #sym.dot.c ]
 
 // The finding that runs on from the page before, named at the head of each page it runs on to.
 #let running-on = context {
@@ -134,74 +112,39 @@
   paper: d.paper,
   title: if d.title != "" { "Security report: " + qm.str(d.title) } else { "Security report" },
   author: d.authors.map(author => qm.str(author.name)).filter(name => name != ""),
-  accent: accent,
+  face: "sans",
   running-title: qm.ink(d, "title"),
   running-note: [#running-on#[Security report]],
   marking: dotted(
-    (qm.str(d.marking), qm.ink(d, "marking")),
-    (qm.str(d.number), qm.ink(d, "number")),
-    (qm.str(d.version), [Version #qm.ink(d, "version")]),
+    qm.ink(d, "marking"),
+    qm.ink(d, "number"),
+    if d.version != "" [Version #qm.ink(d, "version")],
   ),
 )
 #show par: kit.breaking
-
-// A listing of ordinary length, such as a request and its answer, keeps to one page.
-#show raw.where(block: true): it => if it.lines.len() <= longest-whole-listing { block(width: 100%, breakable: false, it) } else { it }
 
 #let tested = if d.period_start != none or d.period_end != none { kit.date-span(d, "period_start", "period_end") }
 #let facts = (
   kit.fact[Prepared for][#qm.ink(d, "prepared_for")],
   kit.fact[Tested][#tested],
   kit.fact[Approach][#if d.approach in approaches { qm.region("approach", approaches.at(d.approach)) }],
-  kit.fact[Issued][#qm.ink(d, "issued", kit.dates.long)],
-  if d.number != "" { kit.fact[Report][#kit.lines(qm.ink(d, "number"), if d.version != "" [Version #qm.ink(d, "version")])] } else { kit.fact[Version][#qm.ink(d, "version")] },
+  kit.fact[Date][#qm.ink(d, "issued", kit.dates.long)],
+  kit.fact[Version][#qm.ink(d, "version")],
   kit.fact[Status][#mark(d, "status", statuses)],
-).filter(fact => fact != none)
+)
 #let opening = if d.cover_page { kit.cover } else { kit.title-block }
 #opening(
   if d.title != "" { qm.ink(d, "title") } else [Security report],
-  // A line break in a justified line costs the Word file its structure.
-  kicker: dotted(most: 55, stacked: parbreak(), (qm.str(d.organization), qm.ink(d, "organization")), (if d.title != "" { "Security report" } else { "" }, [Security report])),
+  organization: qm.ink(d, "organization"),
+  mark: qm.image.with(d, "logo"),
+  kind: (if d.title != "" [Security report], qm.ink(d, "number")).filter(part => part != none).join[ ],
   subtitle: qm.ink(d, "subtitle"),
   byline: testers.opening,
-  facts: kit.facts(columns: if facts.len() > 3 { (1.2fr, 1.42fr, 0.6fr) } else { auto }, ..facts),
+  facts: kit.facts(..facts),
 )
 
-// The count by severity. A severity with nothing in it still shows, since that is an answer too.
-
-#let count(rank) = findings.filter(finding => finding.rank == rank)
 // A report of tests that found nothing says so, once it holds something to report on.
-#let count-size = 34pt
 #let reported = findings.len() > 0 or d.summary != "" or d.period_start != none or d.period_end != none or d.scope.any(row => row.target != "")
-#if reported {
-  let shown = severities.pairs().filter(((rank, entry)) => rank != "unrated" or count(rank).len() > 0)
-  let settled = findings.any(finding => finding.status != "open")
-  set text(font: kit.sans, size: kit.size.small, number-type: "lining")
-  set par(justify: false, leading: 0.5em)
-  block(breakable: false, above: 3 * kit.unit, below: 4 * kit.unit, grid(
-    columns: (1fr,) * shown.len(),
-    column-gutter: 2 * kit.unit,
-    row-gutter: kit.unit,
-    ..shown.map(((rank, entry)) => block(
-      width: 100%,
-      stroke: (top: 2pt + if count(rank).len() > 0 { entry.colour } else { kit.hairline }),
-      inset: (top: 1.5 * kit.unit),
-      {
-        let found = count(rank)
-        let some = found.len() > 0
-        block(above: 0pt, below: 1.25 * kit.unit, text(size: count-size, weight: if some { "semibold" } else { "regular" }, fill: if some { entry.colour } else { kit.muted.lighten(40%) }, [#found.len()]))
-        text(weight: if some { "semibold" } else { "regular" }, fill: if some { entry.colour } else { kit.muted }, entry.word)
-        if entry.level != none { linebreak() + text(fill: if some { entry.colour } else { kit.muted }, squares(if some { entry.level } else { 0 })) }
-        if some and settled {
-          for (state, entry) in finding-states {
-            let standing = found.filter(finding => finding.status == state).len()
-            if standing > 0 { linebreak() + text(fill: kit.muted)[#standing #lower(entry.word)] }
-          }
-        }
-      },
-    )),
-  ))
-}
 
 #if d.summary != "" {
   kit.summary({
@@ -210,8 +153,24 @@
   })
 }
 
-#if reported and findings.len() == 0 { kit.labelled([Findings at a glance])[No findings.] }
-#kit.labelled([Findings at a glance], kit.data-table(
+// The count by severity and by state. A severity with nothing in it still shows, since that is an
+// answer too, and a state only where some finding is in it.
+#if findings.len() > 0 {
+  let ranks = severities.keys().filter(rank => rank != "unrated" or findings.any(finding => finding.rank == rank))
+  let states = finding-states.keys().filter(state => findings.any(finding => finding.status == state))
+  let settled = states != ("open",)
+  let count(rank, state) = findings.filter(finding => (rank == none or finding.rank == rank) and (state == none or finding.status == state)).len()
+  kit.labelled([Findings by severity], kit.kept(kit.data-table(
+    ranks,
+    kit.column([Severity], width: 1fr, (rank, i) => severities.at(rank).word),
+    kit.column([Findings], align: right, (rank, i) => [#count(rank, none)]),
+    ..if settled { states.map(state => kit.column(finding-states.at(state), align: right, (rank, i) => [#count(rank, state)])) },
+    foot: ([Total], [#findings.len()], ..if settled { states.map(state => [#count(none, state)]) }),
+  )))
+}
+
+#if reported and findings.len() == 0 { kit.labelled([List of findings])[No findings.] }
+#kit.labelled([List of findings], kit.data-table(
   findings,
   kit.column([No.], (finding, i) => link(anchor(finding), number(finding))),
   kit.column([Finding], width: 1fr, breaks: true, (finding, i) => title(finding)),
@@ -233,25 +192,15 @@
 #let strengths = filled(d, "strengths")
 
 #if scope.len() > 0 or untested.len() > 0 { kit.section([Scope], none) }
-#kit.data-table(
+#kit.kept(kit.data-table(
   scope,
   kit.column([Tested], width: 1fr, breaks: true, (row, i) => qm.region(row.at("$path") + "target", verbatim(qm.ink(row, "target")))),
   if scope.any(row => row.detail != "") { kit.field-column([What it is], "detail", width: 1fr, breaks: true) },
-)
+))
 #if untested.len() > 0 { kit.kept(kit.section([Not tested], list(..untested), under: 2)) }
 
 #if d.methodology != "" { kit.section([Method], qm.ink(d, "methodology"), field: "methodology") }
 
-// What is known of a finding, a label and its value to a line.
-#let particulars(..rows) = {
-  set text(font: kit.sans, size: kit.size.fact, number-type: "lining")
-  set par(justify: false, leading: 0.5em)
-  grid(
-    columns: (11 * kit.unit, 1fr),
-    row-gutter: 1.25 * kit.unit,
-    ..rows.pos().filter(row => row != none and row.last() not in (none, [])).map(((word, value)) => (pad(top: 1.3pt, kit.label(word)), value)).flatten(),
-  )
-}
 // One to a line, the rest of a long one set in so that the next is seen to be another.
 #let apart(finding) = {
   for (i, line) in qm.ink(finding, "affected").enumerate() {
@@ -260,53 +209,51 @@
 }
 // A long vector breaks between two metrics.
 #let vector(finding) = if finding.cvss_vector != "" {
-  qm.region(finding.at("$path") + "cvss_vector", text(font: kit.mono, size: kit.size.small, vector-text(finding).split("/").join("/" + box())))
+  qm.region(finding.at("$path") + "cvss_vector", text(font: kit.mono, size: 8.5pt, vector-text(finding).split("/").join("/" + box())))
 }
 
 #if findings.len() > 0 { kit.section([Findings], none) }
 #for (i, finding) in findings.enumerate() {
   let path = finding.at("$path")
-  let entry = severities.at(finding.rank)
   let weakness = if finding.cwe != "" {
     let (prefix, number) = qm.str(finding.cwe).match(regex("(?i)^\\s*(CWE-)?(\\d+)?")).captures
     if number != none { link("https://cwe.mitre.org/data/definitions/" + number + ".html")[#if prefix == none [CWE-]#qm.ink(finding, "cwe")] } else { qm.ink(finding, "cwe") }
   }
   let references = filled(finding, "references")
-  let affected = ([Affected], if finding.affected.any(line => line != "") { apart(finding) })
+  let affected = kit.fact([Affected], if finding.affected.any(line => line != "") { apart(finding) })
   let is-long = finding.affected.len() > longest-whole-list
-  let lead = text(fill: accent, number(finding)) + h(0.6em)
+  let lead = number(finding) + h(0.6em)
   set heading(numbering: none)
   show heading.where(level: 3): it => context block(
     width: 100%,
-    above: if i == 0 { 2.5 * kit.unit } else { 6 * kit.unit },
-    below: 2 * kit.unit,
+    above: if i == 0 { 2 * kit.unit } else { 4.5 * kit.unit },
+    below: 1.5 * kit.unit,
     sticky: true,
-    stroke: (top: 2pt + entry.colour),
-    inset: (top: 2 * kit.unit),
-    block(inset: (left: measure(lead).width), h(-measure(lead).width) + it.body),
+    inset: (left: measure(text(size: kit.size.subsection, lead)).width),
+    h(-measure(text(size: kit.size.subsection, lead)).width) + text(size: kit.size.subsection, it.body),
   )
   kit.section(
     [#lead#title(finding)#metadata(none)#anchor(finding)#metadata((path: path, id: finding.id))<finding-start>],
     none,
     under: 2,
-    facts: particulars(
-      ([Severity], severity(finding)),
-      ([Status], {
-        box(height: 0.7em) // Gives a pill standing alone the height of a line of text.
+    facts: kit.facts(
+      columns: 1,
+      kit.fact([Severity], severity(finding)),
+      kit.fact([Status], {
         mark(finding, "status", finding-states)
-        if finding.retested_on != none [ checked #qm.ink(finding, "retested_on", kit.dates.long)]
+        if finding.retested_on != none [, checked #qm.ink(finding, "retested_on", kit.dates.long)]
       }),
-      ([CVSS], (if finding.score != none { strong(score(finding)) }, vector(finding)).filter(part => part != none).join(h(0.75em))),
-      ([Weakness], if weakness != none { underlined(weakness) }),
+      kit.fact([CVSS], (if finding.score != none { score(finding) }, vector(finding)).filter(part => part != none).join(h(0.75em))),
+      kit.fact([Weakness], weakness),
       if not is-long { affected },
     ),
   )
   // The facts above keep together, and a long list may break.
-  if is-long { block(below: 2.5 * kit.unit, particulars(affected)) }
+  if is-long { kit.facts(columns: 1, affected) }
   if finding.at("$body", default: "") != "" { kit.sections(finding, under: 3) }
   if finding.evidence != "" { kit.section([Evidence], qm.ink(finding, "evidence"), under: 3, field: path + "evidence") }
-  if finding.remediation != "" { kit.callout(title: [Remediation], kit.sections(qm.ink(finding, "remediation"), under: 3, field: path + "remediation")) }
-  if references.len() > 0 { kit.section([References], under: 3, text(size: kit.size.fact, underlined(list(..references)))) }
+  if finding.remediation != "" { kit.section([Remediation], qm.ink(finding, "remediation"), under: 3, field: path + "remediation") }
+  if references.len() > 0 { kit.section([References], under: 3, list(..references)) }
   [#metadata(path)<finding-end>]
 }
 

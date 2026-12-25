@@ -35,17 +35,21 @@
 
 #let day(date) = if date != none { date.display(words.date) }
 #let due = kit.due-date(d.issued, d.terms)
+// A period within one year names the year once.
+#let opening = if d.supply.value == "completed" and d.supply.from != none and d.supply.until != none and d.supply.from.year() == d.supply.until.year() {
+  words.date.replace(regex("[ /]?\\[year\\]$"), "")
+} else { words.date }
 #let supplied = if d.supply.value == "completed" {
-  kit.fact(qm.region("supply.value", words.supplied), {
-    if d.supply.from != none and d.supply.until != none [#qm.ink(d, "supply.from", words.date) – ]
+  kit.particular(qm.region("supply.value", words.supplied), {
+    if d.supply.from != none and d.supply.until != none [#qm.ink(d, "supply.from", opening) – ]
     qm.ink(d, "supply.until", words.date)
   })
 } else if d.supply.value == "advance_payment" {
   if d.supply.received != none {
-    kit.fact(qm.region("supply.value", words.advance), qm.ink(d, "supply.received", words.date))
-  } else { kit.fact(words.supplied, qm.region("supply.value", words.advance-open)) }
+    kit.particular(qm.region("supply.value", words.advance), qm.ink(d, "supply.received", words.date))
+  } else { kit.particular(words.supplied, qm.region("supply.value", words.advance-open)) }
 } else if d.supply.value == "on_invoice_date" and itemised {
-  kit.fact(words.supplied, qm.region("supply.value", day(d.issued)))
+  kit.particular(words.supplied, qm.region("supply.value", day(d.issued)))
 }
 
 // The payment part. It prints only where it can be paid; what stands in its way is said at the field.
@@ -191,12 +195,13 @@
   kit.masthead(
     word,
     number: qm.ink(d, "number"),
-    name: text(size: if seller.clusters().len() > 36 { kit.size.lead } else { kit.size.name }, qm.ink(d, "from.name")),
-    initials: kit.initials(seller),
+    status: if itemised and owed.paid > 0 and owed.balance == 0 { qm.region("amount_paid", words.settled) },
+    name: qm.ink(d, "from.name"),
     mark: qm.image.with(d.from, "logo", decorative: true),
     details: kit.lines(
-      run(road(d.from), place-name(d.from), if place-name(d.from) != none { country(d.from) }, qm.ink(d, "from.tax_id")),
-      if not moved { contact },
+      run(road(d.from), place-name(d.from), if place-name(d.from) != none { country(d.from) }),
+      qm.ink(d, "from.tax_id"),
+      if not moved { kit.lines(qm.ink(d, "from.email"), run(qm.ink(d, "from.phone"), qm.ink(d, "from.website"))) },
     ),
   ),
   kit.lines(
@@ -212,28 +217,22 @@
   },
   window: window + (lead: if two-lined { 11mm } else { 8mm }, left: address-at.at(d.window, default: address-at.right) - window.inset),
   field: "bill_to.name",
-  placed-band: true,
   beside: pad(left: clear, kit.stacked(
-    if itemised {
-      pad(bottom: kit.unit, kit.amount-due(owed.balance, money, currency: currency, settled: owed.paid > 0, labels: (due: words.amount-due, credit: words.credit, settled: words.settled)))
-    },
-    grid(
-      columns: (if left-window { 40mm } else { 1fr }, 1fr),
-      column-gutter: 2 * kit.unit,
-      row-gutter: 2 * kit.unit,
-      ..(
-        kit.fact(if appeal { words.date-label } else { words.issued }, qm.ink(d, "issued", words.date)),
-        if itemised and owed.balance > 0 { kit.fact(words.due, qm.region("terms.value", if due == d.issued { words.receipt } else { day(due) })) },
-        supplied,
-        kit.fact(words.reference, qm.ink(d, "reference")),
-      ).filter(fact => fact != none),
+    kit.particulars(
+      kit.particular(if appeal { words.date-label } else { words.issued }, qm.ink(d, "issued", words.date)),
+      supplied,
+      kit.particular(words.reference, qm.ink(d, "reference")),
+      if itemised and owed.balance > 0 {
+        kit.particular(words.due, qm.region("terms.value", if due == d.issued { words.receipt } else { day(due) }))
+      },
+      if itemised { kit.amount-due(owed.balance, money, currency: currency, labels: (due: words.amount-due, credit: words.credit)) },
     ),
     if moved { kit.fact(words.questions, contact) },
   )),
 )
 
 // The VAT column lends the price's heading some room.
-#let shift = if taxed { 0.1in } else { 0in }
+#let shift = if taxed { 0.04in } else { 0in }
 
 #kit.items-table(
   d.items,
@@ -279,7 +278,6 @@
       }
     },
   ),
-  airy: false,
 )
 
 // The payment part stands at the foot of this page where it fits, and of the next where it does not.

@@ -1,6 +1,6 @@
 # The resume kit
 
-What the gallery's job-search quills share: one schema, JSON Resume's, the logic that reads it, and the classic header. The quills in `kit.yaml` take the same data, so one person's resume fills both looks and heads their cover letter.
+What the gallery's job-search quills share: one schema, JSON Resume's, the logic that reads it, the page of a resume, and the header it shares with its cover letter.
 
 The kit is a Typst package, `resume-kit`, under `package/`. `npm run kits` copies it into each member quill at `packages/resume-kit/`; a quill joins by writing `kit: resume` in its `provenance.yaml`, or `kits: [letter, resume]` where it belongs to two. Edit the kit here, never the copy.
 
@@ -9,13 +9,13 @@ The kit is a Typst package, `resume-kit`, under `package/`. `npm run kits` copie
 #import "@local/resume-kit:0.1.0" as kit
 ```
 
-The package has two halves. The data half (`data.typ`) reads JSON Resume data and sets no type: what it returns has no face, size, weight or colour. The classic half (`classic.typ`) is the one-column look of `resume`. `lib.typ` exports the names this page documents and nothing else. EB Garamond travels inside the package (`package/fonts/`), so a member quill that uses it carries no `assets/fonts/` of its own.
+The package has two halves. The data half (`data.typ`) reads JSON Resume data and sets no type: what it returns has no face, size, weight or colour. The other half (`classic.typ`) is the page `resume` prints. `lib.typ` exports the names this page documents and nothing else. EB Garamond travels inside the package (`package/fonts/`), so a member quill that uses it carries no `assets/fonts/` of its own.
 
 The cast for every example is Naomi Halvorsen, a staff software engineer in Minneapolis.
 
 ## The shared schema
 
-In `quills/resume/0.1.0/Quill.yaml`, the shared schema is the whole of `schema.main.fields`: the eleven section arrays (`work`, `education`, `skills`, `projects`, `certificates`, `awards`, `publications`, `volunteer`, `languages`, `interests`, `references`), then `section_order`, `paper` and `basics`. `resume_two_column` copies that block unchanged, examples included, so a document moves between the two by changing its `$quill` line. `cover_letter` copies the `basics` object alone.
+In `quills/resume/0.1.0/Quill.yaml`, the shared schema is the whole of `schema.main.fields`: the eleven section arrays (`work`, `education`, `skills`, `projects`, `certificates`, `awards`, `publications`, `volunteer`, `languages`, `interests`, `references`), then `section_order`, `paper` and `basics`. `cover_letter` copies the `basics` object alone.
 
 Keys are JSON Resume's in `snake_case`: `startDate` is `start_date`, `studyType` is `study_type`, `countryCode` is `country_code`, `postalCode` is `postal_code`, `releaseDate` is `release_date`. Dates are `text` in JSON Resume's own form, `2023`, `2023-06` or `2023-06-14`. `section_order` and `paper` are the gallery's additions.
 
@@ -56,9 +56,9 @@ Four things need care when JSON Resume data is brought in:
 }
 ```
 
-## A sibling with another look
+## Another page over the same data
 
-A second look keeps the data half and draws its own page. This plate compiles over the shared schema; it takes the section order, the titles, the contact items, the date ranges and the grouping of successive roles from the kit, and decides only where each part goes:
+A quill of your own can keep the data half and draw its own page. This plate compiles over the shared schema; it takes the section order, the titles, the contact items, the date ranges and the grouping of successive roles from the kit, and decides only where each part goes:
 
 ```typst
 #import "@local/quillmark-helper:0.2.0" as qm
@@ -97,7 +97,7 @@ A second look keeps the data half and draws its own page. This plate compiles ov
 
 ## A cover letter
 
-A cover letter stands on two kits: the letter kit sets the page, the envelope window, the greeting and the sign-off, and this kit's `header` takes the place of the letterhead. The quill writes `kits: [letter, resume]` in its `provenance.yaml`, copies the `basics` object from the shared schema, and declares the letter's own fields (here `date`, `to.name`, `to.address`, `closing` and `paper`):
+A cover letter stands on two kits: the letter kit sets the page, the greeting and the sign-off, and this kit's `header` takes the place of the letterhead. The quill writes `kits: [letter, resume]` in its `provenance.yaml`, copies the `basics` object from the shared schema, and declares the letter's own fields (here `date`, `to.name`, `to.address`, `closing` and `paper`):
 
 ```typst
 #import "@local/quillmark-helper:0.2.0" as qm
@@ -116,11 +116,10 @@ A cover letter stands on two kits: the letter kit sets the page, the envelope wi
   label-font: resume.serif,
 )
 
-#letter.opening(
-  letterhead: resume.header(d.basics),
-  address: letter.address(field: "to.address", qm.ink(d, "to.name"), qm.ink(d, "to.address")),
-  aside: letter.aside(qm.ink(d, "date", letter.date-pattern(d.paper))),
-)
+#letter.opening(letterhead: resume.header(d.basics, items: resume.contact(d.basics, profiles: false), label: false))
+
+#block(above: 18pt, below: 22pt, qm.ink(d, "date", letter.date-pattern(d.paper)))
+#block(below: 22pt, letter.lines(qm.ink(d, "to.name"), qm.ink(d, "to.address")))
 
 #letter.salutation("dear", name: qm.ink(d, "to.name"))
 
@@ -130,7 +129,7 @@ A cover letter stands on two kits: the letter kit sets the page, the envelope wi
 )
 ```
 
-The pair match in typeface and header. They differ in measure: the letter keeps the letter kit's margins, 1 in at the left where the resume has 0.8, because the address must show through an envelope's window. The contact line gives the city and region; no quill of this kit prints `location.address` or `postal_code`.
+The pair match in typeface and header. They differ in measure: the letter has the letter kit's 1 in margins, where the denser resume has 0.8. The contact line gives the city and region; no quill of this kit prints `location.address` or `postal_code`.
 
 ## Data
 
@@ -170,7 +169,7 @@ Every function here takes rows as `qm.data` holds them and returns content or pl
 
 **`place(location)`** is `basics.location` on one line: the city with its region, or with its country code where no region is given.
 
-**`contact(basics)`** gives the contact items as an array, in the order they print: email, phone, place, website, then each profile. Each is linked to its target, and a phone number to its digits up to any extension. Blank ones are left out, and a profile prints its address, or its network and username where it has none.
+**`contact(basics, profiles: true)`** gives the contact items as an array, in the order they print: email, phone, place, website, then each profile. Each is linked to its target, and a phone number to its digits up to any extension. Blank ones are left out, and a profile prints its address, or its network and username where it has none. `profiles: false` leaves the profiles out, for a letter that goes with the resume they are on.
 
 **`display-url(value)`** is a web address as it prints: without its scheme, a leading `www.` or a closing slash. An address with no scheme links as `https`.
 
@@ -195,24 +194,24 @@ Rows are roles at one organization where the names match, letter case aside, and
 
 **`terms(id, rows)`** reads the rows of a term section into dictionaries of `label` (the name or the language), `qualifier` (a level or a fluency) and `detail` (the keywords, joined with commas). A term with nothing to print is left out. The brackets round a qualifier and the colon before a detail are the look's to add.
 
-## The classic look
+## The page
 
 | Name | Holds |
 | --- | --- |
-| `ink`, `accent`, `muted`, `hairline` | The palette: near-black, brick, grey and the rule's grey |
+| `ink`, `muted`, `hairline` | The palette: near-black, grey and the rule's grey |
 | `serif` | `"EB Garamond"` |
-| `size` | The type scale: `small` 9.5 pt, `body` 10.5, `heading` 12.5, `label` 13.5, `name` 32 and `name-least` 26 |
+| `size` | The type scale: `small` 10 pt, `body` 10.5, `heading` 12.5, `name` 24 |
 | `gap` | The vertical spaces: `section`, `heading`, `entry`, `role`, `part`, `item` |
 
 **`sheet(paper: "us_letter", title: none, author: none, name: none, lang: "en", words: words, body)`** sets the page, the text face and the PDF's title and author. `author` is a string. `name` is content printed in the footer beside the page count, and the footer prints only where the document runs past one page. Inline code in a field prints in the text face, since the kit carries no monospace. Use it as `#show: kit.sheet.with(..)`.
 
-**`header(basics, separator: ..)`** is the head of the page: the name as the level-1 heading with the label beside it, over the `contact` items on one line. A name too long for one line shrinks from 32 pt to 26 and then wraps. The label drops under the name where the two do not fit side by side, and the contact items wrap whole, never inside an item. `separator` stands between items; the default is a small dot in the accent. An item longer than the line breaks after its punctuation.
+**`header(basics, items: auto, label: true)`** is the head of the page, centered: the name as the level-1 heading, the label under it, then the contact items. The items take as few lines as hold them, evened so that no line is left with one short item, and wrap whole. An item longer than the line breaks after its punctuation. `items` replaces the whole of `contact(basics)`, and `label: false` leaves the label out.
 
 **`summary(body)`** is the paragraph under the header. A blank body prints nothing.
 
 **`section(title)`** is a level-2 heading in small capitals over a hairline. It stays on one page with what follows it.
 
-**`entry-list(entries, words: words)`** prints the array `entries` returns. The first line of an entry holds the title in semibold with its note, and the dates flush right; the second holds the role in italic with its detail, and the place or the site flush right in italic. A further role at one organization is a line of its own, the role with its dates. The dates never leave the first line. Where there is no role, the place or the site starts the second line. The summary, the points as a list and the tail follow. The bullets hang in the margin `sheet` leaves for them, outside the text's left edge. A section where every entry is one line prints as a close list.
+**`entry-list(entries, words: words)`** prints the array `entries` returns. The first line of an entry holds the title in semibold with its note, and the dates flush right; the second holds the role in italic with its detail, and the place or the site flush right in italic. A further role at one organization is a line of its own, the role with its dates. The dates never leave the first line. Where there is no role, the place or the site starts the second line. The summary, the points as a list and the tail follow. The bullets stand on the text's left edge. A section where every entry is one line prints as a close list.
 
 The lines that name an entry never split and stay on one page with what first follows them. A role that opens after a page break prints its employer again over it, as `words.continued` has it.
 
@@ -222,11 +221,9 @@ None of these sets a show rule that outlives it, except `sheet`, whose job is th
 
 ## Text extraction
 
-The classic look is real text in one column under real headings, and the order of the file is the order of the page: each entry's title and dates, its role and place, then its bullets. A tool that follows that order (`pdftotext -raw`, `pypdf`) or keeps the layout (`pdftotext -layout`) reads every line in place. A tool that works out columns from the gaps on the page (`pdftotext` with no flags, `pdfminer`) can take the flush-right dates for a second column where the bullets are short, and gathers them after the entry or at the end of the section. No choice in the kit prevents that short of running the dates in after the title.
+The page is real text in one column under real headings, and the order of the file is the order of the page: each entry's title and dates, its role and place, then its bullets. A tool that follows that order (`pdftotext -raw`, `pypdf`) or keeps the layout (`pdftotext -layout`) reads every line in place. A tool that works out columns from the gaps on the page (`pdftotext` with no flags, `pdfminer`) can take the flush-right dates for a second column where the bullets are short, and gathers them after the entry or at the end of the section. No choice in the kit prevents that short of running the dates in after the title.
 
 Two choices keep the rest whole. The term list is run-in text, since an extractor reads a two-column table column by column. The contact separator stands on the baseline, since a raised glyph splits the line into fragments.
-
-A look with two columns makes no promise this section does not make.
 
 ## Fonts
 
