@@ -40,11 +40,6 @@
 #let widths = (date: 0.9in, quantity: 0.6in, rate: 1in, amount: 1.15in)
 #let aside = widths.quantity + widths.rate + widths.amount
 
-// The address window of DIN 5008 form B: 85 by 45 mm, 20 mm from the paper's left edge and
-// 45 mm from its top, the address `inset` 5 mm inside it under a `lead` of 17.7 mm kept for
-// the return line.
-#let _din-window = (top: 45mm, left: 20mm, width: 85mm, height: 45mm, inset: 5mm, lead: 17.7mm)
-
 #let _aside = state("billing-kit-aside", aside)
 
 // Dates
@@ -138,7 +133,7 @@
 /// strings in the order they first occur: `rate`, `base` (the taxable amount) and `tax`. The rest
 /// are the figures `sums` returns, with `base` and `tax` for all the rates together and no
 /// `tax-rate`. For `taxed-totals`.
-#let sums-by-rate(amounts, rates, currency: "USD", discount-rate: 0, paid: 0) = {
+#let sums-by-rate(amounts, rates, currency: "USD", discount-rate: 0, paid: 0, settled: false) = {
   let round = round-money.with(currency: currency)
   let numeric(rate) = type(rate) in (int, float)
   let distinct = rates.dedup()
@@ -152,6 +147,8 @@
   })
   let over(key) = round(groups.map(group => group.at(key)).sum(default: 0))
   let total = round(over("base") + over("tax"))
+  let paid = round(paid)
+  let settlement = if settled { calc.max(0, round(total - paid)) } else { 0 }
   (
     groups: groups,
     subtotal: over("gross"),
@@ -160,34 +157,9 @@
     base: over("base"),
     tax: over("tax"),
     total: total,
-    paid: round(paid),
-    balance: round(total - round(paid)),
-  )
-}
-
-// Account numbers
-
-/// The remainder by 97 of a string of digits and capital letters, each letter counted as the
-/// number 10 to 35 it stands for: the check of ISO 7064 behind an IBAN and a creditor reference.
-/// `none` where the string holds anything else.
-#let mod-97(value) = {
-  if value.find(regex("[^0-9A-Z]")) != none { return }
-  let digit(it) = if it.find(regex("[0-9]")) != none { it } else { str(it.to-unicode() - 55) }
-  value.clusters().map(digit).join(default: "").clusters().fold(0, (rest, it) => calc.rem(rest * 10 + int(it), 97))
-}
-
-/// Reads an IBAN from a `str`, typed with or without spaces: `text` as a bank's file holds it,
-/// `printed` in groups of four, `country`, and whether it is `valid`, its shape and its two check
-/// digits right. `none` where nothing was typed.
-#let iban(value) = {
-  let text = upper(value.replace(regex("\s"), ""))
-  if text == "" { return }
-  let shaped = text.find(regex("^[A-Z]{2}[0-9]{2}[0-9A-Z]{11,30}$")) != none
-  (
-    text: text,
-    printed: text.clusters().chunks(4).map(chunk => chunk.join()).join(" "),
-    country: text.clusters().slice(0, calc.min(2, text.clusters().len())).join(),
-    valid: shaped and mod-97(text.slice(4) + text.slice(0, 4)) == 1,
+    paid: paid,
+    settlement: settlement,
+    balance: round(total - paid - settlement),
   )
 }
 
@@ -335,8 +307,7 @@
 
 /// Sets the page, the text and the document's title. Use it as `#show: kit.sheet.with(..)`.
 /// `sender` and `running-title` print in the footer of every page, and in a header from the
-/// second page on. `page-label` words the page count, which prints once there is a second page: in the
-/// footer, or in the header of a page whose `slip` leaves it no footer.
+/// second page on. `page-label` words the page count, which prints in the footer once there is a second page.
 /// `footer: false` prints no footer. `margin` overrides any side of the kit's margins. `flipped: true` turns
 /// the paper sideways.
 #let sheet(
@@ -352,7 +323,6 @@
   flipped: false,
   body,
 ) = {
-  let slipped() = query(<billing-kit-slip>).any(mark => mark.location().page() == here().page())
   let count() = page-label(counter(page).display("1"), [#counter(page).final().first()])
   set document(title: title, author: if author == none or author == "" { () } else { author })
   set page(
@@ -368,13 +338,13 @@
         column-gutter: 4 * unit,
         align: (left + bottom, right + bottom),
         _fit(least: _least-small, text(weight: "semibold", fill: palette.text, sender)),
-        if slipped() [#running-title · #count()] else { running-title },
+        running-title,
       )
       v(-unit / 2)
       line(length: 100%, stroke: rule.light)
     },
     footer: context {
-      if not footer or slipped() { return }
+      if not footer { return }
       set text(size: size.small, fill: palette.muted)
       grid(
         columns: (1fr, auto, 1fr),
@@ -459,7 +429,7 @@
 }
 
 /// The head of the first page on a pale band that runs to the paper's edges: `body` is the `masthead`
-/// with the `facts` under it, or a `window-head`. It opens the page, and `fill` is a colour of `palette`.
+/// with the `facts` under it. It opens the page, and `fill` is a colour of `palette`.
 #let head(body, fill: palette.band) = context block(
   width: 100%,
   above: 0pt,
@@ -494,50 +464,6 @@
     column-gutter: _gutter,
     ..cells,
   ))
-}
-
-/// The head of a page that travels in a window envelope: `head` (a `masthead`) above the window; the
-/// address where the window shows it, with `return-line` in small type above it; and `beside`, a
-/// `particulars`, across from it. `window` overrides any measure of the window of DIN 5008 form B,
-/// each taken from the paper's edges, so they hold under any `margin`. An address too tall for the
-/// window is set smaller; one that is still too tall at seven tenths of its size prints whole, past
-/// the window, and warns at `field`.
-#let window-head(head, address, return-line: none, beside: none, window: (:), field: "bill_to.address") = {
-  let window = _din-window + window
-  context {
-    let band = window.top - page.margin.top
-    let line = (page.width - page.margin.left - page.margin.right).length
-    // A head too tall for the band above the window is set smaller, and wider, until it fits.
-    let shrunk = (1, 0.95, 0.9, 0.85, 0.8, 0.75).find(factor => measure(width: line / factor, block(width: line / factor, head)).height * factor <= band + 3 * unit)
-    block(width: 100%, height: band, above: 0pt, below: 0pt, if shrunk == 1 { head } else {
-      let factor = if shrunk == none { 0.75 } else { shrunk }
-      scale(factor * 100%, origin: top + left, reflow: true, block(width: line / factor, head))
-    })
-    let x = window.left + window.inset - page.margin.left
-    let width = window.width - window.inset
-    let depth = window.height - window.lead
-    let at(factor) = block(width: width / factor, breaking(address))
-    let fits(factor) = measure(at(factor)).height * factor <= depth
-    let factor = (1, 0.95, 0.9, 0.85, 0.8, 0.75).find(fits)
-    let warned = factor == none and not fits(0.7)
-    if factor == none { factor = 0.7 }
-    let addressed = if factor == 1 { at(1) } else { scale(factor * 100%, origin: top + left, reflow: true, at(factor)) }
-    let right-hand = window.left + window.width / 2 > page.width / 2
-    let room = if right-hand { x - _gutter } else {
-      calc.min(_aside.final(), line - x - width - _gutter)
-    }
-    let facing = block(width: calc.min(room, _aside.final()), align(left, beside))
-    let reach = calc.max(measure(addressed).height, measure(facing).height)
-    if warned { qm.warn(field, "This address is too tall for the envelope's window. Shorten it so it all shows.") }
-    block(width: 100%, height: calc.max(window.height, window.lead + reach), above: 0pt, below: 4 * unit, {
-      place(top + left, dx: x, dy: unit, block(width: width, {
-        set text(size: 7.5pt, fill: palette.muted)
-        _fit(least: 0.8, return-line)
-      }))
-      place(top + left, dx: x, dy: window.lead, addressed)
-      place(top + if right-hand { left } else { right }, dy: window.lead, facing)
-    })
-  }
 }
 
 // Line items
@@ -657,21 +583,6 @@
     )
   })
 }
-
-/// A block for the bottom of the last page, `height` tall from the paper's bottom edge and as
-/// wide as the paper, such as a payment slip. Its page prints no footer. End the page with it as
-/// `#place(bottom, float: true, clearance: 9mm, kit.slip(..))`.
-#let slip(height, body) = context block(
-  width: 100%,
-  height: height - page.margin.bottom,
-  above: 4 * unit,
-  below: 0pt,
-  breakable: false,
-  {
-    [#metadata(none) <billing-kit-slip>]
-    place(top + left, dx: -page.margin.left, block(width: page.width, height: height, body))
-  },
-)
 
 #let _heading(body) = text(size: size.small, weight: "semibold", overhang: false, body)
 
@@ -868,7 +779,7 @@
   let headings = (rate: "Tax rate", base: "Taxable amount", tax: "Tax", sum: none) + headings
   let label = if label == auto { group => percent(group.rate, style: style) } else { label }
   let opens = (amounts: "items") + claims
-  let printed = sum-rows(sums + (tax-rate: 0, settlement: 0), format, style: style, labels: labels, claims: claims).filter(row => row != none)
+  let printed = sum-rows(sums + (tax-rate: 0), format, style: style, labels: labels, claims: claims).filter(row => row != none)
   let split = printed.position(row => row.kind in ("sum", "total"))
   let taxed(group, value) = if type(group.rate) in (int, float) { _region(opens.amounts, value) } else { none-taxed }
   if split > 0 {
@@ -909,9 +820,9 @@
 }
 
 /// What follows the last row of a table: a note on the left under `note-title`, the `totals`
-/// on the right. Either may be blank.
-#let closing(note: none, totals: none, note-title: "Notes") = grid(
+/// on the right. `remark` is a `fact` that stands over the note. Any may be blank.
+#let closing(note: none, totals: none, note-title: "Notes", remark: none) = grid(
   columns: (1fr, auto),
   column-gutter: 4 * unit,
-  fact(note-title, note), totals,
+  stacked(remark, fact(note-title, note)), totals,
 )
