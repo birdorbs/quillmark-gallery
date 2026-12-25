@@ -61,11 +61,14 @@ const quill = await quiver.getQuill('invoice');
 **Events and cards**<br>
 [Certificate](https://gallery.quillmark.dev/certificate/) · [Gift certificates](https://gallery.quillmark.dev/gift_certificate/) · [Event ticket](https://gallery.quillmark.dev/event_ticket/) · [Name badges](https://gallery.quillmark.dev/name_badge/) · [Business cards](https://gallery.quillmark.dev/business_cards/)
 
+**Food and drink**<br>
+[Menu](https://gallery.quillmark.dev/menu/) · [Recipe card](https://gallery.quillmark.dev/recipe_card/)
+
 **School**<br>
 [Lesson plan](https://gallery.quillmark.dev/lesson_plan/) · [Syllabus](https://gallery.quillmark.dev/syllabus/) · [Newsletter](https://gallery.quillmark.dev/newsletter/)
 
 **Home**<br>
-[Year calendar](https://gallery.quillmark.dev/year_calendar/) · [Recipe card](https://gallery.quillmark.dev/recipe_card/) · [Menu](https://gallery.quillmark.dev/menu/) · [Character sheet](https://gallery.quillmark.dev/character_sheet/) · [Zine](https://gallery.quillmark.dev/zine/)
+[Year calendar](https://gallery.quillmark.dev/year_calendar/) · [Character sheet](https://gallery.quillmark.dev/character_sheet/) · [Zine](https://gallery.quillmark.dev/zine/)
 
 **US forms**<br>
 [Form W-9](https://gallery.quillmark.dev/w9/) · [Form W-4](https://gallery.quillmark.dev/w4/) · [Form I-9](https://gallery.quillmark.dev/i9/)
