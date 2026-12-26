@@ -506,7 +506,8 @@ async function lay(quill) {
 
 /**
  * Quillmark App over the quills that made it, at dist/app/. It is built from their staged
- * copies, so a quill left out, or a directory under quills/ that is not yet one, stays out.
+ * copies, so a quill left out, or a directory under quills/ that is not yet one, stays out. Its
+ * icon is the site's logo.
  */
 function buildApp(entries) {
 	const stage = join(WORK, 'app');
@@ -524,6 +525,11 @@ function buildApp(entries) {
 	for (const { quill } of entries) {
 		if (!served.includes(quill.name)) throw new Error(`the app does not serve ${quill.name}`);
 	}
+	const index = join(DIST, 'app', 'index.html');
+	const page = readFileSync(index, 'utf8');
+	const icon = /<link\s+rel="icon"[^>]*>/;
+	if (!icon.test(page)) throw new Error('the app has no icon to replace with the logo');
+	writeFileSync(index, page.replace(icon, '<link rel="icon" href="../logo.svg" type="image/svg+xml">'));
 }
 
 /**
