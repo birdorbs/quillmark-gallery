@@ -160,7 +160,7 @@ function fieldTable(card, caption) {
 		});
 	}
 	if (rows.length === 0) return '';
-	return `<table>
+	return `<table class="fields">
 <caption>${escape(caption)}</caption>
 <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">What to type</th></tr></thead>
 <tbody>
