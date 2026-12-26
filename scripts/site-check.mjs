@@ -82,7 +82,7 @@ try {
 	const ahead = new Set(fetched);
 	fetched.clear();
 	await tab.goto(`${base}${name}/`);
-	await tab.locator('.editor-page canvas').first().waitFor({ timeout: 30_000 });
+	await tab.locator('.qm-sheet canvas').first().waitFor({ timeout: 30_000 });
 	const late = [...fetched].filter((address) => address.startsWith(`${base}editor/`) && !ahead.has(address));
 	if (late.length > 0) throw new Error(`the home page did not load ${late.join(', ')}`);
 	const [file] = await Promise.all([

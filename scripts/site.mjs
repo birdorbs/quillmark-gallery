@@ -29,7 +29,7 @@ const QUILLMARK_REPO = 'https://github.com/birdorbs/quillmark';
 const PAGE_PPI = 144;
 /** The index draws a page about 200 CSS pixels wide, so a third of a page's picture is sharp at twice that. */
 const THUMB_SHRINK = 3;
-/** The first browsers with `light-dark()`: a lower target rewrites it, and the editor loses its borders. */
+/** The first browsers with `light-dark()`: a lower target rewrites it, and the editor loses its colours. */
 const CSS_TARGET = ['chrome123', 'edge123', 'firefox128', 'safari18'];
 const RESERVED = ['app', 'editor', 'quills'];
 
@@ -339,11 +339,11 @@ ${fieldTable(card, `The fields of a ${kind} card`)}`
 ${note ? `<p class="caveat">${prose(note)}</p>` : ''}
 </div>
 <div class="wrap">
-<div class="editor" id="editor">
-<div class="editor-bar"></div>
-<div class="editor-panes paged">
-<div class="editor-way"><div class="editor-wait" role="status" aria-label="Loading the editor"><span></span></div></div>
-<div class="editor-page"><img src="${shown.src}" width="${shown.width}" height="${shown.height}" alt="${escape(shown.alt)}" fetchpriority="high"></div>
+<div class="qm-embed" id="editor">
+<div class="qm-bar qm-head"></div>
+<div class="qm-split qm-seam" data-qm-show="2">
+<div><div class="editor-wait" role="status" aria-label="Loading the editor"><span></span></div></div>
+<div class="qm-sheet"><div class="editor-opening"><img src="${shown.src}" width="${shown.width}" height="${shown.height}" alt="${escape(shown.alt)}" fetchpriority="high"></div></div>
 </div>
 </div>
 </div>

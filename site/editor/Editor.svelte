@@ -1,13 +1,15 @@
 <!--
   One quill's document beside the page it prints, with the download, the pane switch and the strip of
   Quillmark App. The markup it replaces, the frame with the first page's picture, is `quillPage`'s in
-  scripts/site.mjs, and site.css draws both, so the page does not move when the editor arrives.
+  scripts/site.mjs, in the same classes of the package's preset, so the page does not move when the
+  editor arrives. What the preset leaves to a site is in site.css.
 -->
 <script>
 	import { tick } from 'svelte';
 	import { WorkerEngine } from '@quillmark/wasm';
 	import { loadSuite } from '@quillmark/fonts';
 	import { createWorkspace, init, Preview, VisualEditor } from '@quillmark/svelte';
+	import '@quillmark/svelte/preset';
 	import { forgetPictures, keepDocument, keptDocument } from './kept.js';
 	import { pictures } from './pictures.js';
 
@@ -199,20 +201,26 @@
 
 <svelte:window onpagehide={save} />
 
-<div class="editor-bar">
-	<button
-		class="editor-flip"
-		type="button"
-		role="switch"
-		aria-label="Preview"
-		aria-checked={paged}
-		title={paged ? 'Show the editor' : 'Show the preview'}
-		onclick={() => (paged = !paged)}
-	>
-		<span class="thumb"></span>
-		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4zM14.5 5.5l3 3" /></svg>
-		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
-	</button>
+<header class="qm-bar qm-head">
+	<div class="qm-switch">
+		<button
+			class="qm-flip"
+			type="button"
+			role="switch"
+			aria-label="Preview"
+			aria-checked={paged}
+			title={paged ? 'Show the editor' : 'Show the preview'}
+			onclick={() => (paged = !paged)}
+		>
+			<span class="qm-flip-thumb"></span>
+			<span class="qm-flip-cell">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4zM14.5 5.5l3 3" /></svg>
+			</span>
+			<span class="qm-flip-cell">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+			</span>
+		</button>
+	</div>
 	<p class="editor-kept">
 		{#if ws && aside !== null}
 			<span>Back to the example.</span> <button type="button" onclick={putBack}>Undo</button>
@@ -220,20 +228,22 @@
 			{#if kept}<span>Saved in this browser.</span>{/if} <button type="button" onclick={startOver}>Start over</button>
 		{/if}
 	</p>
-	<div class="editor-download">
-		<button type="button" disabled={!now?.session} onclick={() => download('pdf')}>Download PDF</button>
-		{#if now?.formats.includes('docx')}
-			<button class="caret" type="button" popovertarget="formats" aria-label="More formats" disabled={!now.session}>
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-			</button>
-			<div class="editor-formats" id="formats" popover="auto" bind:this={formats} onbeforetoggle={place}>
-				<button type="button" onclick={() => download('docx')}>Download Word</button>
-			</div>
-		{/if}
+	<div class="qm-verbs">
+		<div class="qm-pair">
+			<button class="qm-control qm-lead" type="button" disabled={!now?.session} onclick={() => download('pdf')}>Download PDF</button>
+			{#if now?.formats.includes('docx')}
+				<button class="qm-control qm-lead qm-caret" type="button" popovertarget="formats" aria-label="More formats" disabled={!now.session}>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+				</button>
+				<div class="qm-dropdown" id="formats" popover="auto" bind:this={formats} onbeforetoggle={place}>
+					<button class="qm-control" type="button" onclick={() => download('docx')}>Download Word</button>
+				</div>
+			{/if}
+		</div>
 	</div>
-</div>
-<div class={['editor-panes', paged && 'paged']}>
-	<div class="editor-way">
+</header>
+<div class="qm-split qm-seam" data-qm-show={paged ? 2 : 1}>
+	<div>
 		{#if ws && now}
 			<VisualEditor
 				bind:this={editor}
@@ -250,23 +260,25 @@
 			<div class="editor-wait" role="status" aria-label="Loading the editor"><span></span></div>
 		{/if}
 	</div>
-	<section class="editor-page" aria-label="Preview" style:--opening={opening}>
+	<section class="qm-sheet" aria-label="Preview" style:--opening={opening}>
 		<div role="status">
 			{#if halt}
-				<p class="editor-halt">
+				<p class="qm-strip">
 					{#if halt.field}
 						<button type="button" onclick={fix}>{halt.said}</button>
 					{:else}
 						<span>{halt.said}</span>
 					{/if}
-					{#if halt.message}<span class="what">{halt.message}</span>{/if}
+					{#if halt.message}<span class="qm-status">{halt.message}</span>{/if}
 				</p>
 			{/if}
 		</div>
 		{#if ws && now?.session}
 			<Preview bind:this={preview} session={now.session} {...ws.preview} onPick={pick} />
 		{:else}
-			<img src={page.src} width={page.width} height={page.height} alt={page.alt} hidden={own} />
+			<div class="editor-opening">
+				<img src={page.src} width={page.width} height={page.height} alt={page.alt} hidden={own} />
+			</div>
 		{/if}
 	</section>
 </div>
