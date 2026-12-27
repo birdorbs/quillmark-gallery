@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Direct deposit form
+  document:
+    label: Direct deposit form
     description: An employee's instruction to pay their wages into one, two or three US bank or credit union accounts, signed by hand. Payroll fills in the employer once and prints a stack of blanks; an employee types their part and prints it to sign, or fills in a blank by pen. The page checks each routing number and that the split adds up. Its authorization is sample wording to check against your state's rules, not legal advice. A filled form holds bank account numbers, so keep it in a locked file and never send it by email.
     fields:
       action:

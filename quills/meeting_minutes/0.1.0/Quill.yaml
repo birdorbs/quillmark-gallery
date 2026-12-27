@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Minutes
+  document:
+    label: Minutes
     description: >-
       What a meeting decided, who will do what, and what was said on each item. Write each decision and action once,
       on the item it came from. The page gathers them at the top, the actions by owner. A document of meeting_agenda

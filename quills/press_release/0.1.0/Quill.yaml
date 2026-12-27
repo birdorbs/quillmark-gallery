@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Press release
+  document:
+    label: Press release
     description: One piece of news from an organization to reporters and editors. Write the headline, say when the news may be used and where it comes from, then tell it in the text. The page sets the release line, builds the dateline, closes with "About" and ###, and marks each page that runs on with "more".
     body:
       description: The news, in 200 to 400 words, one paragraph to a line with a blank line between paragraphs. Put who, what, when and where in the first paragraph, which starts right after the dateline, so begin with a sentence and not a heading or a list. Give each quotation a paragraph of its own with the speaker's full name and title, as in "It held," said Thea Calder, principal of Birdorbs Architects. Leave out the dateline, the About paragraph, the contacts and ###, which the page prints.

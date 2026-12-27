@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: offer_letter@0.1
-$kind: main
 position: Office Assistant
 start_date: 2026-09-08
 pay: 46000

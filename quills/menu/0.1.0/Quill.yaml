@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Menu
+  document:
+    label: Menu
     description: What there is to eat and drink, in the order it is eaten. Add a section for each course or heading, with its dishes as rows. The page prints the marks after each dish, a key to the marks used on that side, and the raw-food advisory where a dish needs it.
     body:
       description: A short welcome or the allergy prompt, printed under the title, such as "Please tell us about any allergy before you order." A sentence or two; leave blank for none.

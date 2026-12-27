@@ -1,7 +1,7 @@
-~~~
+# document :: Shelves for the Reading Room
+
+~~~yaml
 $quill: project_proposal@0.1
-$kind: main
-title: Shelves for the Reading Room
 items:
   - description: Five oak bookcases, built to our sketch and fitted
     rate: 4200

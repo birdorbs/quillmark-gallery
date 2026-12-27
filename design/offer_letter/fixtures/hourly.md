@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: offer_letter@0.1
-$kind: main
 position: Drafting Assistant
 start_date: 2026-06-01
 end_date: 2026-08-28

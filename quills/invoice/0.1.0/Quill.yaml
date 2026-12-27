@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Invoice
+  document:
+    label: Invoice
     description: One invoice from a freelancer or small business. Write what was sold and on what terms; the page computes each line's amount, the discount, the tax, the total, the due date and the balance. Marked paid, with the day, it is also the client's record of payment.
     body:
       description: A note to the client, printed beside the totals. Keep it to a few sentences, or leave it blank.

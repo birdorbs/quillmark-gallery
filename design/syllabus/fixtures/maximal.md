@@ -1,7 +1,7 @@
-~~~
+# document :: Growing Food in Small Spaces: Containers, Balconies, Rooftops and the Community Garden
+
+~~~yaml
 $quill: syllabus@0.1
-$kind: main
-title: "Growing Food in Small Spaces: Containers, Balconies, Rooftops and the Community Garden"
 code: "HORT 120-2 / AGRI 120-1X"
 term: "Autumn semester 2027, sixteen weeks"
 section: "Sections 02 and 02L (lecture and lab)"
@@ -292,10 +292,7 @@ You do not need any experience. You do need to come each week ready to get your 
 
 Each week has one evening in the greenhouse and about two hours of online work: a short reading, a video or a quiz, and a post in the forum. Every second Saturday there is an optional morning lab for anyone who wants more time with their hands in the soil.
 
-~~~
-$kind: policy
-title: "Attendance and taking part in greenhouse sessions"
-~~~
+# policy :: Attendance and taking part in greenhouse sessions
 
 Most of what you learn in this course happens with your hands in the soil, so come to every class you can. If you miss one, tell me before if you can, and catch up on the lab from the instructions on the course site within the week.
 
@@ -303,10 +300,7 @@ Most of what you learn in this course happens with your hands in the soil, so co
 - The Saturday labs are optional and count toward your greenhouse shifts.
 - If you are ill, please stay home. Plants do not need you to infect your classmates.
 
-~~~
-$kind: policy
-title: "Late work, grace days and extensions for serious reasons"
-~~~
+# policy :: Late work, grace days and extensions for serious reasons
 
 Life happens, so you have **four grace days** for the term. Use one to hand in any journal check, lab write-up or the plot plan a day late, with no questions asked and nothing to fill in: just note it at the top of your work. You can use them one at a time or together.
 
@@ -316,16 +310,10 @@ Once your grace days are used, late work loses a tenth of its marks each day, fo
 
 If something serious gets in the way, such as illness, a family emergency or a change in your work hours, talk to me as early as you can; we can almost always work something out, and you do not need to tell me more than you want to.
 
-~~~
-$kind: policy
-title: "Academic integrity: your own growing, your own journal"
-~~~
+# policy :: Academic integrity: your own growing, your own journal
 
 Your journal, your lab write-ups and your plot plan must be your own work: what you saw, measured, decided and wrote. You are welcome to work with classmates in the greenhouse and to share ideas in the forum, but each of you writes up separately. Copying another student's journal or plot plan, or handing in work from a previous year, is a breach of the college's academic integrity policy, and I am required to report it.
 
-~~~
-$kind: policy
-title: "Using AI tools for reading, writing and checking"
-~~~
+# policy :: Using AI tools for reading, writing and checking
 
 You may use AI tools to look things up, check your spelling or plan your journal entries. Your journal observations and your plot plan must still be your own: an AI tool has not seen your balcony. If an AI tool helped with any part of your work, say how in a line at the end of it. Do not use AI tools during the exams or the quizzes.

@@ -1,7 +1,7 @@
-~~~
+# document :: Blueberry buttermilk muffins
+
+~~~yaml
 $quill: recipe_card@0.1
-$kind: main
-title: Blueberry buttermilk muffins
 source: Grandpa Wendell Ashby
 makes: 12
 makes_unit: muffins

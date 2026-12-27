@@ -1,7 +1,7 @@
-~~~
+# document :: Balancing chemical equations
+
+~~~yaml
 $quill: lesson_plan@0.1
-$kind: main
-title: Balancing chemical equations
 subject: Chemistry
 grade: Grade 10
 taught_on: 2027-04-13
@@ -13,32 +13,36 @@ teacher:
   name: Ines Mbatha
 ~~~
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: Do now
 minutes: 6
 ~~~
 
 Count the atoms on each side of three equations on the board.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: Worked examples
 minutes: 18
 ~~~
 
 Balance four equations together, from water to the burning of methane.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: Practice
 minutes: 24
 ~~~
 
 Ten equations in pairs, rising in difficulty.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: Quiz
 minutes: 10
 ~~~

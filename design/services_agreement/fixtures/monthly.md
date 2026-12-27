@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: services_agreement@0.1
-$kind: main
 effective: 2027-04-05
 customer:
   name: Priya Raman

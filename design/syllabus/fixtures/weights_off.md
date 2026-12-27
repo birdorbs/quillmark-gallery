@@ -1,7 +1,7 @@
-~~~
+# document :: Garden Design Basics
+
+~~~yaml
 $quill: syllabus@0.1
-$kind: main
-title: Garden Design Basics
 code: HORT 105
 term: Spring 2027
 first_day: 2027-04-01

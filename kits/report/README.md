@@ -78,11 +78,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Review
+  document:
+    label: Review
     description: What was reviewed and what was found. Each finding is a card.
     body:
       description: What was looked at and how, as Markdown. Leave blank to open with the findings.
@@ -105,7 +105,7 @@ schema:
           - { action: Limit the console to the depot network, owner: Tomás Okafor, due: 2027-01-08 }
       paper: { type: enum, values: [us_letter, a4], default: us_letter, description: The paper size the review is printed on. }
   finding:
-    title: Finding
+    label: Finding
     description: One thing that was found.
     body:
       description: What is wrong, how it was found and what to do, as Markdown. Use "# Heading" for a part of it.

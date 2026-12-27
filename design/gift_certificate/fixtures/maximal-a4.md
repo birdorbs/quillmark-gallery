@@ -1,6 +1,7 @@
-~~~
+# document :: Harbour Trust Gift Certificate
+
+~~~yaml
 $quill: gift_certificate@0.1
-$kind: main
 vouchers:
   - recipient: Maria Alessandra de Vasconcelos Teixeira
     value: 987654.25
@@ -23,7 +24,6 @@ issued: 2026-09-28
 expires: 2028-09-30
 terms: Good for courses, tools and timber at the harbour yard and at the winter school. Any balance stays on it and can be topped up. A lost card is replaced once, against a receipt.
 redeem_at: https://gifts.maritimeconservation.example/redeem?card={code}&lang=en
-title: Harbour Trust Gift Certificate
 accent: oxblood
 paper: a4
 from:

@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: quote@0.1
-$kind: main
 number: QUO-2026-021
 issued: 2026-04-13
 valid_for: 0

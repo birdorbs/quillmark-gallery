@@ -1,7 +1,7 @@
-~~~
+# document :: Christmas cake, fed through Advent
+
+~~~yaml
 $quill: recipe_card@0.1
-$kind: main
-title: Christmas cake, fed through Advent
 source: The Chez Birdorbs Winter Supper Cookbook, p. 88
 makes: 1
 makes_unit: cake

@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: name_badge@0.1
-$kind: main
 event: "International Wetland Water Week"
 logo:
   src: images/wordmark.png

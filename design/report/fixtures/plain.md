@@ -1,7 +1,7 @@
-~~~
+# document :: Holding the Connection
+
+~~~yaml
 $quill: report@0.1
-$kind: main
-title: Holding the Connection
 subtitle: Results of the transfer-protection pilot on Routes 4, 11 and 27
 authors:
   - name: Priya Raman
@@ -128,8 +128,9 @@ Three limits on these results should be kept in view:
 
 [^1]: *Service Standards*, section 4.3. The standard predates vehicle location data and assumes a radio call to the dispatcher, which takes longer than most holds.
 
-~~~
-$kind: appendix
+# appendix ::
+
+~~~yaml
 $id: c7v2vm
 ~~~
 

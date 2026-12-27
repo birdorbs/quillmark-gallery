@@ -1,10 +1,10 @@
-~~~
+# document :: Harbour Rowing Notes
+
+~~~yaml
 $quill: newsletter@0.1
-$kind: main
 volume: "12"
 number: "9"
 issued: 2026-09-04
-title: Harbour Rowing Notes
 tagline: News for members of Kestrel Bay Rowing Club
 layout: two_column
 paper: a4
@@ -25,8 +25,9 @@ from:
   website: kestrelbay.example
 ~~~
 
-~~~
-$kind: notice
+# notice ::
+
+~~~yaml
 heading: Lockers
 action: Tell Tom at captain@kestrelbay.example
 reply_by: 2026-09-30
@@ -34,8 +35,9 @@ reply_by: 2026-09-30
 
 Anyone with a locker should say whether they still want it. Unclaimed ones are emptied in October.
 
-~~~
-$kind: article
+# article ::
+
+~~~yaml
 headline: Three crews through to the finals
 section: Racing
 byline: Tom Achebe, captain

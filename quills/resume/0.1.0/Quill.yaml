@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Resume
+  document:
+    label: Resume
     description: One person's resume. The fields are JSON Resume's, with each key in snake_case, so start_date stands for startDate. Fill the sections you need. A section with no rows prints nothing, and the sections print in the order section_order gives.
     fields:
       work:

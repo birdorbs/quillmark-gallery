@@ -1,7 +1,7 @@
-~~~
+# document :: Chez Birdorbs
+
+~~~yaml
 $quill: menu@0.1
-$kind: main
-title: Chez Birdorbs
 subtitle: Dinner
 sections:
 - title: To start

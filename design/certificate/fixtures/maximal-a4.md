@@ -1,6 +1,7 @@
-~~~
+# document :: Certificate of Advanced Postgraduate Achievement
+
+~~~yaml
 $quill: certificate@0.1
-$kind: main
 recipients:
   - name: Maria Alessandra de Vasconcelos Figueiredo Albuquerque von Hohenlohe-Langenburg
     number: MCHS-2026-SPRING-0000001
@@ -24,7 +25,6 @@ signatories:
   - name: Marguerite de La Rochefoucauld-Lindqvist
     title: External Examiner, Institute of Marine Works
 verify_at: https://certificates.maritimeconservation.example/registry/2026/spring/verify?certificate={number}&lang=en
-title: Certificate of Advanced Postgraduate Achievement
 accent: oxblood
 paper: a4
 wording:

@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: w9@0.1
-$kind: main
 name: Marchetti Family Trust
 tax_classification:
   value: trust_or_estate

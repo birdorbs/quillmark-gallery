@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: certificate@0.1
-$kind: main
 recipients:
   - name: Ana Pérez
 course: Fire Extinguisher Refresher

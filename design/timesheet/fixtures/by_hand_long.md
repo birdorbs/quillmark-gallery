@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: timesheet@0.1
-$kind: main
 week_starting: 2026-04-06
 jobs:
   - description: "Showroom signage: Kestrel Business Park"

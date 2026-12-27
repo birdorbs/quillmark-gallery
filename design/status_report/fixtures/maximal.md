@@ -1,7 +1,7 @@
-~~~
+# document :: Consolidation of the regional ticketing, fare collection and passenger information systems into one shared platform for the nine member authorities, phase two
+
+~~~yaml
 $quill: status_report@0.1
-$kind: main
-title: Consolidation of the regional ticketing, fare collection and passenger information systems into one shared platform for the nine member authorities, phase two
 health: off_track
 previous_health: off_track
 summary: 'A long but plausible sentence about this part of the work, which runs on because the writer pasted a paragraph where a line was wanted, and which names the *Hauptbahnhof Süd* interchange, the counterparty and three dates. A long but plausible sentence about this part of the work, which runs on because the writer pasted a paragraph where a line was wanted, and which names the *Hauptbahnhof Süd* interchange, the counte

@@ -1,7 +1,7 @@
-~~~
+# document :: Overnight country loaf
+
+~~~yaml
 $quill: recipe_card@0.1
-$kind: main
-title: Overnight country loaf
 source: Fernhill Bakery notebook
 makes: 1
 makes_unit: loaf

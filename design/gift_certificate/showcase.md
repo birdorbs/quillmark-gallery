@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: gift_certificate@0.1
-$kind: main
 vouchers:
   - recipient: Priya Raman
     value: 150

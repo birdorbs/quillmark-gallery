@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: cover_letter@0.1
-$kind: main
 date: 2026-03-02
 subject: Clinic Operations Manager
 to:

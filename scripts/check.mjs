@@ -31,10 +31,10 @@ function lintSchema(quill) {
 	for (const key of ['description', 'author', 'license', 'homepage', 'requires']) {
 		if (!meta[key]) fail(name, `quill.${key} is missing`);
 	}
-	if (!schema.main) return fail(name, 'schema.main is missing');
+	if (!schema.document) return fail(name, 'schema.document is missing');
 	const acroform = meta.backend === 'acroform';
 	for (const [kind, card] of Object.entries(schema)) {
-		if (!card?.title && kind === 'main') fail(name, 'schema.main.title is missing');
+		if (!card?.label && kind === 'document') fail(name, 'schema.document.label is missing');
 		if (!card?.description) fail(name, `schema.${kind}.description is missing`);
 		for (const [key, field] of Object.entries(card?.fields ?? {})) {
 			if (!field.description && field.type !== 'object') fail(name, `${kind}.${key} has no description`);

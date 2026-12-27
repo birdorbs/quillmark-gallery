@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: event_ticket@0.1
-$kind: main
 event: "Swing Into Spring: The Music of Duke Ellington"
 starts: 2027-04-24T19:30
 doors_open: 45

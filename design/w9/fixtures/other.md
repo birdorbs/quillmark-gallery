@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: w9@0.1
-$kind: main
 name: Casco Bay Friends Meeting
 tax_classification:
   value: other

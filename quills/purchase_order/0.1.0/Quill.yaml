@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Purchase order
+  document:
+    label: Purchase order
     description: One order from your business to a supplier. Write what you are ordering, at what agreed price, where it goes and by when; the page numbers the lines and computes each amount, the discount, the tax and the total.
     body:
       description: Instructions to the supplier, printed beside the totals, such as how to deliver or label the goods. Keep them short, or leave them blank.

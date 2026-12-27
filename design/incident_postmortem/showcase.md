@@ -1,7 +1,7 @@
-~~~
+# document :: The Hold Lights Went Dark
+
+~~~yaml
 $quill: incident_postmortem@0.1
-$kind: main
-title: The Hold Lights Went Dark
 subtitle: Loss of arrival predictions in the morning peak
 severity: sev_2
 status: final

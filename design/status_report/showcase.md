@@ -1,7 +1,7 @@
-~~~
+# document :: Transfer Protection
+
+~~~yaml
 $quill: status_report@0.1
-$kind: main
-title: Transfer Protection
 health: at_risk
 previous_health: on_track
 summary: We make March 14 only if the 42 hold consoles are ordered by December 18. The supplier now needs eight weeks.

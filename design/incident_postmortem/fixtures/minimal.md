@@ -1,7 +1,7 @@
-~~~
+# document :: Checkout returned errors
+
+~~~yaml
 $quill: incident_postmortem@0.1
-$kind: main
-title: Checkout returned errors
 severity: sev_3
 started: 2026-12-02T14:05
 resolved: 2026-12-02T14:31

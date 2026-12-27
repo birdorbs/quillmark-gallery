@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: mutual_nda@0.1
-$kind: main
 purpose: Evaluating a multi-year arrangement under which Birdorbs Systems would design, calibrate and supply humidity, temperature and dust sensors for the warehouses and showrooms in which Birdorbs Paper Company stores paper for city offices, school districts, research libraries and county records departments, including the exchange of drawings, firmware interfaces, field data, unit pricing, supplier lists and warranty records needed to decide whether to proceed and on what commercial terms.
 effective: 2027-09-30
 mnda_term:

@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: character_sheet@0.1
-$kind: main
 name: Tamsin Hale
 class: Fighter
 level: 1

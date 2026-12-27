@@ -1,7 +1,7 @@
-~~~
+# document :: Cards Were Refused over the New Year
+
+~~~yaml
 $quill: incident_postmortem@0.1
-$kind: main
-title: Cards Were Refused over the New Year
 severity: sev_1
 status: final
 time_zone: America/Argentina/Buenos_Aires

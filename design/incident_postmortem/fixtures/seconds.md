@@ -1,7 +1,7 @@
-~~~
+# document :: Signs Showed No Times
+
+~~~yaml
 $quill: incident_postmortem@0.1
-$kind: main
-title: Signs Showed No Times
 severity: sev_3
 status: in_review
 time_zone: UTC

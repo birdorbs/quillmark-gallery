@@ -1,7 +1,7 @@
-~~~
+# document :: Extending Transfer Protection
+
+~~~yaml
 $quill: project_proposal@0.1
-$kind: main
-title: Extending Transfer Protection
 subtitle: The hold light at six more transfer points by March 14
 summary: A rider who steps off a late bus finds the next one still waiting. On three routes this autumn, that cut missed connections by more than half. We propose it for six more points, all in service by March 14.
 problem: |

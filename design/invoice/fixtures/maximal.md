@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: invoice@0.1
-$kind: main
 number: INV-2026-014-REV-B
 issued: 2026-02-16
 terms: net_45

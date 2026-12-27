@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0 AND CC-BY-4.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Services Agreement
+  document:
+    label: Services Agreement
     description: The cover page of a professional services agreement between a customer and a provider. It supplies every term that Common Paper's Professional Services Agreement, Version 1.1, leaves to the parties; those standard terms print after it, word for word. The cover page was written for this gallery, not by Common Paper. A field left blank prints a rule to complete by hand; do not sign while a rule is still empty. This form is not legal advice.
     fields:
       effective:

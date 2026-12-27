@@ -1,7 +1,7 @@
-~~~
+# document :: Parts Catalogue
+
+~~~yaml
 $quill: security_report@0.1
-$kind: main
-title: Parts Catalogue
 authors:
   - { name: Hubert Blaine Wolfeschlegelsteinhausenbergerdorff, role: Tester, email: "hubert.o'wolfeschlegelsteinhausenbergerdorff@informatics.uni.example" }
 period_end: 2026-12-04
@@ -12,9 +12,9 @@ scope:
   - { target: "https://parts.example/items?id=1' OR '1'='1", detail: "The search page" }
 ~~~
 
-~~~
-$kind: finding
-title: The search page runs what is typed into it
+# finding :: The search page runs what is typed into it
+
+~~~yaml
 severity: high
 cwe: "89"
 affected:
@@ -34,9 +34,9 @@ remediation: |
 
 The number in the address is pasted into the query.
 
-~~~
-$kind: finding
-title: Error pages show the server's version
+# finding :: Error pages show the server's version
+
+~~~yaml
 severity: low
 remediation: |
   # Later

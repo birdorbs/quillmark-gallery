@@ -106,9 +106,9 @@ try {
 			else if (field.type === 'text' || field.type === 'array') example.push(...strings(field.example));
 		}
 	};
-	gather(readYaml(join(QUILL, 'Quill.yaml')).schema.main.fields);
+	gather(readYaml(join(QUILL, 'Quill.yaml')).schema.document.fields);
 	const typed = (path) => {
-		const data = parse(readFileSync(path, 'utf8').split('~~~')[1]);
+		const data = parse(readFileSync(path, 'utf8').split(/^~~~.*$/m)[1]);
 		delete data.statement_of_work.services;
 		return strings(data).filter((value) => /[A-Z@/]/.test(value) && !value.startsWith('services_agreement@'));
 	};

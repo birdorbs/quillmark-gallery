@@ -1,7 +1,7 @@
-~~~
+# document :: Investigation 7-3, tides and gravity: modeling the rise and fall of the sea
+
+~~~yaml
 $quill: lesson_plan@0.1
-$kind: main
-title: "Investigation 7-3, tides and gravity: modeling the rise and fall of the sea"
 subject: Earth and space science (integrated)
 grade: Grade 8, accelerated
 section: Periods 5 and 6 (block), Room 118 lab
@@ -94,8 +94,9 @@ Use the paper printouts in the red folder on the desk instead, and skip the data
 
 The science lead in Room 120 and the lab technician (extension 0147) both know the class and can help.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: "Do now: what is a tide?"
 minutes: 8
 grouping: individual
@@ -104,8 +105,9 @@ check_for_understanding: "Can every student say what a tide is in one sentence?"
 
 On the board: a photograph of the harbor wall at high and at low water, taken six hours apart. Students write, alone, what they think changed and why, then share with a neighbor.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: "Demonstration with the globe and lamp"
 minutes: 12
 grouping: whole_class
@@ -114,8 +116,9 @@ check_for_understanding: "Who can point to both bulges on the globe?"
 
 Turn the globe slowly under the lamp with the paper Moon held to one side. Ask students to watch the harbor's position and call out when it passes under a bulge. Stop at each quarter turn and record the water's height on the board as high, middle or low.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: "Tide wheel in pairs"
 minutes: 15
 grouping: pairs
@@ -124,8 +127,9 @@ check_for_understanding: "Does each pair's wheel show two high tides in one turn
 
 Pairs assemble the tide wheel and rotate the Earth through one lunar day, marking each high and low tide on the rim. They then move the Sun to new moon and full moon and mark how the bulges grow.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: "Reading the gauge"
 minutes: 18
 grouping: small_groups
@@ -134,16 +138,18 @@ check_for_understanding: "Can each group find one spring tide and one neap tide 
 
 Groups of four read the month of harbor gauge data, mark every high water in blue and every low in red, and look for the days when the range is largest and smallest. They match those days to the Moon's phases printed along the top of the sheet.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 minutes: 6
 grouping: whole_class
 ~~~
 
 Stretch, then switch the room from groups to rows for what follows. Hand out the graph paper.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: "Graph the tidal range"
 minutes: 14
 grouping: individual
@@ -152,8 +158,9 @@ check_for_understanding: "Does the graph show a pattern that repeats about every
 
 Each student plots the daily tidal range for the month and draws a smooth curve through the points. Mark the full and new moons on the time axis in red.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: "Model against the record"
 minutes: 11
 grouping: small_groups
@@ -162,8 +169,9 @@ check_for_understanding: "Can each group name one thing the model leaves out?"
 
 Back in groups, compare the wheel's predictions with the gauge's record. Where do they disagree, and why? Groups write one sentence each on a sticky note for the board.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: "Exit check"
 minutes: 6
 grouping: individual

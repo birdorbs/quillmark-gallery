@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Zine
+  document:
+    label: Zine
     description: >-
       A zine of a few pages, from the cover in. Fill in the covers here, then add one Page card for
       each inside page, in reading order. Every word goes on a page or a cover: there is no other
@@ -128,7 +128,7 @@ schema:
           compact: true
 
   page:
-    title: Page
+    label: Page
     description: >-
       One inside page, in reading order: the first card is page 2. Each page holds what is written
       for it, and words never run on to the next page. A card left empty prints as an empty page,

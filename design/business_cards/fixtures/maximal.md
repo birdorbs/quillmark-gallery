@@ -1,8 +1,7 @@
-~~~
+~~~yaml
 # Every field at or near its bound, on the narrowest card. The comments under each name are
 # what its contact code must file it as; every code keeps every property.
 $quill: business_cards@0.1
-$kind: main
 people:
   - name: Bartholomew Featherstonehaugh-Wilkin, PE
     # N: Featherstonehaugh-Wilkin;Bartholomew;;;PE

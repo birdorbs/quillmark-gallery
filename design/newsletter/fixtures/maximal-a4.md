@@ -1,6 +1,7 @@
-~~~
+# document :: The Wren Street Window Weekly
+
+~~~yaml
 $quill: newsletter@0.1
-$kind: main
 number: "117-B"
 issued: 2027-09-01
 paper: a4
@@ -50,7 +51,6 @@ calendar:
     until: 2028-01-04
     time: 12:45 pm to 3:15 pm
     place: Multipurpose room and courtyard
-title: The Wren Street Window Weekly
 tagline: Notes, news and dates for the families, staff and friends of Wren Street School
 volume: "XXVIII"
 contacts:
@@ -92,8 +92,9 @@ from:
   website: www.parentteachers.birdorbs.example
 ~~~
 
-~~~
-$kind: article
+# article ::
+
+~~~yaml
 headline: What the new playground will look like, and when it opens
 section: From the playground committee
 byline: Dr. Alejandra Montgomery-Castellanos, Assistant Principal (K–2)
@@ -108,8 +109,9 @@ The committee met three times this month and every meeting ran long, because the
 
 The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it.
 
-~~~
-$kind: notice
+# notice ::
+
+~~~yaml
 heading: Volunteers wanted for the fall fundraiser fair
 action: Sign up by email with Ms. Okafor, our volunteer coordinator, or leave your name at the front office
 reply_by: 2027-09-10
@@ -117,8 +119,9 @@ reply_by: 2027-09-10
 
 The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it.
 
-~~~
-$kind: article
+# article ::
+
+~~~yaml
 headline: A long-awaited answer about the school's new crossing guard
 section: From the playground committee
 byline: Dr. Alejandra Montgomery-Castellanos, Assistant Principal (K–2)
@@ -137,8 +140,9 @@ The committee met three times this month and every meeting ran long, because the
 
 The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it.
 
-~~~
-$kind: notice
+# notice ::
+
+~~~yaml
 heading: Volunteers wanted for the fall fundraiser fair
 action: Sign up by email with Ms. Okafor, our volunteer coordinator, or leave your name at the front office
 reply_by: 2027-09-11
@@ -146,8 +150,9 @@ reply_by: 2027-09-11
 
 The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it.
 
-~~~
-$kind: article
+# article ::
+
+~~~yaml
 headline: How the lunch menu is changing this year, and why it matters
 section: From the playground committee
 byline: Dr. Alejandra Montgomery-Castellanos, Assistant Principal (K–2)
@@ -162,8 +167,9 @@ The committee met three times this month and every meeting ran long, because the
 
 The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it.
 
-~~~
-$kind: notice
+# notice ::
+
+~~~yaml
 heading: Volunteers wanted for the fall fundraiser fair
 action: Sign up by email with Ms. Okafor, our volunteer coordinator, or leave your name at the front office
 reply_by: 2027-09-12
@@ -171,8 +177,9 @@ reply_by: 2027-09-12
 
 The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it.
 
-~~~
-$kind: article
+# article ::
+
+~~~yaml
 headline: Meet the eleven new teachers and staff joining us this fall
 section: From the playground committee
 byline: Dr. Alejandra Montgomery-Castellanos, Assistant Principal (K–2)
@@ -191,8 +198,9 @@ The committee met three times this month and every meeting ran long, because the
 
 The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it.
 
-~~~
-$kind: notice
+# notice ::
+
+~~~yaml
 heading: Volunteers wanted for the fall fundraiser fair
 action: Sign up by email with Ms. Okafor, our volunteer coordinator, or leave your name at the front office
 reply_by: 2027-09-13
@@ -200,8 +208,9 @@ reply_by: 2027-09-13
 
 The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it.
 
-~~~
-$kind: article
+# article ::
+
+~~~yaml
 headline: Looking back at a record summer for the reading challenge
 section: From the playground committee
 byline: Dr. Alejandra Montgomery-Castellanos, Assistant Principal (K–2)
@@ -220,8 +229,9 @@ The committee met three times this month and every meeting ran long, because the
 
 The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it. The committee met three times this month and every meeting ran long, because there was a great deal to decide and everyone in the room had something worth saying about it.
 
-~~~
-$kind: notice
+# notice ::
+
+~~~yaml
 heading: Volunteers wanted for the fall fundraiser fair
 action: Sign up by email with Ms. Okafor, our volunteer coordinator, or leave your name at the front office
 reply_by: 2027-09-14

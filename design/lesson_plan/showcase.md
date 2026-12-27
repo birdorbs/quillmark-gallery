@@ -1,7 +1,7 @@
-~~~
+# document :: Who eats whom? Building a food web
+
+~~~yaml
 $quill: lesson_plan@0.1
-$kind: main
-title: "Who eats whom? Building a food web"
 subject: Life science
 grade: Grade 5
 section: Period 3, Room 214
@@ -44,8 +44,9 @@ The species cards and the yarn are in the blue tub under the window, one bag a g
 
 If the yarn runs out, draw the strands in marker; the web matters more than the string. The science lead in Room 216 knows the class and can help with anything that goes wrong.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: Engage
 minutes: 5
 grouping: whole_class
@@ -53,8 +54,9 @@ grouping: whole_class
 
 Project the photo of the marsh at low tide. Who lives here, and who eats whom?
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: Explore
 minutes: 15
 grouping: small_groups
@@ -68,8 +70,9 @@ Circulate and ask each group:
 - Which card has the most strands, and what does that tell you?
 - Where does the energy in the heron first come from?
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: Explain
 minutes: 12
 grouping: whole_class
@@ -78,8 +81,9 @@ check_for_understanding: Can three students say why there are fewer herons than 
 
 Two groups present their webs. Name each role from the vocabulary as it comes up, and draw the energy pyramid beside the clearest web: about a tenth of the energy passes up each level.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: Elaborate
 minutes: 12
 grouping: pairs
@@ -88,8 +92,9 @@ check_for_understanding: Do the predictions follow the strands, or guess?
 
 Each pair pulls one card (cordgrass, periwinkle or blue crab) from its group's web and traces what happens along every strand it touched. They write their prediction on the back of the card, in two sentences.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: Evaluate
 minutes: 6
 grouping: individual

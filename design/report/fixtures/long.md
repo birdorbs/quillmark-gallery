@@ -1,7 +1,7 @@
-~~~
+# document :: Transfer Protection, Route by Route
+
+~~~yaml
 $quill: report@0.1
-$kind: main
-title: Transfer Protection, Route by Route
 subtitle: Profiles of the eighteen routes proposed for the network-wide rule
 authors:
   - name: Tomás Okafor

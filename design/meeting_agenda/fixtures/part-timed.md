@@ -1,7 +1,7 @@
-~~~
+# document :: Studio move, planning day
+
+~~~yaml
 $quill: meeting_agenda@0.1
-$kind: main
-title: Studio move, planning day
 starts_at: 9 AM
 ends_at: 1:00 PM
 location: Unit 4, Quayside

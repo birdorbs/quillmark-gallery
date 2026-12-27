@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: quote@0.1
-$kind: main
 number: QUO-2026-023
 issued: 2026-04-20
 project: Spring menu, pick what you need

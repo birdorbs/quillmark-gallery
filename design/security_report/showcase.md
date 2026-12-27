@@ -1,7 +1,7 @@
-~~~
+# document :: Hold Console Network
+
+~~~yaml
 $quill: security_report@0.1
-$kind: main
-title: Hold Console Network
 subtitle: Penetration test before the extension to six transfer points
 organization: Birdorbs Systems
 logo:
@@ -41,9 +41,9 @@ strengths:
   - If the network fails, the light goes out by itself after 90 seconds.
 ~~~
 
-~~~
-$kind: finding
-title: Default password on the gateway
+# finding :: Default password on the gateway
+
+~~~yaml
 severity: critical
 status: fixed
 retested_on: 2026-12-03
@@ -66,9 +66,9 @@ remediation: |
 
 The gateway joins the depot's consoles to the prediction service. It still held the service account it left the factory with. Anyone on the depot's network could log in with the published password and take over the gateway, and through it every console that parks there overnight.
 
-~~~
-$kind: finding
-title: Any console controls every light
+# finding :: Any console controls every light
+
+~~~yaml
 severity: high
 status: open
 cvss_vector: CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:L
@@ -95,9 +95,9 @@ references:
 
 The server checks that a request comes from a paired console, but not that it names the console's own bus. Whoever holds one console can clear the hold on any bus, or keep one waiting at every stop.
 
-~~~
-$kind: finding
-title: Breached passwords are accepted
+# finding :: Breached passwords are accepted
+
+~~~yaml
 severity: medium
 status: open
 cvss_vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N
@@ -117,9 +117,9 @@ remediation: |
 
 The administration site asks only for eight characters. A dispatcher's account can be opened by trying passwords that leaked from other sites, and it shows where every bus is and which ones are being held.
 
-~~~
-$kind: finding
-title: Console certificates last ten years
+# finding :: Console certificates last ten years
+
+~~~yaml
 severity: medium
 status: open
 cvss_vector: CVSS:3.1/AV:P/AC:L/PR:N/UI:N/S:U/C:L/I:H/A:N
@@ -131,9 +131,9 @@ remediation: |
 
 A console that is stolen, sold or lost in a drawer can speak for its bus until 2036. The 38 fitted for the pilot all carry such a certificate, and nobody keeps a list of the ones withdrawn.
 
-~~~
-$kind: finding
-title: Sessions outlive signing out
+# finding :: Sessions outlive signing out
+
+~~~yaml
 severity: low
 status: open
 cvss_vector: CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N
@@ -144,9 +144,9 @@ remediation: End the session on the server when a person signs out.
 
 Signing out clears the browser and not the server. On a shared computer in the control room, a session copied before the sign-out worked for another hour.
 
-~~~
-$kind: finding
-title: Server version in error pages
+# finding :: Server version in error pages
+
+~~~yaml
 severity: informational
 status: risk_accepted
 affected: ["https://admin.systems.birdorbs.example/*"]

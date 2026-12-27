@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: year_calendar@0.1
-$kind: main
 year: 2027
 marked_days:
   - label: Mum

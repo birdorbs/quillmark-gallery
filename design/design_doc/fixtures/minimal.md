@@ -1,7 +1,7 @@
-~~~
+# document :: Cache route shapes on the console
+
+~~~yaml
 $quill: design_doc@0.1
-$kind: main
-title: Cache route shapes on the console
 authors:
   - name: Tomás Okafor
 status: draft

@@ -1,7 +1,7 @@
-~~~
+# document :: Three Ways to Record the Festival
+
+~~~yaml
 $quill: project_proposal@0.1
-$kind: main
-title: Three Ways to Record the Festival
 summary: Choose one of these or all three. Each stands on its own.
 team:
   - { name: Lucasta Byrne, role: Sound engineer }

@@ -1,7 +1,7 @@
-~~~
+# document :: Allotment committee
+
+~~~yaml
 $quill: meeting_minutes@0.1
-$kind: main
-title: Allotment committee
 held_on: 2026-04-14
 items:
   - title: Water rates

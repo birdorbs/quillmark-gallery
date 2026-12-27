@@ -1,7 +1,7 @@
-~~~
+# document :: Élan à Łódź
+
+~~~yaml
 $quill: zine@0.1
-$kind: main
-title: Élan à Łódź
 author: Zoé Ångström
 back_cover: |
   État des lieux : merci à Żaneta et à Élodie.
@@ -9,16 +9,15 @@ licence: copy_freely
 output: pages
 ~~~
 
-~~~
-$kind: page
-~~~
+# page ::
 
 Ångström fjord, half past six. The words start at the head of the page, accents and tall letters whole.[^letters]
 
 [^letters]: b, d, f, h, k and l.
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: Études
 picture:
   src: images/robin.png

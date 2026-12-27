@@ -1,7 +1,7 @@
-~~~
+# document :: Pruning Fruit Trees
+
+~~~yaml
 $quill: syllabus@0.1
-$kind: main
-title: Pruning Fruit Trees
 code: HORT 108
 term: Winter 2027
 credits: 1

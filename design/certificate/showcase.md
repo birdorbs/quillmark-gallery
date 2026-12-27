@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: certificate@0.1
-$kind: main
 recipients:
   - name: Nguyễn Thị Minh Châu
     number: BE-2026-0118

@@ -1,7 +1,7 @@
-~~~
+# document :: The Long Table at Chez Birdorbs Restaurant and Wine Bar
+
+~~~yaml
 $quill: menu@0.1
-$kind: main
-title: The Long Table at Chez Birdorbs Restaurant and Wine Bar
 subtitle: A harvest dinner of seven courses, each with a wine from the valley, for forty
 held_on: '2027-09-25'
 sections:

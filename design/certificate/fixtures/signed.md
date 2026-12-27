@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: certificate@0.1
-$kind: main
 recipients:
   - name: Kwabena Osei-Tutu
     number: BE-2026-0131

@@ -1,7 +1,7 @@
-~~~
+# document :: Parent council
+
+~~~yaml
 $quill: meeting_agenda@0.1
-$kind: main
-title: Parent council
 held_on: 2026-10-13
 starts_at: 6:30 PM
 ends_at: 8:00 PM

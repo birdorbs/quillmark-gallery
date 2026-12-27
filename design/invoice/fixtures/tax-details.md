@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: invoice@0.1
-$kind: main
 number: BD-2026-014
 issued: 2026-02-16
 terms: net_30

@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: offer_letter@0.1
-$kind: main
 position: Senior Conservation Architect and Director of the Materials Laboratory
 start_date: 2026-09-14
 end_date: 2028-09-29

@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: w4@0.1
-$kind: main
 first_name: Maximiliana-Josephine Alexandrina Q.
 last_name: Featherstonehaugh-Papadimitriou de la Vega
 social_security_number: 000-12-3456

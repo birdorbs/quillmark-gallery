@@ -1,7 +1,7 @@
-~~~
+# document :: The Corner Bakery
+
+~~~yaml
 $quill: menu@0.1
-$kind: main
-title: The Corner Bakery
 sections:
   - title: Breakfast
     dishes:

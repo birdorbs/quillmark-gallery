@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Syllabus
+  document:
+    label: Syllabus
     description: >-
       What a course is, what it asks of students and how they will be graded, handed out before
       the first class. The page dates the schedule from the first day, numbers its weeks and
@@ -400,7 +400,7 @@ schema:
             description: The school's website, printed after its name as a live link. Leave blank for none.
 
   policy:
-    title: Policy
+    label: Policy
     description: >-
       One course policy, such as attendance, late work, academic integrity or the use of AI
       tools. Add them in the order students should read them; they print under Policies.

@@ -1,7 +1,7 @@
-~~~
+# document :: Brown-butter oat cookies with crumble
+
+~~~yaml
 $quill: recipe_card@0.1
-$kind: main
-title: Brown-butter oat cookies with crumble
 source: The Chez Birdorbs Cookbook, p. 42
 makes: 24
 makes_unit: cookies

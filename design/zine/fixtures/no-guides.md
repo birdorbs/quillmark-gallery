@@ -1,21 +1,23 @@
-~~~
+# document :: Lost Gloves
+
+~~~yaml
 $quill: zine@0.1
-$kind: main
-title: Lost Gloves
 number: Winter
 author: K. Marsh
 guides: false
 ~~~
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: Kestrel Road
 ~~~
 
 Found on the railings of Kestrel Road, one glove each, all winter. I left them where they were.
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: The bus shelter
 ~~~
 

@@ -1,8 +1,7 @@
-~~~
+~~~yaml
 # A family name of more than one word, typed in family_name as it appears in the name. The
 # third name also takes two lines on the card, breaking at its space, never at its hyphen.
 $quill: business_cards@0.1
-$kind: main
 people:
   - name: Lucía García Márquez
     family_name: García Márquez

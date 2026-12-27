@@ -1,7 +1,7 @@
-~~~
+# document :: Long Words, Long Addresses
+
+~~~yaml
 $quill: zine@0.1
-$kind: main
-title: Long Words, Long Addresses
 number: No. 1
 author: Alder Street Birdwatchers Collective
 cover_line: Notes from the hedge
@@ -12,20 +12,20 @@ contact: alder.street.birdwatchers.collective@post.example
 licence: cc0_1_0
 ~~~
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: Rotkehlchenbeobachtung
 by: "drawings: alder.street.birdwatchers@post.example"
 ~~~
 
 A heading of one long compound word breaks where it hyphenates, and an address in the credit breaks at its marks, so nothing runs past the edge of the page.
 
-~~~
-$kind: page
-~~~
+# page ::
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: Links
 ~~~
 

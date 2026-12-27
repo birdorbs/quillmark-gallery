@@ -76,8 +76,8 @@ function report(name, wrong, count) {
 async function render(findings, out) {
 	const file = join(work, `${out}.md`);
 	const card = ({ vector, score }, i) =>
-		`\n~~~\n$kind: finding\ntitle: Vector ${i}\nseverity: low\n${score === undefined ? '' : `cvss_score: ${score}\n`}cvss_vector: "${vector}"\n~~~\n`;
-	writeFileSync(file, '~~~\n$quill: security_report@0.1\n$kind: main\ntitle: Vectors\n~~~\n' + findings.map(card).join(''));
+		`\n# finding :: Vector ${i}\n\n~~~yaml\nseverity: low\n${score === undefined ? '' : `cvss_score: ${score}\n`}cvss_vector: "${vector}"\n~~~\n`;
+	writeFileSync(file, '# document :: Vectors\n\n~~~yaml\n$quill: security_report@0.1\n~~~\n' + findings.map(card).join(''));
 	const { stdout } = await promisify(execFile)(
 		join(root, 'node_modules', '.bin', 'quillmark'),
 		['render', join(root, 'quills', 'security_report', '0.1.0'), file, '-o', join(work, out), '--json'],

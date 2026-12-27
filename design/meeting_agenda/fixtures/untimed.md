@@ -1,7 +1,7 @@
-~~~
+# document :: Team retrospective
+
+~~~yaml
 $quill: meeting_agenda@0.1
-$kind: main
-title: Team retrospective
 held_on: 2026-02-06
 items:
   - { title: What went well, duration_minutes: 15, purpose: discuss }

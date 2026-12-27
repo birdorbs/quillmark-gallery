@@ -1,7 +1,7 @@
-~~~
+# document :: Juniper \& Rye
+
+~~~yaml
 $quill: menu@0.1
-$kind: main
-title: Juniper & Rye
 subtitle: Weekend brunch, 9 am to 2 pm
 price_style: with_symbol
 sections:

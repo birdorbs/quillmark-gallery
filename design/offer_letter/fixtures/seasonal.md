@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: offer_letter@0.1
-$kind: main
 position: Archive Assistant
 start_date: 2026-06-01
 employment_type: seasonal

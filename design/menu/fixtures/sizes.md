@@ -1,7 +1,7 @@
-~~~
+# document :: Birdorbs Pizza
+
+~~~yaml
 $quill: menu@0.1
-$kind: main
-title: Birdorbs Pizza
 subtitle: Eat in or take away
 format:
   value: page

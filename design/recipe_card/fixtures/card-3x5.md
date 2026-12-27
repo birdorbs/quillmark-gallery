@@ -1,7 +1,7 @@
-~~~
+# document :: Lemon olive-oil cake
+
+~~~yaml
 $quill: recipe_card@0.1
-$kind: main
-title: Lemon olive-oil cake
 source: Aunt Odile Marchetti
 makes: 10
 prep_minutes: 20

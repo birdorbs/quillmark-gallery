@@ -1,8 +1,8 @@
-~~~
+# document :: Famille Benali
+
+~~~yaml
 $quill: year_calendar@0.1
-$kind: main
 year: 2027
-title: Famille Benali
 week_starts: saturday
 language: fr
 paper: a4

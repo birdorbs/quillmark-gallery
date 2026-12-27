@@ -1,7 +1,7 @@
-~~~
+# document :: Hold Console Interface
+
+~~~yaml
 $quill: security_report@0.1
-$kind: main
-title: Hold Console Interface
 subtitle: Retest after the January release
 organization: Birdorbs Systems
 prepared_for: Birdorbs Transit
@@ -29,9 +29,9 @@ strengths:
   - The fix for F-01 was made in one place that every address passes through.
 ~~~
 
-~~~
-$kind: finding
-title: Error pages show the server's version
+# finding :: Error pages show the server's version
+
+~~~yaml
 number: F-06
 severity: informational
 status: risk_accepted
@@ -40,9 +40,9 @@ affected: ["https://admin.systems.birdorbs.example/*"]
 
 A page that does not exist names the web server and its version. Birdorbs Transit accepts this, since the servers are patched every week.
 
-~~~
-$kind: finding
-title: One console can control the hold light of any bus
+# finding :: One console can control the hold light of any bus
+
+~~~yaml
 number: F-01
 severity: high
 status: fixed
@@ -58,9 +58,9 @@ remediation: Nothing more to do.
 
 The server did not check that a console belonged to the bus named in the address.
 
-~~~
-$kind: finding
-title: The administration site accepts passwords found in public breaches
+# finding :: The administration site accepts passwords found in public breaches
+
+~~~yaml
 number: F-03
 severity: medium
 status: open
@@ -80,9 +80,9 @@ remediation: |
 
 Accounts can be opened by trying passwords that leaked from other sites.
 
-~~~
-$kind: finding
-title: A default account is left on the console gateway
+# finding :: A default account is left on the console gateway
+
+~~~yaml
 number: F-02
 severity: critical
 status: fixed
@@ -95,9 +95,9 @@ remediation: Keep the check for default accounts in the installation script.
 
 The gateway in both depots accepted the maker's published account. It has been removed from both.
 
-~~~
-$kind: finding
-title: Certificates last ten years
+# finding :: Certificates last ten years
+
+~~~yaml
 number: F-04
 severity: medium
 status: partly_fixed
@@ -108,9 +108,9 @@ remediation: Renew the 38 older certificates by the end of March.
 
 New consoles get a certificate for one year. Those already fitted keep the old ones.
 
-~~~
-$kind: finding
-title: A signed-out session stays valid for an hour
+# finding :: A signed-out session stays valid for an hour
+
+~~~yaml
 number: F-05
 severity: low
 cvss_score: 3.1

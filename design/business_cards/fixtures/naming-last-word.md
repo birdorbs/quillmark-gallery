@@ -1,7 +1,6 @@
-~~~
+~~~yaml
 # A name files under its last word: the family name, as most English names put it.
 $quill: business_cards@0.1
-$kind: main
 people:
   - name: Rafael Ndiaye-Brooks
     # N: Ndiaye-Brooks;Rafael;;;

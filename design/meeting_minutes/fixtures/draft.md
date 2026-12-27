@@ -1,7 +1,7 @@
-~~~
+# document :: Release night
+
+~~~yaml
 $quill: meeting_minutes@0.1
-$kind: main
-title: Release night
 held_on: 2026-06-30
 starts_at: "22:30"
 ends_at: "00:50"

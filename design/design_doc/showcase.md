@@ -1,7 +1,7 @@
-~~~
+# document :: A Budget for Holds
+
+~~~yaml
 $quill: design_doc@0.1
-$kind: main
-title: A Budget for Holds
 subtitle: Keeping one held bus from delaying the next
 authors:
   - { name: Tomás Okafor, role: Staff Engineer, email: tomas@systems.birdorbs.example }
@@ -118,25 +118,25 @@ Each request is also written to `hold_decision` with its inputs and its answer, 
 
 A grant is a lease. The light goes out when the inbound bus opens its doors or when the lease ends, after 90 seconds at most, so a lost message cannot strand a bus. A console that hears nothing within two seconds of asking shows no light, and the operator leaves on time.
 
-~~~
-$kind: alternative
-title: Keep the rule as it is
+# alternative :: Keep the rule as it is
+
+~~~yaml
 why_not: Thirty-seven trips a day would run more than two minutes late, most of them in the evening peak. It fails G1, and Birdorbs Transit's standards with it.
 ~~~
 
 The fixed limit of 90 seconds is simple, every operator already knows it, and it misses the fewest connections of the rules we could ship by March. Doing nothing also costs nothing.
 
-~~~
-$kind: alternative
-title: Solve for the whole network at once
+# alternative :: Solve for the whole network at once
+
+~~~yaml
 why_not: It needs a solver on call every 30 seconds in service hours, and nobody could tell an operator why their light came on (G4). The gain over the budget is 0.8 points, and it can replace the budget later behind the same ledger.
 ~~~
 
 A central optimizer could weigh every hold in the network against every other, 30 seconds ahead, and pick the set that saves riders the most time. In the replay it did best of all, with 5.8% of connections missed and no chain over 120 seconds.
 
-~~~
-$kind: alternative
-title: Let the dispatcher decide
+# alternative :: Let the dispatcher decide
+
+~~~yaml
 why_not: The ten transfer points will ask about 400 times on a weekday, often several times in one minute. A light that waits for a person comes on after the bus has gone.
 ~~~
 

@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: cover_letter@0.1
-$kind: main
 date: 2026-10-23
 salutation: dear
 closing: kind_regards

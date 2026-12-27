@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Offer letter
+  document:
+    label: Offer letter
     description: One offer of a job to one person. Fill in the terms and add a few words of your own; the page words the offer, sets the terms in a table, works out what each payday comes to, and ends with a block for the candidate to sign. This is a layout and not legal advice. What an offer must and must not say depends on where the job is, so have yours checked there.
     body:
       description: Your own words to the candidate, a short paragraph or two, printed between the opening line and the terms. Say why you chose them and what the job will be. Leave out the greeting, the terms, the deadline and the sign-off, which the page prints from their own fields.

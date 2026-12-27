@@ -1,6 +1,7 @@
-~~~
+# document :: The Wren Street Window
+
+~~~yaml
 $quill: newsletter@0.1
-$kind: main
 number: "3"
 issued: 2027-02-01
 layout: one_column
@@ -30,7 +31,6 @@ calendar:
     date: 2027-03-10
     time: 9–10:30 am
     place: Room 4
-title: The Wren Street Window
 tagline: Notes and news for Wren Street families
 volume: "6"
 contacts:
@@ -61,8 +61,9 @@ from:
   website: pta.birdorbs.example
 ~~~
 
-~~~
-$kind: article
+# article ::
+
+~~~yaml
 headline: A month of saying yes
 section: From the principal
 byline: Dr. Imani Castellanos, Principal
@@ -77,8 +78,9 @@ I also want to say a word about attendance. Our numbers dipped in January, as th
 
 Finally, school ends at 12:30 pm on Friday, February 12, so that teachers can plan spring conferences, and there is no school on Presidents' Day. Thank you for all you do for Wren Street.
 
-~~~
-$kind: notice
+# notice ::
+
+~~~yaml
 heading: Science fair judges wanted
 action: Sign up with Ms. Okafor at volunteer@pta.birdorbs.example
 reply_by: 2027-02-08
@@ -86,8 +88,9 @@ reply_by: 2027-02-08
 
 Judges visit five or six projects, ask the students about them and fill in a short form. No science background is needed. Briefing and pizza at 5:30 pm.
 
-~~~
-$kind: article
+# article ::
+
+~~~yaml
 headline: Bring a book, take a book
 section: Around the school
 byline: Tomasz Lindqvist, Library volunteer
@@ -102,8 +105,9 @@ Last spring 1,140 books changed hands, and not one went to waste. Anything left 
 
 Drop-offs start on Monday, March 1, in the box outside the library.
 
-~~~
-$kind: article
+# article ::
+
+~~~yaml
 headline: The garden beds are ready for spring
 section: Garden committee
 byline: Ruth Adeyemi and the third grade
@@ -117,8 +121,9 @@ Thanks to a grant from the Sunnyside Neighborhood Fund and two very wet Saturday
 
 The third grade will plant peas and lettuce in the first bed next month, and the kindergarten has claimed the second for sunflowers. The third is for anyone: if your family would like to grow something over the summer and keep it watered, write to the garden committee before spring break.
 
-~~~
-$kind: notice
+# notice ::
+
+~~~yaml
 heading: Lost and found
 action: Collect by Friday, February 26
 ~~~

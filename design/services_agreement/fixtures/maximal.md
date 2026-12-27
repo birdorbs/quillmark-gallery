@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: services_agreement@0.1
-$kind: main
 effective: 2027-09-30
 customer:
   name: Dr. Wilhelmina Alexandrovna Featherstonehaugh-Castellanos, P.E.

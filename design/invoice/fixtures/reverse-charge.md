@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: invoice@0.1
-$kind: main
 number: BD-2026-015
 issued: 2026-02-20
 terms: due_on_receipt

@@ -1,7 +1,7 @@
-~~~
+# document :: A New Roof for the Boathouse
+
+~~~yaml
 $quill: project_proposal@0.1
-$kind: main
-title: A New Roof for the Boathouse
 deliverables:
   - { name: The roof, detail: "Stripped, felted and slated.", due: 2027-05-14 }
   - { name: New gutters }

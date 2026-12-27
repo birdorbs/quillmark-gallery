@@ -1,7 +1,7 @@
-~~~
+# document :: Smoky plum jam, by the jar
+
+~~~yaml
 $quill: recipe_card@0.1
-$kind: main
-title: Smoky plum jam, by the jar
 source: Peg Quigley, Fernhill
 makes: 4
 makes_unit: jars

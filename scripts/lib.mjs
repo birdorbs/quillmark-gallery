@@ -123,10 +123,10 @@ export const REPO = 'https://github.com/birdorbs/quillmark-gallery';
 const humanize = (key) => key.charAt(0).toUpperCase() + key.slice(1).replaceAll('_', ' ');
 
 /**
- * The name a reader sees for a quill: the one gallery.yaml gives it, else its document's title,
+ * The name a reader sees for a quill: the one gallery.yaml gives it, else its document card's label,
  * else its key humanized.
  */
-export const titleOf = (quill) => titles()[quill.name] ?? quill.schema.main?.title ?? humanize(quill.name);
+export const titleOf = (quill) => titles()[quill.name] ?? quill.schema.document?.label ?? humanize(quill.name);
 let named;
 const titles = () => (named ??= readYaml(join(ROOT, 'gallery.yaml')).titles ?? {});
 

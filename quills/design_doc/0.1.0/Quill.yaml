@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Design document
+  document:
+    label: Design document
     description: >-
       A proposal for how to build something, written so that its reviewers can say yes or no. The page prints in this
       order: summary, context, goals and non-goals, the design (the Markdown body), alternatives considered (one card
@@ -399,7 +399,7 @@ schema:
           compact: true
 
   alternative:
-    title: Alternative considered
+    label: Alternative considered
     description: >-
       One other way to solve the problem that was seriously considered and not chosen, including doing nothing where that
       was an option. Alternatives print together after the design, in the order written.

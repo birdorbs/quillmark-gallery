@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Agenda
+  document:
+    label: Agenda
     description: The meeting, when and where it is, and who comes. Give each item its length. The page works out when each one starts and when the meeting ends, so type no times on the items.
     fields:
       title:

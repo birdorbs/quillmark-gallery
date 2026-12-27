@@ -1,8 +1,8 @@
-~~~
+# document :: Familie de Vries
+
+~~~yaml
 $quill: year_calendar@0.1
-$kind: main
 year: 2027
-title: Familie de Vries
 week_starts: monday
 language: nl
 marked_days:
