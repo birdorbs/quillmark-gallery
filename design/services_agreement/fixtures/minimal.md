@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: services_agreement@0.1
-$kind: main
 effective: 2027-02-22
 customer:
   company: Birdorbs Paper Company

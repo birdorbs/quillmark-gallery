@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: business_cards@0.1
-$kind: main
 people:
   - name: Mark Downscott
     job_title: Branch Manager

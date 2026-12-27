@@ -1,7 +1,7 @@
-~~~
+# document :: Harrow Street Grill
+
+~~~yaml
 $quill: menu@0.1
-$kind: main
-title: Harrow Street Grill
 held_on: 2027-02-14
 note: Parties of six or more, 20% service.
 format:

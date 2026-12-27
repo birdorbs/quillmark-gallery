@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: business_cards@0.1
-$kind: main
 people:
   - name: Ottilie Brandvold
     job_title: Conservator of Paper and Photographs

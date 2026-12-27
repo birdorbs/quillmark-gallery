@@ -1,8 +1,7 @@
-~~~
+~~~yaml
 # A name written family name first, as Japanese, Chinese, Korean, Hungarian and Vietnamese
 # names often are.
 $quill: business_cards@0.1
-$kind: main
 people:
   - name: Kobayashi Hana
     family_name: Kobayashi

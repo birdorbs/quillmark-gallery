@@ -1,7 +1,7 @@
-~~~
+# document :: Soil Science
+
+~~~yaml
 $quill: syllabus@0.1
-$kind: main
-title: Soil Science
 code: HORT 210
 term: Autumn 2027
 section: Section 01

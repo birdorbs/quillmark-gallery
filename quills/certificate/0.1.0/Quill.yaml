@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Certificate
+  document:
+    label: Certificate
     description: Certificates for everyone who finished a course, from one form. List the recipients, one to a row, and say what they completed; each row prints a page of its own. Leave the list empty to print one certificate with a rule for the name, to photocopy and fill in by hand.
     fields:
       recipients:
@@ -126,6 +126,7 @@ schema:
         type: text
         max: 48
         default: Certificate of Completion
+        example: Certificate of Completion
         description: What the certificate is called. For another occasion write it here, such as Certificate of Attendance, and change the wording below to match.
 
       accent:

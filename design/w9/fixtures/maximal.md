@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: w9@0.1
-$kind: main
 name: Consolidated Upper Peninsula Securities Nominees, Custodians and Brokers Holding Company LLC
 business_name: Upper Peninsula Nominees & Custodians, doing business as The Superior Shore Custody and Clearing Office
 tax_classification:

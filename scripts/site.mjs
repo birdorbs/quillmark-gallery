@@ -18,7 +18,7 @@ import { build } from 'vite';
 import { stringify } from 'yaml';
 import { openForm, paintPage } from './acroform.mjs';
 import { exampleMarkdown, picturesOf } from './example.mjs';
-import { BIN, REPO, ROOT, SITE, TODAY, catalogue, featured, leads, notes, ownCommands, quillmark, quills, readYaml, showcase, titleOf, version } from './lib.mjs';
+import { BIN, QUILLS, REPO, ROOT, SITE, TODAY, catalogue, featured, leads, notes, ownCommands, quillmark, quills, readYaml, showcase, titleOf, version, versionsOf } from './lib.mjs';
 import { readPng, shrink, smallPng } from './picture.mjs';
 
 const strict = process.argv.includes('--strict');
@@ -290,15 +290,16 @@ function quillPage(entry, editor) {
 	const shown = { src: first.file, width: first.width, height: first.height, alt: `The first page of the example ${title}: ${sentence(description)}` };
 	const editing = {
 		quill: `../quills/${quill.name}-${quill.version}.quill`,
+		older: versionsOf(quill.name).filter((version) => version !== quill.version).map((version) => ({ version, quill: `../quills/${quill.name}-${version}.quill` })),
 		markdown,
 		name: quill.name,
 		images: Object.fromEntries(carried.map((path) => [path, `example/${path}`])),
 		page: shown
 	};
-	const kinds = Object.entries(quill.schema).filter(([kind]) => kind !== 'main');
+	const kinds = Object.entries(quill.schema).filter(([kind]) => kind !== 'document');
 	const lead = sentence(leads()[quill.name] ?? opening(description));
 	const note = notes()[quill.name];
-	const count = fieldRows(quill.schema.main?.fields).filter((row) => row.prefix === '').length;
+	const count = fieldRows(quill.schema.document?.fields).filter((row) => row.prefix === '').length;
 	const fold = (id, title, body) => `<details id="${id}">
 <summary><h2>${title}</h2></summary>
 <div class="body">
@@ -322,10 +323,10 @@ ${copyBlock(markdown)}`
 		'fields',
 		count > 1 ? `All ${count} fields` : 'Fields',
 		`<p>Also as <a href="schema.json">a JSON Schema</a>.</p>
-${fieldTable(quill.schema.main ?? {}, `The fields of ${title}`)}
+${fieldTable(quill.schema.document ?? {}, `The fields of ${title}`)}
 ${kinds
 	.map(
-		([kind, card]) => `<h3 id="card-${escape(kind)}">${escape(card.title ?? titleOf({ name: kind, schema: {} }))} <small>card <code>${escape(kind)}</code></small></h3>
+		([kind, card]) => `<h3 id="card-${escape(kind)}">${escape(card.label ?? titleOf({ name: kind, schema: {} }))} <small>card <code>${escape(kind)}</code></small></h3>
 ${card.description ? `<p>${prose(card.description)}</p>` : ''}
 ${fieldTable(card, `The fields of a ${kind} card`)}`
 	)
@@ -428,7 +429,7 @@ function llmsTxt(categories) {
 		'',
 		'> Everyday documents as Quillmark quills. A quill is a document template: typed fields over a designed page. A document is a Markdown file whose YAML block fills the fields, and Quillmark renders it to PDF, Word, PNG or SVG.',
 		'',
-		`Each quill below has a page with pictures of its example, a JSON Schema of its fields, and a \`.quill\` file, a zip of its source. To write a document for a quill, read its schema and write Markdown that opens with a \`~~~\` block naming \`$quill: <name>\` and the fields. Quillmark itself is documented at ${QUILLMARK} and its source is at ${QUILLMARK_REPO}.`,
+		`Each quill below has a page with pictures of its example, a JSON Schema of its fields, and a \`.quill\` file, a zip of its source. To write a document for a quill, read its schema and write Markdown that opens with its title, \`# document :: <title>\`, where the quill takes one, then a \`~~~yaml\` block naming \`$quill: <name>\` and the fields. Its text follows, and each card opens on a line of its own, \`# <kind> :: <title>\`, with a \`~~~yaml\` block for its fields. Quillmark itself is documented at ${QUILLMARK} and its source is at ${QUILLMARK_REPO}.`,
 		'',
 		'## Use a quill',
 		'',
@@ -485,7 +486,9 @@ async function lay(quill) {
 	const work = await Promise.allSettled([
 		pictures(quill, out, shown),
 		run(['schema', quill.dir]),
-		run(['pack', quill.dir, '-o', join(DIST, 'quills', `${quill.name}-${quill.version}.quill`)])
+		...versionsOf(quill.name).map((version) =>
+			run(['pack', join(QUILLS, quill.name, version), '-o', join(DIST, 'quills', `${quill.name}-${version}.quill`)])
+		)
 	]);
 	for (const { reason } of work) if (reason) throw reason;
 	const [{ first, thumb }, schema] = work.map(({ value }) => value);
@@ -579,7 +582,7 @@ await Promise.all(
 			} catch (error) {
 				failed.push(quill.name);
 				rmSync(join(DIST, quill.name), { recursive: true, force: true });
-				rmSync(join(DIST, 'quills', `${quill.name}-${quill.version}.quill`), { force: true });
+				for (const version of versionsOf(quill.name)) rmSync(join(DIST, 'quills', `${quill.name}-${version}.quill`), { force: true });
 				console.warn(`warn  ${quill.name}@${quill.version} is left out: ${error.message}`);
 			}
 		}

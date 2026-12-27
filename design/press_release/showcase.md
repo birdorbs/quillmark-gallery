@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: press_release@0.1
-$kind: main
 headline: Playhouse reopens with its 1880s windows repaired, not replaced
 subhead: Glass in the east gallery of the Fenner Street Playhouse stayed in the wall while carpenters rebuilt the frames around it
 release:

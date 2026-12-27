@@ -1,8 +1,7 @@
-~~~
+~~~yaml
 # A family name that is not in the name warns at family_name. The contact files under it as
 # typed, with the whole name before the comma as the given names.
 $quill: business_cards@0.1
-$kind: main
 people:
   - name: Lucía García
     family_name: García Márquez

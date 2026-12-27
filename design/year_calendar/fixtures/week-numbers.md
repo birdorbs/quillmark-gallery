@@ -1,8 +1,8 @@
-~~~
+# document :: Familie Brandt
+
+~~~yaml
 $quill: year_calendar@0.1
-$kind: main
 year: 2027
-title: Familie Brandt
 week_starts:
   value: monday
   week_numbers: true

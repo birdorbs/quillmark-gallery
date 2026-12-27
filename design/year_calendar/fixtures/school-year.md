@@ -1,8 +1,8 @@
-~~~
+# document :: Familia Quintero Ruiz
+
+~~~yaml
 $quill: year_calendar@0.1
-$kind: main
 year: 2027
-title: Familia Quintero Ruiz
 first_month: september
 language: es
 marked_days:

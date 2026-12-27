@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: purchase_order@0.1
-$kind: main
 number: PO BP-2291-AMENDMENT-02
 issued: 2026-02-09
 deliver_by: 2026-04-30

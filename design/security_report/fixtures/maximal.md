@@ -1,7 +1,7 @@
-~~~
+# document :: Regional Ticketing, Fare Collection and Passenger Information Platform, with the Interfaces It Offers to Partner Operators
+
+~~~yaml
 $quill: security_report@0.1
-$kind: main
-title: Regional Ticketing, Fare Collection and Passenger Information Platform, with the Interfaces It Offers to Partner Operators
 subtitle: Yearly penetration test of the public sites, the partner interfaces, the mobile applications and the machines that stand in the stations
 organization: Halvorsen, Wiśniewska and Papadopoulou-Christodoulou Security Partners
 prepared_for: Standing Conference of Regional Transport Authorities and Their Municipal Partners
@@ -107,9 +107,9 @@ strengths:
 - Card numbers never reach the platform.
 ~~~
 
-~~~
-$kind: finding
-title: Transfer of tickets 0 is not checked against the owner
+# finding :: Transfer of tickets 0 is not checked against the owner
+
+~~~yaml
 severity: low
 status: open
 cvss_vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
@@ -140,9 +140,9 @@ The server trusts a value that the caller controls, and nothing downstream check
 
 The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.
 
-~~~
-$kind: finding
-title: Transfer of tickets 1 is not checked against the owner
+# finding :: Transfer of tickets 1 is not checked against the owner
+
+~~~yaml
 severity: high
 status: fixed
 retested_on: '2027-01-28'
@@ -188,9 +188,9 @@ The server trusts a value that the caller controls, and nothing downstream check
 
 The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.
 
-~~~
-$kind: finding
-title: The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answe
+# finding :: The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answe
+
+~~~yaml
 severity: medium
 status: risk_accepted
 cvss_vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:P/RL:O/RC:C/CR:L/IR:M/AR:L/MAV:A/MAC:H/MPR:L/MUI:R
@@ -330,9 +330,9 @@ The server trusts a value that the caller controls, and nothing downstream check
 
 The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.
 
-~~~
-$kind: finding
-title: Transfer of tickets 3 is not checked against the owner
+# finding :: Transfer of tickets 3 is not checked against the owner
+
+~~~yaml
 severity: informational
 status: partly_fixed
 cvss_score: 7.0
@@ -379,9 +379,9 @@ The server trusts a value that the caller controls, and nothing downstream check
 
 The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.
 
-~~~
-$kind: finding
-title: Transfer of tickets 4 is not checked against the owner
+# finding :: Transfer of tickets 4 is not checked against the owner
+
+~~~yaml
 severity: critical
 status: open
 cvss_vector: ''
@@ -410,9 +410,9 @@ The server trusts a value that the caller controls, and nothing downstream check
 
 The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.
 
-~~~
-$kind: finding
-title: Transfer of tickets 5 is not checked against the owner
+# finding :: Transfer of tickets 5 is not checked against the owner
+
+~~~yaml
 severity: low
 status: fixed
 retested_on: '2027-01-28'
@@ -458,9 +458,9 @@ The server trusts a value that the caller controls, and nothing downstream check
 
 The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.
 
-~~~
-$kind: finding
-title: Transfer of tickets 6 is not checked against the owner
+# finding :: Transfer of tickets 6 is not checked against the owner
+
+~~~yaml
 severity: high
 status: risk_accepted
 cvss_score: 3.7
@@ -481,9 +481,9 @@ The server trusts a value that the caller controls, and nothing downstream check
 
 The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.
 
-~~~
-$kind: finding
-title: Transfer of tickets 7 is not checked against the owner
+# finding :: Transfer of tickets 7 is not checked against the owner
+
+~~~yaml
 severity: medium
 status: partly_fixed
 cvss_score: 7.0
@@ -624,9 +624,9 @@ The server trusts a value that the caller controls, and nothing downstream check
 
 The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.
 
-~~~
-$kind: finding
-title: The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answe
+# finding :: The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answe
+
+~~~yaml
 severity: informational
 status: open
 cvss_score: 9.8
@@ -656,8 +656,9 @@ The server trusts a value that the caller controls, and nothing downstream check
 
 The server trusts a value that the caller controls, and nothing downstream checks it again, so a request that names another customer's record is answered as if it were the customer's own.
 
-~~~
-$kind: finding
+# finding ::
+
+~~~yaml
 severity: ''
 cvss_vector: CVSS:3.1/AV:N/AC:L/PR:Q
 number: F-01

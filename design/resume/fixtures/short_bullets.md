@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: resume@0.1
-$kind: main
 section_order: [certificates, work, education]
 basics:
   name: Marisol Etcheverry, RN, CCRN

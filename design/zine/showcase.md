@@ -1,7 +1,7 @@
-~~~
+# document :: Small Birds of Alder Street
+
+~~~yaml
 $quill: zine@0.1
-$kind: main
-title: Small Birds of Alder Street
 number: No. 2
 author: Ada Finch
 cover_line: What I saw from the bus stop, March to May
@@ -19,8 +19,9 @@ contact: alderbirds@post.example
 licence: copy_freely
 ~~~
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: House sparrow
 picture:
   src: images/hedge.png
@@ -33,8 +34,9 @@ They argue from first light. The bigger a male's black bib, the more the others 
 
 They take crumbs from the bench but never from a hand. I have tried for two years.
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: Robin
 picture:
   src: images/streetlight.png
@@ -47,8 +49,9 @@ He thinks it is the sun. I thought so too, some mornings.
 
 One robin, always alone. He once saw off a blackbird twice his size.
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: Starlings
 ~~~
 
@@ -60,15 +63,17 @@ They copy what they hear. One does the crossing's beep so well that the 14 brake
 
 On the 20th of March a thousand went up at once and shook themselves out like a sheet. I missed two buses. Look:
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 picture:
   src: images/murmuration.png
   alt: A thousand starlings in one long twisting flock above the launderette and its neighbours
 ~~~
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: Blackbird
 by: notes from Tomasz, aged 9
 picture:
@@ -82,8 +87,9 @@ The boy ones are black. The girl ones are brown, so it is a bad name.
 
 His beak is the yellow of a school bus. He does the same song every day but he changes the end.
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: Still to see
 picture:
   src: images/bins.png

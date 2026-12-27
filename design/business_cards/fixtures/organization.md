@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: business_cards@0.1
-$kind: main
 back: contact_qr
 organization:
   name: Birdorbs Paper Company

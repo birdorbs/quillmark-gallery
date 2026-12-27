@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Memo
+  document:
+    label: Memo
     description: One memorandum to people inside your organization. Say who it is for, who it is from and what it is about, then write the text; the page sets the heading, numbers the attachments, and heads any later page with the subject, the date and the page number.
     body:
       description: What you have to say, as Markdown. Open with the point and what you need from the reader. Use "# Heading" for the parts of a long memo and "## Heading" within one; two levels are enough. Use lists and tables where they help. Leave out the To, From, Date and Subject lines, which have their own fields.

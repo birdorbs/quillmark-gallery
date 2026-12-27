@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Year calendar
+  document:
+    label: Year calendar
     description: Twelve months on one page, for the fridge or the wall. Pick the year and the day the week starts on, then list the days to mark, one to a row; the page draws every month, marks each day in its square, names it under its month and prints a key. Birthdays and anniversaries keep their real date and come round every year with their count.
     fields:
       year:

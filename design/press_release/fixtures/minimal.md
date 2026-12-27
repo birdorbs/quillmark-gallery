@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: press_release@0.1
-$kind: main
 headline: Pell River Library to stay open on Sundays
 city: Pell River
 region: Mass.

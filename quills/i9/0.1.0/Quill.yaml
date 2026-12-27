@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Form I-9
+  document:
+    label: Form I-9
     description: >-
       Records that an employer checked a new employee's identity and permission to work in the United States.
       This is the government's own form, edition 01/20/25, expiring 05/31/2027; look for a newer one at www.uscis.gov/i-9 before you use it.

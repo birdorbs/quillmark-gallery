@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Character sheet
+  document:
+    label: Character sheet
     description: One player's fifth-edition character. Type what stays the same between sessions (scores, proficiencies, class, gear, spells and features); the sheet works out modifiers, saves, skills, initiative, passive Perception and the spell numbers, and leaves boxes to pencil what changes every scene, such as current hit points, spent slots and coins.
     body:
       description: Backstory, appearance, allies and anything else to remember, printed under Notes on page 2. Runs on to a third page when long.
@@ -377,7 +377,7 @@ schema:
           level_9: { type: integer?, min: 0, max: 4, title: Level 9, description: "Slots of level 9.", ui: { compact: true } }
 
   feature:
-    title: Feature
+    label: Feature
     description: A class feature, species trait or feat, as a card on page 1. Give it a name and the rule in a few lines; tick boxes print for its uses.
     fields:
       name:

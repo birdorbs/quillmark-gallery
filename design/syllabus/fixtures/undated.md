@@ -1,7 +1,7 @@
-~~~
+# document :: Composting at Home
+
+~~~yaml
 $quill: syllabus@0.1
-$kind: main
-title: Composting at Home
 term: Self-paced
 format: online
 credits: 0

@@ -1,7 +1,7 @@
-~~~
+# document :: Comparing fractions on a number line
+
+~~~yaml
 $quill: lesson_plan@0.1
-$kind: main
-title: Comparing fractions on a number line
 subject: Maths
 grade: Grade 4
 taught_on: 2027-02-02
@@ -12,24 +12,27 @@ teacher:
   name: Sam Reyes
 ~~~
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: Warm-up
 minutes: 10
 ~~~
 
 Fold paper strips into halves, thirds and quarters, and label each fold.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: Number line
 minutes: 25
 ~~~
 
 Pairs place their fractions on the floor number line with masking tape, then compare.
 
-~~~
-$kind: phase
+# phase ::
+
+~~~yaml
 name: Exit ticket
 minutes: 10
 ~~~

@@ -151,11 +151,11 @@ try {
 	const cover = (await download(coverFile)).toString('utf8');
 	report(readFileSync(join(QUILL, termsFile.carried_as), 'utf8') === terms, `${termsFile.carried_as} is byte for byte the source`);
 
-	const example = Object.values(readYaml(join(QUILL, 'Quill.yaml')).schema.main.fields).flatMap((field) =>
+	const example = Object.values(readYaml(join(QUILL, 'Quill.yaml')).schema.document.fields).flatMap((field) =>
 		field.properties ? Object.values(field.properties).map((property) => property.example) : field.type === 'text' ? field.example : []
 	);
 	const typed = (file) => {
-		const { modifications, ...fields } = parse(readFileSync(file, 'utf8').split('~~~')[1]);
+		const { modifications, ...fields } = parse(readFileSync(file, 'utf8').split(/^~~~.*$/m)[1]);
 		const plain = /[*]|^- /m.test(modifications ?? '') ? [] : [modifications];
 		return strings([fields, plain]).filter((value) => /[A-Z@/]/.test(value) && !value.startsWith('mutual_nda@'));
 	};

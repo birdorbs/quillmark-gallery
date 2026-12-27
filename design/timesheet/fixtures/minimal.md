@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: timesheet@0.1
-$kind: main
 week_starting: 2026-03-09
 jobs:
   - description: Logo refresh

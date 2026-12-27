@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: resume@0.1
-$kind: main
 section_order: [work, projects, skills, education, publications, certificates, awards, volunteer, languages, interests, references]
 basics:
   name: Alexandria Catherine Montgomery-Vandersteen

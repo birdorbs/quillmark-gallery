@@ -1,7 +1,7 @@
-~~~
+# document :: Joint Procurement and Standards Committee of the Nine Member Authorities, extraordinary session on the ticketing programme
+
+~~~yaml
 $quill: meeting_agenda@0.1
-$kind: main
-title: Joint Procurement and Standards Committee of the Nine Member Authorities, extraordinary session on the ticketing programme
 held_on: '2026-12-31'
 starts_at: 9:00 am
 ends_at: 5 pm

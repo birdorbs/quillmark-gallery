@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: quote@0.1
-$kind: main
 number: QUO-2026-0000000000022
 issued: 2026-04-13
 reference: 4500018273645/0010-BP-2291-B

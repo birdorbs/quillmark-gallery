@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: press_release@0.1
-$kind: main
 headline: Narragansett Valley Cooperative Health and Housing will turn a closed Pawtucket mill into 64 apartments above a clinic
 subhead: The $31.4 million project keeps the mill’s 1902 brick walls and saw-tooth roof, adds an all-night pharmacy, and gives the first call on homes to people who already live within a mile of its gates
 release:

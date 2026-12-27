@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: press_release@0.1
-$kind: main
 headline: Commission clears repair of 1880s playhouse windows
 subhead: Twelve original sash will be mended in place under a plan the state helped write
 release:

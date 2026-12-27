@@ -13,10 +13,11 @@
 	import { forgetPictures, keepDocument, keptDocument } from './kept.js';
 	import { pictures } from './pictures.js';
 
-	/** `quill`: the address of the .quill file. `markdown`: the example, which the editor opens on where
+	/** `quill`: the address of the .quill file. `older`: the version and address of each earlier one,
+	 *  newest first. `markdown`: the example, which the editor opens on where
 	 *  the reader has changed nothing. `name`: the quill's, which names what is kept and a download.
 	 *  `images`: the address of each picture the example names. `page`: the picture of its first page. */
-	const { quill: file, markdown, name, images, page } = $props();
+	const { quill: file, older, markdown, name, images, page } = $props();
 
 	let editor = $state.raw();
 	let preview = $state.raw();
@@ -47,13 +48,31 @@
 	let core;
 	let quill;
 
+	async function load(address) {
+		const response = await fetch(address);
+		if (!response.ok) throw new Error(`${address}: ${response.status}`);
+		return core.Quill.fromBundle(new Uint8Array(await response.arrayBuffer()));
+	}
+
+	/** Reads what `doc` stored under the version it names, whose defaults fill the titles a document
+	 *  from before Quillmark 0.155 left unset. */
+	async function settle(doc) {
+		const [, selector = ''] = doc.quillRef.split('@');
+		if (`${quill.metadata.version}.`.startsWith(`${selector}.`)) return;
+		const written = older.find(({ version }) => `${version}.`.startsWith(`${selector}.`));
+		if (!written) return;
+		const was = await load(written.quill);
+		was.conform(doc);
+		was.free();
+	}
+
 	/** The document `stored` holds, or the example where it is null or does not read. */
-	function read(stored) {
+	async function read(stored) {
 		own = false;
 		if (stored !== null) {
 			try {
 				const doc = core.Document.fromStored(stored);
-				// It names the version it was written for, and only the newest is here.
+				await settle(doc);
 				doc.setQuillRef(`${quill.metadata.name}@${quill.metadata.version}`);
 				quill.conform(doc);
 				own = true;
@@ -65,11 +84,12 @@
 		return quill.parse(markdown);
 	}
 
-	function open(stored) {
+	async function open(stored) {
+		const doc = await read(stored);
 		ws = createWorkspace({
 			engine,
 			quill,
-			doc: read(stored),
+			doc,
 			attachments,
 			editor: () => editor,
 			preview: () => preview,
@@ -85,22 +105,16 @@
 		unmade = '';
 		await last.dispose(tick);
 		last.doc.free();
-		open(stored);
+		await open(stored);
 	}
 
 	// svelte-ignore state_referenced_locally
-	Promise.all([
-		init(),
-		fetch(file).then((response) => {
-			if (!response.ok) throw new Error(`${file}: ${response.status}`);
-			return response.arrayBuffer();
-		})
-	])
-		.then(([loaded, bytes]) => {
+	init()
+		.then(async (loaded) => {
 			core = loaded;
-			quill = core.Quill.fromBundle(new Uint8Array(bytes));
+			quill = await load(file);
 			const stored = keptDocument(name);
-			open(stored);
+			await open(stored);
 			forgetPictures(name, stored).catch(() => {});
 		})
 		.catch((error) => {

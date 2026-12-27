@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: character_sheet@0.1
-$kind: main
 name: Odile Marsh
 player: Priya Okafor
 class: Wizard
@@ -156,8 +155,9 @@ She left with the company’s blessing and a debt: Master Tobin Reyl, who founde
 
 *Fears:* damp.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Arcane Recovery
 uses: 1
 recharge: Long Rest
@@ -165,36 +165,41 @@ recharge: Long Rest
 
 After a Short Rest, regain spent spell slots whose levels add up to 3 or less.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Ritual Adept
 ~~~
 
 Cast a spell with the Ritual tag straight from the book, without preparing it.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Scholar
 ~~~
 
 Expertise in History, from six years among the canal company’s ledgers and charters.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Potent Cantrip
 ~~~
 
 A cantrip that misses, or is saved against, still deals half its damage, but no other effect.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Evocation Savant
 ~~~
 
 Two Evocation spells free in the book, and one more with each new level of slots.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Resourceful
 ~~~
 

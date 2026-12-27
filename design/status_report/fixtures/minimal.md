@@ -1,7 +1,7 @@
-~~~
+# document :: Reading room refit
+
+~~~yaml
 $quill: status_report@0.1
-$kind: main
-title: Reading room refit
 health: on_track
 period_end: 2026-05-15
 issued: 2026-05-15

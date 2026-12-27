@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Business cards
+  document:
+    label: Business cards
     description: Business cards for everyone in a team, from one form. List the people, one to a row; each row prints its own cards over the organization's name, address, email, phone and website. Leave the list empty to print the organization's own card.
     fields:
       people:

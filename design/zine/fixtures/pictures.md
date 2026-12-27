@@ -1,7 +1,7 @@
-~~~
+# document :: Small Birds of Alder Street
+
+~~~yaml
 $quill: zine@0.1
-$kind: main
-title: Small Birds of Alder Street
 number: No. 2
 author: Ada Finch
 cover_line: What I saw from the bus stop, March to May
@@ -17,8 +17,9 @@ contact: alderbirds@post.example
 licence: cc0_1_0
 ~~~
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: The house sparrow
 ~~~
 
@@ -26,8 +27,9 @@ heading: The house sparrow
 
 They argue from first light. The males wear a grey cap and a black bib, and the bigger the bib, the more the others give way.
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: The robin
 picture:
   src: images/robin.png
@@ -38,8 +40,9 @@ picture:
 
 One robin, always alone. It sings in winter too, and it sees off a blackbird twice its size.
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: Starlings
 ~~~
 
@@ -49,15 +52,17 @@ Up close a starling is not black at all but green and purple, freckled white in 
 
 On the 20th of March about two hundred went over together, turning like smoke.
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 picture:
   src: images/feeder.png
   alt: A tube of seed hung from a hook, a small bird at one of its perches
 ~~~
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: The blackbird
 by: notes from Tomasz, aged 9
 ~~~
@@ -66,8 +71,9 @@ by: notes from Tomasz, aged 9
 
 Tomasz says the female is not black but brown, and he is right. The male's beak is the yellow of a school bus. He sings from the chimney of the corner shop, slow and low, after rain.
 
-~~~
-$kind: page
+# page ::
+
+~~~yaml
 heading: Still to see
 ~~~
 

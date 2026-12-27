@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: i9@0.1
-$kind: main
 section_1:
   last_name: Marchetti
   first_name: Odile

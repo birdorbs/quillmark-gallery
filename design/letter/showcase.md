@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: letter@0.1
-$kind: main
 date: 2026-03-12
 subject: "Fenner Street Playhouse: window repairs"
 enclosures:

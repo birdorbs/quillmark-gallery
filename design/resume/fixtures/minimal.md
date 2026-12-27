@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: resume@0.1
-$kind: main
 basics:
   name: Tomás Okafor
   email: tomas.okafor@mail.example

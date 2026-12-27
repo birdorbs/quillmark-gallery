@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Recipe card
+  document:
+    label: Recipe card
     description: One recipe, as an index card for the recipe box or a full page. Type the amounts as numbers and the times in minutes; the card prints fractions, the total time and the oven in a second scale, and continues on its back when the front is full.
     body:
       description: A note or a story printed after the method, such as how long it keeps, a fan-oven temperature or who made it first. A few sentences, or leave it blank.

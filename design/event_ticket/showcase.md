@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: event_ticket@0.1
-$kind: main
 event: The Tempest
 starts: 2027-06-18T19:30
 doors_open: 45

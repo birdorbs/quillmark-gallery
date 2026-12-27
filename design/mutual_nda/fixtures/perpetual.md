@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: mutual_nda@0.1
-$kind: main
 purpose: Discussing a joint bid to supply archival paper to the city libraries of Aarhus and Gdańsk.
 effective: 2027-02-01
 mnda_term: until_terminated

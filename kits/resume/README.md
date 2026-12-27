@@ -15,7 +15,7 @@ The cast for every example is Naomi Halvorsen, a staff software engineer in Minn
 
 ## The shared schema
 
-In `quills/resume/0.1.0/Quill.yaml`, the shared schema is the whole of `schema.main.fields`: the eleven section arrays (`work`, `education`, `skills`, `projects`, `certificates`, `awards`, `publications`, `volunteer`, `languages`, `interests`, `references`), then `section_order`, `paper` and `basics`. `cover_letter` copies the `basics` object alone.
+In `quills/resume/0.1.0/Quill.yaml`, the shared schema is the whole of `schema.document.fields`: the eleven section arrays (`work`, `education`, `skills`, `projects`, `certificates`, `awards`, `publications`, `volunteer`, `languages`, `interests`, `references`), then `section_order`, `paper` and `basics`. `cover_letter` copies the `basics` object alone.
 
 Keys are JSON Resume's in `snake_case`: `startDate` is `start_date`, `studyType` is `study_type`, `countryCode` is `country_code`, `postalCode` is `postal_code`, `releaseDate` is `release_date`. Dates are `text` in JSON Resume's own form, `2023`, `2023-06` or `2023-06-14`. `section_order` and `paper` are the gallery's additions.
 

@@ -1,7 +1,7 @@
-~~~
+# document :: A Durable Outbox for Rider Alerts
+
+~~~yaml
 $quill: design_doc@0.1
-$kind: main
-title: A Durable Outbox for Rider Alerts
 authors:
   - name: Maximilian Aurelius Featherstonehaugh
     role: Database Engineer

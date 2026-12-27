@@ -1,14 +1,14 @@
-~~~
-$quill: classic_resume@0.1
-$kind: main
+~~~yaml
+$quill: classic_resume@0.2
 name: Dolores Sitamet
 contacts:
   - dolores.sitamet@university.birdorbs.example
   - Madison, WI
 ~~~
 
-~~~
-$kind: experience
+# experience :: Experience
+
+~~~yaml
 jobs:
   - company: University of Birdorbs
     dates: 2009 – Present
@@ -17,9 +17,9 @@ jobs:
     details: "- Teach mechanics to 400 students a year."
 ~~~
 
-~~~
-$kind: other
-title: Publications
+# other :: Publications
+
+~~~yaml
 entries:
   - heading: Peer-reviewed papers
     details: |-
@@ -136,9 +136,9 @@ entries:
       - Sitamet, D., and Fye, J. (2017). Letter 56 on the flight of orbs, and what came of it. *Journal of Round Things* 31(2), 1–20.
 ~~~
 
-~~~
-$kind: certifications
-title: Awards
+# certifications :: Awards
+
+~~~yaml
 items:
   - Best Paper, Conference on Round Things 2023
 ~~~

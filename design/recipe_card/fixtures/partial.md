@@ -1,7 +1,7 @@
-~~~
+# document :: Grandma Ruth's pickled beets
+
+~~~yaml
 $quill: recipe_card@0.1
-$kind: main
-title: Grandma Ruth's pickled beets
 source: Ruth Abernathy
 category: Preserves
 ingredients:

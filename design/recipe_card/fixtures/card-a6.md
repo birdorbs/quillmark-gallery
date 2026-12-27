@@ -1,7 +1,7 @@
-~~~
+# document :: Red lentil soup with lemon
+
+~~~yaml
 $quill: recipe_card@0.1
-$kind: main
-title: Red lentil soup with lemon
 source: Hanna Lindqvist
 makes: 4
 makes_unit: people

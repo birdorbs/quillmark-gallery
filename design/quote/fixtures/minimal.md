@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: quote@0.1
-$kind: main
 number: "0007"
 issued: 2026-03-09
 items:

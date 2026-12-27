@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: name_badge@0.1
-$kind: main
 logo:
   src: images/logo.png
   alt: Birdorbs Paper Company

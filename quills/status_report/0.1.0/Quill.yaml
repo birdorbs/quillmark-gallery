@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Status report
+  document:
+    label: Status report
     description: What a sponsor needs to know about one project or team for one period. Pick the overall health and say why in a sentence or two, then fill in the parts you have. A part left empty does not print.
     body:
       description: Anything the parts above have no place for, as Markdown, printed after them at the foot of the report. Most reports leave this blank.

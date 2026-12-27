@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: memo@0.1
-$kind: main
 logo:
   src: images/logo.png
   alt: Birdorbs Architects

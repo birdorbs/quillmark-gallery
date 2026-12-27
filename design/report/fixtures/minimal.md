@@ -1,7 +1,7 @@
-~~~
+# document :: Office move, week one
+
+~~~yaml
 $quill: report@0.1
-$kind: main
-title: Office move, week one
 authors:
   - name: Dana Whitlock
 issued: 2026-03-09

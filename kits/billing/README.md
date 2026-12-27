@@ -259,11 +259,11 @@ quill:
   description: A receipt for a payment, itemised, with the tax and the total computed
   author: Quillmark Gallery
   license: Apache-2.0
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Receipt
+  document:
+    label: Receipt
     description: One receipt for a payment received. Write what was paid for; the page computes each amount, the tax and the total.
     fields:
       number:

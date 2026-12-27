@@ -1,7 +1,7 @@
-~~~
+# document :: Ein neues Buchungssystem für die Werkstatt
+
+~~~yaml
 $quill: project_proposal@0.1
-$kind: main
-title: Ein neues Buchungssystem für die Werkstatt
 schedule:
   - { stage: Aufnahme, starts: 2026-11-02, ends: 2026-11-20 }
   - { stage: Entwicklung, starts: 2026-11-23, ends: 2027-06-30 }

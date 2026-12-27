@@ -1,9 +1,8 @@
-~~~
+~~~yaml
 # What follows a comma is a suffix or a credential, one at each comma, and the family name is
 # the last word before the first comma. A generation (Jr., Sr., II, III, IV) is a suffix with or
 # without its comma.
 $quill: business_cards@0.1
-$kind: main
 people:
   - name: Dana Whitcombe, PE
     # N: Whitcombe;Dana;;;PE

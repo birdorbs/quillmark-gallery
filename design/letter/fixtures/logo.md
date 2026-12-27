@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: letter@0.1
-$kind: main
 date: 2026-04-20
 subject: Scaffold permit
 closing: kind_regards

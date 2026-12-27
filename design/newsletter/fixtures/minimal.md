@@ -1,6 +1,7 @@
-~~~
+# document :: Larkfield Lane Grapevine
+
+~~~yaml
 $quill: newsletter@0.1
-$kind: main
 issued: 2027-04-05
 calendar:
   - event: Litter pick on the green
@@ -13,7 +14,6 @@ calendar:
     place: Church hall
   - event: Plant sale
     date: 2027-05-01
-title: Larkfield Lane Grapevine
 contacts:
   - role: Secretary
     name: Priya Natarajan
@@ -22,8 +22,9 @@ from:
   name: Larkfield Lane Residents' Association
 ~~~
 
-~~~
-$kind: article
+# article ::
+
+~~~yaml
 headline: The green needs you this spring
 ~~~
 

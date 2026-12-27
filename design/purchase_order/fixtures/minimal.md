@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: purchase_order@0.1
-$kind: main
 number: "1042"
 issued: 2026-03-09
 items:

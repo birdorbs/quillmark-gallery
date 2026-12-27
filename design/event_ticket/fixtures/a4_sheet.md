@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: event_ticket@0.1
-$kind: main
 event: Midsummer Choir Concert
 starts: 2027-06-19T20:00
 doors_open: 30

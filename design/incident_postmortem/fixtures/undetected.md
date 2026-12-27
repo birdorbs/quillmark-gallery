@@ -1,7 +1,7 @@
-~~~
+# document :: Nightly Exports Stopped
+
+~~~yaml
 $quill: incident_postmortem@0.1
-$kind: main
-title: Nightly Exports Stopped
 severity: sev_4
 status: draft
 started: 2026-11-28T23:30

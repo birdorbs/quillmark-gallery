@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: character_sheet@0.1
-$kind: main
 name: Odile Marsh
 player: Priya Okafor
 class: Wizard
@@ -130,8 +129,9 @@ She left with the company’s blessing and a debt she means to repay: the archiv
 
 Tall and stooped from years under low ceilings, ink on her cuffs, a grey canal-boat coat with too many pockets. Speaks softly and writes everything down.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Arcane Recovery
 uses: 1
 recharge: Long Rest
@@ -139,22 +139,25 @@ recharge: Long Rest
 
 After a Short Rest, regain spent spell slots whose levels add up to no more than half your Wizard level, rounded up, none of them level 6 or higher.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Ritual Adept
 ~~~
 
 Cast any spell in your spellbook that has the Ritual tag as a Ritual without preparing it, reading it from the book as you cast.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Scholar
 ~~~
 
 Expertise in History, from six years among the canal company’s ledgers and charters.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Potent Cantrip
 ~~~
 

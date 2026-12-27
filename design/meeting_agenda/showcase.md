@@ -1,7 +1,7 @@
-~~~
+# document :: Transfer Protection Steering Group
+
+~~~yaml
 $quill: meeting_agenda@0.1
-$kind: main
-title: Transfer Protection Steering Group
 held_on: 2026-12-02
 time_zone: Pacific Time
 starts_at: 11:00 AM

@@ -1,8 +1,8 @@
-~~~
+# document :: Famiglia Esposito
+
+~~~yaml
 $quill: year_calendar@0.1
-$kind: main
 year: 2028
-title: Famiglia Esposito
 week_starts:
   value: monday
   week_numbers: true

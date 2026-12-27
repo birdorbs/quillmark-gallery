@@ -1,8 +1,8 @@
-~~~
+# document :: The Okafor-Lind and Lindqvist households
+
+~~~yaml
 $quill: year_calendar@0.1
-$kind: main
 year: 2027
-title: The Okafor-Lind and Lindqvist households
 marked_days:
   - { label: "New Year’s Day", day: 2027-01-01, kind: holiday }
   - { label: "Martin Luther King Jr. Day", day: 2027-01-18, kind: holiday }

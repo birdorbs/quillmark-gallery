@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: offer_letter@0.1
-$kind: main
 position: Project Architect
 start_date: "2026-04-20"
 employment_type: full_time

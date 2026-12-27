@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: direct_deposit_form@0.1
-$kind: main
 action: change
 accounts:
   - bank_name: First Birdorbs Savings & Loan

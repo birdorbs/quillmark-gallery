@@ -1,7 +1,7 @@
-~~~
+# document :: Skillet cornbread with charred corn
+
+~~~yaml
 $quill: recipe_card@0.1
-$kind: main
-title: Skillet cornbread with charred corn
 source: Dell Okafor
 makes: 8
 prep_minutes: 10

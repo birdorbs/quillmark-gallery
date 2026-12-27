@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: purchase_order@0.1
-$kind: main
 number: PO-BP-0000000000002291
 issued: 2026-04-13
 deliver_by: 2026-05-01

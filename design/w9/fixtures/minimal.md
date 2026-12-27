@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: w9@0.1
-$kind: main
 name: Odile Marchetti
 tax_classification: individual_or_sole_proprietor
 street_address: 9 Cooper Street

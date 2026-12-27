@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Form W-9
+  document:
+    label: Form W-9
     description: >-
       Gives your correct taxpayer identification number to a person or business that must report what it pays you.
       Use it only if you are a U.S. person, including a resident alien; a foreign person uses the appropriate Form W-8 or Form 8233 instead.

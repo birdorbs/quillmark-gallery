@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: cover_letter@0.1
-$kind: main
 date: 2026-06-08
 enclosures: []
 subject: Financial Analyst (ref. 4471)

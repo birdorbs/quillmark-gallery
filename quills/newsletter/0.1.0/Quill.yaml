@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Newsletter
+  document:
+    label: Newsletter
     description: >-
       One issue of a newsletter from a PTA, club or residents' association. Fill in the issue's number
       and date, the dates coming up and who to contact; then add an article card for each story and a
@@ -231,7 +231,7 @@ schema:
             description: The group's website, without https://. Leave blank for none.
 
   article:
-    title: Articles
+    label: Article
     description: >-
       One story, with its headline and its text. The first article in the issue is the lead and prints
       a larger headline. Articles print in the order you add them, flowing down the columns.
@@ -282,7 +282,7 @@ schema:
           so it does not stand next to itself. Leave blank for none; an article of one paragraph prints none.
 
   notice:
-    title: Notices
+    label: Notice
     description: >-
       A short announcement in a box: a call for volunteers, a lost and found, a change of time. Say what
       readers should do and by when, in a few sentences: a notice never breaks across columns, so a long

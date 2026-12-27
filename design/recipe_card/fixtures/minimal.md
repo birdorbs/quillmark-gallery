@@ -1,7 +1,7 @@
-~~~
+# document :: Garlic green beans
+
+~~~yaml
 $quill: recipe_card@0.1
-$kind: main
-title: Garlic green beans
 ingredients:
   - { item: green beans, quantity: 1, unit: lb, note: trimmed }
   - { item: butter, quantity: 2, unit: tbsp }

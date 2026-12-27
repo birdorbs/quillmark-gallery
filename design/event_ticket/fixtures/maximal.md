@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: event_ticket@0.1
-$kind: main
 event: "The Pirates of Penzance: A Sing-Along Gala Night"
 starts: 2027-09-29T22:30
 doors_open: 30

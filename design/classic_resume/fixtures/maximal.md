@@ -1,6 +1,5 @@
-~~~
-$quill: classic_resume@0.1
-$kind: main
+~~~yaml
+$quill: classic_resume@0.2
 name: Maximiliana Baskerville-Oduya de la Garamond
 contacts:
   - maximiliana.baskerville-oduya@mail.example
@@ -13,16 +12,13 @@ font_size: 12
 margin: 0.5
 ~~~
 
-~~~
-$kind: summary
-title: Objective
-~~~
+# summary :: Objective
 
 Network planner with fifteen years across freight, transit and software. Wants a role where the **timetable is the product**, and the people who run it are asked first.
 
-~~~
-$kind: certifications
-title: Certifications & Clearances
+# certifications :: Certifications \& Clearances
+
+~~~yaml
 columns: 2
 items:
   - Project Management Professional (PMP)
@@ -32,8 +28,9 @@ items:
   - Forklift Trainer
 ~~~
 
-~~~
-$kind: skills
+# skills :: Skills
+
+~~~yaml
 columns: 2
 skills:
   - label: Planning
@@ -44,9 +41,9 @@ skills:
     items: Union relations, coaching, budgets
 ~~~
 
-~~~
-$kind: experience
-title: Work Experience
+# experience :: Work Experience
+
+~~~yaml
 jobs:
   - company: The Consolidated Birdorbs & Daughters Interstate Freight, Haulage and Cold-Storage Company of the Upper Midwest
     dates: September 2023 – Present
@@ -110,8 +107,9 @@ jobs:
       - Hired and coached nine managers, seven of whom still lead their sites.
 ~~~
 
-~~~
-$kind: education
+# education :: Education
+
+~~~yaml
 schools:
   - school: University of Birdorbs
     dates: May 2011
@@ -127,8 +125,9 @@ schools:
     location: Madison, WI
 ~~~
 
-~~~
-$kind: projects
+# projects :: Projects
+
+~~~yaml
 projects:
   - name: Open Timetable
     link: https://opentimetable.example/handbook/second-edition
@@ -138,9 +137,9 @@ projects:
     details: "- A wall display that shows each door's next departure."
 ~~~
 
-~~~
-$kind: other
-title: Volunteer Work
+# other :: Volunteer Work
+
+~~~yaml
 entries:
   - heading: Serifton Food Bank
     dates: 2019 – Present

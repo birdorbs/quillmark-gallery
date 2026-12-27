@@ -1,7 +1,7 @@
-~~~
+# document :: Ama \& Theo
+
+~~~yaml
 $quill: menu@0.1
-$kind: main
-title: Ama & Theo
 subtitle: Wedding supper at Larkspur Barn
 held_on: 2027-06-12
 format: card_5x7

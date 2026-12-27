@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Letter
+  document:
+    label: Letter
     description: One business letter from a practice, a company or a person. Write who it is to and what you have to say; the page sets the letterhead, places the address for a window envelope, words the greeting and the sign-off, and heads any second page with the recipient, the date and the page number.
     body:
       description: What you have to say, one paragraph to a line with a blank line between paragraphs. Leave out the greeting, the subject and the sign-off, which have their own fields.

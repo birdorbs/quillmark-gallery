@@ -1,8 +1,8 @@
-~~~
+# document :: Harbour Rowing Notes
+
+~~~yaml
 $quill: newsletter@0.1
-$kind: main
 issued: 2027-04-19
-title: Harbour Rowing Notes
 contacts:
   - { role: Boat captain, name: Lucía Ferrer, phone: 01632 960 101 }
 from:
@@ -10,8 +10,9 @@ from:
 paper: a4
 ~~~
 
-~~~
-$kind: article
+# article ::
+
+~~~yaml
 headline: The boathouse garden is open to every member
 byline: Tom Achebe, captain
 photo: { src: images/garden-square.jpg, alt: "Three raised beds planted with vegetables in front of a line of trees" }

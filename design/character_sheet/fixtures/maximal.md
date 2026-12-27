@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: character_sheet@0.1
-$kind: main
 name: Wilhelmina Ashcombe-Thistlewaite of Brae
 player: Bartholomew Okonkwo-Lindqvist-Sørensen
 class: Fighter 10, Rogue 6, Wizard 4
@@ -117,8 +116,9 @@ Wilhelmina learned the river from her grandmother, who piloted grain barges down
 
 Wilhelmina learned the river from her grandmother, who piloted grain barges down the Brae for forty years and never once ran aground. She lost her own licence the night the Ferrow Bridge came down, and nobody has ever believed that she was not at the wheel. Since then she has fought for anyone who would pay, picked locks for anyone who would not, and kept a list of the names of everyone who lied at the inquest.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Rivercraft
 uses: 20
 recharge: Short Rest
@@ -126,8 +126,9 @@ recharge: Short Rest
 
 Read the current of any river you can see. Until your next rest, you and your boat move half again as far downstream, and no one aboard can be swept overboard.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Second Helm
 uses: 2
 recharge: Short Rest
@@ -135,22 +136,25 @@ recharge: Short Rest
 
 Take the wheel from another pilot without a check, even mid-turn, and keep it until you choose to give it back or are knocked down.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Bargeman’s Knot
 ~~~
 
 Tie or untie any knot as a Bonus Action. A knot you tie can be undone only by you, a blade, or a strength check against your own score.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Fog Reader
 ~~~
 
 Fog, mist and smoke do not hide creatures from you within 30 feet, and you always know which way the nearest open water lies.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Inquest Memory
 uses: 2
 recharge: Long Rest
@@ -158,43 +162,49 @@ recharge: Long Rest
 
 Recall word for word anything said to you in the last month, and know whether the speaker believed it.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Low Bridge
 ~~~
 
 When something falls on you or swings at your head, duck as a Reaction and take no damage from it if you were not already lying down.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Towpath Stride
 ~~~
 
 Mud, shallow water and slick stone cost you no extra movement.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Long Memory of the River
 ~~~
 
 Name any stretch of the Brae and recall its depth, its bends, the inns along its banks and who drowned there in living memory. Those who hear you speak of it believe you unless they were there themselves. This text runs well past the five lines a card holds on the front of the sheet, to show the warning, and that nothing is cut from it.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Steady Hands
 ~~~
 
 Your hands never shake, in cold, fear or drink, and you never drop what you hold unless you choose to.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Old Grudge
 ~~~
 
 Against anyone who lied at the Ferrow inquest, roll damage twice and keep the higher result.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Lucky Charm of the Fen
 uses: 3
 recharge: Long Rest
@@ -202,8 +212,9 @@ recharge: Long Rest
 
 A token given by the lock-keeper. Reroll one die you have just rolled; you must use the new roll.
 
-~~~
-$kind: feature
+# feature ::
+
+~~~yaml
 name: Old Soldier’s Grit
 uses: 1
 recharge: Long Rest

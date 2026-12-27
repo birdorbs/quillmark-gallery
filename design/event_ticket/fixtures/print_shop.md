@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: event_ticket@0.1
-$kind: main
 event: Harvest Supper and Silent Auction
 starts: 2027-10-16T17:30
 doors_open: 0

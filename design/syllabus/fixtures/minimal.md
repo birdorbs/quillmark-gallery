@@ -1,7 +1,7 @@
-~~~
+# document :: Beekeeping for Beginners
+
+~~~yaml
 $quill: syllabus@0.1
-$kind: main
-title: Beekeeping for Beginners
 term: Summer 2027
 meets: Saturdays, 9:00–11:00 a.m., the college apiary
 first_day: 2027-06-05

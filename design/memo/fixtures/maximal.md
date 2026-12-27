@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: memo@0.1
-$kind: main
 to:
   - { name: Marguerite Osei, title: Project Architect }
   - { name: Daniel Levesque, title: Job Captain }

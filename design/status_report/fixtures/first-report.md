@@ -1,7 +1,7 @@
-~~~
+# document :: Payments team
+
+~~~yaml
 $quill: status_report@0.1
-$kind: main
-title: Payments team
 health: on_track
 summary: Card payments moved to the new processor on April 22 with no interruption, and refunds follow in May.
 period_start: 2026-04-01

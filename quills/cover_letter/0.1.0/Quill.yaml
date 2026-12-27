@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Cover letter
+  document:
+    label: Cover letter
     description: The letter that goes with a job application. Say who it is to under To, copy your details from your resume into About you, and write three or four short paragraphs. The page words the greeting and the sign-off. A letter that runs past one page draws a warning.
     body:
       description: Why this job and why you, in 200 to 300 words, one paragraph to a line with a blank line between paragraphs. Tell one thing you did that bears on the job, with the detail your resume has no room for. Leave out the greeting and the sign-off.

@@ -1,7 +1,7 @@
-~~~
+# document :: Moving the Order Ledger from a Nightly Batch to a Continuous Stream, and What It Would Take to Do It Without Losing a Single Order
+
+~~~yaml
 $quill: report@0.1
-$kind: main
-title: Moving the Order Ledger from a Nightly Batch to a Continuous Stream, and What It Would Take to Do It Without Losing a Single Order
 subtitle: Findings and recommendations of the ledger working group after two quarters of parallel running in the Rotterdam, Gdańsk and Thessaloniki depots, with costs
 authors:
   - name: Maximilian von Wolfeschlegelsteinhausenbergerdorff
@@ -349,9 +349,7 @@ Water of crystallisation does not come into it, but the notation is available: H
 4. Withdraw the day-file format [@dayfile-spec] on December 31, 2027, and tell integrators now.
 5. Ask Internal Audit to review the reconciliation evidence in @sec:evidence before the January cutover [@audit2026q2; @twl2023ledger, sec. 6].
 
-~~~
-$kind: appendix
-~~~
+# appendix ::
 
 # Reconciliation evidence {#sec:evidence}
 
@@ -379,9 +377,7 @@ Beyond the line-by-line comparison, Audit drew a random sample of 2,000 agreeing
 
 Uniformly over order lines, stratified by depot in proportion to volume.
 
-~~~
-$kind: appendix
-~~~
+# appendix ::
 
 # Earlier attempts {#sec:history}
 
@@ -393,9 +389,7 @@ Loading the day files in parallel cut the batch to about three hours. It also ma
 
 An hourly day file was trialled in Gdańsk. The format has no way to say "this replaces what I told you an hour ago", so every amendment needed a manual correction.
 
-~~~
-$kind: appendix
-~~~
+# appendix ::
 
 # Glossary
 

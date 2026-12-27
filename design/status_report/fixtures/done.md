@@ -1,7 +1,7 @@
-~~~
+# document :: Warehouse move
+
+~~~yaml
 $quill: status_report@0.1
-$kind: main
-title: Warehouse move
 health: done
 previous_health: at_risk
 summary: The last pallet left Dock Street on Thursday. This is the final report.

@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: mutual_nda@0.1
-$kind: main
 purpose: Reviewing the sensor interface published at https://docs.systems.birdorbs.example/interfaces/relative-humidity/revision-7/registers-and-calibration-tables.html?view=print before any order.
 effective: 2027-02-01
 mnda_term:

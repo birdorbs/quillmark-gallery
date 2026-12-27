@@ -1,7 +1,7 @@
-~~~
+# document :: One Radio Channel per Transfer Point
+
+~~~yaml
 $quill: design_doc@0.1
-$kind: main
-title: One Radio Channel per Transfer Point
 subtitle: Telling a waiting bus that its connection is close
 authors:
   - name: Ingrid Halvorsen
@@ -33,15 +33,15 @@ Each transfer point is given a channel that matches its bay number. The console 
 
 The operator of the late bus speaks first, in one sentence: the route, and how many minutes away it is.
 
-~~~
-$kind: alternative
-title: Text messages to the console
+# alternative :: Text messages to the console
+
+~~~yaml
 why_not: The consoles of 2025 had no data connection on Routes 4 and 11.
 ~~~
 
-~~~
-$kind: alternative
-title: Leave it to the dispatcher
+# alternative :: Leave it to the dispatcher
+
+~~~yaml
 why_not: Two calls take longer than most holds are worth.
 ~~~
 

@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: character_sheet@0.1
-$kind: main
 name: Brannoc Vell
 class: Cleric
 species: Dwarf

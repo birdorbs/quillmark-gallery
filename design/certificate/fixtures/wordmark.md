@@ -1,6 +1,7 @@
-~~~
-$quill: certificate@0.1
-$kind: main
+# document :: Certificate of Training
+
+~~~yaml
+$quill: certificate@0.2
 recipients:
   - name: Tavita Leilua
     result: 94%
@@ -13,7 +14,6 @@ signatories:
   - name: Oduya Marsh
     title: Head of Training
 verify_at: https://tollgate.example/training
-title: Certificate of Training
 accent: forest
 wording:
   before_name: Awarded to

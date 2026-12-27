@@ -1,7 +1,7 @@
-~~~
+# document :: Running the Prediction Service in Two Regions, So That Losing One Data Center Never Leaves a Bus Without an Answer or an Operator Without a Hold Light
+
+~~~yaml
 $quill: design_doc@0.1
-$kind: main
-title: Running the Prediction Service in Two Regions, So That Losing One Data Center Never Leaves a Bus Without an Answer or an Operator Without a Hold Light
 subtitle: Leader leases, one-way replication and a rehearsed failover for the prediction service, the hold console and everything that reads a predicted arrival time from them today
 authors:
   - name: "Dimitra Papadopoulou-Vandenberghe"
@@ -255,9 +255,9 @@ Traffic between the regions is encrypted and both ends present a certificate. No
 
 [^dpa]: Data processing agreement of March 2025, schedule 2. It names the state and not the data center.
 
-~~~
-$kind: alternative
-title: Answer from both regions at once
+# alternative :: Answer from both regions at once
+
+~~~yaml
 why_not: "It breaks G4 as it stands, and the rule that would repair it is harder to explain than the outage was."
 ~~~
 
@@ -267,17 +267,17 @@ Two leaders would halve the time a console waits and make failover invisible. Ea
 
 A rule for disagreement. In a test on October's data the two regions differed on 1.4% of predictions, for a median of 11 seconds, because they saw the feed in a different order.
 
-~~~
-$kind: alternative
-title: A warm standby in the same region
+# alternative :: A warm standby in the same region
+
+~~~yaml
 why_not: "The August failure took the whole site, standby included. Five minutes is also ten times what G1 allows."
 ~~~
 
 This is today's arrangement with better tooling. It costs nothing more, and a rehearsed team could start from it in about five minutes.
 
-~~~
-$kind: alternative
-title: Move to a managed streaming service whose supplier promises the availability we would have to build
+# alternative :: Move to a managed streaming service whose supplier promises the availability we would have to build
+
+~~~yaml
 why_not: "G6 caps the cost at $4,200. We would still have to write the fencing in @sec:lease, since the hold ledger is ours."
 ~~~
 
@@ -288,17 +288,17 @@ The supplier runs in three regions and has a contract to match.
 | Today | $6,100 |
 | 40 transfer points | $9,800 |
 
-~~~
-$kind: alternative
-title: Let the consoles decide
+# alternative :: Let the consoles decide
+
+~~~yaml
 why_not: "Each console would decide from an old picture of the network, which is the fault G2 is there to prevent."
 ~~~
 
 Each console could fall back to the old 90-second rule when it hears nothing.
 
-~~~
-$kind: alternative
-title: Do nothing
+# alternative :: Do nothing
+
+~~~yaml
 why_not: "It fell in the evening peak. Birdorbs Transit has said that a second one would end the extension."
 ~~~
 

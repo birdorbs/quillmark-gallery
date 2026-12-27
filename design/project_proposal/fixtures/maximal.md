@@ -1,7 +1,7 @@
-~~~
+# document :: A Replacement Passenger Information System for Every Station, Stop and Vehicle of the Northern Division, Including the Ferry Terminal and Its Approach Roads
+
+~~~yaml
 $quill: project_proposal@0.1
-$kind: main
-title: A Replacement Passenger Information System for Every Station, Stop and Vehicle of the Northern Division, Including the Ferry Terminal and Its Approach Roads
 subtitle: A proposal in four stages over two years, with the old system kept running beside the new one until the last station has moved across and been accepted
 number: SYS-PR-2026-022-REVISED-LONG
 version: "Draft 12, rev. 3"

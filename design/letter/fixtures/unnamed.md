@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: letter@0.1
-$kind: main
 date: 2026-02-09
 salutation: dear_sir_or_madam
 subject: "Request for records: 62 Fenner Street, Warren"

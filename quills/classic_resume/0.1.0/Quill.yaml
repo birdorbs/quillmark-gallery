@@ -7,11 +7,11 @@ quill:
   author: Nibs
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Classic resume
+  document:
+    label: Classic resume
     description: One person's resume. Your name and contact details go at the top. Add a card for each section, in the order you want them to print. A section's heading is yours to change.
     fields:
       name:
@@ -56,7 +56,7 @@ schema:
         description: The paper size the resume is printed on.
 
   summary:
-    title: Summary
+    label: Summary
     description: A few lines on who you are and the work you want next. It suits any section that is only text, such as an objective.
     body:
       example: Operations manager with eleven years in freight and public transit, promoted from the loading dock up. Known for schedules that hold, crews that stay and plain reports. Looking to run a regional network.
@@ -65,10 +65,11 @@ schema:
         type: richtext
         title: Heading
         default: Summary
+        example: Summary
         description: The section's heading. Leave blank to print none, which sets a summary at the top right under your name.
 
   certifications:
-    title: Certifications
+    label: Certifications
     description: A short list set in columns. Rename it for awards, languages, clearances or the like.
     body:
     fields:
@@ -76,6 +77,7 @@ schema:
         type: richtext
         title: Heading
         default: Certifications
+        example: Certifications
         description: The section's heading. Leave blank to print none.
       items:
         type: array
@@ -96,7 +98,7 @@ schema:
         ui: { compact: true }
 
   skills:
-    title: Skills
+    label: Skills
     description: Your skills in labeled groups, set in columns.
     body:
     fields:
@@ -104,6 +106,7 @@ schema:
         type: richtext
         title: Heading
         default: Skills
+        example: Skills
         description: The section's heading. Leave blank to print none.
       skills:
         type: array
@@ -139,7 +142,7 @@ schema:
         ui: { compact: true }
 
   experience:
-    title: Experience
+    label: Experience
     description: Your jobs, newest first.
     body:
     fields:
@@ -147,6 +150,7 @@ schema:
         type: richtext
         title: Heading
         default: Experience
+        example: Experience
         description: The section's heading. Leave blank to print none.
       jobs:
         type: array
@@ -208,7 +212,7 @@ schema:
         description: One entry per job.
 
   education:
-    title: Education
+    label: Education
     description: Your schools, newest first.
     body:
     fields:
@@ -216,6 +220,7 @@ schema:
         type: richtext
         title: Heading
         default: Education
+        example: Education
         description: The section's heading. Leave blank to print none.
       schools:
         type: array
@@ -250,7 +255,7 @@ schema:
         description: One entry per school or degree.
 
   projects:
-    title: Projects
+    label: Projects
     description: Your projects, each with an optional link.
     body:
     fields:
@@ -258,6 +263,7 @@ schema:
         type: richtext
         title: Heading
         default: Projects
+        example: Projects
         description: The section's heading. Leave blank to print none.
       projects:
         type: array
@@ -283,7 +289,9 @@ schema:
         description: One entry per project.
 
   other:
-    title: Another section
+    label: Another section
+    seed:
+      $title: ""
     description: Any other section, such as volunteer work, military service or publications.
     body:
     fields:

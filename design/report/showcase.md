@@ -1,7 +1,7 @@
-~~~
+# document :: Holding the Connection
+
+~~~yaml
 $quill: report@0.1
-$kind: main
-title: Holding the Connection
 subtitle: Results of the transfer-protection pilot on Routes 4, 11 and 27
 authors:
   - name: Priya Raman
@@ -128,9 +128,7 @@ The change that operators valued most was not having to decide:
 3. Keep the limit at 90 seconds. Nothing in @tbl:results argues for a longer one, and the mean hold shows that a shorter one would give up little.
 4. Report missed connections each month beside on-time performance, so that the two are read together.
 
-~~~
-$kind: appendix
-~~~
+# appendix ::
 
 # Candidate transfer points {#sec:candidates}
 

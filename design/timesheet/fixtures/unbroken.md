@@ -1,6 +1,5 @@
-~~~
+~~~yaml
 $quill: timesheet@0.1
-$kind: main
 number: TS-2026-0000000000007
 week_starting: 2026-12-28
 reference: 4500018273645/0010-BP-2291-B

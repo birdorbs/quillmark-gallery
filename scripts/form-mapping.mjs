@@ -120,7 +120,7 @@ for (const quill of quills(only)) {
 	const words = wordsOf(join(quill.dir, 'form.pdf'));
 	const minor = quill.version.split('.').slice(0, 2).join('.');
 	const document = (fields) =>
-		`~~~\n$quill: ${name}@${minor}\n$kind: main\n${Object.entries(fields).map(([key, value]) => `${key}: ${JSON.stringify(value)}\n`).join('')}~~~\n`;
+		`~~~yaml\n$quill: ${name}@${minor}\n${Object.entries(fields).map(([key, value]) => `${key}: ${JSON.stringify(value)}\n`).join('')}~~~\n`;
 	const { session, parse } = await openForm(quill.dir, document({}));
 	const bases = new Map();
 	const baseOf = (key, page) => {

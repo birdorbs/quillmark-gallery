@@ -19,9 +19,10 @@ quill:
   version: "0.1.0"
   backend: typst
   description: Name badges for an event, six to a sheet
+  requires: ">=0.156"
 
 schema:
-  main:
+  document:
     description: Name badges for everyone on a list.
     fields:
       attendees:

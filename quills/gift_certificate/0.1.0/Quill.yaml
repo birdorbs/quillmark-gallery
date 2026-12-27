@@ -7,11 +7,11 @@ quill:
   author: Quillmark Gallery
   license: Apache-2.0
   homepage: https://github.com/birdorbs/quillmark-gallery
-  requires: ">=0.154"
+  requires: ">=0.156"
 
 schema:
-  main:
-    title: Gift certificates
+  document:
+    label: Gift certificates
     description: Gift certificates a business sells or gives, 8 by 3.5 inches, three to a sheet. List them one to a row, each worth an amount or a service. Leave the list empty to print a sheet of cards to fill in by hand at the counter.
     fields:
       vouchers:
@@ -115,6 +115,7 @@ schema:
         type: text
         max: 30
         default: Gift Certificate
+        example: Gift Certificate
         description: What the card is called, such as Gift Certificate or Gift Voucher.
 
       accent:

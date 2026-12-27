@@ -1,8 +1,7 @@
-~~~
+~~~yaml
 # Names in other scripts. The serif prints Cyrillic, so the Ukrainian name prints whole; its
 # title, in the sans, warns. Greek and Japanese warn at the name. Every code reads in UTF-8.
 $quill: business_cards@0.1
-$kind: main
 people:
   - name: Олена Коваленко
     # N: Коваленко;Олена;;;
