@@ -155,52 +155,31 @@ She left with the company’s blessing and a debt: Master Tobin Reyl, who founde
 
 *Fears:* damp.
 
-# feature ::
+# feature :: Arcane Recovery
 
 ~~~yaml
-name: Arcane Recovery
 uses: 1
 recharge: Long Rest
 ~~~
 
 After a Short Rest, regain spent spell slots whose levels add up to 3 or less.
 
-# feature ::
-
-~~~yaml
-name: Ritual Adept
-~~~
+# feature :: Ritual Adept
 
 Cast a spell with the Ritual tag straight from the book, without preparing it.
 
-# feature ::
-
-~~~yaml
-name: Scholar
-~~~
+# feature :: Scholar
 
 Expertise in History, from six years among the canal company’s ledgers and charters.
 
-# feature ::
-
-~~~yaml
-name: Potent Cantrip
-~~~
+# feature :: Potent Cantrip
 
 A cantrip that misses, or is saved against, still deals half its damage, but no other effect.
 
-# feature ::
-
-~~~yaml
-name: Evocation Savant
-~~~
+# feature :: Evocation Savant
 
 Two Evocation spells free in the book, and one more with each new level of slots.
 
-# feature ::
-
-~~~yaml
-name: Resourceful
-~~~
+# feature :: Resourceful
 
 Wakes with Heroic Inspiration after a Long Rest. It seldom lasts until lunch.

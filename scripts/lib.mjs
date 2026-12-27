@@ -21,35 +21,26 @@ export const SKILL_SCRIPTS = resolve(dirname(BIN), '../../skill/scripts');
 export const readYaml = (file) => parse(readFileSync(file, 'utf8'));
 export const rel = (path) => relative(ROOT, path);
 
-const SEMVER = /^\d+\.\d+\.\d+$/;
-const newestFirst = (a, b) => {
-	const [x, y] = [a, b].map((v) => v.split('.').map(Number));
-	return y[0] - x[0] || y[1] - x[1] || y[2] - x[2];
-};
 const dirs = (path) =>
 	existsSync(path)
 		? readdirSync(path).filter((entry) => statSync(join(path, entry)).isDirectory())
 		: [];
 
-/** The versions of a quill under quills/, newest first. */
-export const versionsOf = (name) =>
-	dirs(join(QUILLS, name))
-		.filter((version) => SEMVER.test(version) && existsSync(join(QUILLS, name, version, 'Quill.yaml')))
-		.sort(newestFirst);
+/** The one version every quill keeps (AUTHORING.md, Changing a quill). */
+const VERSION = '0.1.0';
 
-/** Every quill, newest version of each, as `{ name, version, dir, meta, schema, provenance }`. */
+/** Every quill, as `{ name, version, dir, meta, schema, provenance }`. */
 export function quills(only = []) {
 	const found = [];
 	for (const name of dirs(QUILLS).sort()) {
 		if (only.length > 0 && !only.includes(name)) continue;
-		const [version] = versionsOf(name);
-		if (!version) continue;
-		const dir = join(QUILLS, name, version);
+		const dir = join(QUILLS, name, VERSION);
+		if (!existsSync(join(dir, 'Quill.yaml'))) continue;
 		const yaml = readYaml(join(dir, 'Quill.yaml'));
 		const provenanceFile = join(dir, 'provenance.yaml');
 		found.push({
 			name,
-			version,
+			version: VERSION,
 			dir,
 			meta: yaml.quill ?? {},
 			schema: yaml.schema ?? {},

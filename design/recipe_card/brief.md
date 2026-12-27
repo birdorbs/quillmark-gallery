@@ -26,7 +26,7 @@ Style guides agree: ingredients in order of use, as amount, unit, ingredient, th
 | `format` | enum `card_3x5`, `card_4x6`, `card_a6`, `card_5x7`, `page`, default `card_4x6` | Cards by size, then a full page. The help gives each front's rough capacity (from the table below), so a model can pick a size. |
 | `paper` | enum `us_letter`, `a4`, default `us_letter` | Declared last; used by `page`, ignored by a card. Top level rather than a variant, so a stored `paper` means the same in every quill. |
 
-**Why `quantity` is a number.** A type cannot change after release (AUTHORING Schema 12). A number is an amount's meaning (Schema 6): every card prints and aligns its fractions one way, whatever the source wrote ("1 1/2", "1½", "1.5"), and scaling or conversion stays open as a later field. Text would close both for good. Its costs are met: a range has `quantity_to`, a model turns "1½" into 1.5 readily, the description lists the decimals (0.125, 0.25, 0.33, 0.5, 0.67, 0.75), and the plate reads common slips.
+**Why `quantity` is a number.** A number is an amount's meaning (Schema 6): every card prints and aligns its fractions one way, whatever the source wrote ("1 1/2", "1½", "1.5"), and scaling or conversion stays open as a later field. Text would close both. Its costs are met: a range has `quantity_to`, a model turns "1½" into 1.5 readily, the description lists the decimals (0.125, 0.25, 0.33, 0.5, 0.67, 0.75), and the plate reads common slips.
 
 Left out: scaling, nutrition and a photo.
 

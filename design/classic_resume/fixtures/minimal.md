@@ -1,5 +1,5 @@
 ~~~yaml
-$quill: classic_resume@0.2
+$quill: classic_resume@0.1
 name: Paige Turner
 contacts:
   - paige.turner@mail.example

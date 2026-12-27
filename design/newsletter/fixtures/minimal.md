@@ -22,11 +22,7 @@ from:
   name: Larkfield Lane Residents' Association
 ~~~
 
-# article ::
-
-~~~yaml
-headline: The green needs you this spring
-~~~
+# article :: The green needs you this spring
 
 After a wet winter the green is ready for its spring tidy. Bring gloves if you have them; we will bring bags, litter pickers and coffee. Children are welcome with an adult.
 

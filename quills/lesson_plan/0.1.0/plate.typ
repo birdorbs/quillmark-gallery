@@ -42,7 +42,7 @@
   for card in d.at("$cards", default: ()) {
     if card.at("$kind") != "phase" { continue }
     let body = card.at("$body", default: "")
-    if card.name == "" and card.minutes == none and card.grouping == "" and body == "" and card.check_for_understanding == "" { continue }
+    if card.at("$title") == "" and card.minutes == none and card.grouping == "" and body == "" and card.check_for_understanding == "" { continue }
     number += 1
     let times = if running != none and card.minutes != none { (running, running + card.minutes) }
     running = if times != none { times.last() }
@@ -183,8 +183,8 @@
   block(above: 0pt, below: 1.75 * kit.unit, sticky: true, {
     show heading: it => text(size: kit.size.body, weight: "semibold", it.body)
     heading(level: 3, {
-      qm.region(card.at("$path") + "name")[#phase.number. ]
-      if card.name != "" { qm.ink(card, "name") } else [Phase]
+      qm.region(card.at("$path") + "$title")[#phase.number. ]
+      if card.at("$title") != "" { qm.ink(card, "$title") } else [Phase]
     })
   })
   if phase.body != "" {

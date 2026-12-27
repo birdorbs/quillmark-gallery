@@ -257,6 +257,12 @@ schema:
       them. Common sequences are Engage, Explore, Explain, Elaborate, Evaluate (5E); Anticipatory
       set, Instruction, Guided practice, Independent practice, Closure (Hunter); and I do, We do,
       You do (gradual release).
+    title:
+      description: The phase's name, such as Explore or Guided practice. Leave blank to print Phase and its number.
+      example: Explore
+      max: 40
+    seed:
+      $title: ""
     body:
       description: What you and the students do in this phase, step by step. Lists and paragraphs both print.
       example: |
@@ -267,11 +273,6 @@ schema:
         - Which card has the most strands, and what does that tell you?
         - Where does the energy in the heron first come from?
     fields:
-      name:
-        type: text
-        max: 40
-        example: Explore
-        description: The phase's name, such as Explore or Guided practice. Leave blank to print Phase and its number.
       minutes:
         type: integer?
         min: 1

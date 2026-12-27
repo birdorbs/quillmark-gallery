@@ -17,7 +17,7 @@
   frame: "cord",
   margin: (x: 92pt, top: 72pt, bottom: 52pt),
   accent: d.accent,
-  title: (name-of(d.title), name-of(d.course)).filter(part => part != none).join(": ", default: "Certificate"),
+  title: (name-of(qm.str(d.at("$title"))), name-of(d.course)).filter(part => part != none).join(": ", default: "Certificate"),
   author: name-of(d.from.name),
 )
 
@@ -41,7 +41,7 @@
   let line(above, body) = if body != none { block(above: above, below: 0pt, width: 100%, align(center, body)) }
   let name = kit.cell(row, "name")
   let result = kit.cell(row, "result")
-  kit.title(qm.ink(d, "title"), accent: d.accent, align: center, bookmarked: name == none)
+  kit.title(qm.ink(d, "$title"), accent: d.accent, align: center, bookmarked: name == none)
   line(22pt, qm.ink(d, "wording.before_name"))
   line(0pt, kit.write-on(
     kit.recipient(name, size: 50pt, align: center, field: kit.cell-path(row, "name")),
@@ -107,7 +107,7 @@
 }
 
 #for (field, value) in (
-  ("title", d.title),
+  ("$title", qm.str(d.at("$title"))),
   ("course", d.course),
   ("citation", d.citation),
   ("location", d.location),

@@ -129,36 +129,23 @@ She left with the company’s blessing and a debt she means to repay: the archiv
 
 Tall and stooped from years under low ceilings, ink on her cuffs, a grey canal-boat coat with too many pockets. Speaks softly and writes everything down.
 
-# feature ::
+# feature :: Arcane Recovery
 
 ~~~yaml
-name: Arcane Recovery
 uses: 1
 recharge: Long Rest
 ~~~
 
 After a Short Rest, regain spent spell slots whose levels add up to no more than half your Wizard level, rounded up, none of them level 6 or higher.
 
-# feature ::
-
-~~~yaml
-name: Ritual Adept
-~~~
+# feature :: Ritual Adept
 
 Cast any spell in your spellbook that has the Ritual tag as a Ritual without preparing it, reading it from the book as you cast.
 
-# feature ::
-
-~~~yaml
-name: Scholar
-~~~
+# feature :: Scholar
 
 Expertise in History, from six years among the canal company’s ledgers and charters.
 
-# feature ::
-
-~~~yaml
-name: Potent Cantrip
-~~~
+# feature :: Potent Cantrip
 
 When a creature succeeds on its save against your cantrip, or your cantrip’s attack misses it, it still takes half the cantrip’s damage, but no other effect.

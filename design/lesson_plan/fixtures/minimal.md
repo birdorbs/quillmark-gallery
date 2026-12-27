@@ -12,28 +12,25 @@ teacher:
   name: Sam Reyes
 ~~~
 
-# phase ::
+# phase :: Warm-up
 
 ~~~yaml
-name: Warm-up
 minutes: 10
 ~~~
 
 Fold paper strips into halves, thirds and quarters, and label each fold.
 
-# phase ::
+# phase :: Number line
 
 ~~~yaml
-name: Number line
 minutes: 25
 ~~~
 
 Pairs place their fractions on the floor number line with masking tape, then compare.
 
-# phase ::
+# phase :: Exit ticket
 
 ~~~yaml
-name: Exit ticket
 minutes: 10
 ~~~
 

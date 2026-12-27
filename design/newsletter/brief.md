@@ -34,9 +34,9 @@ Ordered by what changes each issue: the issue's facts and dates first, the stand
 | `paper` | enum `us_letter`, `a4` | Last among the ungrouped fields; it cannot follow `from` (`quill::field_after_object`). |
 | `from` | object: `name`, `logo`, `address`, `email`, `phone`, `website` | The organisation (shared party shape). Its name prints in the folio line, its logo in the nameplate, the rest in the contact box. |
 
-Card kind `article` (title "Articles"): `headline` (max 60; the description says "keep it under ten words"), `section` (max 32: the kicker), `byline` (max 64), `photo` (image; the description asks for alt text and a JPEG under about 2 MB, to keep the PDF emailable), `caption` (max 160), `pull_quote` (max 160, a sentence from the article). Body: the article.
+Card kind `article` (title "Articles"): the card's title is the headline (max 60; the description says "keep it under ten words"), `section` (max 32: the kicker), `byline` (max 64), `photo` (image; the description asks for alt text and a JPEG under about 2 MB, to keep the PDF emailable), `caption` (max 160), `pull_quote` (max 160, a sentence from the article). Body: the article.
 
-Card kind `notice` (title "Notices"): `heading` (max 48), `action` (max 100: "Sign up with Ms. Okafor in the office"), `reply_by` (date, printed beside the notice). Body: a few sentences. Boxed, so short items do not compete with articles.
+Card kind `notice` (title "Notices"): the card's title is its heading (max 48), `action` (max 100: "Sign up with Ms. Okafor in the office"), `reply_by` (date, printed beside the notice). Body: a few sentences. Boxed, so short items do not compete with articles.
 
 Cards keep the writer's order. `main` declares no body; its description says every word goes in an article or a notice.
 

@@ -21,7 +21,7 @@
 #show: kit.sheet.with(
   paper: d.paper,
   accent: d.accent,
-  title: if d.title != "" { qm.str(d.title) } else { "Gift Certificate" },
+  title: if d.at("$title") != "" { qm.str(d.at("$title")) } else { "Gift Certificate" },
   author: if d.from.name != "" { qm.str(d.from.name) },
 )
 
@@ -59,7 +59,7 @@
         fitted: true,
       )
     },
-    kit.title(qm.ink(d, "title"), accent: d.accent, size: size.title, align: right),
+    kit.title(qm.ink(d, "$title"), accent: d.accent, size: size.title, align: right),
   )
   if contact != none { block(above: 8pt, below: 0pt, width: column.contact, contact) }
 })
@@ -208,7 +208,7 @@
 }
 
 #for (field, value) in (
-  ("title", d.title),
+  ("$title", qm.str(d.at("$title"))),
   ("from.name", d.from.name),
   ("from.address", d.from.address),
   ("terms", d.terms),
