@@ -287,7 +287,7 @@
   d
     .at("$cards", default: ())
     .filter(c => c.at("$kind") == "feature")
-    .filter(c => c.name != "" or c.at("$body", default: "") != "")
+    .filter(c => c.at("$title") != "" or c.at("$body", default: "") != "")
 )
 
 #let card-inset = (x: 2.2mm, top: 2mm, bottom: 2.2mm)
@@ -301,9 +301,9 @@
     // A name wraps between its words; a word too long for the card is set smaller, then cut.
     layout(region => {
       let bold(it) = text(weight: "bold", it)
-      let widest = calc.max(0pt, ..qm.str(c.name).split(" ").map(w => measure(bold(w)).width))
-      if widest <= region.width { bold(qm.ink(c, "name")) } else {
-        fitted(bold(qm.ink(c, "name")), region.width, size.text, 7pt, c.at("$path") + "name", "A word of this name is too long for the card. Shorten it, or break it with a space.", plain: qm.str(c.name), style: bold)
+      let widest = calc.max(0pt, ..qm.str(c.at("$title")).split(" ").map(w => measure(bold(w)).width))
+      if widest <= region.width { bold(qm.ink(c, "$title")) } else {
+        fitted(bold(qm.ink(c, "$title")), region.width, size.text, 7pt, c.at("$path") + "$title", "A word of this name is too long for the card. Shorten it, or break it with a space.", plain: qm.str(c.at("$title")), style: bold)
       }
     }),
     if c.recharge != "" { text(size: size.label, tracking: 0.08em, fill: quiet, upper(qm.ink(c, "recharge"))) },

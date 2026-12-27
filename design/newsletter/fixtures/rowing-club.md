@@ -25,20 +25,18 @@ from:
   website: kestrelbay.example
 ~~~
 
-# notice ::
+# notice :: Lockers
 
 ~~~yaml
-heading: Lockers
 action: Tell Tom at captain@kestrelbay.example
 reply_by: 2026-09-30
 ~~~
 
 Anyone with a locker should say whether they still want it. Unclaimed ones are emptied in October.
 
-# article ::
+# article :: Three crews through to the finals
 
 ~~~yaml
-headline: Three crews through to the finals
 section: Racing
 byline: Tom Achebe, captain
 photo: { src: images/garden.jpg, alt: "Two coxed fours level at the half-way buoy" }

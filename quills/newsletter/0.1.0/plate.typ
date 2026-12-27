@@ -422,7 +422,7 @@
   let path = card.at("$path")
   let set-headline(size) = {
     set par(leading: pitch(size * headline-pitch, cap: serif-cap))
-    text(font: serif, size: size, qm.ink(card, "headline"))
+    text(font: serif, size: size, qm.ink(card, "$title"))
   }
   // The lead's headline takes the largest size that sets it in few enough lines.
   let size = if not lead { headline-size } else {
@@ -433,7 +433,7 @@
   let parts = if body == "" { () } else { paragraphs(body) }
   let prose = range(parts.len()).filter(i => is-prose(parts.at(i)))
   let has-kicker = present(card.section)
-  let has-head = present(card.headline)
+  let has-head = present(card.at("$title"))
   let has-byline = present(card.byline)
   let wrapped(body) = addresses-within(column-width, body)
   // A short paragraph that ends in a colon stays with the list after it.
@@ -476,9 +476,9 @@
       if has-kicker { block(below: kicker-gap, sticky: true, label-text(qm.ink(card, "section"))) }
       if has-head {
         set par(leading: pitch(size * headline-pitch, cap: serif-cap))
-        let widest = calc.max(..qm.str(card.headline).split(" ").map(word => measure(text(font: serif, size: size, word)).width))
+        let widest = calc.max(..qm.str(card.at("$title")).split(" ").map(word => measure(text(font: serif, size: size, word)).width))
         set text(hyphenate: true) if widest > column-width
-        balanced(heading(level: 2, text(font: serif, size: size, qm.ink(card, "headline"))))
+        balanced(heading(level: 2, text(font: serif, size: size, qm.ink(card, "$title"))))
       }
       if has-byline { block(above: byline-gap(size), sticky: true, small(qm.ink(card, "byline"))) }
     })))
@@ -557,12 +557,12 @@
 // or with a word in it too wide to stand beside the date, the date moves under the text, beside its label.
 #let notice(card) = {
   let body = card.at("$body", default: "")
-  if not (present(card.heading) or body != "" or present(card.action) or card.reply_by != none) { return }
+  if not (present(card.at("$title")) or body != "" or present(card.action) or card.reply_by != none) { return }
   let path = card.at("$path")
   let dated = card.reply_by != none
-  let title = if present(card.heading) {
+  let title = if present(card.at("$title")) {
     set par(leading: pitch(notice-head-pitch, cap: serif-cap))
-    heading(level: 2, text(font: serif, size: quote-size, qm.ink(card, "heading")))
+    heading(level: 2, text(font: serif, size: quote-size, qm.ink(card, "$title")))
   }
   let words = {
     show: addresses-within.with(notice-inner)
@@ -582,11 +582,11 @@
       (field: field, width: width, piece: piece)
     })
     let all = (
-      widths("heading", qm.str(card.heading), word => text(font: serif, size: quote-size, word))
+      widths("$title", qm.str(card.at("$title")), word => text(font: serif, size: quote-size, word))
         + widths("$body", plain(body), word => text(word))
         + widths("action", qm.str(card.action), word => text(weight: "bold", word))
     )
-    let widest = calc.max(0pt, ..all.filter(word => word.field == "heading").map(word => word.width))
+    let widest = calc.max(0pt, ..all.filter(word => word.field == "$title").map(word => word.width))
     let overflow = all.filter(word => word.piece > notice-inner)
     let side = if dated { calc.max(day-width, measure(label-text[Reply by]).width) + stack-gap } else { 0pt }
     if overflow.len() > 0 {

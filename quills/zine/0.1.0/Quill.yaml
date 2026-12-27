@@ -133,12 +133,13 @@ schema:
       One inside page, in reading order: the first card is page 2. Each page holds what is written
       for it, and words never run on to the next page. A card left empty prints as an empty page,
       to draw or paste on after printing. A mini holds six pages and a booklet 38.
+    title:
+      description: The page's heading, printed large at its top. A heading typed among the page's words prints at the size of the words. Leave blank for none.
+      example: The house sparrow
+      max: 60
+    seed:
+      $title: ""
     fields:
-      heading:
-        type: text
-        max: 60
-        example: The house sparrow
-        description: The page's heading, printed large at its top. A heading typed among the page's words prints at the size of the words. Leave blank for none.
       by:
         type: text
         max: 48

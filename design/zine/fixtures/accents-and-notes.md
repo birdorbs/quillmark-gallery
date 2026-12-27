@@ -15,10 +15,9 @@ output: pages
 
 [^letters]: b, d, f, h, k and l.
 
-# page ::
+# page :: Études
 
 ~~~yaml
-heading: Études
 picture:
   src: images/robin.png
   alt: A robin standing on a fence rail

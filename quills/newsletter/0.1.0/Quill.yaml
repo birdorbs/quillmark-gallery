@@ -235,6 +235,12 @@ schema:
     description: >-
       One story, with its headline and its text. The first article in the issue is the lead and prints
       a larger headline. Articles print in the order you add them, flowing down the columns.
+    title:
+      description: The article's headline, without a full stop. Keep it under ten words.
+      example: A month of saying yes
+      max: 60
+    seed:
+      $title: ""
     body:
       description: >-
         The article, as Markdown paragraphs. Start a line with # (or ##) for a subhead within it. A pull
@@ -247,11 +253,6 @@ schema:
 
         Finally, school ends at 12:30 pm on Friday, February 12, and there is no school on Presidents' Day. Thank you for all you do for Wren Street.
     fields:
-      headline:
-        type: text
-        max: 60
-        example: A month of saying yes
-        description: The article's headline, without a full stop. Keep it under ten words.
       section:
         type: text
         title: Section label
@@ -287,16 +288,17 @@ schema:
       A short announcement in a box: a call for volunteers, a lost and found, a change of time. Say what
       readers should do and by when, in a few sentences: a notice never breaks across columns, so a long
       one leaves space above it. Notices print where you add them among the articles.
+    title:
+      description: What the notice is about, in a few words.
+      example: Science fair judges wanted
+      max: 48
+    seed:
+      $title: ""
     body:
       description: The notice, in a few sentences.
       example: |
         Judges visit five or six projects, ask the students about them and fill in a short form. No science background is needed. Briefing and pizza at 5:30 pm.
     fields:
-      heading:
-        type: text
-        max: 48
-        example: Science fair judges wanted
-        description: What the notice is about, in a few words.
       action:
         type: text
         max: 100

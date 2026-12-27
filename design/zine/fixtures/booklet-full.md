@@ -10,306 +10,154 @@ issued: 2026-12-01
 licence: cc_by_4_0
 ~~~
 
-# page ::
-
-~~~yaml
-heading: Wren
-~~~
+# page :: Wren
 
 Number 1 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Dunnock
-~~~
+# page :: Dunnock
 
 Number 2 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Goldfinch
-~~~
+# page :: Goldfinch
 
 Number 3 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Greenfinch
-~~~
+# page :: Greenfinch
 
 Number 4 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Chaffinch
-~~~
+# page :: Chaffinch
 
 Number 5 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Blue tit
-~~~
+# page :: Blue tit
 
 Number 6 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Great tit
-~~~
+# page :: Great tit
 
 Number 7 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Coal tit
-~~~
+# page :: Coal tit
 
 Number 8 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Long-tailed tit
-~~~
+# page :: Long-tailed tit
 
 Number 9 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Robin
-~~~
+# page :: Robin
 
 Number 10 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Blackbird
-~~~
+# page :: Blackbird
 
 Number 11 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Song thrush
-~~~
+# page :: Song thrush
 
 Number 12 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Mistle thrush
-~~~
+# page :: Mistle thrush
 
 Number 13 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Starling
-~~~
+# page :: Starling
 
 Number 14 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: House sparrow
-~~~
+# page :: House sparrow
 
 Number 15 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Tree sparrow
-~~~
+# page :: Tree sparrow
 
 Number 16 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Wood pigeon
-~~~
+# page :: Wood pigeon
 
 Number 17 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Feral pigeon
-~~~
+# page :: Feral pigeon
 
 Number 18 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Collared dove
-~~~
+# page :: Collared dove
 
 Number 19 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Magpie
-~~~
+# page :: Magpie
 
 Number 20 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Jackdaw
-~~~
+# page :: Jackdaw
 
 Number 21 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Carrion crow
-~~~
+# page :: Carrion crow
 
 Number 22 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Rook
-~~~
+# page :: Rook
 
 Number 23 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Jay
-~~~
+# page :: Jay
 
 Number 24 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Herring gull
-~~~
+# page :: Herring gull
 
 Number 25 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Black-headed gull
-~~~
+# page :: Black-headed gull
 
 Number 26 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Pied wagtail
-~~~
+# page :: Pied wagtail
 
 Number 27 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Grey wagtail
-~~~
+# page :: Grey wagtail
 
 Number 28 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Swift
-~~~
+# page :: Swift
 
 Number 29 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Swallow
-~~~
+# page :: Swallow
 
 Number 30 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: House martin
-~~~
+# page :: House martin
 
 Number 31 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Blackcap
-~~~
+# page :: Blackcap
 
 Number 32 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Chiffchaff
-~~~
+# page :: Chiffchaff
 
 Number 33 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Goldcrest
-~~~
+# page :: Goldcrest
 
 Number 34 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Nuthatch
-~~~
+# page :: Nuthatch
 
 Number 35 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Treecreeper
-~~~
+# page :: Treecreeper
 
 Number 36 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Great spotted woodpecker
-~~~
+# page :: Great spotted woodpecker
 
 Number 37 on the list. First seen from the bus stop, and written down before the bus came.
 
-# page ::
-
-~~~yaml
-heading: Sparrowhawk
-~~~
+# page :: Sparrowhawk
 
 Number 38 on the list. First seen from the bus stop, and written down before the bus came.

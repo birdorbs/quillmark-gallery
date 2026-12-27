@@ -10,10 +10,9 @@ from:
 paper: a4
 ~~~
 
-# article ::
+# article :: The boathouse garden is open to every member
 
 ~~~yaml
-headline: The boathouse garden is open to every member
 byline: Tom Achebe, captain
 photo: { src: images/garden-square.jpg, alt: "Three raised beds planted with vegetables in front of a line of trees" }
 ~~~
