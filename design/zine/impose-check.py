@@ -69,11 +69,11 @@ def fail(case, message):
 
 def document(fmt, paper, output, inside):
     head = [
-        "~~~", "$quill: zine@0.1", "$kind: main", f"format: {fmt}", f"paper: {paper}",
-        f"output: {output}", "title: P1", "back_cover: PBACK", "~~~", "",
+        "# document :: P1", "", "~~~yaml", "$quill: zine@0.1", f"format: {fmt}", f"paper: {paper}",
+        f"output: {output}", "back_cover: PBACK", "~~~", "",
     ]
     for n in range(inside):
-        head += ["~~~", "$kind: page", f"heading: P{n + 2}", "~~~", ""]
+        head += ["# page ::", "", "~~~yaml", f"heading: P{n + 2}", "~~~", ""]
     return "\n".join(head)
 
 

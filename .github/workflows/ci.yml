@@ -27,3 +27,9 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run references
+      # The page order and turn of a printed zine, which no reference render checks.
+      - name: Zine imposition
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pdfplumber==0.11.11
+          "$RUNNER_TEMP/venv/bin/python" -I design/zine/impose-check.py
