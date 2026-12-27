@@ -56,7 +56,7 @@ The schema is the quill's interface. A writer sees it as a form, a developer as 
 The resume kit's quills take their keys from [JSON Resume](https://jsonresume.org/schema), so data people already keep fills them.
 
 11. **Offer `paper` on a document printed on office paper.** The design holds on both sizes. A document whose size is its format, such as a badge, a card or an official form, has none.
-12. **Give a title no default.** A document's or a card's title is what the writer typed: blank prints nothing, or the word the plate supplies so that the PDF has a first heading. A new card starts with the `$title` its kind's `seed` gives, or else its label.
+12. **Give a title no default.** A document's or a card's title is what the writer typed: blank prints nothing, or the word the plate supplies so that the PDF has a first heading. A new card starts with the `$title` its kind's `seed` gives, or else its label. A released version with a `default:` on a field named `title` keeps it, and so does any patch of it: it never prints, and it fills the titles that documents stored before Quillmark 0.155 left unset.
 13. **Settle types before release.** A published version never changes, and a type change rereads every stored value.
 
 ## Example content
