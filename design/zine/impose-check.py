@@ -73,7 +73,7 @@ def document(fmt, paper, output, inside):
         f"output: {output}", "back_cover: PBACK", "~~~", "",
     ]
     for n in range(inside):
-        head += ["# page ::", "", "~~~yaml", f"heading: P{n + 2}", "~~~", ""]
+        head += [f"# page :: P{n + 2}", ""]
     return "\n".join(head)
 
 
