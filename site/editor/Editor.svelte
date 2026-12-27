@@ -13,11 +13,10 @@
 	import { forgetPictures, keepDocument, keptDocument } from './kept.js';
 	import { pictures } from './pictures.js';
 
-	/** `quill`: the address of the .quill file. `older`: the version and address of each earlier one,
-	 *  newest first. `markdown`: the example, which the editor opens on where
+	/** `quill`: the address of the .quill file. `markdown`: the example, which the editor opens on where
 	 *  the reader has changed nothing. `name`: the quill's, which names what is kept and a download.
 	 *  `images`: the address of each picture the example names. `page`: the picture of its first page. */
-	const { quill: file, older, markdown, name, images, page } = $props();
+	const { quill: file, markdown, name, images, page } = $props();
 
 	let editor = $state.raw();
 	let preview = $state.raw();
@@ -31,6 +30,8 @@
 	let unmade = $state('');
 	/** The reader's own document is on screen, and not the example. */
 	let own = $state(false);
+	/** The quill no longer reads the document the reader kept, so the example is on screen in its place. */
+	let outdated = $state(false);
 	/** Whether the browser took the document, and every picture added to it. */
 	let documentKept = $state(true);
 	let picturesKept = $state(true);
@@ -54,38 +55,30 @@
 		return core.Quill.fromBundle(new Uint8Array(await response.arrayBuffer()));
 	}
 
-	/** Reads what `doc` stored under the version it names, whose defaults fill the titles a document
-	 *  from before Quillmark 0.155 left unset. */
-	async function settle(doc) {
-		const [, selector = ''] = doc.quillRef.split('@');
-		if (`${quill.metadata.version}.`.startsWith(`${selector}.`)) return;
-		const written = older.find(({ version }) => `${version}.`.startsWith(`${selector}.`));
-		if (!written) return;
-		const was = await load(written.quill);
-		was.conform(doc);
-		was.free();
-	}
+	/** What `quill` says of a document an earlier form of it wrote. The editor writes none of these. */
+	const OUTGROWN = ['unknown_field', 'unknown_card', 'body_disabled', 'type_mismatch', 'enum_violation'].map((code) => `validation::${code}`);
 
-	/** The document `stored` holds, or the example where it is null or does not read. */
-	async function read(stored) {
+	/** The document `stored` holds, or the example where it is null or `quill` does not read all of it. */
+	function read(stored) {
 		own = false;
+		outdated = false;
 		if (stored !== null) {
 			try {
 				const doc = core.Document.fromStored(stored);
-				await settle(doc);
-				doc.setQuillRef(`${quill.metadata.name}@${quill.metadata.version}`);
 				quill.conform(doc);
-				own = true;
-				return doc;
+				own = !quill.validate(doc).some(({ code }) => OUTGROWN.includes(code));
+				if (own) return doc;
+				doc.free();
 			} catch (error) {
 				console.error(error);
 			}
+			outdated = true;
 		}
 		return quill.parse(markdown);
 	}
 
 	async function open(stored) {
-		const doc = await read(stored);
+		const doc = read(stored);
 		ws = createWorkspace({
 			engine,
 			quill,
@@ -144,6 +137,7 @@
 	let saving;
 	function change(event) {
 		own = true;
+		outdated = false;
 		aside = null;
 		unmade = '';
 		ws.editor.onChange(event);
@@ -240,6 +234,8 @@
 			<span>Back to the example.</span> <button type="button" onclick={putBack}>Undo</button>
 		{:else if ws && own}
 			{#if kept}<span>Saved in this browser.</span>{/if} <button type="button" onclick={startOver}>Start over</button>
+		{:else if ws && outdated}
+			<span>This template changed, so your draft was reset.</span>
 		{/if}
 	</p>
 	<div class="qm-verbs">

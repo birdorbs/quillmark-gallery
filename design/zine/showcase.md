@@ -19,10 +19,9 @@ contact: alderbirds@post.example
 licence: copy_freely
 ~~~
 
-# page ::
+# page :: House sparrow
 
 ~~~yaml
-heading: House sparrow
 picture:
   src: images/hedge.png
   alt: A sparrow on a twig, deep in the leaves of a hedge
@@ -34,10 +33,9 @@ They argue from first light. The bigger a male's black bib, the more the others 
 
 They take crumbs from the bench but never from a hand. I have tried for two years.
 
-# page ::
+# page :: Robin
 
 ~~~yaml
-heading: Robin
 picture:
   src: images/streetlight.png
   alt: A robin on a garden fence at night, singing in the light of a streetlight
@@ -49,11 +47,7 @@ He thinks it is the sun. I thought so too, some mornings.
 
 One robin, always alone. He once saw off a blackbird twice his size.
 
-# page ::
-
-~~~yaml
-heading: Starlings
-~~~
+# page :: Starlings
 
 **Where:** the launderette roof, in a crowd, at dusk.
 
@@ -71,10 +65,9 @@ picture:
   alt: A thousand starlings in one long twisting flock above the launderette and its neighbours
 ~~~
 
-# page ::
+# page :: Blackbird
 
 ~~~yaml
-heading: Blackbird
 by: notes from Tomasz, aged 9
 picture:
   src: images/chimney.png
@@ -87,10 +80,9 @@ The boy ones are black. The girl ones are brown, so it is a bad name.
 
 His beak is the yellow of a school bus. He does the same song every day but he changes the end.
 
-# page ::
+# page :: Still to see
 
 ~~~yaml
-heading: Still to see
 picture:
   src: images/bins.png
   alt: A heron standing by moonlight on the bin of number 31

@@ -34,7 +34,7 @@ No standard governs it. Teacher-preparation templates (Kansas, Utah Valley, SUNY
 | `paper` | enum `us_letter`, `a4`, default `us_letter` | Last among the ungrouped fields. |
 | `teacher` | object: `name` (max 48), `email` (max 48) | The shared person shape, so a substitute can reach the teacher. The email is a live link. The syllabus takes the same key, titled Instructor there, so a teacher's details move between the kit's quills (AUTHORING rule 10). |
 | `school` | object: `name` (max 80), `logo` (image) | The shared organisation shape. |
-| `phase` cards | `name` (text, max 40), `minutes` (integer?, min 1, max 240), `grouping` (enum `whole_class`, `small_groups`, `pairs`, `individual`), `check_for_understanding` (richtext line, max 200); body: what teacher and students do | A written part, so a card (rule 9). Untimed is a blank `minutes`, never 0, as with `period_minutes`. |
+| `phase` cards | the card's title is the phase's name (max 40), `minutes` (integer?, min 1, max 240), `grouping` (enum `whole_class`, `small_groups`, `pairs`, `individual`), `check_for_understanding` (richtext line, max 200); body: what teacher and students do | A written part, so a card (rule 9). Untimed is a blank `minutes`, never 0, as with `period_minutes`. |
 | body | richtext | Notes for a substitute or observer, under "Notes". |
 
 A `datetime` would force a clock time on plans with no bell. Left out: stored start times and totals (computed), student names, and teacher and student columns (crowded, and poor read aloud).

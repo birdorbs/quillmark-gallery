@@ -158,7 +158,7 @@
 
 // The inside pages, in reading order. A card that holds nothing prints as an empty page.
 #let written = d.at("$cards", default: ()).filter(card => card.at("$kind") == "page")
-#let holds(card) = card.heading != "" or card.by != "" or card.picture != none or card.at("$body", default: "") != ""
+#let holds(card) = card.at("$title") != "" or card.by != "" or card.picture != none or card.at("$body", default: "") != ""
 #let inside = written.slice(0, calc.min(written.len(), f.holds))
 #let total = if format == "mini" { 8 } else { calc.max(4, calc.ceil((inside.len() + 2) / 4) * 4) }
 #if written.len() > f.holds {
@@ -334,12 +334,12 @@
   let path = card.at("$path")
   let body = card.at("$body", default: "")
   let height = box-height - stamp-band
-  let head = if card.heading != "" or card.by != "" {
+  let head = if card.at("$title") != "" or card.by != "" {
     stack(
       dir: ttb,
       spacing: f.line - cap-of.typewriter * f.words,
       ..(
-        if card.heading != "" { heading(level: page-level, qm.ink(card, "heading")) },
+        if card.at("$title") != "" { heading(level: page-level, qm.ink(card, "$title")) },
         if card.by != "" { emph(qm.ink(card, "by")) },
       ).filter(part => part != none),
     )

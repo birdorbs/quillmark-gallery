@@ -1,7 +1,7 @@
 # document :: Gift Certificate
 
 ~~~yaml
-$quill: gift_certificate@0.2
+$quill: gift_certificate@0.1
 vouchers:
   - recipient: Kwabena Osei-Tutu
     value: 1250

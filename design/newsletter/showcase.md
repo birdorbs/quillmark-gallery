@@ -57,10 +57,9 @@ from:
   website: pta.birdorbs.example
 ~~~
 
-# article ::
+# article :: The garden opens on the first day of spring
 
 ~~~yaml
-headline: The garden opens on the first day of spring
 section: Garden committee
 byline: Ruth Adeyemi, with the third grade
 photo:
@@ -78,20 +77,18 @@ The first bed belongs to the classes. The third grade has voted for peas over ra
 
 The third bed is for families. If you would like to grow something in it over the summer, and can promise to water it one week in six, write to the garden committee before spring break. No experience is needed. Most of us had none.
 
-# notice ::
+# notice :: Science fair judges wanted
 
 ~~~yaml
-heading: Science fair judges wanted
 action: Sign up with Ms. Okafor at volunteer@pta.birdorbs.example
 reply_by: 2027-02-08
 ~~~
 
 Judges visit five or six projects, ask the students about them and fill in a short form. No science background is needed. Briefing and pizza at 5:30 pm.
 
-# article ::
+# article :: A month of saying yes
 
 ~~~yaml
-headline: A month of saying yes
 section: From the principal
 byline: Dr. Imani Castellanos, Principal
 ~~~
@@ -100,10 +97,9 @@ February is the month the school starts to look forward. The fifth grade is coun
 
 A word about attendance. Our numbers dipped in January, as they do every winter, and most absences were for one day at a time. If your child is well enough to be at school, please send them. If they are not, please call the office by 9 am so that the teachers know.
 
-# article ::
+# article :: Bring a book, take a book
 
 ~~~yaml
-headline: Bring a book, take a book
 section: Around the school
 byline: Tomasz Lindqvist, library volunteer
 pull_quote: Last spring 1,140 books changed hands, and not one went to waste.
@@ -117,10 +113,9 @@ Last spring 1,140 books changed hands, and not one went to waste. Anything left 
 
 Drop-offs start on Monday, March 1, in the box outside the library. *Please, no textbooks or encyclopedias.*
 
-# article ::
+# article :: Ninety-one crossings a day
 
 ~~~yaml
-headline: Ninety-one crossings a day
 section: Around the school
 byline: Marisol Bergstrom, editor
 ~~~
@@ -129,10 +124,9 @@ If you walk to school from the south side, you know Mr. Abernathy's orange vest,
 
 He asks two things of drivers. Stop behind the line, not on it, and turn off your engine if you are waiting. Of walkers he asks only one: wave back.
 
-# notice ::
+# notice :: Lost and found
 
 ~~~yaml
-heading: Lost and found
 action: Collect by Friday, February 26
 ~~~
 

@@ -6,7 +6,7 @@ The standard every quill in this gallery meets. A quill here is an exemplar: som
 
 | Path | Holds |
 | --- | --- |
-| `quills/<name>/<x.y.z>/` | The quill: `Quill.yaml`, `plate.typ`, `provenance.yaml`, `assets/`, `packages/` |
+| `quills/<name>/0.1.0/` | The quill: `Quill.yaml`, `plate.typ`, `provenance.yaml`, `assets/`, `packages/` |
 | `kits/<kit>/` | A kit: `kit.yaml` and the Typst package its quills share |
 | `design/<name>/brief.md` | What the document is, who fills it, and the design decisions taken |
 | `design/<name>/fixtures/` | Stress documents: `minimal.md`, `maximal.md`, and one for each layout a choice switches |
@@ -56,8 +56,13 @@ The schema is the quill's interface. A writer sees it as a form, a developer as 
 The resume kit's quills take their keys from [JSON Resume](https://jsonresume.org/schema), so data people already keep fills them.
 
 11. **Offer `paper` on a document printed on office paper.** The design holds on both sizes. A document whose size is its format, such as a badge, a card or an official form, has none.
-12. **Give a title no default.** A document's or a card's title is what the writer typed: blank prints nothing, or the word the plate supplies so that the PDF has a first heading. A new card starts with the `$title` its kind's `seed` gives, or else its label. Where the label is no title, as "Finding" is none, seed `$title: ""`, so that an empty card stays empty in the blank form. A released version with a `default:` on a field named `title` keeps it, and so does any patch of it: it never prints, and it fills the titles that documents stored before Quillmark 0.155 left unset.
-13. **Settle types before release.** A published version never changes, and a type change rereads every stored value.
+12. **Put what heads a card in its title, and give a title no default.** An article's headline is its card's title, declared under `title:`, and not a field. A document's or a card's title is what the writer typed: blank prints nothing, or the word the plate supplies so that the PDF has a first heading. A new card starts with the `$title` its kind's `seed` gives, or else its label. Where the label is no title, as "Finding" is none, seed `$title: ""`, so that an empty card stays empty in the blank form.
+
+## Changing a quill
+
+- **Every quill stays at 0.1.0 and changes in place.** There are no older versions to keep, so rename a field, move it or change its type wherever that makes the quill better.
+- **A visitor's draft survives an update the quill can still read, and is reset by one it cannot.** The browser keeps the draft. The page opens on the example instead where the draft holds a field, a card, a body or an enum member the quill no longer declares, or a value of another type. Nothing is migrated.
+- **A changed meaning needs a changed name.** Where a field keeps its key and type and comes to mean something else, rename it, or old drafts print it wrongly.
 
 ## Example content
 

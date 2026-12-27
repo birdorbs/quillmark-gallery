@@ -4,8 +4,8 @@
 // Usage: node scripts/check.mjs [<name> ...]
 // Exits 1 on any failure. Notes, such as a field no click reaches, are printed and do not fail.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { exampleMarkdown } from './example.mjs';
 import { ROOT, SKILL_SCRIPTS, TODAY, fixtures, kits, node, quillmark, quills, readYaml, showcase, version, walk } from './lib.mjs';
@@ -17,6 +17,9 @@ const OPEN_LICENCES = /^(OFL-1\.1|Apache-2\.0|MIT|MIT-0|CC0-1\.0|GUST-FONT-LICEN
 const INVISIBLE = { 'U+200B': '\u200b', 'U+00AD': '\u00ad', 'U+2060': '\u2060', 'U+FEFF': '\ufeff' };
 const FONT = /\.(ttf|otf|ttc|otc)$/i;
 
+// Quillmark 0.156 warns of a card kind with no body even where the card holds rows.
+const TOLERATED = 'quill::bodiless_card_kind';
+
 let failed = 0;
 const fail = (quill, message) => {
 	failed += 1;
@@ -26,6 +29,8 @@ const note = (quill, message) => console.log(`note  ${quill}: ${message}`);
 
 function lintSchema(quill) {
 	const { name, schema, meta, dir } = quill;
+	const kept = readdirSync(dirname(dir));
+	if (kept.length > 1) fail(name, `quills/${name}/ holds ${kept.join(', ')}, and a quill keeps one version`);
 	if (meta.name !== name) fail(name, `Quill.yaml names it ${meta.name}`);
 	if (meta.version !== quill.version) fail(name, `Quill.yaml says version ${meta.version}, its directory ${quill.version}`);
 	for (const key of ['description', 'author', 'license', 'homepage', 'requires']) {
@@ -139,10 +144,11 @@ for (const quill of all) {
 	lintProvenance(quill, kitNames);
 
 	const gate = quillmark(['check', '--strict', dir]);
-	for (const diagnostic of [...(gate.diagnostics ?? []), ...(gate.checked ?? []).flatMap((entry) => entry.diagnostics ?? [])]) {
-		fail(name, `check --strict: ${diagnostic.code ?? diagnostic.severity} ${diagnostic.message}`);
+	const found = [...(gate.diagnostics ?? []), ...(gate.checked ?? []).flatMap((entry) => entry.diagnostics ?? [])];
+	for (const diagnostic of found) {
+		if (diagnostic.code !== TOLERATED) fail(name, `check --strict: ${diagnostic.code ?? diagnostic.severity} ${diagnostic.message}`);
 	}
-	if (!gate.ok && failed === before) fail(name, 'check --strict failed');
+	if (!gate.ok && found.length === 0) fail(name, 'check --strict failed');
 
 	const out = join(CACHE, name);
 	mkdirSync(out, { recursive: true });

@@ -12,10 +12,9 @@ contact: alder.street.birdwatchers.collective@post.example
 licence: cc0_1_0
 ~~~
 
-# page ::
+# page :: Rotkehlchenbeobachtung
 
 ~~~yaml
-heading: Rotkehlchenbeobachtung
 by: "drawings: alder.street.birdwatchers@post.example"
 ~~~
 
@@ -23,11 +22,7 @@ A heading of one long compound word breaks where it hyphenates, and an address i
 
 # page ::
 
-# page ::
-
-~~~yaml
-heading: Links
-~~~
+# page :: Links
 
 The full list is at https://alder-street-birdwatchers-collective.example/zines/archive/no-1 with the counts for every week.
 

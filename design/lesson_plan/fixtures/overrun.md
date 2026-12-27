@@ -13,37 +13,33 @@ teacher:
   name: Ines Mbatha
 ~~~
 
-# phase ::
+# phase :: Do now
 
 ~~~yaml
-name: Do now
 minutes: 6
 ~~~
 
 Count the atoms on each side of three equations on the board.
 
-# phase ::
+# phase :: Worked examples
 
 ~~~yaml
-name: Worked examples
 minutes: 18
 ~~~
 
 Balance four equations together, from water to the burning of methane.
 
-# phase ::
+# phase :: Practice
 
 ~~~yaml
-name: Practice
 minutes: 24
 ~~~
 
 Ten equations in pairs, rising in difficulty.
 
-# phase ::
+# phase :: Quiz
 
 ~~~yaml
-name: Quiz
 minutes: 10
 ~~~
 

@@ -1,7 +1,7 @@
 # document :: Certificate of Advanced Postgraduate Achievement
 
 ~~~yaml
-$quill: certificate@0.2
+$quill: certificate@0.1
 recipients:
   - name: Maria Alessandra de Vasconcelos Figueiredo Albuquerque von Hohenlohe-Langenburg
     number: MCHS-2026-SPRING-0000001

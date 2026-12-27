@@ -18,40 +18,36 @@ school:
   name: Birdorbs Elementary School
 ~~~
 
-# phase ::
+# phase :: Starter
 
 ~~~yaml
-name: Starter
 minutes: 8
 grouping: individual
 ~~~
 
 Three openings on the board: a question, a story, a startling number. Students rank them and write one line on why.
 
-# phase ::
+# phase :: Model
 
 ~~~yaml
-name: Model
 minutes: 12
 grouping: whole_class
 ~~~
 
 Read the opening of a short speech aloud twice, once as written and once rewritten as a question, and take reactions.
 
-# phase ::
+# phase :: Drafting
 
 ~~~yaml
-name: Drafting
 grouping: pairs
 check_for_understanding: Can each pair say who their audience is?
 ~~~
 
 Pairs draft two openings for the same speech, taking as long as they need. Clock times stop here, since what follows depends on how this runs.
 
-# phase ::
+# phase :: Share
 
 ~~~yaml
-name: Share
 minutes: 15
 grouping: small_groups
 ~~~

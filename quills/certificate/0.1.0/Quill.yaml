@@ -12,6 +12,10 @@ quill:
 schema:
   document:
     label: Certificate
+    title:
+      max: 48
+      example: Certificate of Completion
+      description: What the certificate is called. For another occasion write it here, such as Certificate of Attendance, and change the wording below to match. Leave blank to print none.
     description: Certificates for everyone who finished a course, from one form. List the recipients, one to a row, and say what they completed; each row prints a page of its own. Leave the list empty to print one certificate with a rule for the name, to photocopy and fill in by hand.
     fields:
       recipients:
@@ -121,13 +125,6 @@ schema:
         max: 160
         example: school.birdorbs.example/verify/{number}
         description: The web address where anyone can check a certificate, printed on the page and as a QR code. Write {number} where each certificate's own number belongs. Leave blank for none.
-
-      title:
-        type: text
-        max: 48
-        default: Certificate of Completion
-        example: Certificate of Completion
-        description: What the certificate is called. For another occasion write it here, such as Certificate of Attendance, and change the wording below to match.
 
       accent:
         type: enum

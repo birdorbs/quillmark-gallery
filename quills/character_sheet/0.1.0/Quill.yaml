@@ -379,12 +379,13 @@ schema:
   feature:
     label: Feature
     description: A class feature, species trait or feat, as a card on page 1. Give it a name and the rule in a few lines; tick boxes print for its uses.
+    title:
+      description: The feature's name, such as Arcane Recovery.
+      example: Arcane Recovery
+      max: 28
+    seed:
+      $title: ""
     fields:
-      name:
-        type: text
-        max: 28
-        example: Arcane Recovery
-        description: The feature's name, such as Arcane Recovery.
       uses:
         type: integer?
         min: 1

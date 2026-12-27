@@ -12,6 +12,10 @@ quill:
 schema:
   document:
     label: Gift certificates
+    title:
+      max: 30
+      example: Gift Certificate
+      description: What the card is called, such as Gift Certificate or Gift Voucher. Leave blank to print none.
     description: Gift certificates a business sells or gives, 8 by 3.5 inches, three to a sheet. List them one to a row, each worth an amount or a service. Leave the list empty to print a sheet of cards to fill in by hand at the counter.
     fields:
       vouchers:
@@ -110,13 +114,6 @@ schema:
         max: 80
         example: chez.birdorbs.example/gift/{code}
         description: The web address where a card is redeemed or its balance checked, printed as a QR code in the ring over the word Redeem. Write {code} where each card's own code belongs. Leave blank for an ornament instead.
-
-      title:
-        type: text
-        max: 30
-        default: Gift Certificate
-        example: Gift Certificate
-        description: What the card is called, such as Gift Certificate or Gift Voucher.
 
       accent:
         type: enum

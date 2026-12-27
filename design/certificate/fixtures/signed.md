@@ -1,7 +1,7 @@
 # document :: Certificate of Completion
 
 ~~~yaml
-$quill: certificate@0.2
+$quill: certificate@0.1
 recipients:
   - name: Kwabena Osei-Tutu
     number: BE-2026-0131
