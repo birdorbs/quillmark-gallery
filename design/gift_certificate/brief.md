@@ -25,7 +25,7 @@ It is not money and carries nothing that suggests a bank. Expiry of gift cards i
 | `expires` | date, no default | Shared by the sheet. Blank prints nothing on any card, the blank included: a rule marked "Expires" that nobody filled in would leave a customer to guess. |
 | `terms` | richtext, max 180 | Two lines of small print. |
 | `redeem_at` | text | `certificate`'s `verify_at` for this document, with `{code}` where the code belongs. It prints as a QR code over the word "Redeem". The address itself is not printed: whoever cannot scan has the code, the telephone number and the website. |
-| `title` | text, default "Gift Certificate" | "Gift Voucher" and "Gift Card" are as common. |
+| `$title` | the document's title, max 30 | The example gives "Gift Certificate"; a blank one prints none. "Gift Voucher" and "Gift Card" are as common. |
 | `accent`, `paper` | enums | The kit's five inks; the sheet the cards are cut from. |
 | `from` | object: `name`, `logo`, `address`, `phone`, `website` | The gallery's shared party, titled "Your business". A gift certificate has to say where it can be spent. |
 

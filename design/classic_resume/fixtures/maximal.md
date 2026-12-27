@@ -1,5 +1,5 @@
 ~~~yaml
-$quill: classic_resume@0.1
+$quill: classic_resume@0.2
 name: Maximiliana Baskerville-Oduya de la Garamond
 contacts:
   - maximiliana.baskerville-oduya@mail.example
@@ -28,7 +28,7 @@ items:
   - Forklift Trainer
 ~~~
 
-# skills ::
+# skills :: Skills
 
 ~~~yaml
 columns: 2
@@ -107,7 +107,7 @@ jobs:
       - Hired and coached nine managers, seven of whom still lead their sites.
 ~~~
 
-# education ::
+# education :: Education
 
 ~~~yaml
 schools:
@@ -125,7 +125,7 @@ schools:
     location: Madison, WI
 ~~~
 
-# projects ::
+# projects :: Projects
 
 ~~~yaml
 projects:

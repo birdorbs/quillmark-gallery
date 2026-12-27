@@ -1,7 +1,7 @@
 # document :: Certificate of Training
 
 ~~~yaml
-$quill: certificate@0.1
+$quill: certificate@0.2
 recipients:
   - name: Tavita Leilua
     result: 94%

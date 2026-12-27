@@ -1,0 +1,13 @@
+origin: original
+kits: [recognition, money]
+blank: paper-form
+licence:
+  layout: Apache-2.0
+  example: MIT-0
+third_party_files: []
+fonts: []
+packages:
+  - { name: recognition-kit, version: 0.1.0, licence: Apache-2.0, source: kits/recognition/package }
+  - { name: cards-kit, version: 0.1.0, licence: Apache-2.0, source: kits/cards/package }
+  - { name: money-kit, version: 0.1.0, licence: Apache-2.0, source: kits/money/package }
+recheck: none

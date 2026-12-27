@@ -1,12 +1,12 @@
 ~~~yaml
-$quill: classic_resume@0.1
+$quill: classic_resume@0.2
 name: Dolores Sitamet
 contacts:
   - dolores.sitamet@university.birdorbs.example
   - Madison, WI
 ~~~
 
-# experience ::
+# experience :: Experience
 
 ~~~yaml
 jobs:

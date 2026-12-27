@@ -1,11 +1,11 @@
 ~~~yaml
-$quill: classic_resume@0.1
+$quill: classic_resume@0.2
 name: Paige Turner
 contacts:
   - paige.turner@mail.example
 ~~~
 
-# experience ::
+# experience :: Experience
 
 ~~~yaml
 jobs:
@@ -15,7 +15,7 @@ jobs:
     details: "- Sell and scan tickets for 300 seats a night."
 ~~~
 
-# certifications ::
+# certifications :: Certifications
 
 # other :: Awards
 

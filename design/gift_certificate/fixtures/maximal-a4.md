@@ -1,7 +1,7 @@
 # document :: Harbour Trust Gift Certificate
 
 ~~~yaml
-$quill: gift_certificate@0.1
+$quill: gift_certificate@0.2
 vouchers:
   - recipient: Maria Alessandra de Vasconcelos Teixeira
     value: 987654.25

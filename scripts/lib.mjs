@@ -31,15 +31,20 @@ const dirs = (path) =>
 		? readdirSync(path).filter((entry) => statSync(join(path, entry)).isDirectory())
 		: [];
 
+/** The versions of a quill under quills/, newest first. */
+export const versionsOf = (name) =>
+	dirs(join(QUILLS, name))
+		.filter((version) => SEMVER.test(version) && existsSync(join(QUILLS, name, version, 'Quill.yaml')))
+		.sort(newestFirst);
+
 /** Every quill, newest version of each, as `{ name, version, dir, meta, schema, provenance }`. */
 export function quills(only = []) {
 	const found = [];
 	for (const name of dirs(QUILLS).sort()) {
 		if (only.length > 0 && !only.includes(name)) continue;
-		const version = dirs(join(QUILLS, name)).filter((v) => SEMVER.test(v)).sort(newestFirst)[0];
+		const [version] = versionsOf(name);
 		if (!version) continue;
 		const dir = join(QUILLS, name, version);
-		if (!existsSync(join(dir, 'Quill.yaml'))) continue;
 		const yaml = readYaml(join(dir, 'Quill.yaml'));
 		const provenanceFile = join(dir, 'provenance.yaml');
 		found.push({

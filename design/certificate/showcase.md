@@ -1,5 +1,7 @@
+# document :: Certificate of Completion
+
 ~~~yaml
-$quill: certificate@0.1
+$quill: certificate@0.2
 recipients:
   - name: Nguyễn Thị Minh Châu
     number: BE-2026-0118

@@ -65,7 +65,7 @@ schema:
         type: richtext
         title: Heading
         default: Summary
-        description: The section's heading. Leave blank to print Summary. For text with no heading, such as a summary right under your name, use Another section.
+        description: The section's heading. Leave blank to print none, which sets a summary at the top right under your name.
 
   certifications:
     label: Certifications
@@ -76,7 +76,7 @@ schema:
         type: richtext
         title: Heading
         default: Certifications
-        description: The section's heading. Leave blank to print Certifications.
+        description: The section's heading. Leave blank to print none.
       items:
         type: array
         items:
@@ -104,7 +104,7 @@ schema:
         type: richtext
         title: Heading
         default: Skills
-        description: The section's heading. Leave blank to print Skills.
+        description: The section's heading. Leave blank to print none.
       skills:
         type: array
         title: Groups
@@ -147,7 +147,7 @@ schema:
         type: richtext
         title: Heading
         default: Experience
-        description: The section's heading. Leave blank to print Experience.
+        description: The section's heading. Leave blank to print none.
       jobs:
         type: array
         items:
@@ -216,7 +216,7 @@ schema:
         type: richtext
         title: Heading
         default: Education
-        description: The section's heading. Leave blank to print Education.
+        description: The section's heading. Leave blank to print none.
       schools:
         type: array
         items:
@@ -258,7 +258,7 @@ schema:
         type: richtext
         title: Heading
         default: Projects
-        description: The section's heading. Leave blank to print Projects.
+        description: The section's heading. Leave blank to print none.
       projects:
         type: array
         items:
@@ -284,6 +284,8 @@ schema:
 
   other:
     label: Another section
+    seed:
+      $title: ""
     description: Any other section, such as volunteer work, military service or publications.
     body:
     fields:

@@ -24,7 +24,7 @@ It must not pass for a government or accredited credential, so there is no crest
 | `credit` | text | "12 hours of instruction", "6 CPD points", "0.6 CEU". Units are set by each profession and are not a closed set, and the page computes nothing from the number, so number and unit are one phrase. |
 | `signatories` | rows of `name`, `title`, `image`, max 3 | An entry with a title and no name prints a rule captioned "Signature" over the title, for whoever signs that day. |
 | `verify_at` | text | An address with `{number}` where each certificate's number goes, so one field serves the class. It prints as words and as a QR code. A row without the number it asks for warns, and so does a number used twice. |
-| `title` | text, default "Certificate of Completion" | Free text: attendance, training and achievement are all real. |
+| `$title` | the document's title, max 48 | Free text: attendance, training and achievement are all real. The example gives "Certificate of Completion"; a blank one prints none. |
 | `accent` | enum `indigo`, `forest`, `oxblood`, `bronze`, `graphite` | Issuers have a colour. The kit's five dark inks, rather than a colour the writer types. |
 | `paper` | enum `us_letter`, `a4` | Also decides how the date is written. |
 | `wording` | object: `before_name`, `after_name` | The fixed phrases, so that "attended" can replace "has completed". The rest of the page (No., Verify at, Date, Signature, the months) is English, so this does not translate a certificate. |
