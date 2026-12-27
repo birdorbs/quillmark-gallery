@@ -25,6 +25,7 @@ What differs is what this gallery asks:
 
 - The page options are ungrouped, `us-letter` is `us_letter`, and the numbers have bounds. Every other key is Airmark's, so a document moves across by its `$quill` line and its paper.
 - A new card starts empty where Airmark seeds it with placeholder text, and a heading prints only over content, since the blank is a **document**.
+- Only a summary and "Another section" take text of their own. The other five hold rows, and a row's details take its prose.
 - A new section starts with its usual heading, from `seed`, except "Another section", which starts with none. The experience heading starts as Experience and the text to 11.5 pt.
 - The fonts are the unmodified upstream files.
 

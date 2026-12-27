@@ -58,27 +58,21 @@ schema:
   summary:
     label: Summary
     description: A few lines on who you are and the work you want next. It suits any section that is only text, such as an objective.
+    title:
+      description: The section's heading. Leave blank to print none, which sets a summary at the top right under your name.
+    seed:
+      $title: Summary
     body:
       example: Operations manager with eleven years in freight and public transit, promoted from the loading dock up. Known for schedules that hold, crews that stay and plain reports. Looking to run a regional network.
-    fields:
-      title:
-        type: richtext
-        title: Heading
-        default: Summary
-        example: Summary
-        description: The section's heading. Leave blank to print none, which sets a summary at the top right under your name.
 
   certifications:
     label: Certifications
     description: A short list set in columns. Rename it for awards, languages, clearances or the like.
-    body:
+    title:
+      description: The section's heading. Leave blank to print none.
+    seed:
+      $title: Certifications
     fields:
-      title:
-        type: richtext
-        title: Heading
-        default: Certifications
-        example: Certifications
-        description: The section's heading. Leave blank to print none.
       items:
         type: array
         items:
@@ -100,14 +94,11 @@ schema:
   skills:
     label: Skills
     description: Your skills in labeled groups, set in columns.
-    body:
+    title:
+      description: The section's heading. Leave blank to print none.
+    seed:
+      $title: Skills
     fields:
-      title:
-        type: richtext
-        title: Heading
-        default: Skills
-        example: Skills
-        description: The section's heading. Leave blank to print none.
       skills:
         type: array
         title: Groups
@@ -144,14 +135,11 @@ schema:
   experience:
     label: Experience
     description: Your jobs, newest first.
-    body:
+    title:
+      description: The section's heading. Leave blank to print none.
+    seed:
+      $title: Experience
     fields:
-      title:
-        type: richtext
-        title: Heading
-        default: Experience
-        example: Experience
-        description: The section's heading. Leave blank to print none.
       jobs:
         type: array
         items:
@@ -214,14 +202,11 @@ schema:
   education:
     label: Education
     description: Your schools, newest first.
-    body:
+    title:
+      description: The section's heading. Leave blank to print none.
+    seed:
+      $title: Education
     fields:
-      title:
-        type: richtext
-        title: Heading
-        default: Education
-        example: Education
-        description: The section's heading. Leave blank to print none.
       schools:
         type: array
         items:
@@ -257,14 +242,11 @@ schema:
   projects:
     label: Projects
     description: Your projects, each with an optional link.
-    body:
+    title:
+      description: The section's heading. Leave blank to print none.
+    seed:
+      $title: Projects
     fields:
-      title:
-        type: richtext
-        title: Heading
-        default: Projects
-        example: Projects
-        description: The section's heading. Leave blank to print none.
       projects:
         type: array
         items:
@@ -293,13 +275,11 @@ schema:
     seed:
       $title: ""
     description: Any other section, such as volunteer work, military service or publications.
+    title:
+      example: Volunteer Work
+      description: The section's heading. Leave blank to print none.
     body:
     fields:
-      title:
-        type: richtext
-        title: Heading
-        example: Volunteer Work
-        description: The section's heading. Leave blank to print none.
       entries:
         type: array
         items:

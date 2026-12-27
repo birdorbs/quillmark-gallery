@@ -18,7 +18,7 @@ import { build } from 'vite';
 import { stringify } from 'yaml';
 import { openForm, paintPage } from './acroform.mjs';
 import { exampleMarkdown, picturesOf } from './example.mjs';
-import { BIN, QUILLS, REPO, ROOT, SITE, TODAY, catalogue, featured, leads, notes, ownCommands, quillmark, quills, readYaml, showcase, titleOf, version, versionsOf } from './lib.mjs';
+import { BIN, REPO, ROOT, SITE, TODAY, catalogue, featured, leads, notes, ownCommands, quillmark, quills, readYaml, showcase, titleOf, version } from './lib.mjs';
 import { readPng, shrink, smallPng } from './picture.mjs';
 
 const strict = process.argv.includes('--strict');
@@ -290,7 +290,6 @@ function quillPage(entry, editor) {
 	const shown = { src: first.file, width: first.width, height: first.height, alt: `The first page of the example ${title}: ${sentence(description)}` };
 	const editing = {
 		quill: `../quills/${quill.name}-${quill.version}.quill`,
-		older: versionsOf(quill.name).filter((version) => version !== quill.version).map((version) => ({ version, quill: `../quills/${quill.name}-${version}.quill` })),
 		markdown,
 		name: quill.name,
 		images: Object.fromEntries(carried.map((path) => [path, `example/${path}`])),
@@ -486,9 +485,7 @@ async function lay(quill) {
 	const work = await Promise.allSettled([
 		pictures(quill, out, shown),
 		run(['schema', quill.dir]),
-		...versionsOf(quill.name).map((version) =>
-			run(['pack', join(QUILLS, quill.name, version), '-o', join(DIST, 'quills', `${quill.name}-${version}.quill`)])
-		)
+		run(['pack', quill.dir, '-o', join(DIST, 'quills', `${quill.name}-${quill.version}.quill`)])
 	]);
 	for (const { reason } of work) if (reason) throw reason;
 	const [{ first, thumb }, schema] = work.map(({ value }) => value);
@@ -497,10 +494,7 @@ async function lay(quill) {
 
 	const stage = join(WORK, 'stage', quill.name);
 	rmSync(stage, { recursive: true, force: true });
-	for (const each of readdirSync(join(ROOT, 'quills', quill.name))) {
-		const from = join(ROOT, 'quills', quill.name, each);
-		if (existsSync(join(from, 'Quill.yaml'))) cpSync(from, join(stage, 'quills', quill.name, each), { recursive: true });
-	}
+	cpSync(quill.dir, join(stage, 'quills', quill.name, quill.version), { recursive: true });
 	const markdown = shown ? readFileSync(shown, 'utf8') : await exampleMarkdown(quill.name, stage);
 	const carried = shown ? carry(await picturesOf(quill.name, markdown, stage), dirname(shown), join(out, 'example')) : [];
 
@@ -582,7 +576,7 @@ await Promise.all(
 			} catch (error) {
 				failed.push(quill.name);
 				rmSync(join(DIST, quill.name), { recursive: true, force: true });
-				for (const version of versionsOf(quill.name)) rmSync(join(DIST, 'quills', `${quill.name}-${version}.quill`), { force: true });
+				rmSync(join(DIST, 'quills', `${quill.name}-${quill.version}.quill`), { force: true });
 				console.warn(`warn  ${quill.name}@${quill.version} is left out: ${error.message}`);
 			}
 		}

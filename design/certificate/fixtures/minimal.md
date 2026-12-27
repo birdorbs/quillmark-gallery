@@ -1,7 +1,7 @@
 # document :: Certificate of Completion
 
 ~~~yaml
-$quill: certificate@0.2
+$quill: certificate@0.1
 recipients:
   - name: Ana Pérez
 course: Fire Extinguisher Refresher

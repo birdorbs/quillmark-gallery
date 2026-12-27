@@ -141,7 +141,7 @@
     let prose = body-of(card)
     let entries = rows.at(kind)(card)
     if prose != none or entries != none {
-      let title = or-none(card.title)
+      let title = or-none(card.at("$title"))
       if title != none { section-header(title) }
       prose
       entries
