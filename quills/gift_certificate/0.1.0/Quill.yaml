@@ -115,6 +115,7 @@ schema:
         type: text
         max: 30
         default: Gift Certificate
+        example: Gift Certificate
         description: What the card is called, such as Gift Certificate or Gift Voucher.
 
       accent:

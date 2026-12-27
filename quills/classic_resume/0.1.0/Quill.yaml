@@ -65,6 +65,7 @@ schema:
         type: richtext
         title: Heading
         default: Summary
+        example: Summary
         description: The section's heading. Leave blank to print none, which sets a summary at the top right under your name.
 
   certifications:
@@ -76,6 +77,7 @@ schema:
         type: richtext
         title: Heading
         default: Certifications
+        example: Certifications
         description: The section's heading. Leave blank to print none.
       items:
         type: array
@@ -104,6 +106,7 @@ schema:
         type: richtext
         title: Heading
         default: Skills
+        example: Skills
         description: The section's heading. Leave blank to print none.
       skills:
         type: array
@@ -147,6 +150,7 @@ schema:
         type: richtext
         title: Heading
         default: Experience
+        example: Experience
         description: The section's heading. Leave blank to print none.
       jobs:
         type: array
@@ -216,6 +220,7 @@ schema:
         type: richtext
         title: Heading
         default: Education
+        example: Education
         description: The section's heading. Leave blank to print none.
       schools:
         type: array
@@ -258,6 +263,7 @@ schema:
         type: richtext
         title: Heading
         default: Projects
+        example: Projects
         description: The section's heading. Leave blank to print none.
       projects:
         type: array

@@ -126,6 +126,7 @@ schema:
         type: text
         max: 48
         default: Certificate of Completion
+        example: Certificate of Completion
         description: What the certificate is called. For another occasion write it here, such as Certificate of Attendance, and change the wording below to match.
 
       accent:
