@@ -400,6 +400,8 @@ schema:
 
   alternative:
     label: Alternative considered
+    seed:
+      $title: ""
     description: >-
       One other way to solve the problem that was seriously considered and not chosen, including doing nothing where that
       was an option. Alternatives print together after the design, in the order written.

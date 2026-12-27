@@ -401,6 +401,8 @@ schema:
 
   policy:
     label: Policy
+    seed:
+      $title: ""
     description: >-
       One course policy, such as attendance, late work, academic integrity or the use of AI
       tools. Add them in the order students should read them; they print under Policies.

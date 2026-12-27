@@ -224,6 +224,8 @@ schema:
 
   finding:
     label: Finding
+    seed:
+      $title: ""
     description: One weakness. Add a card for each, in any order, since the page sorts them by severity and then by score.
     body:
       description: >-
